@@ -184,6 +184,7 @@ export default function TeamRosterImport({teamId,token,members=[],onImported}:{t
     </>}
     {linking===entry.id?<View style={styles.preview}>
      <TextInput value={query} onChangeText={setQuery} maxLength={80} style={styles.input} placeholder={t('Nome ou utilizador')} placeholderTextColor={C.muted} returnKeyType="search" onSubmitEditing={search} accessibilityLabel={t('Nome ou utilizador')}/>
+{query.trim().length===1?<Text style={{color:C.muted,fontSize:13}}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
      <Button secondary title={t('Pesquisar')} disabled={busy||query.trim().length<2} onPress={search}/>
      {candidates.map(c=><Pressable key={c.profileId} accessibilityRole="button" disabled={busy} onPress={()=>link(entry,c)} style={styles.chip}>
       <Text style={styles.chipText}>{(c.fullName||c.username)+' · @'+c.username}</Text></Pressable>)}

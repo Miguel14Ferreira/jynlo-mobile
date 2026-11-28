@@ -164,6 +164,7 @@ export default function SportsTeamChallengesPanel({teamId,token,sport,isOwner}:P
    <TextInput value={query} onChangeText={value=>{searchVersion.current++;setQuery(value);setCandidates([]);setSelectedId(null);}}
     placeholder={t('Pesquisar adversário')} placeholderTextColor={C.muted}
     maxLength={80} style={styles.input}/>
+{query.trim().length===1?<Text style={{color:C.muted,fontSize:13}}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
    <Pressable onPress={()=>void search()} disabled={busy||searching||query.trim().length<2}
     style={styles.button}><Text style={styles.action}>{searching?t('A procurar…'):t('Pesquisar equipas')}</Text></Pressable>
    {candidates.map(team=><Pressable key={team.id}

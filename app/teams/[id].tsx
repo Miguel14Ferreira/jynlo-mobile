@@ -652,6 +652,7 @@ export default function TeamDetail(){
     </View>):null}
     <TextInput style={styles.input} value={searchName} maxLength={80} onChangeText={value=>{setSearchName(value);setSearchComplete(false);setCandidates([]);searchVersion.current++;}}
       placeholder={t('Procurar jogador pelo nome')} placeholderTextColor={C.muted} returnKeyType="search" onSubmitEditing={()=>void search()}/>
+{searchName.trim().length===1?<Text style={{color:C.muted,fontSize:13}}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
     <Button title={searching?t('A procurar…'):t('Pesquisar jogadores')} disabled={saving||searching||searchName.trim().length<2} onPress={()=>void search()}/>
     {searchComplete&&inviteCandidates.length===0?<Text style={styles.note}>{t('Não encontrámos novos jogadores com essa pesquisa.')}</Text>:null}
     {inviteCandidates.map(p=><View key={p.profileId} style={styles.candidate}>
