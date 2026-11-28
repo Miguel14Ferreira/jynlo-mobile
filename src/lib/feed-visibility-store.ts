@@ -3,9 +3,11 @@ import {normalizeHiddenEntries} from './feed-visibility.cjs';
 
 const PARTS=4;
 const PER_PART=10;
+// SecureStore keys may only use letters, digits, ".", "-" and "_": the old ":" separator (and any "@")
+// made every save fail on the phone, so the preference was never kept.
 function storageKey(username:string,part:number):string {
  if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(username))throw Error('Conta Jynlo inválida.');
- return 'jynlo.hidden-feed.v1.'+username.toLowerCase()+':'+part;
+ return 'jynlo.hidden-feed.v2.'+username.toLowerCase().replace(/[^a-z0-9._-]/g,'_')+'.'+part;
 }
 /** Device-local, per-account preferences; never changes the author's content. */
 export async function readHiddenFeedEntries(username:string):Promise<string[]> {
