@@ -43,3 +43,13 @@ export async function sessionOfficialResult(sessionId:number,token:string|null){
  if(!token||DEMO_MODE)throw Error('Inicia sessão para consultar o resultado.');
  return request<SessionOfficialResult>('/api/sessions/'+sessionId+'/official-result',{token});
 }
+
+/** Accounts that played this game without being members (open season game). */
+export async function competitionSessionOutsiders(communityId:number,sessionId:number,token:string){
+ return request<string[]>(resource(communityId,sessionId)+'/competition-result/outsiders',{token});
+}
+/** "Alguém faltou?": stop a player from joining this community's games. player: username or "guest:<id>"; days null = until lifted. */
+export async function blockCommunityPlayer(communityId:number,player:string,days:number|null,token:string){
+ if(!Number.isSafeInteger(communityId)||communityId<=0)throw Error('Comunidade inválida.');
+ return request<unknown>('/api/communities/'+communityId+'/player-blocks',{token,method:'POST',body:{player,days}});
+}

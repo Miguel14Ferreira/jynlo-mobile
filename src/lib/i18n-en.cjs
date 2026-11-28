@@ -2,6 +2,23 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Quem faltou": "Who missed it",
+  "Bloquear 2 semanas": "Block for 2 weeks",
+  "Bloquear 1 mês": "Block for 1 month",
+  "Bloquear até desbloquear": "Block until lifted",
+  "Inscrições bloqueadas até levantares o bloqueio.": "Sign-ups blocked until you lift it.",
+  "Inscrições bloqueadas durante {days} dias.": "Sign-ups blocked for {days} days.",
+  "Não foi possível bloquear.": "Could not block.",
+  "Removido da comunidade.": "Removed from the community.",
+  "Não fazer nada": "Do nothing",
+  "Sem alterações.": "No changes.",
+  "Jogaram pessoas de fora da comunidade": "People from outside the community played",
+  "O resultado já conta para elas. Queres convidá-las para a comunidade?": "The result already counts for them. Do you want to invite them to the community?",
+  "Convite enviado. Entra quando aceitar.": "Invitation sent. They join when they accept.",
+  "Não convidado.": "Not invited.",
+  "Aberto a outros jogadores ✓": "Open to other players ✓",
+  "Abrir a outros jogadores": "Open to other players",
+  "Se faltar malta na comunidade: qualquer pessoa se pode inscrever e o jogo conta na mesma para a época.": "If the community is short of players: anyone can sign up and the game still counts for the season.",
   "Formar equipas": "Make teams",
   "As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.": "All spots are filled. Make the two teams and share them with the group.",
   "Partilhar equipas no WhatsApp": "Share teams on WhatsApp",

@@ -28,7 +28,7 @@ import {sportMatches,sportName} from '../../src/lib/sport-names.cjs';
 
 function emptySessionForm():CreateSessionForm{
  return {sport:'',day:'',time:'',city:'',address:'',latitude:null,longitude:null,locationConfirmed:false,
-  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'2',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
+  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'2',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,seasonOpenToEveryone:false,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
 }
 
 type CalendarProps={value:string;onSelect:(value:string)=>void;disabled?:boolean};
@@ -744,6 +744,12 @@ export default function CreateSessionScreen(){
      onPress={()=>patch('confirmActivateRankings',!form.confirmActivateRankings)}/>
    </View>:null}
    {form.seasonGame&&selectedCommunity.rankingsEnabled?<Message>{t('As classificações desta comunidade já estão ativas.')}</Message>:null}
+   {form.seasonGame?<View style={styles.option}>
+    <Button title={form.seasonOpenToEveryone?t('Aberto a outros jogadores ✓'):t('Abrir a outros jogadores')}
+     secondary={form.seasonOpenToEveryone!==true} disabled={busy}
+     onPress={()=>setForm(prev=>({...prev,seasonOpenToEveryone:!prev.seasonOpenToEveryone}))}/>
+    <Text style={styles.note}>{t('Se faltar malta na comunidade: qualquer pessoa se pode inscrever e o jogo conta na mesma para a época.')}</Text>
+   </View>:null}
   </View>:null}
   </>:null}
   {step===1?<View style={styles.panel}><Text style={styles.heading}>{t('Quando e onde?')}</Text>

@@ -205,6 +205,8 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
   additionalWeeklyGameDates,recurrenceTimeZone,playFormat:null,communityShareIds:shareIds.slice(),
   seasonCompetitionCommunityId:seasonGame?communityId:null,confirmActivateRankings:seasonGame&&!rankingsEnabled&&confirmActivateRankings,
   meetingPointInstructions:meetingPointInstructions||null,minParticipants,
+  // Season game "aberto a outros jogadores": anyone can join, it still counts for the season.
+  ...(seasonGame&&input.seasonOpenToEveryone===true?{openToEveryone:true}:{}),
   // Only sent when chosen, so "all levels" keeps the previous payload shape.
   ...(['BEGINNER','INTERMEDIATE','ADVANCED'].includes(input.skillLevel)?{skillLevel:input.skillLevel}:{})
  };

@@ -4,7 +4,7 @@ export interface CreateSessionForm {
  maxParticipants:string;price:string;privateGame:boolean;password:string;meetingPointInstructions:string;
  externalConfirmedParticipants?:string;minParticipants?:string;registrationOpeningMode?:'IMMEDIATE'|'MANUAL'|'SCHEDULED';communityId?:number|null;
  registrationDay?:string;registrationTime?:string;
- seasonGame?:boolean;communityRankingsEnabled?:boolean;confirmActivateRankings?:boolean;
+ seasonGame?:boolean;seasonOpenToEveryone?:boolean;communityRankingsEnabled?:boolean;confirmActivateRankings?:boolean;
  additionalWeeklySlots?:Array<{day:string;time:string}>;
  communityShareIds?:number[];
  venueId?:number|null;recurrence?:'NONE'|'WEEKLY'|'BIWEEKLY';recurrenceOccurrences?:string;recurrenceTimeZone?:string;

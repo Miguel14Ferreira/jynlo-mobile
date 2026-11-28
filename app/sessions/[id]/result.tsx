@@ -5,7 +5,8 @@ import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
-import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities} from '../../../src/lib/session-competition-api';
+import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
+import {inviteCommunityMember,removeCommunityMember} from '../../../src/lib/community-api';
 import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore} from '../../../src/lib/session-competition-result.cjs';
 import type {CompetitionOutcome,CompetitionRosterEntry,CompetitionTeam} from '../../../src/lib/session-competition-result.cjs';
 
@@ -23,6 +24,10 @@ export default function SessionCompetitionResultScreen(){
  const [scoreSupported,setScoreSupported]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [recorded,setRecorded]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
+ // After the result: who missed it ("Alguém faltou?") and who played from outside the community.
+ const [absentees,setAbsentees]=useState<{key:string;label:string;account:boolean;done:string}[]>([]);
+ const [outsiders,setOutsiders]=useState<{username:string;done:string}[]>([]);
+ const [followBusy,setFollowBusy]=useState('');
  const [playerStatsSupported,setPlayerStatsSupported]=useState(false);
  const generation=useRef(0),writing=useRef(false);
  const identity=(auth.username||'')+'|'+(auth.token||'')+'|'+sessionId+'|'+communityId+'|'+sport;
@@ -99,6 +104,8 @@ export default function SessionCompetitionResultScreen(){
      if(!reply||version!==generation.current||actor!==identityRef.current)return;
      if(!Number.isSafeInteger(reply?.id)||reply.id<=0)
       throw Error(t('O servidor não confirmou a jornada. Verifica as classificações antes de repetir.'));
+     setAbsentees(roster.filter(p=>!p.selected).map(p=>({key:p.username,label:p.label,account:!p.username.startsWith('guest:'),done:''})));
+     void competitionSessionOutsiders(communityId,sessionId,token).then(list=>setOutsiders((list||[]).map(username=>({username,done:''})))).catch(()=>{});
      setRecorded(true);setRoster([]);
      if(confirmedPlayerStatistics(payload,reply)&&confirmedOfficialScore(payload,reply))
       setSuccess(t('Jornada registada. O marcador oficial e as estatísticas confirmadas já contam para a classificação.'));
@@ -122,6 +129,44 @@ export default function SessionCompetitionResultScreen(){
   {error&&!busy&&auth.token?<Button secondary title={t('Verificar novamente')} onPress={()=>{void load();}}/>:null}
   {success?<Message>{success}</Message>:null}
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
+  {recorded&&(absentees.length>0||outsiders.length>0)?<View style={styles.panel}>
+    {absentees.length?<Text style={styles.sectionTitle}>{t('Quem faltou')}</Text>:null}
+    {absentees.map(p=><View key={p.key} style={{gap:6,paddingVertical:6}}>
+      <Text style={styles.playerName}>{p.label}</Text>
+      {p.done?<Text style={styles.hint}>{p.done}</Text>:<>
+        {([[14,t('Bloquear 2 semanas')],[30,t('Bloquear 1 mês')],[null,t('Bloquear até desbloquear')]] as [number|null,string][]).map(([days,label])=>
+          <Button key={String(days)} secondary title={label} disabled={!!followBusy} onPress={()=>{
+            if(!auth.token)return;setFollowBusy(p.key);
+            blockCommunityPlayer(communityId,p.key,days,auth.token)
+             .then(()=>setAbsentees(list=>list.map(x=>x.key===p.key?{...x,done:days===null?t('Inscrições bloqueadas até levantares o bloqueio.'):t('Inscrições bloqueadas durante {days} dias.',{days})}:x)))
+             .catch(e=>setAbsentees(list=>list.map(x=>x.key===p.key?{...x,done:e instanceof Error?e.message:t('Não foi possível bloquear.')}:x)))
+             .finally(()=>setFollowBusy(''));}}/>)}
+        {p.account?<Button danger title={t('Remover da comunidade')} disabled={!!followBusy} onPress={()=>{
+            if(!auth.token||!auth.username)return;setFollowBusy(p.key);
+            removeCommunityMember(communityId,p.key,auth.token,auth.username)
+             .then(()=>setAbsentees(list=>list.map(x=>x.key===p.key?{...x,done:t('Removido da comunidade.')}:x)))
+             .catch(e=>setAbsentees(list=>list.map(x=>x.key===p.key?{...x,done:e instanceof Error?e.message:t('Não foi possível remover.')}:x)))
+             .finally(()=>setFollowBusy(''));}}/>:null}
+        <Button secondary title={t('Não fazer nada')} onPress={()=>setAbsentees(list=>list.map(x=>x.key===p.key?{...x,done:t('Sem alterações.')}:x))}/>
+      </>}
+    </View>)}
+    {outsiders.length?<>
+      <Text style={styles.sectionTitle}>{t('Jogaram pessoas de fora da comunidade')}</Text>
+      <Text style={styles.hint}>{t('O resultado já conta para elas. Queres convidá-las para a comunidade?')}</Text>
+    </>:null}
+    {outsiders.map(o=><View key={o.username} style={{gap:6,paddingVertical:6}}>
+      <Text style={styles.playerName}>@{o.username}</Text>
+      {o.done?<Text style={styles.hint}>{o.done}</Text>:<>
+        <Button title={t('Convidar')} disabled={!!followBusy} onPress={()=>{
+          if(!auth.token||!auth.username)return;setFollowBusy(o.username);
+          inviteCommunityMember(communityId,o.username,auth.token,auth.username)
+           .then(()=>setOutsiders(list=>list.map(x=>x.username===o.username?{...x,done:t('Convite enviado. Entra quando aceitar.')}:x)))
+           .catch(e=>setOutsiders(list=>list.map(x=>x.username===o.username?{...x,done:e instanceof Error?e.message:t('Não foi possível enviar o convite.')}:x)))
+           .finally(()=>setFollowBusy(''));}}/>
+        <Button secondary title={t('Não')} onPress={()=>setOutsiders(list=>list.map(x=>x.username===o.username?{...x,done:t('Não convidado.')}:x))}/>
+      </>}
+    </View>)}
+  </View>:null}
   {confirmedIdentity&&recorded?<View style={styles.panel}>
     <Text style={styles.sectionTitle}>{t('Resultado já registado')}</Text>
     <Text style={styles.hint}>{t('Este jogo já originou uma jornada. Consulta as classificações da comunidade; não vamos criar uma segunda jornada.')}</Text>
