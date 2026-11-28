@@ -431,6 +431,7 @@ export default function CommunityDetailScreen(){
         <TextInput style={styles.input} value={inviteName} onChangeText={setInviteName} autoCapitalize="none"
           placeholder={DEMO_MODE?t('Experimenta: André'):t('Nome de utilizador')} placeholderTextColor={C.muted}
           accessibilityLabel={t('Nome de utilizador a convidar')}/>
+        {inviteName.trim().length===1?<Text style={styles.muted}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
         <Button title={busy?t('A enviar…'):t('Enviar convite')} disabled={busy||inviteName.trim().length<2} onPress={()=>{void sendInvite();}}/>
         <Button secondary title={t('Partilhar ligação da comunidade')} onPress={()=>{void share();}}/>
       </View>:null}

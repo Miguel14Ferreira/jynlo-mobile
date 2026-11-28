@@ -2,6 +2,7 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Escreve pelo menos 2 letras.":"Type at least 2 letters.",
   "Mudar nome":"Change name",
   "Novo nome na tabela":"New name in the table",
   "NOMES NA TABELA":"NAMES IN THE TABLE",
