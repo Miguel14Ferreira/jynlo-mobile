@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 // expo-secure-store rejects keys with anything but letters, digits, ".", "-" and "_".
 test('hidden feed preferences use a key SecureStore accepts',()=>{
  const s=fs.readFileSync(path.join(__dirname,'..','src/lib/feed-visibility-store.ts'),'utf8');
- const body=s.slice(s.indexOf('function storageKey'),s.indexOf('}',s.indexOf('function storageKey')));
+ const body=s.slice(s.indexOf('function storageKey'),s.indexOf('\n}',s.indexOf('function storageKey')));
  assert.doesNotMatch(body,/':'/);
  assert.match(body,/replace\(\/\[\^a-z0-9\._-\]\/g,'_'\)/);
  const key='jynlo.hidden-feed.v2.'+'Ana@Silva'.toLowerCase().replace(/[^a-z0-9._-]/g,'_')+'.'+3;
