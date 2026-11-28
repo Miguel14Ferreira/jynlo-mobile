@@ -1,5 +1,5 @@
 import {HistoricalArchives} from '../../../src/components/HistoricalArchives';
-import React,{useCallback,useMemo,useState} from 'react';
+import React,{useCallback,useMemo,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
@@ -27,6 +27,8 @@ export default function CommunityResultsScreen(){
  const [formOpen,setFormOpen]=useState(false),[seasonName,setSeasonName]=useState(''),[seasonSport,setSeasonSport]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[manageError,setManageError]=useState(''),[notice,setNotice]=useState('');
  const [tabKey,setTabKey]=useState<string|null>(null);
+ // Like the website: open on the current season's table, not on "Todas" (which has no table).
+ const seasonPicked=useRef(false);
  useFocusEffect(useCallback(()=>{
   let active=true;
   setManage(false);setSports([]);
@@ -49,6 +51,10 @@ export default function CommunityResultsScreen(){
    if(!active)return;
    if(!Array.isArray(next?.rounds)||!Array.isArray(next?.standings)||!Array.isArray(next?.seasons))
     throw Error(t('O servidor devolveu classificações incompletas.'));
+   const current=next.activeSeasonId??next.selectedSeasonId;
+   if(seasonId===null&&!seasonPicked.current&&Number.isSafeInteger(current)&&next.seasons.some(x=>x.id===current)){
+    seasonPicked.current=true;setSeasonId(current as number);return;
+   }
    setData(next);setLoadedAccount(account);
   }).catch(e=>{
    if(active)setError(e instanceof Error?e.message:t('Não foi possível obter os resultados.'));
@@ -114,10 +120,10 @@ export default function CommunityResultsScreen(){
   {ready?<View style={styles.section}>
    <Text style={styles.sectionTitle}>{t('Épocas')}</Text>
    <View style={styles.wrap}>
-    <Pressable accessibilityRole="button" accessibilityState={{selected:seasonId===null}} onPress={()=>{setSeasonId(null);setShowAll(false);}}
+    <Pressable accessibilityRole="button" accessibilityState={{selected:seasonId===null}} onPress={()=>{seasonPicked.current=true;setSeasonId(null);setShowAll(false);}}
      style={[styles.season,seasonId===null&&styles.active]}><Text style={styles.seasonLabel}>{t('Todas')}</Text></Pressable>
     {results.seasons.map(season=><Pressable key={season.id} accessibilityRole="button"
-      accessibilityState={{selected:seasonId===season.id}} onPress={()=>{setSeasonId(season.id);setShowAll(false);}}
+      accessibilityState={{selected:seasonId===season.id}} onPress={()=>{seasonPicked.current=true;setSeasonId(season.id);setShowAll(false);}}
       style={[styles.season,seasonId===season.id&&styles.active]}>
       <Text style={styles.seasonLabel}>{season.label||season.name||t('Época {n}',{n:season.id})}{season.sport?' · '+sportName(season.sport):''}</Text>
      </Pressable>)}
