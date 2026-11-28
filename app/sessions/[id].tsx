@@ -757,13 +757,19 @@ export default function SessionScreen(){
         {!rosterError&&participants.length===0?<Text style={styles.hint}>{t('Ainda não existem participantes visíveis nesta lista.')}</Text>:null}
         {participants.map(p=>{
           const attendance=rosterAttendanceLabel(p.attendanceStatus,detail.status);
+          const openable=!!p.username&&!p.username.startsWith('guest:');
           return <View key={p.id} style={styles.member}>
+            <Pressable accessibilityRole={openable?'link':undefined} disabled={!openable}
+              accessibilityLabel={openable?t('Ver perfil de {user}',{user:p.username}):undefined}
+              onPress={()=>router.push({pathname:'/social/[username]',params:{username:p.username}})}
+              style={({pressed})=>[{flex:1,flexDirection:'row',alignItems:'center',gap:12},pressed&&{opacity:.7}]}>
             <ParticipantAvatar participant={p}/>
             <View style={styles.memberInfo}>
               <Text style={styles.memberName} numberOfLines={1}>{p.username}</Text>
               {attendance?<Text style={styles.memberStatus}>{attendance}</Text>:null}
               {p.teamCode?<Text style={styles.memberStatus}>{t('Equipa {team}',{team:p.teamCode})}</Text>:null}
             </View>
+            </Pressable>
             {p.username.toLowerCase()===auth.username?.toLowerCase()?<Text style={styles.memberYou}>{t('Tu')}</Text>:null}
             {auth.token&&!DEMO_MODE&&owner&&['OPEN','FULL'].includes(detail.status)&&
               p.username.toLowerCase()!==detail.creatorUsername?.toLowerCase()&&
