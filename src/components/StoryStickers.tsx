@@ -1,0 +1,118 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {PanResponder,Pressable,StyleSheet,Text,View,type LayoutChangeEvent} from 'react-native';
+import {t} from '../lib/i18n';
+import {C} from '../lib/theme';
+
+/** Instagram-style Story stickers. Positions are percentages of the Story frame (same as the web). */
+export type StorySticker={
+ type:'TEXT'|'COUNTDOWN'|'GAME'|'MENTION';x:number;y:number;rotation?:number;scale?:number;
+ color?:string;style?:string;text?:string;endsAt?:string;sessionId?:number;username?:string;
+};
+export const STICKER_COLORS:Record<string,string>={white:'#FFFFFF',black:'#111111',mint:'#3DCDA5',yellow:'#F5C542',red:'#F2564B',blue:'#4C8DF6'};
+
+export function parseStickers(raw:unknown):StorySticker[]{
+ if(typeof raw!=='string'||!raw)return [];
+ try{
+  const list:unknown=JSON.parse(raw);
+  if(!Array.isArray(list))return [];
+  return list.filter((s):s is StorySticker=>!!s&&typeof s==='object'&&['TEXT','COUNTDOWN','GAME','MENTION'].includes((s as StorySticker).type))
+   .map(s=>({...s,x:Number.isFinite(s.x)?Math.min(100,Math.max(0,s.x)):50,y:Number.isFinite(s.y)?Math.min(100,Math.max(0,s.y)):50}));
+ }catch{return [];}
+}
+
+export function countdownLabel(endsAt:string|undefined,now=Date.now()):string{
+ const end=Date.parse(endsAt||'');
+ if(!Number.isFinite(end))return '';
+ let left=Math.max(0,Math.floor((end-now)/1000));
+ if(left===0)return t('Terminou');
+ const d=Math.floor(left/86400);left-=d*86400;const h=Math.floor(left/3600);left-=h*3600;const m=Math.floor(left/60);
+ return d>0?`${d}d ${h}h`:h>0?`${h}h ${m}m`:`${m}m`;
+}
+
+function StickerBody({s,now}:{s:StorySticker;now:number}){
+ const fg=STICKER_COLORS[s.color||'white']||'#FFFFFF';
+ const dark=s.color==='white'||s.color==='yellow'||s.color==='mint';
+ if(s.type==='COUNTDOWN')return <View style={[styles.card,{backgroundColor:'rgba(255,255,255,.94)'}]}>
+  <Text style={styles.cardTitle} numberOfLines={1}>{s.text}</Text>
+  <Text maxFontSizeMultiplier={1.3} style={[styles.cardBig,{color:'#111'}]}>{countdownLabel(s.endsAt,now)}</Text>
+ </View>;
+ if(s.type==='GAME')return <View style={[styles.card,{backgroundColor:C.mint}]}>
+  <Text style={[styles.cardTitle,{color:'#04211b'}]}>⚽ {t('Jogo na Jynlo')}</Text>
+  {s.text?<Text style={[styles.cardBody,{color:'#04211b'}]} numberOfLines={2}>{s.text}</Text>:null}
+  <Text style={[styles.cardAction,{color:'#04211b'}]}>{t('Ver jogo')} ›</Text>
+ </View>;
+ if(s.type==='MENTION')return <View style={[styles.pill,{backgroundColor:'rgba(255,255,255,.94)'}]}>
+  <Text style={[styles.mention]}>@{s.username}</Text>
+ </View>;
+ return <View style={[styles.pill,s.style==='plain'?null:{backgroundColor:dark?'rgba(2,10,16,.7)':'rgba(255,255,255,.9)'}]}>
+  <Text style={[styles.text,{color:fg}]}>{s.text}</Text>
+ </View>;
+}
+
+/**
+ * Draws stickers over a Story. Viewers can open a game or a profile; in the editor each sticker can be
+ * dragged, and a tap asks to remove it.
+ */
+export function StoryStickersLayer({stickers,editable,onChange,onOpenGame,onOpenProfile,onRemove}:{
+ stickers:StorySticker[];editable?:boolean;onChange?:(next:StorySticker[])=>void;
+ onOpenGame?:(sessionId:number)=>void;onOpenProfile?:(username:string)=>void;onRemove?:(index:number)=>void;
+}){
+ const [size,setSize]=useState({w:0,h:0});
+ const [now,setNow]=useState(Date.now());
+ useEffect(()=>{
+  if(!stickers.some(s=>s.type==='COUNTDOWN'))return;
+  const id=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(id);
+ },[stickers]);
+ const onLayout=(e:LayoutChangeEvent)=>setSize({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height});
+ if(!stickers.length)return null;
+ return <View style={StyleSheet.absoluteFill} pointerEvents="box-none" onLayout={onLayout}>
+  {size.w>0?stickers.map((s,i)=><Draggable key={i} s={s} index={i} size={size} editable={!!editable}
+    onMove={(x,y)=>onChange?.(stickers.map((it,j)=>j===i?{...it,x,y}:it))}
+    onPress={()=>{
+     if(editable){onRemove?.(i);return;}
+     if(s.type==='GAME'&&s.sessionId)onOpenGame?.(s.sessionId);
+     else if(s.type==='MENTION'&&s.username)onOpenProfile?.(s.username);
+    }}>
+    <StickerBody s={s} now={now}/>
+   </Draggable>):null}
+ </View>;
+}
+
+function Draggable({s,index,size,editable,onMove,onPress,children}:{s:StorySticker;index:number;size:{w:number;h:number};
+ editable:boolean;onMove:(x:number,y:number)=>void;onPress:()=>void;children:React.ReactNode}){
+ const [drag,setDrag]=useState({dx:0,dy:0});
+ const latest=useRef({s,size,onMove,onPress});latest.current={s,size,onMove,onPress};
+ const responder=useRef(PanResponder.create({
+  onStartShouldSetPanResponder:()=>true,
+  onPanResponderMove:(_,g)=>{if(editable)setDrag({dx:g.dx,dy:g.dy});},
+  onPanResponderRelease:(_,g)=>{
+   const {s:cur,size:sz,onMove:move,onPress:press}=latest.current;
+   if(editable&&(Math.abs(g.dx)>6||Math.abs(g.dy)>6)){
+    const x=Math.min(100,Math.max(0,cur.x+g.dx/sz.w*100)),y=Math.min(100,Math.max(0,cur.y+g.dy/sz.h*100));
+    setDrag({dx:0,dy:0});move(x,y);return;
+   }
+   setDrag({dx:0,dy:0});press();
+  },
+  onPanResponderTerminationRequest:()=>false
+ })).current;
+ const left=s.x/100*size.w+drag.dx,top=s.y/100*size.h+drag.dy;
+ const label=s.type==='GAME'?t('Ver jogo'):s.type==='MENTION'?'@'+(s.username||''):s.text||'';
+ return <View accessible accessibilityRole={editable?'button':s.type==='GAME'||s.type==='MENTION'?'link':'text'}
+  accessibilityLabel={editable?t('Autocolante {n}: arrasta para mover, toca para remover',{n:index+1}):label}
+  {...responder.panHandlers}
+  style={[styles.anchor,{left,top,transform:[{translateX:-60},{translateY:-22},{rotate:(s.rotation||0)+'deg'},{scale:s.scale||1}]}]}>
+  {children}
+ </View>;
+}
+
+const styles=StyleSheet.create({
+ anchor:{position:'absolute',minWidth:120,alignItems:'center'},
+ pill:{paddingHorizontal:12,paddingVertical:7,borderRadius:12,maxWidth:260},
+ text:{fontSize:20,fontWeight:'900',textAlign:'center'},
+ mention:{fontSize:18,fontWeight:'900',color:'#7B2FF7'},
+ card:{paddingHorizontal:14,paddingVertical:10,borderRadius:16,minWidth:150,maxWidth:240,alignItems:'center',gap:2},
+ cardTitle:{fontSize:13,fontWeight:'900',color:'#333',textTransform:'uppercase',letterSpacing:.5},
+ cardBig:{fontSize:26,fontWeight:'900'},
+ cardBody:{fontSize:15,fontWeight:'800',textAlign:'center'},
+ cardAction:{fontSize:13,fontWeight:'900',marginTop:2},
+});

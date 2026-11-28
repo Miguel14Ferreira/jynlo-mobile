@@ -251,6 +251,8 @@ export interface SocialStory {
   teamId?:number|null;teamName?:string|null;teamLogoUrl?:string|null;
   caption:string|null;mediaUrl:string;video:boolean;createdAt:string;expiresAt:string;
   canDelete:boolean;likeCount?:number;likedByMe?:boolean;
+  /** JSON list of stickers (see StoryStickers). */
+  stickers?:string|null;
   textX?:number|null;textY?:number|null;textRotation?:number|null;textZoom?:number|null;
   textColor?:StoryTextColor|null;textBackground?:StoryTextBackground|null;textFont?:StoryTextFont|null;
   showTime?:boolean;altText?:string|null;

@@ -1,3 +1,5 @@
+import {StoryStickersLayer,parseStickers,type StorySticker} from '../../src/components/StoryStickers';
+import {StoryStickerPicker} from '../../src/components/StoryStickerPicker';
 import StoryPhotoEditor,{type StoryPhotoEditorHandle} from '../../src/components/StoryPhotoEditor';
 import React,{Suspense,lazy,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
@@ -320,6 +322,9 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           <Pressable {...tapZone(-1)} accessibilityRole="button" accessibilityLabel={t('Story anterior')} style={styles.storyTapZone}/>
           <Pressable {...tapZone(1)} accessibilityRole="button" accessibilityLabel={t('Story seguinte')} style={styles.storyTapZone}/>
         </View>
+        <StoryStickersLayer stickers={parseStickers(story.stickers)}
+          onOpenGame={sessionId=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/sessions/[id]',params:{id:String(sessionId)}});}}}
+          onOpenProfile={profile=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/social/[username]',params:{username:profile}});}}}/>
         <StoryDetailsView locationLabel={story.locationLabel} taggedUsernames={story.taggedUsernames} showTime={story.showTime===true} createdAt={story.createdAt}
          onOpenProfile={profile=>{
           if(!submittingStory.current){
@@ -423,6 +428,7 @@ export default function JynloFeedHome(){
   const [storyEditing,setStoryEditing]=useState(false);
   const [showStoryTime,setShowStoryTime]=useState(false);
   const [storyAltText,setStoryAltText]=useState('');
+  const [storyStickers,setStoryStickers]=useState<StorySticker[]>([]);
   const [storyStyleOpen,setStoryStyleOpen]=useState(false),[storyDetailsOpen,setStoryDetailsOpen]=useState(false);
   const [storyEditorOpenedAt,setStoryEditorOpenedAt]=useState(()=>new Date().toISOString());
   const [storyTextGeometry,setStoryTextGeometry]=useState<StoryTextGeometry>({x:50,y:78,rotation:0,zoom:1});
@@ -634,9 +640,9 @@ export default function JynloFeedHome(){
       hiddenKeysRef.current=[];setHiddenKeys([]);setRecentlyHidden(null);hiddenReadyRef.current=false;setHiddenReady(false);setShowAllAttendance(false);
       setStoryViewer(null);storyComposerRevision.current++;storyComposerRef.current=false;setStoryComposer(false);setStoryMedia(null);setStoryCaption('');
       storyCaptionRef.current='';storyMediaRef.current=null;
-      setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';
+      setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
       setStoryPublishCommunityId(null);setStoryPublishTeamId(null);setStoryManagedCommunities([]);setStoryManagedTeams([]);setStorySearchedProfiles([]);setStoryFriendSearch('');
-      setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});setStoryAppearance({color:'white',background:'dark',font:'modern'});setShowStoryTime(false);setStoryAltText('');setExpandedPostImage(null);
+      setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});setStoryAppearance({color:'white',background:'dark',font:'modern'});setShowStoryTime(false);setStoryAltText('');setStoryStickers([]);setExpandedPostImage(null);
       postComposerRevision.current++;composerOpenRef.current=false;setComposerOpen(false);setComposerSessionId(null);changeComposerMedia(()=>[]);setComposerText('');setComposerLocation('');
       setExpandedComments(null);setComments([]);setCommentText('');setCommentsLoading(false);setEditingComment(null);setEditCommentDraft('');setCommentWriteBusy(null);setBusyPost(null);
     }
@@ -969,7 +975,7 @@ export default function JynloFeedHome(){
     storyComposerRevision.current++;
     storyComposerRef.current=true;setStoryComposer(true);setStoryEditorOpenedAt(new Date().toISOString());
     setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});
-    setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';
+    setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
     setStoryFriendSearch('');setStorySearchedProfiles([]);
   }
   function closeStoryComposer(){
@@ -978,7 +984,7 @@ export default function JynloFeedHome(){
       storyComposerRevision.current++;storyComposerRef.current=false;
       setStoryComposer(false);setStoryMedia(null);setStoryCaption('');
       setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});
-      setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';
+      setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
       setStoryPublishCommunityId(null);setStoryPublishTeamId(null);setStoryStyleOpen(false);setStoryDetailsOpen(false);setStoryRetryAcknowledged(true);
     };
     if(storyMedia||storyCaption.trim()||storyLocation.trim()||storyTags.trim()){
@@ -1173,7 +1179,7 @@ export default function JynloFeedHome(){
         const flattened=await storyPhotoEditor.current.capture();
         if(flattened)upload={...media,uri:flattened,mimeType:'image/jpeg',fileName:'jynlo-story-'+Date.now()+'.jpg',fileSize:0};
       }
-      const created=await publishStory(body,upload,actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId);
+      const created=await publishStory(body,upload,actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId,storyStickers);
       if(feedIdentity.current===`${username}:${actor}`){
         recentlyConfirmedStories.current=[...recentlyConfirmedStories.current.filter(entry=>entry.item.id!==created.id),{item:created,until:Date.now()+120000}];
         setOwnStories(current=>[created,...current.filter(item=>item.id!==created.id)]);
@@ -1195,7 +1201,7 @@ export default function JynloFeedHome(){
           setStoryCaption('');storyCaptionRef.current='';
           setStoryMedia(null);storyMediaRef.current=null;setStoryComposer(false);
           setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});
-          setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';
+          setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
           setStoryPublishCommunityId(null);setStoryPublishTeamId(null);
         }else{
           Alert.alert(t('Story publicada'),t('As alterações feitas durante o envio ficaram guardadas no editor.'));
@@ -1727,7 +1733,12 @@ export default function JynloFeedHome(){
             {storyCaption.trim()?<StoryTextPlacement caption={storyCaption.trim()} geometry={storyTextGeometry} appearance={storyAppearance}
               reservedTopPx={storyMetadataReservedHeight(storyLocation,storyTags)}
               onChange={value=>{storyGeometryRef.current=value;setStoryTextGeometry(value);}} disabled={storyPublishing}/>:null}
+            <StoryStickersLayer stickers={storyStickers} editable onChange={setStoryStickers}
+              onRemove={index=>Alert.alert(t('Remover autocolante?'),'',[{text:t('Cancelar'),style:'cancel'},
+                {text:t('Remover'),style:'destructive',onPress:()=>setStoryStickers(list=>list.filter((_,j)=>j!==index))}])}/>
           </View>:null}
+          {storyMedia?<StoryStickerPicker stickers={storyStickers} token={auth.token} username={auth.username} disabled={storyPublishing}
+            onAdd={sticker=>setStoryStickers(list=>[...list,sticker])}/>:null}
           {storyMedia?<View style={styles.storyMediaActions}>
             <Pressable accessibilityRole="button" accessibilityLabel={t('Tirar nova fotografia ou vídeo para a Story')}
              disabled={storyPublishing} onPress={()=>void pickMedia(setStoryMedia,'camera')} style={styles.storyMediaAction}>

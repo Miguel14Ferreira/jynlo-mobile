@@ -416,7 +416,7 @@ export async function publishPost(content:string,files:MobileMedia[]|null,token:
     throw Error('O servidor não confirmou o autor ou conteúdo da publicação. Verifica o perfil antes de repetir.');
   return confirmed;
 }
-export async function publishStory(caption:string,file:MobileMedia,token:string|null,username:string|null,communityId?:number|null,geometry?:StoryTextGeometry,details?:StoryDetails,appearance?:StoryTextAppearance,showTime=false,altText='',teamId:number|null=null):Promise<SocialStory>{
+export async function publishStory(caption:string,file:MobileMedia,token:string|null,username:string|null,communityId?:number|null,geometry?:StoryTextGeometry,details?:StoryDetails,appearance?:StoryTextAppearance,showTime=false,altText='',teamId:number|null=null,stickers:unknown[]=[]):Promise<SocialStory>{
   requireViewer(token,username);const error=validateMedia(file.mimeType,file.fileSize||1,true);if(error)throw new Error(error);
   if(caption.length>180)throw new Error('A legenda do Story pode ter até 180 caracteres.');
   if(altText.trim().length>350)throw new Error('A descrição acessível da Story pode ter até 350 caracteres.');
@@ -445,7 +445,8 @@ export async function publishStory(caption:string,file:MobileMedia,token:string|
     showTime:String(showTime),
     ...(altText.trim()?{altText:altText.trim()}:{}),
     ...(safeDetails.locationLabel?{locationLabel:safeDetails.locationLabel}:{}),
-    ...(safeDetails.taggedUsernames?{taggedUsernames:safeDetails.taggedUsernames}:{})},[file],token!);
+    ...(safeDetails.taggedUsernames?{taggedUsernames:safeDetails.taggedUsernames}:{}),
+    ...(stickers.length?{stickers:JSON.stringify(stickers.slice(0,8))}:{})},[file],token!);
   if(!confirmedStoryAuthorReceipt(confirmed,username!,caption)||
      !confirmedStoryDetailsReceipt(confirmed,safeDetails)||
      !confirmedStoryDestinationReceipt(confirmed,communityId??null)||

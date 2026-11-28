@@ -25,3 +25,11 @@ test('story photo editor: zoom, mirror and drawing are flattened before upload',
  assert.match(feed,/storyPhotoEditor\.current\?\.edited\(\)/);
  assert.match(feed,/scrollEnabled=\{!storyEditing\}/);
 });
+
+test('story stickers: parsed safely and sent with the Story',()=>{
+ const api=fs.readFileSync(path.join(__dirname,'..','src/lib/social-feed-api.ts'),'utf8');
+ assert.match(api,/stickers:JSON\.stringify\(stickers\.slice\(0,8\)\)/);
+ const layer=fs.readFileSync(path.join(__dirname,'..','src/components/StoryStickers.tsx'),'utf8');
+ assert.match(layer,/export function parseStickers/);
+ assert.match(layer,/catch\{return \[\];\}/);
+});
