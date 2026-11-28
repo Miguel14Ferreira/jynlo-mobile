@@ -349,43 +349,6 @@ export default function SessionScreen(){
         });
        }}]);
   }
-  function confirmAttendance(participant:SessionParticipant,status:'ATTENDED'|'NO_SHOW'){
-    if(!auth.token||DEMO_MODE||!owner||!detail||busy||loading||
-       removalInFlight.current||attendanceInFlight.current||operationInFlight.current||teamsInFlight.current)return;
-    if(detail.status==='CANCELLED'||!detail.gameDate||
-       !Number.isFinite(Date.parse(detail.gameDate))||Date.parse(detail.gameDate)>Date.now()||
-       !Number.isSafeInteger(participant.id)||participant.id<=0)return;
-    const present=status==='ATTENDED';
-    const promptVersion=detailRequestGeneration.current,promptEpoch=actionEpoch.current;
-    Alert.alert(present?t('Confirmar presença?'):t('Registar falta?'),
-      present?t('Confirmas que {user} compareceu ao jogo?',{user:participant.username}):
-      t('Confirmas que {user} não compareceu? Esta marcação pode afetar o histórico de fiabilidade do jogador.',{user:participant.username}),
-      [{text:t('Voltar'),style:'cancel'},
-       {text:present?t('Confirmar presença'):t('Registar falta'),style:present?'default':'destructive',onPress:()=>{
-        if(attendanceInFlight.current||removalInFlight.current||operationInFlight.current||
-           teamsInFlight.current||!auth.token||promptVersion!==detailRequestGeneration.current||
-           promptEpoch!==actionEpoch.current)return;
-        attendanceInFlight.current=true;
-        const actionVersion=detailRequestGeneration.current,actionContext=actionEpoch.current;
-        const actorToken=auth.token;
-        setAttendanceParticipantId(participant.id);setRosterError('');setRosterFeedback('');
-        void recordSessionAttendance(id,participant.id,actorToken,status)
-          .then(async()=>{
-            if(actionVersion!==detailRequestGeneration.current||actionContext!==actionEpoch.current)return;
-            await load();
-            if(actionContext===actionEpoch.current)
-              setRosterFeedback(present?t('Presença registada pelo servidor.'):t('Falta registada pelo servidor.'));
-          }).catch(e=>{
-            if(actionContext!==actionEpoch.current)return;
-            setRosterError(e instanceof ApiError&&e.status===403?
-              t('O servidor não autorizou a marcação de presença.'):
-              t('Não foi possível confirmar a marcação. Atualiza a lista antes de tentar novamente; o servidor só permite registar presenças após o intervalo previsto.'));
-          }).finally(()=>{
-            attendanceInFlight.current=false;
-            if(actionContext===actionEpoch.current)setAttendanceParticipantId(null);
-          });
-       }}]);
-  }
   const sendInvite=()=>{const invitee=inviteUsername.trim();if(!invitee||!auth.token)return;
     const actorToken=auth.token,actorUsername=auth.username;
     const operationVersion=detailRequestGeneration.current,operationEpoch=actionEpoch.current;
@@ -803,20 +766,6 @@ export default function SessionScreen(){
               {p.teamCode?<Text style={styles.memberStatus}>{t('Equipa {team}',{team:p.teamCode})}</Text>:null}
             </View>
             {p.username.toLowerCase()===auth.username?.toLowerCase()?<Text style={styles.memberYou}>{t('Tu')}</Text>:null}
-            {auth.token&&!DEMO_MODE&&owner&&detail.status!=='CANCELLED'&&
-              detail.gameDate&&Number.isFinite(Date.parse(detail.gameDate))&&
-              Date.parse(detail.gameDate)<=Date.now()?<View style={styles.attendanceActions}>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('Confirmar presença de {user}',{user:p.username})}
-                  disabled={busy||loading||attendanceParticipantId!==null||removingParticipantId!==null}
-                  style={styles.attendanceButton} onPress={()=>confirmAttendance(p,'ATTENDED')}>
-                  <Text style={styles.attendancePresent}>{t('Presente')}</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('Registar falta de {user}',{user:p.username})}
-                  disabled={busy||loading||attendanceParticipantId!==null||removingParticipantId!==null}
-                  style={styles.attendanceButton} onPress={()=>confirmAttendance(p,'NO_SHOW')}>
-                  <Text style={styles.attendanceAbsent}>{t('Faltou')}</Text>
-                </Pressable>
-              </View>:null}
             {auth.token&&!DEMO_MODE&&owner&&['OPEN','FULL'].includes(detail.status)&&
               p.username.toLowerCase()!==detail.creatorUsername?.toLowerCase()&&
               p.username.toLowerCase()!==auth.username?.toLowerCase()?

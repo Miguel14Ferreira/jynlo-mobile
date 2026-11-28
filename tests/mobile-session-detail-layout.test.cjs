@@ -30,15 +30,12 @@ test('expired session status is consistent between the badge and detail informat
  assert.doesNotMatch(view,/s\.status==='OPEN'\?'Aberta':s\.status==='FULL'\?'Completa'/);
 });
 
-test('session detail uses accessible metadata and 44pt attendance actions',()=>{
+test('session detail uses accessible metadata and 44pt actions',()=>{
  const view=read('app/sessions/[id].tsx');
  assert.match(view,/label:\{fontSize:12,letterSpacing:\.5/);
  assert.match(view,/value:\{fontSize:17,color:C\.white,fontWeight:'900',lineHeight:24/);
- assert.match(view,/attendanceButton:\{[^\n]*minHeight:44/);
  assert.match(view,/removePlayerButton:\{[^\n]*minHeight:44/);
  assert.match(view,/memberStatus:\{color:C\.muted,fontSize:13/);
- assert.match(view,/accessibilityLabel=\{'Confirmar presença de '\+p\.username\}/);
- assert.match(view,/accessibilityLabel=\{'Registar falta de '\+p\.username\}/);
 });
 
 
@@ -62,5 +59,4 @@ test('session roster has accessible disclosure without changing management permi
  assert.match(s,/showParticipantRoster\?<>/);
  assert.match(s,/participants\.map\(p=>/);
  assert.match(s,/owner&&\['OPEN','FULL'\]\.includes\(detail\.status\)/);
- assert.match(s,/accessibilityLabel=\{'Confirmar presença de '\+p\.username\}/);
 });

@@ -6,10 +6,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const code=untranslate(fs.readFileSync(path.join(__dirname,'../app/sessions/[id].tsx'),'utf8'));
 
-const removal=code.slice(code.indexOf('function confirmRemoveParticipant('),code.indexOf('function confirmAttendance('));
-const attendance=code.slice(code.indexOf('function confirmAttendance('),code.indexOf('const sendInvite='));
+const removal=code.slice(code.indexOf('function confirmRemoveParticipant('),code.indexOf('const sendInvite='));
 
-for(const [name,operation] of [['removal',removal],['attendance',attendance]]){
+for(const [name,operation] of [['removal',removal]]){
  test(name+' uses the initiating identity and rejects stale API completion',()=>{
   assert.match(operation,/const actionVersion=detailRequestGeneration\.current,actionContext=actionEpoch\.current/);
   assert.match(operation,/const actorToken=auth\.token/);
