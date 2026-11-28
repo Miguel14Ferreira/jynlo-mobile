@@ -12,7 +12,7 @@ type CourtBooking={organiser:boolean;bookingUrl:string|null;suggestedUrl:string|
  booked:boolean;bookedAt:string|null;editable:boolean};
 
 /** Organiser books on the club's site and marks it here; players only see whether the court is booked. */
-export default function SessionCourtBooking({sessionId,token,venueId}:{sessionId:number;token:string|null;venueId?:number|null}){
+export default function SessionCourtBooking({sessionId,token,venueId,past=false}:{sessionId:number;token:string|null;venueId?:number|null;past?:boolean}){
  const router=useRouter();
  const [jynloBookable,setJynloBookable]=useState(false);
  useEffect(()=>{
@@ -31,6 +31,8 @@ export default function SessionCourtBooking({sessionId,token,venueId}:{sessionId
   return()=>{alive=false;};
  },[sessionId,token]);
  if(!data)return null;
+ // After kick-off a booking reminder makes no sense: hide it unless the court was booked.
+ if(past&&!data.booked)return null;
  async function save(booked:boolean){
   if(busy||!token)return;
   setBusy(true);setError('');
@@ -44,7 +46,7 @@ export default function SessionCourtBooking({sessionId,token,venueId}:{sessionId
    <Text style={styles.title}>{t('Campo')}</Text>
    <Text style={[styles.state,data.booked&&styles.stateOk]}>{t(data.booked?'✓ Campo reservado':'Campo por reservar')}</Text>
   </View>
-  {data.editable?<>
+  {data.editable&&!past?<>
    <Text style={styles.hint}>{t('Reserva no site do clube e depois marca aqui. Os jogadores veem que o campo está garantido.')}</Text>
    <TextInput value={draft} onChangeText={setDraft} editable={!busy} autoCapitalize="none" autoCorrect={false}
     keyboardType="url" maxLength={500} placeholder={t('Link de reserva do clube')} placeholderTextColor={C.muted}
