@@ -11,6 +11,7 @@ import {appleSignInAvailable,chooseAppleIdentity} from '../src/lib/apple-auth';
 import {chooseFacebookToken,facebookAppId} from '../src/lib/facebook-auth';
 import {safeRedirect} from '../src/lib/routes.cjs';
 import {C} from '../src/lib/theme';
+import Svg,{Path} from 'react-native-svg';
 export default function LoginScreen(){
  const auth=useAuth();const router=useRouter();
  const params=useLocalSearchParams<{redirect?:string}>();
@@ -100,7 +101,7 @@ export default function LoginScreen(){
      {facebookReady?<Pressable accessibilityRole="button" accessibilityLabel={t('Continuar com Facebook')}
        disabled={busy} onPress={()=>{void doFacebookLogin();}}
        style={({pressed})=>[styles.googleButton,styles.facebookButton,(busy||pressed)&&{opacity:0.65}]}>
-       <View style={styles.facebookLogo}><Text style={styles.facebookF}>f</Text></View>
+       <Svg width={24} height={24} viewBox="0 0 24 24" accessible={false}><Path fill="#FFFFFF" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></Svg>
        <Text style={[styles.googleLabel,{color:'#FFFFFF'}]}>{busy?t('A autenticar…'):t('Continuar com Facebook')}</Text>
      </Pressable>:null}
      <Text style={styles.separator}>{t('ou entra com utilizador e palavra-passe')}</Text>
@@ -123,8 +124,7 @@ const styles=StyleSheet.create({
  googleButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,minHeight:54,borderRadius:15,backgroundColor:'#FFFFFF',paddingHorizontal:16},
  googleLogo:{height:24,width:24},
  facebookButton:{backgroundColor:'#1877F2'},
- facebookLogo:{height:24,width:24,borderRadius:12,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'flex-end',overflow:'hidden'},
- facebookF:{color:'#1877F2',fontSize:22,fontWeight:'900',lineHeight:24,marginBottom:-3,marginLeft:4},googleLabel:{fontSize:15,fontWeight:'800',color:'#202124'},
+ googleLabel:{fontSize:15,fontWeight:'800',color:'#202124'},
  sub:{color:C.muted,fontSize:14,lineHeight:21},separator:{textAlign:'center',color:C.muted,fontSize:12,marginVertical:3},
  demoPanel:{padding:20,backgroundColor:C.surface,borderRadius:20,borderWidth:1,borderColor:C.border,gap:16},
  panelTitle:{fontSize:19,color:C.white,fontWeight:'800'},
