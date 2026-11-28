@@ -630,12 +630,6 @@ export default function SessionScreen(){
             {text:t('Voltar'),style:'cancel'},{text:t('Confirmar'),style:'destructive',onPress:send}]);
           }}/>:null}
       </View>:null}
-      {auth.token&&owner&&detail&&detail.status==='COMPLETED'?<View style={styles.panel}>
-        <Eyebrow>{t('DEPOIS DO JOGO')}</Eyebrow>
-        <Text style={styles.hint}>{t('Correu bem? Marca o próximo com as mesmas definições e convida os mesmos jogadores.')}</Text>
-        <Button title={t('Marcar o próximo jogo')} disabled={busy||loading}
-          onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(id),...(detail.communityId?{communityId:String(detail.communityId)}:{})}})}/>
-      </View>:null}
       {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()&&
         detail.participantCount>=detail.maxParticipants&&(detail.communityId || (
           detail.playFormat !== 'INDIVIDUAL' &&
@@ -722,13 +716,17 @@ export default function SessionScreen(){
         <Button danger title={t('Cancelar este jogo')} disabled={busy} onPress={cancel}/>
         </View>:null}
       </View>:null}
-      {detail?.communityId&&owner&&detail.status!=='CANCELLED'&&
+      {auth.token&&detail&&owner&&detail.status!=='CANCELLED'&&
         typeof detail.gameDate==='string'&&Number.isFinite(Date.parse(detail.gameDate))&&Date.parse(detail.gameDate)<Date.now()?
         <View style={styles.panel}>
           <Eyebrow>{t('DEPOIS DO JOGO')}</Eyebrow>
-          <Text style={styles.hint}>{t('Regista o vencedor, empate e participantes para as classificações da comunidade. A administração da comunidade e o servidor validam a operação.')}</Text>
-          <Button title={t('Registar resultado do jogo')} secondary
-            onPress={()=>router.push({pathname:'/sessions/[id]/result',params:{id:String(id),communityId:String(detail.communityId),sport:detail.sport}})}/>
+          <Text style={styles.hint}>{detail.communityId
+            ?t('Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.')
+            :t('Correu bem? Marca o próximo com as mesmas definições e convida os mesmos jogadores.')}</Text>
+          {detail.communityId?<Button title={t('Registar resultado do jogo')}
+            onPress={()=>router.push({pathname:'/sessions/[id]/result',params:{id:String(id),communityId:String(detail.communityId),sport:detail.sport}})}/>:null}
+          <Button title={t('Marcar o próximo jogo')} secondary disabled={busy||loading}
+            onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(id),...(detail.communityId?{communityId:String(detail.communityId)}:{})}})}/>
         </View>:null}
       {detail&&canViewRoster(detail,auth.username)&&!rosterError&&hasConfirmedTeams?<View style={styles.panel}>
         <Eyebrow>{t('EQUIPAS CONFIRMADAS')}</Eyebrow>

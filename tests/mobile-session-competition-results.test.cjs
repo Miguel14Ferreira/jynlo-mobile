@@ -57,7 +57,7 @@ test('post-game editor never posts before explicit user approval and keeps sessi
 });
 test('session details only offer entry for community games that have actually taken place',()=>{
  const s=read('app/sessions/[id].tsx');
- assert.match(s,/detail\?\.communityId&&owner&&detail.status!=='CANCELLED'/);
+ assert.match(s,/detail&&owner&&detail.status!=='CANCELLED'/);
  assert.match(s,/Date.parse\(detail.gameDate\)<Date.now\(\)/);
  assert.match(s,/pathname:'\/sessions\/\[id\]\/result'/);
  assert.match(s,/Registar resultado do jogo/);

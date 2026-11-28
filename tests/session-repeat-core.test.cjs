@@ -31,7 +31,7 @@ test('result message',()=>{
 test('the organiser sees "Jogar outra vez" and creation invites the previous players',()=>{
  const read=f=>untranslate(fs.readFileSync(path.join(__dirname,'..',f),'utf8'));
  const detail=read('app/sessions/[id].tsx');
- assert.match(detail,/detail\.status==='COMPLETED'\?<View style=\{styles\.panel\}>/);
+ assert.match(detail,/Date\.parse\(detail\.gameDate\)<Date\.now\(\)\?\s*<View style=\{styles\.panel\}>/);
  assert.match(detail,/params:\{repeatFrom:String\(id\)/);
  const create=read('app/sessions/create.tsx');
  assert.match(create,/inviteFromPreviousSession\(result\.id,repeatFrom,actorToken\)/);

@@ -3781,7 +3781,7 @@ const EN={
   "Reenviar código": "Resend code",
   "Reenviar código ({a}s)": "Resend code ({a}s)",
   "Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.": "Record the official score and, if you know them, the players' goals and assists. Missing data isn't guessed.",
-  "Regista o vencedor, empate e participantes para as classificações da comunidade. A administração da comunidade e o servidor validam a operação.": "Record the winner, draw and players for the community rankings. Community admins and the server validate it.",
+  'Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.':'Record the result for the table, confirm who paid and book the next one.',
   "Regista pelo menos um resultado.": "Record at least one result.",
   "Registado: o jogo não aconteceu. O jogo foi cancelado.": "Recorded: the game didn't happen. The game was cancelled.",
   "Registar": "Record",
