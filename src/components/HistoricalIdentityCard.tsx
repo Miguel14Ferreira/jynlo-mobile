@@ -3,8 +3,9 @@ import {Alert,Pressable,StyleSheet,Text,View} from 'react-native';
 import {Button,Eyebrow,Message} from './UI';
 import {C} from '../lib/theme';
 import {t} from '../lib/i18n';
-import {claimHistoricalPlayer,historicalCandidates,myHistoricalLinks,releaseHistoricalLink,
-  type HistoricalPlayerCandidate,type HistoricalPlayerLink} from '../lib/historical-identity-api';
+import {claimHistoricalPlayer,historicalCandidates,myHistoricalLinks,playerNameSettings,releaseHistoricalLink,
+  type HistoricalPlayerCandidate,type HistoricalPlayerLink,type PlayerNameSettings} from '../lib/historical-identity-api';
+import {TableNameEditor} from './TableNameEditor';
 
 /**
  * "Quem és tu na classificação?": a member links their account to their name in the table,
@@ -17,15 +18,22 @@ export function HistoricalIdentityCard({communityId,token}:{communityId:number;t
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [names,setNames]=useState<PlayerNameSettings|null>(null);
   const load=useCallback(async()=>{
     try{
       const [mine,all]=await Promise.all([myHistoricalLinks(communityId,token),historicalCandidates(communityId,token)]);
       setLinks(mine.filter(l=>l.status!=='REJECTED'));setCandidates(all);setError('');
     }catch{setError(t('Não foi possível carregar os nomes da classificação.'));}
+    try{setNames(await playerNameSettings(communityId,token));}catch{setNames(null);}
   },[communityId,token]);
   useEffect(()=>{void load();},[load]);
   const free=candidates.filter(c=>c.linkStatus==='UNLINKED');
-  if(!links.length&&!free.length&&!error)return null;
+  const own=names?.mine??[];
+  const linkedIds=new Set(links.map(l=>l.playerId));
+  const direct=own.filter(n=>!linkedIds.has(n.playerId));
+  const canRename=(playerId:number)=>own.some(n=>n.playerId===playerId&&n.canRename);
+  const renamed=(newName:string)=>{setNotice(t('Nome atualizado. Os pontos e o histórico ficam iguais.'));setError('');void load();void newName;};
+  if(!links.length&&!free.length&&!direct.length&&!error)return null;
   const release=(link:HistoricalPlayerLink)=>Alert.alert(t('Desassociar "{name}"?',{name:link.historicalName}),
     t('Os resultados continuam na classificação. Só deixam de estar ligados à tua conta.'),[
     {text:t('Cancelar'),style:'cancel'},
@@ -55,10 +63,22 @@ export function HistoricalIdentityCard({communityId,token}:{communityId:number;t
         <Text style={styles.name}>{link.historicalName}</Text>
         <Text style={styles.muted}>{link.status==='ACCEPTED'?t('Ligado à tua conta'):t('À espera de confirmação')}</Text>
       </View>
+      {link.status==='ACCEPTED'&&canRename(link.playerId)?<TableNameEditor communityId={communityId} token={token}
+        playerId={link.playerId} name={link.historicalName} onSaved={renamed} onError={setError}/>:null}
       {link.status==='ACCEPTED'?<Pressable accessibilityRole="button" disabled={busy} onPress={()=>release(link)} style={styles.unlink}>
         <Text style={styles.unlinkText}>{t('Desassociar')}</Text>
       </Pressable>:null}
     </View>)}
+    {direct.map(n=><View key={'p'+n.playerId} style={styles.row}>
+      <View style={{flex:1}}>
+        <Text style={styles.name}>{n.name}</Text>
+        <Text style={styles.muted}>{t('Ligado à tua conta')}</Text>
+      </View>
+      {n.canRename?<TableNameEditor communityId={communityId} token={token} playerId={n.playerId} name={n.name}
+        onSaved={renamed} onError={setError}/>:null}
+    </View>)}
+    {names&&!names.playersCanRename&&!names.canManage&&(links.length||direct.length)?
+      <Text style={styles.muted}>{t('Nesta comunidade só os administradores mudam os nomes da tabela.')}</Text>:null}
     {free.length?<>
       <Button secondary title={open?t('Fechar'):links.length?t('Associar outro nome'):t('Escolher o meu nome')} disabled={busy} onPress={()=>setOpen(v=>!v)}/>
       {open?<View style={styles.list}>{free.map(c=><Pressable key={c.playerId} accessibilityRole="button" disabled={busy}
@@ -69,7 +89,7 @@ export function HistoricalIdentityCard({communityId,token}:{communityId:number;t
 
 const styles=StyleSheet.create({
   card:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
-  row:{flexDirection:'row',alignItems:'center',gap:10},
+  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10},
   name:{color:C.white,fontWeight:'800',fontSize:16},
   muted:{color:C.muted,fontSize:13},
   unlink:{minHeight:40,paddingHorizontal:14,borderRadius:20,borderWidth:1,borderColor:C.border,justifyContent:'center'},

@@ -2,6 +2,20 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Mudar nome":"Change name",
+  "Novo nome na tabela":"New name in the table",
+  "NOMES NA TABELA":"NAMES IN THE TABLE",
+  "Últimas alterações":"Latest changes",
+  "Procurar nome":"Search name",
+  "admin":"admin",
+  "Nome atualizado. Os pontos e o histórico ficam iguais.":"Name updated. Points and history stay the same.",
+  "Jogadores associados podem mudar o próprio nome na tabela":"Linked players can change their own name in the table",
+  "Corrige nomes e decide se os jogadores podem mudar o seu.":"Fix names and decide whether players can change their own.",
+  "Nesta comunidade só os administradores mudam os nomes da tabela.":"In this community only admins change table names.",
+  "Não foi possível mudar o nome.":"Could not change the name.",
+  "Não foi possível carregar os nomes.":"Could not load the names.",
+  "Não foi possível guardar a opção.":"Could not save the option.",
+  "Já existe um jogador com esse nome nesta tabela.":"There is already a player with that name in this table.",
   "Quem faltou": "Who missed it",
   "Bloquear 2 semanas": "Block for 2 weeks",
   "Bloquear 1 mês": "Block for 1 month",
