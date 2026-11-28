@@ -39,6 +39,6 @@ test('publish failures preserve composer drafts and require server receipt',()=>
  assert.match(composer,/setPostPublishError\(message\)/);
  assert.match(composer,/setStoryPublishError\(message\)/);
  assert.match(composer,/const created=await publishPost\(body,media,actor,username,place,linkedSessionId\?\?undefined\)/);
- assert.match(composer,/const created=await publishStory\(body,media,actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId\)/);
+ assert.match(composer,/const created=await publishStory\(body,(?:media|upload),actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId\)/);
  assert.match(composer,/feedIdentity\.current===\x60\$\{username\}:\$\{actor\}\x60/);
 });

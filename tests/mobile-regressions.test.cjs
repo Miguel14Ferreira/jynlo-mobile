@@ -16,3 +16,12 @@ test('community table opens on the current season, like the website',()=>{
  assert.match(s,/const current=next\.activeSeasonId\?\?next\.selectedSeasonId/);
  assert.match(s,/seasonId===null&&!seasonPicked\.current/);
 });
+
+test('story photo editor: zoom, mirror and drawing are flattened before upload',()=>{
+ const editor=fs.readFileSync(path.join(__dirname,'..','src/components/StoryPhotoEditor.tsx'),'utf8');
+ assert.match(editor,/scaleX:mirrored\?-1:1/);
+ assert.match(editor,/captureRef\(canvas\.current/);
+ const feed=fs.readFileSync(path.join(__dirname,'..','app/(tabs)/index.tsx'),'utf8');
+ assert.match(feed,/storyPhotoEditor\.current\?\.edited\(\)/);
+ assert.match(feed,/scrollEnabled=\{!storyEditing\}/);
+});

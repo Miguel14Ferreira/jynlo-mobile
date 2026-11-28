@@ -151,5 +151,5 @@ test('feed and story text remains legible with accessible 44pt post actions',()=
  assert.match(feed,/storyReplyHint:\{fontSize:13,color:MUTED/);
  assert.match(feed,/postPrimaryAction:\{minWidth:40,minHeight:44/);
  assert.match(feed,/publishPost\(body,media,actor,username/);
- assert.match(feed,/publishStory\(body,media,actor,username/);
+ assert.match(feed,/publishStory\(body,(?:media|upload),actor,username/);
 });

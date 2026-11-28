@@ -1,3 +1,4 @@
+import StoryPhotoEditor,{type StoryPhotoEditorHandle} from '../../src/components/StoryPhotoEditor';
 import React,{Suspense,lazy,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {currentLocale,t} from '../../src/lib/i18n';
@@ -418,6 +419,8 @@ export default function JynloFeedHome(){
   const [storyFriendsBusy,setStoryFriendsBusy]=useState(false),[storyFriendsError,setStoryFriendsError]=useState('');
   const [storySearchedProfiles,setStorySearchedProfiles]=useState<StoryFriend[]>([]),[storyProfileSearchBusy,setStoryProfileSearchBusy]=useState(false);
   const storyLocationRef=useRef(''),storyTagsRef=useRef('');
+  const storyPhotoEditor=useRef<StoryPhotoEditorHandle>(null);
+  const [storyEditing,setStoryEditing]=useState(false);
   const [showStoryTime,setShowStoryTime]=useState(false);
   const [storyAltText,setStoryAltText]=useState('');
   const [storyStyleOpen,setStoryStyleOpen]=useState(false),[storyDetailsOpen,setStoryDetailsOpen]=useState(false);
@@ -1164,7 +1167,13 @@ export default function JynloFeedHome(){
     const revision=storyComposerRevision.current;
     storyInFlight.current=true;setStoryPublishing(true);setStoryPublishError('');
     try{
-      const created=await publishStory(body,media,actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId);
+      // Zoom, mirror and drawing are flattened into the photo that is uploaded.
+      let upload=media;
+      if(media.type==='image'&&storyPhotoEditor.current?.edited()){
+        const flattened=await storyPhotoEditor.current.capture();
+        if(flattened)upload={...media,uri:flattened,mimeType:'image/jpeg',fileName:'jynlo-story-'+Date.now()+'.jpg',fileSize:0};
+      }
+      const created=await publishStory(body,upload,actor,username,selectedCommunityId,geometry,details,appearance,showTime,altText,selectedTeamId);
       if(feedIdentity.current===`${username}:${actor}`){
         recentlyConfirmedStories.current=[...recentlyConfirmedStories.current.filter(entry=>entry.item.id!==created.id),{item:created,until:Date.now()+120000}];
         setOwnStories(current=>[created,...current.filter(item=>item.id!==created.id)]);
@@ -1708,12 +1717,12 @@ export default function JynloFeedHome(){
       <SafeAreaView style={[styles.storyComposerOverlay,screenHeight<700&&styles.storyComposerCompact]} edges={['top','bottom']}>
         <KeyboardFrame style={{flex:1,gap:17}}>
         <View style={styles.storyComposerHead}><View style={{flex:1,gap:4}}><Text style={styles.storyComposerTitle}>{t('Criar Story')}</Text><Text style={styles.storiesIntro}>{t('Uma fotografia ou vídeo visível durante 24 horas.')}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={t('Fechar criação de Story')} disabled={storyPublishing} onPress={closeStoryComposer} style={styles.modalClose}><JynloIcon name="close" color={WHITE} size={25}/></Pressable></View>
-        <ScrollView ref={storyComposerScrollRef} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.mediaComposeBody}>
+        <ScrollView ref={storyComposerScrollRef} scrollEnabled={!storyEditing} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.mediaComposeBody}>
           {!storyMedia?<Suspense fallback={<View style={{height:440,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={TEAL}/></View>}>
             <StoryCameraCapture key={storyComposerRevision.current} onCaptured={media=>{if(activeStoryAccount.current===auth.token&&storyComposerRef.current&&storyComposerRevision.current===storyCaptureRevision&&!storyInFlight.current)setStoryMedia(media);}} onPickGallery={()=>void pickMedia(setStoryMedia,'gallery')}/>
           </Suspense>:null}
           {storyMedia?<View style={[styles.storyPreview,{height:Math.min(460,Math.max(240,Math.round(screenHeight*0.48)))}]}>
-            {storyMedia.type==='image'?<Image source={{uri:storyMedia.uri}} resizeMode="contain" style={styles.storyPreviewMedia}/>:<MediaVideo uri={storyMedia.uri} story paused/>}
+            {storyMedia.type==='image'?<StoryPhotoEditor key={storyMedia.uri} ref={storyPhotoEditor} uri={storyMedia.uri} disabled={storyPublishing} onTouching={setStoryEditing}/>:<MediaVideo uri={storyMedia.uri} story paused/>}
             <StoryDetailsView locationLabel={storyLocation} taggedUsernames={storyTags.replace(/@/g,'')} showTime={showStoryTime} createdAt={storyEditorOpenedAt}/>
             {storyCaption.trim()?<StoryTextPlacement caption={storyCaption.trim()} geometry={storyTextGeometry} appearance={storyAppearance}
               reservedTopPx={storyMetadataReservedHeight(storyLocation,storyTags)}
