@@ -18,6 +18,27 @@ export default function SessionLocationPanel({session,token,canEdit,onSaved}:Pro
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
  useEffect(()=>{setEditing(false);setError('');setNotice('');},[session.id]);
+ // Organiser of a public game away from a catalogue venue: choose whether everyone sees the exact address.
+ const [visibility,setVisibility]=useState<{eligible:boolean;shownToEveryone:boolean}|null>(null);
+ useEffect(()=>{
+  setVisibility(null);
+  if(!canEdit||!token||DEMO_MODE)return;
+  let alive=true;
+  void request<{eligible:boolean;shownToEveryone:boolean}>(`/api/sessions/${session.id}/address-visibility`,{token})
+   .then(v=>{if(alive)setVisibility(v);}).catch(()=>{});
+  return()=>{alive=false;};
+ },[session.id,canEdit,token]);
+ async function toggleEveryone(){
+  if(!visibility||!token||busy)return;
+  setBusy(true);setError('');
+  try{
+   const next=await request<{eligible:boolean;shownToEveryone:boolean}>(`/api/sessions/${session.id}/address-visibility`,
+    {token,method:'PUT',body:{everyone:!visibility.shownToEveryone}});
+   setVisibility(next);
+   setNotice(next.shownToEveryone?t('A morada passa a estar visível para quem procura jogos.'):t('A morada fica visível só para quem se inscrever.'));
+  }catch{setError(t('Não foi possível mudar a visibilidade da morada.'));}
+  finally{setBusy(false);}
+ }
  const authorized=session.canSeeExactAddress===true;
  const pin=exactSessionMapPin(session) as {latitude:number;longitude:number}|null;
  const destination=exactSessionMapsDestination(session) as string|null;
@@ -48,8 +69,10 @@ export default function SessionLocationPanel({session,token,canEdit,onSaved}:Pro
  return <View style={styles.panel}>
    <View style={styles.heading}><JynloIcon name="location" size={19} color={C.mint}/>
     <Text style={styles.title}>{t('RECINTO E ENCONTRO')}</Text></View>
-   {authorized?<Text style={styles.address}>{session.address?.trim()||t('Localização no Google Maps')}</Text>:
-    <Text style={styles.hint}>{t('A localização exata está reservada aos participantes autorizados.')}</Text>}
+   {authorized&&session.venue?.name?<Text style={styles.venueName}>{session.venue.name}</Text>:null}
+   {authorized?<Text style={styles.address}>{session.address?.trim()||t('Localização no Google Maps')}</Text>:<>
+    {session.city?<Text style={styles.address}>{session.city}</Text>:null}
+    <Text style={styles.hint}>{t('A morada exata aparece depois de te inscreveres.')}</Text></>}
    {authorized&&session.meetingPointInstructions?.trim()?
     <Text style={styles.hint}>{session.meetingPointInstructions}</Text>:null}
    {pin&&authorized?<View style={styles.mapContainer}>
@@ -84,6 +107,10 @@ export default function SessionLocationPanel({session,token,canEdit,onSaved}:Pro
      </Pressable>
     </View>
    </View>:null}
+   {visibility?.eligible?<Pressable style={styles.secondary} accessibilityRole="switch" accessibilityState={{checked:visibility.shownToEveryone,disabled:busy}}
+    disabled={busy} onPress={()=>{void toggleEveryone();}}>
+    <Text style={styles.secondaryText}>{visibility.shownToEveryone?t('✓ Morada visível a todos · Esconder'):t('Mostrar a morada a todos')}</Text>
+   </Pressable>:null}
    {error?<Text style={styles.error} accessibilityRole="alert">{error}</Text>:null}
    {notice?<Text style={styles.hint}>{notice}</Text>:null}
   </View>;
@@ -93,6 +120,7 @@ const styles=StyleSheet.create({
  heading:{flexDirection:'row',alignItems:'center',gap:8},
  title:{color:C.mint,fontWeight:'800',fontSize:12,letterSpacing:1},
  address:{fontSize:16,color:C.white,fontWeight:'700'},
+ venueName:{fontSize:17,color:C.white,fontWeight:'900'},
  hint:{color:C.muted,fontSize:12,lineHeight:18},
  mapContainer:{gap:8,overflow:'hidden',borderRadius:13},
  map:{width:'100%',height:225,borderRadius:13},

@@ -13,7 +13,7 @@ test('native session memories use the same social post endpoint as the web with 
  assert.match(component,/if\(!canSharePublicly\|\|!token\)return null/);
  assert.match(component,/post\.type==='POST'&&post\.sessionId===sessionId/);
  assert.match(component,/generation\.current/);
- assert.match(screen,/detail\.canSharePublicly===true\?/);
+ assert.match(screen,/detail\.canSharePublicly===true&&s\.status!==.CANCELLED.&&/);
  assert.match(screen,/canPublish=\{owner\|\|detail\.joined\}/);
  assert.match(component,/pathname:'\/posts\/\[postId\]'/);
  assert.match(component,/\/api\/profile-media\//);

@@ -48,6 +48,8 @@ export default function SessionMemoriesPanel({
  },[load]));
 
  if(!canSharePublicly||!token)return null;
+ // Those who did not play only see the block when there is something to look at.
+ if(!canPublish&&!loading&&!error&&posts.length===0)return null;
  return <View style={styles.panel}>
   <Text style={styles.eyebrow}>{t('JYNLO · MOMENTOS')}</Text>
   <Text style={styles.heading}>{t('Recordações deste jogo')}</Text>
@@ -56,7 +58,7 @@ export default function SessionMemoriesPanel({
    {completed&&canPublish?<Pressable accessibilityRole="button"
     accessibilityLabel={t('Partilhar um momento deste jogo')} style={[styles.action,styles.primary]}
     onPress={()=>router.push({pathname:'/(tabs)',params:{momentSession:String(sessionId)}})}>
-    <Text style={styles.primaryLabel}>{t('Partilhar momento')}</Text>
+    <Text style={styles.primaryLabel}>{t('Adicionar foto ou vídeo')}</Text>
    </Pressable>:null}
   </View>
   {loading?<Text style={styles.hint}>{t('A carregar recordações…')}</Text>:

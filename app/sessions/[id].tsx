@@ -569,9 +569,11 @@ export default function SessionScreen(){
         <SessionOfficialResultCard sessionId={id} token={auth.token} game={detail}/>:null}
       {detail&&detail.status==='COMPLETED'&&detail.joined&&auth.token&&auth.username?
         <PostGameCommunities sessionId={id} token={auth.token} username={auth.username}/>:null}
-      {detail&&auth.token&&detail.canSharePublicly===true?
+      {/* Memories only once the game has happened: before it there is nothing to add. */}
+      {detail&&auth.token&&detail.canSharePublicly===true&&s.status!=='CANCELLED'&&
+        typeof s.gameDate==='string'&&Number.isFinite(Date.parse(s.gameDate))&&Date.parse(s.gameDate)<=Date.now()?
         <SessionMemoriesPanel sessionId={id} token={auth.token}
-          canSharePublicly={true} completed={detail.status==='COMPLETED'}
+          canSharePublicly={true} completed
           canPublish={owner||detail.joined}/>:null}
       {feedback?<Message>{feedback}</Message>:null}
       {detail?.status==='CANCELLED'?<View style={styles.panel}>
@@ -586,7 +588,7 @@ export default function SessionScreen(){
         </View>:null}
       </View>:null}
 
-      {detail?.joined&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ A tua inscrição está confirmada.')}</Message>:null}
+      {detail?.joined&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ Estás inscrito.')}</Message>:null}
       {auth.token&&detail&&(owner||detail.joined)&&Number(s.priceAmount)>0&&Number.isSafeInteger(id)&&id>0
        ?<SessionPaymentsPanel sessionId={id} token={auth.token}/>:null}
       {detail?.waitlisted?<Message>{detail.waitlistPosition?t('Estás na lista de espera · posição {n}.',{n:detail.waitlistPosition}):t('Estás na lista de espera.')}</Message>:null}

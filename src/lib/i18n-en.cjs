@@ -2,6 +2,15 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+"✓ Estás inscrito.":"✓ You're in.",
+"A morada passa a estar visível para quem procura jogos.":"The address is now visible to people browsing games.",
+"A morada fica visível só para quem se inscrever.":"The address is only visible to people who join.",
+"Não foi possível mudar a visibilidade da morada.":"Could not change who sees the address.",
+"A morada exata aparece depois de te inscreveres.":"The exact address appears once you join.",
+"✓ Morada visível a todos · Esconder":"✓ Address visible to everyone · Hide",
+"Mostrar a morada a todos":"Show the address to everyone",
+"Adicionar foto ou vídeo":"Add a photo or video",
+
 "Esta comunidade é privada":"This community is private",
 "Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.":"Games, members and the chat become visible once an admin accepts your request.",
 "A cancelar…":"Cancelling…",
@@ -507,7 +516,6 @@ const EN={
   "A lista de jogadores não está disponível.": "The player list isn't available.",
   "A localizar…": "Locating…",
   "A localização da Story deve ter até 160 caracteres, numa única linha.": "A Story's location must be up to 160 characters, on a single line.",
-  "A localização exata está reservada aos participantes autorizados.": "The exact location is reserved for authorised players.",
   "A localização só será consultada se continuares. O link ficará no campo de escrita para reveres antes de enviar ao grupo.": "Your location is only checked if you continue. The link goes into the text box so you can review it before sending to the group.",
   "A localização só será obtida com a tua autorização e ficará no rascunho para confirmares antes de enviar.": "Your location is only taken with your permission and goes into the draft for you to confirm before sending.",
   "A mensagem editada deve ter entre 1 e 2000 caracteres.": "The edited message must have between 1 and 2000 characters.",
@@ -3540,7 +3548,6 @@ const EN={
   "Partilhar localização atual?": "Share current location?",
   "Partilhar localização?": "Share location?",
   "Partilhar marcador oficial": "Share official score",
-  "Partilhar momento": "Share moment",
   "Partilhar número": "Share number",
   "Partilhar publicação": "Share post",
   "Partilhar resultado": "Share result",
@@ -3750,7 +3757,6 @@ const EN={
   "Presente": "Attended",
   "Presença cancelada no servidor. Não foi possível limpar o comprovativo local; a inscrição já não está ativa.": "Place cancelled on the server. The local receipt couldn't be cleared; the entry is no longer active.",
   "Presença confirmada": "Place confirmed",
-  "Presença confirmada pelo servidor.": "Place confirmed by the server.",
   "Presença confirmada, mas não foi possível guardar o comprovativo neste dispositivo. Não desinstales a aplicação antes de confirmares o estado com o organizador.": "Place confirmed, but the receipt couldn't be saved on this device. Don't uninstall the app before checking the status with the organiser.",
   "Presença na equipa confirmada pelo servidor.": "Team place confirmed by the server.",
   "Presença nos jogos": "Game attendance",
@@ -4908,7 +4914,6 @@ const EN={
   "✅ Pedido enviado!": "✅ Request sent!",
   "✉  Tens {a} convite(s) para comunidades": "✉  You have {a} community invitation(s)",
   "✓ A seguir": "✓ Following",
-  "✓ A tua inscrição está confirmada.": "✓ Your place is confirmed.",
   "✓ Ativa": "✓ On",
   "✓ Campo reservado": "✓ Court booked",
   "✓ Guardar": "✓ Save",

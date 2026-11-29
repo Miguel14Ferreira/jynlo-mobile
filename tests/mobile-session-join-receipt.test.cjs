@@ -7,7 +7,7 @@ test('session participant receipt requires explicit confirmation',()=>{
  assert.equal(receipt({}),null);
  assert.equal(receipt({state:'UNKNOWN'}),null);
  assert.equal(receipt({state:'PARTICIPANT'}).state,'PARTICIPANT');
- assert.match(receipt({state:'PARTICIPANT'}).message,/confirmada/);
+ assert.equal(receipt({state:'PARTICIPANT'}).message,'','one "Estás inscrito" line instead of two notices');
 });
 test('waitlist acknowledgement validates position without inventing one',()=>{
  assert.match(receipt({state:'WAITLISTED',waitlistPosition:3}).message,/posição 3/);
