@@ -16,11 +16,14 @@ export default function HiddenPostsScreen(){
  const [items,setItems]=useState<FeedItem[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [restoring,setRestoring]=useState<number|null>(null);
+ // Activities ("X participou num jogo") hidden on this phone: kept only here, so listed separately.
+ const [activities,setActivities]=useState<string[]>([]);
  const generation=useRef(0);
  const load=useCallback(async()=>{
   const id=++generation.current;setError('');
   if(!auth.token){setItems([]);setLoading(false);return;}
   setLoading(true);
+  if(auth.username){const local=await readHiddenFeedEntries(auth.username).catch(()=>[] as string[]);if(id===generation.current)setActivities(local.filter(k=>!k.startsWith('post:')));}
   try{const list=await hiddenFeedPosts(auth.token);if(id===generation.current)setItems(list);}
   catch{if(id===generation.current)setError(t('Não foi possível carregar as publicações ocultas.'));}
   finally{if(id===generation.current)setLoading(false);}
@@ -41,6 +44,14 @@ export default function HiddenPostsScreen(){
   }catch{setError(t('Não foi possível repor a publicação. Atualiza a lista e tenta de novo.'));}
   finally{setRestoring(null);}
  }
+ async function showActivity(key:string){
+  if(!auth.username)return;
+  const local=await readHiddenFeedEntries(auth.username).catch(()=>[] as string[]);
+  await writeHiddenFeedEntries(auth.username,showEntry(local,key)).catch(()=>{});
+  setActivities(prev=>prev.filter(k=>k!==key));
+  setNotice(t('A atividade voltou a aparecer no teu feed.'));
+ }
+ const activityLabel=(key:string)=>key.startsWith('attendance:')?t('Participação num jogo'):key.startsWith('created:')?t('Jogo criado'):t('Atividade');
  return <Page>
   <Eyebrow>{t('FEED')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Publicações ocultas')}</Text>
@@ -49,7 +60,15 @@ export default function HiddenPostsScreen(){
   {notice?<Message>{notice}</Message>:null}
   {loading?<Loader/>:null}
   {error?<><Message tone="error">{error}</Message><Button secondary title={t('Tentar novamente')} onPress={()=>{void load();}}/></>:null}
-  {!loading&&!error&&auth.token&&!items.length?<Message>{t('Não tens publicações ocultas nesta conta.')}</Message>:null}
+  {activities.map(key=><View key={key} style={styles.card}>
+   <Text style={styles.author}>{activityLabel(key)}</Text>
+   <Text style={styles.sub}>{t('Atividade oculta neste telemóvel.')}</Text>
+   <View style={styles.actions}>
+    <Pressable accessibilityRole="button" onPress={()=>{void showActivity(key);}} style={styles.outline}>
+     <Text style={styles.outlineText}>{t('Voltar a mostrar')}</Text></Pressable>
+   </View>
+  </View>)}
+  {!loading&&!error&&auth.token&&!items.length&&!activities.length?<Message>{t('Não tens publicações ocultas nesta conta.')}</Message>:null}
   {items.map(item=><View key={item.postId} style={styles.card}>
    <View style={styles.row}>
     {item.imageUrl?<Image source={{uri:item.imageUrl}} style={styles.thumb}/>:null}

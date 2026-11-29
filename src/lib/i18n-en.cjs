@@ -2,6 +2,12 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+"A atividade voltou a aparecer no teu feed.":"The activity is back in your feed.",
+"Participação num jogo":"Played a game",
+"Jogo criado":"Game created",
+"Atividade":"Activity",
+"Atividade oculta neste telemóvel.":"Activity hidden on this phone.",
+
 "Toca num jogador para o trocar de equipa. Quem não apareceu vai para \"Faltou\".":"Tap a player to switch teams. Whoever did not show up goes to \"No-show\".",
 "🔀 Equipas aleatórias":"🔀 Random teams",
 "1 jogador":"1 player",
