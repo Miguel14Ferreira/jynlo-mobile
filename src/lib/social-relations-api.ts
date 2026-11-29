@@ -122,7 +122,7 @@ export async function peopleYouMayKnow(token:string|null):Promise<KnownSuggestio
 }
 
 /** "Sugestões para ti": each person with the strongest reason (played together, same community…). */
-export type SuggestionReason='PLAYED_TOGETHER'|'COMMUNITY'|'MUTUAL_FRIEND'|'FOLLOWED_BY'|'NEARBY_SPORT';
+export type SuggestionReason='PLAYED_TOGETHER'|'COMMUNITY'|'MUTUAL_FRIEND'|'FOLLOWED_BY'|'NEARBY_SPORT'|'NEW_ON_JYNLO'|'SUGGESTED';
 export type PeopleSuggestion={username:string;fullName:string|null;nickname:string|null;profilePicUrl:string|null;
  reason:SuggestionReason;detail:string|null;count:number;requestSent:boolean};
 export async function peopleSuggestions(token:string|null):Promise<PeopleSuggestion[]>{
@@ -142,6 +142,8 @@ export function suggestionReasonText(s:PeopleSuggestion,tr:(k:string,p?:Record<s
   case 'MUTUAL_FRIEND':return n>1?tr('Amigo de @{a} e mais {n}',{a:d,n:n-1}):tr('Amigo de @{a}',{a:d});
   case 'FOLLOWED_BY':return n>1?tr('Seguido por @{a} e mais {n}',{a:d,n:n-1}):tr('Seguido por @{a}',{a:d});
   case 'NEARBY_SPORT':return tr('Joga {s} perto de ti',{s:d.toLowerCase()});
+  case 'NEW_ON_JYNLO':return tr('Novo na Jynlo');
+  case 'SUGGESTED':return tr('Sugestão para ti');
   default:return tr('Sugestões para ti');
  }
 }
