@@ -1,0 +1,152 @@
+import React,{useMemo,useRef,useState} from 'react';
+import {Image,PanResponder,Pressable,StyleSheet,Text,View,type GestureResponderEvent} from 'react-native';
+import {t} from '../lib/i18n';
+import {C} from '../lib/theme';
+import {sportName} from '../lib/sport-names.cjs';
+import type {SessionSummary} from '../lib/types';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const core=require('../lib/osm-map-core.cjs') as {
+ project:(lat:number,lon:number,z:number)=>{x:number;y:number};
+ unproject:(x:number,y:number,z:number)=>{latitude:number;longitude:number};
+ tilesFor:(c:{latitude:number;longitude:number},z:number,w:number,h:number)=>{key:string;url:string;left:number;top:number}[];
+ pinsFor:(items:SessionSummary[],c:{latitude:number;longitude:number},z:number,w:number,h:number,gap?:number)=>{x:number;y:number;items:SessionSummary[]}[];
+ regionFor:(c:{latitude:number;longitude:number},z:number,w:number,h:number)=>{latitude:number;longitude:number;latitudeDelta:number;longitudeDelta:number};
+};
+
+export type MapRegion={latitude:number;longitude:number;latitudeDelta:number;longitudeDelta:number};
+type Props={
+ sessions:SessionSummary[];
+ onOpen:(id:number)=>void;
+ onRegion?:(region:MapRegion)=>void;
+ /** The page should stop scrolling while a finger is on the map. */
+ onInteraction?:(active:boolean)=>void;
+};
+const HEIGHT=380;
+const AREAS={mainland:{latitude:39.5,longitude:-8.0,zoom:6},azores:{latitude:38.5,longitude:-28.0,zoom:6},madeira:{latitude:32.7,longitude:-16.9,zoom:9}};
+const TILE_HEADERS={'User-Agent':'Jynlo/1.0 (geral@jynlosports.com)'};
+const dist=(e:GestureResponderEvent)=>{
+ const [a,b]=e.nativeEvent.touches;
+ return a&&b?Math.hypot(a.pageX-b.pageX,a.pageY-b.pageY):0;
+};
+
+/** OpenStreetMap view of the games: drag, pinch, + / −, and a card on the tapped pin. No API key needed. */
+export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:Props){
+ const [width,setWidth]=useState(340);
+ const [center,setCenter]=useState({latitude:39.5,longitude:-8.0});
+ const [zoom,setZoom]=useState(6);
+ const [selected,setSelected]=useState<SessionSummary[]|null>(null);
+ const state=useRef({center,zoom,width,start:{x:0,y:0},startCenter:center,pinch:0});
+ state.current.center=center;state.current.zoom=zoom;state.current.width=width;
+
+ const report=(c:{latitude:number;longitude:number},z:number)=>onRegion?.(core.regionFor(c,z,state.current.width,HEIGHT));
+ const move=(c:{latitude:number;longitude:number},z:number)=>{
+  const next={latitude:Math.max(-85,Math.min(85,c.latitude)),longitude:Math.max(-180,Math.min(180,c.longitude))};
+  setCenter(next);setZoom(z);report(next,z);
+ };
+ const zoomBy=(delta:number)=>{
+  const z=Math.max(4,Math.min(16,state.current.zoom+delta));
+  if(z!==state.current.zoom){setSelected(null);move(state.current.center,z);}
+ };
+
+ const responder=useMemo(()=>PanResponder.create({
+  onStartShouldSetPanResponder:()=>false,
+  onMoveShouldSetPanResponder:(e,g)=>e.nativeEvent.touches.length>1||Math.abs(g.dx)>4||Math.abs(g.dy)>4,
+  onPanResponderTerminationRequest:()=>false,
+  onPanResponderGrant:e=>{
+   const s=state.current;
+   s.startCenter=s.center;
+   s.start=core.project(s.center.latitude,s.center.longitude,s.zoom);
+   s.pinch=dist(e);
+  },
+  onPanResponderMove:(e,g)=>{
+   const s=state.current;
+   const touches=e.nativeEvent.touches.length;
+   if(touches>1){
+    const d=dist(e);
+    if(!s.pinch){s.pinch=d;return;}
+    if(d/s.pinch>1.5||d/s.pinch<0.66){
+     const z=Math.max(4,Math.min(16,s.zoom+(d>s.pinch?1:-1)));
+     s.pinch=d;
+     if(z!==s.zoom){s.zoom=z;s.start=core.project(s.center.latitude,s.center.longitude,z);s.startCenter=s.center;setZoom(z);}
+    }
+    return;
+   }
+   const c=core.unproject(s.start.x-g.dx,s.start.y-g.dy,s.zoom);
+   s.center=c;setCenter(c);
+  },
+  onPanResponderRelease:()=>{const s=state.current;s.pinch=0;report(s.center,s.zoom);},
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ }),[]);
+
+ const tiles=core.tilesFor(center,zoom,width,HEIGHT);
+ const pins=core.pinsFor(sessions,center,zoom,width,HEIGHT,34);
+ const firstSelected=selected?.[0];
+ const selectedPin=firstSelected?pins.find(p=>p.items.some(i=>i.id===firstSelected.id)):null;
+ const cardLeft=selectedPin?Math.max(8,Math.min(width-248,selectedPin.x-120)):0;
+ const cardBelow=selectedPin?selectedPin.y<200:false;
+
+ return <View style={styles.wrap}>
+  <View style={styles.areas}>
+   {(['mainland','azores','madeira'] as const).map(a=><Pressable key={a} accessibilityRole="button" style={styles.area}
+     onPress={()=>{setSelected(null);move(AREAS[a],AREAS[a].zoom);}}>
+     <Text style={styles.areaText}>{a==='mainland'?t('Continente'):a==='azores'?t('Açores'):t('Madeira')}</Text>
+   </Pressable>)}
+  </View>
+  <View style={[styles.map,{height:HEIGHT}]} onLayout={e=>setWidth(e.nativeEvent.layout.width)}
+    onTouchStart={()=>onInteraction?.(true)} onTouchEnd={()=>onInteraction?.(false)} onTouchCancel={()=>onInteraction?.(false)}
+    accessibilityLabel={t('Mapa dos jogos')} {...responder.panHandlers}>
+   {tiles.map(tile=><Image key={tile.key} source={{uri:tile.url,headers:TILE_HEADERS}} style={[styles.tile,{left:tile.left,top:tile.top}]}/>)}
+   {pins.map(pin=>{const head=pin.items[0]!;return <Pressable key={head.id} accessibilityRole="button"
+     accessibilityLabel={pin.items.length>1?t('Ver {n} jogos nesta zona',{n:pin.items.length}):t('Ver jogo de {sport} em {city}',{sport:sportName(head.sport),city:head.city||''})}
+     onPress={()=>setSelected([...pin.items].sort((a,b)=>Date.parse(a.gameDate)-Date.parse(b.gameDate)))}
+     hitSlop={8}
+     style={[styles.pin,pin.items.length>1&&styles.cluster,{left:pin.x-(pin.items.length>1?18:13),top:pin.y-(pin.items.length>1?36:26)}]}>
+     <Text style={styles.pinText}>{pin.items.length>1?pin.items.length:'●'}</Text>
+   </Pressable>;})}
+   {selected&&selectedPin?<View style={[styles.card,{left:cardLeft,top:cardBelow?selectedPin.y+8:undefined,
+     bottom:cardBelow?undefined:HEIGHT-selectedPin.y+34}]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar')} onPress={()=>setSelected(null)} style={styles.close} hitSlop={8}>
+     <Text style={styles.closeText}>×</Text>
+    </Pressable>
+    {selected.slice(0,3).map(s=><View key={s.id} style={styles.item}>
+     <Text style={styles.itemTitle}>{sportName(s.sport)}</Text>
+     <Text style={styles.itemMeta}>{s.city} · {new Date(s.gameDate).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</Text>
+     <Text style={styles.itemMeta}>{s.participantCount}/{s.maxParticipants} · {s.priceAmount>0?s.priceAmount.toFixed(2)+' €':t('Grátis')}</Text>
+     <Pressable accessibilityRole="button" onPress={()=>onOpen(s.id)} style={styles.open}>
+      <Text style={styles.openText}>{t('Ver detalhes')} →</Text>
+     </Pressable>
+    </View>)}
+    {selected.length>3?<Text style={styles.itemMeta}>{t('+{n} jogos — aproxima o mapa',{n:selected.length-3})}</Text>:null}
+   </View>:null}
+   <View style={styles.zoom}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Aproximar mapa')} onPress={()=>zoomBy(1)} style={styles.zoomBtn}><Text style={styles.zoomText}>+</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Afastar mapa')} onPress={()=>zoomBy(-1)} style={[styles.zoomBtn,styles.zoomBtnLast]}><Text style={styles.zoomText}>−</Text></Pressable>
+   </View>
+  </View>
+  <Text style={styles.credit}>{t('© OpenStreetMap contributors · Os marcadores indicam zonas aproximadas, não pontos de encontro exatos.')}</Text>
+ </View>;
+}
+const styles=StyleSheet.create({
+ wrap:{gap:8},
+ areas:{flexDirection:'row',gap:8},
+ area:{paddingHorizontal:12,minHeight:36,justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ areaText:{color:C.white,fontWeight:'800',fontSize:13},
+ map:{overflow:'hidden',borderRadius:16,borderWidth:1,borderColor:'#276074',backgroundColor:'#AAD3DF'},
+ tile:{position:'absolute',width:256,height:256},
+ pin:{position:'absolute',width:26,height:26,borderRadius:13,borderWidth:2,borderColor:'#F6FFFE',backgroundColor:'#00BCA9',alignItems:'center',justifyContent:'center'},
+ cluster:{width:36,height:36,borderRadius:18,backgroundColor:'#17D5C7'},
+ pinText:{color:'#002B30',fontWeight:'900',fontSize:12},
+ card:{position:'absolute',width:240,padding:12,gap:8,borderRadius:14,borderWidth:1,borderColor:'#2E7080',backgroundColor:'#0B2A38'},
+ close:{position:'absolute',top:4,right:8,zIndex:2},
+ closeText:{color:'#BAD0D7',fontSize:20},
+ item:{gap:3,paddingRight:14},
+ itemTitle:{color:C.white,fontWeight:'900',fontSize:15},
+ itemMeta:{color:'#ABCBD0',fontSize:12},
+ open:{alignSelf:'flex-start',marginTop:4,paddingHorizontal:12,paddingVertical:6,borderRadius:999,backgroundColor:C.mint},
+ openText:{color:C.background,fontWeight:'800',fontSize:13},
+ zoom:{position:'absolute',top:10,right:10,borderRadius:10,overflow:'hidden',borderWidth:1,borderColor:'#257485'},
+ zoomBtn:{width:40,height:40,alignItems:'center',justifyContent:'center',backgroundColor:'#0D3443'},
+ zoomBtnLast:{borderTopWidth:1,borderTopColor:'#257485'},
+ zoomText:{color:'#F4FBFD',fontSize:20,fontWeight:'800'},
+ credit:{color:'#B6CCD0',fontSize:11,lineHeight:16},
+});

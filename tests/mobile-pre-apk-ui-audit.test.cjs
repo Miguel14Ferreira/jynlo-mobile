@@ -11,13 +11,12 @@ test('create sheet starts with core actions, advanced tools require deliberate e
  assert.match(src,/setMoreOpen\(false\)/);
  assert.match(src,/action\('session'\)/);assert.match(src,/action\('post'\)/);assert.match(src,/action\('community'\)/);
 });
-test('unconfigured Android shows geographic pin schematic rather than a long list disguised as a map',()=>{
- const screen=read('app/(tabs)/explore.tsx'),fallback=read('src/components/OfflineSessionMap.tsx');
+test('unconfigured Android shows a real OpenStreetMap with pins and a card on the pin',()=>{
+ const screen=read('app/(tabs)/explore.tsx'),map=read('src/components/OsmSessionMap.tsx');
  assert.match(screen,/NATIVE_MAP_READY\?<Suspense/);
- assert.match(screen,/<OfflineSessionMap sessions=\{mappedSessions\} selectedId=\{selectedPin\} onSelect=\{setSelectedPin\}/);
- assert.match(screen,/\{currentPin\?<View style=\{styles\.pinCard\}>/);
+ assert.match(screen,/<OsmSessionMap sessions=\{mappedSessions\}/);
  assert.doesNotMatch(screen,/!NATIVE_MAP_READY\?mappedSessions\.map\(s=><SessionCard/);
- assert.match(fallback,/sessions\.filter\(isMainland\)/);
- assert.match(fallback,/onPress=\{\(\)=>onSelect\(s\.id\)\}/);
- assert.match(fallback,/Sem fundo cartográfico nem ruas/);
+ assert.doesNotMatch(screen,/Esta APK não tem o mapa Google configurado/);
+ assert.match(map,/tile\.openstreetmap\.org|tilesFor/);
+ assert.match(map,/onOpen\(s\.id\)/);
 });

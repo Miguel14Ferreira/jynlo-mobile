@@ -108,7 +108,7 @@ const TRANSLATED=[
  'src/components/GlobalTeamEnrollment.tsx',
  'src/components/GuestSessionRSVP.tsx',
  'src/components/JynloIcon.tsx',
- 'src/components/OfflineSessionMap.tsx',
+ 'src/components/OsmSessionMap.tsx',
  'src/components/PollCard.tsx',
  'src/components/PollComposer.tsx',
  'src/components/PostAlbumCarousel.tsx',

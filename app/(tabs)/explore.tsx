@@ -13,7 +13,7 @@ import {useAuth} from '../../src/lib/auth';
 import {friendsFirst} from '../../src/lib/friends-going';
 import {C,MobileTheme} from '../../src/lib/theme';
 import type {SessionSummary} from '../../src/lib/types';
-import OfflineSessionMap from '../../src/components/OfflineSessionMap';
+import OsmSessionMap from '../../src/components/OsmSessionMap';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import {filterChoices} from '../../src/lib/session-level-core.cjs';
 import {sportMatches,sportName} from '../../src/lib/sport-names.cjs';
@@ -38,6 +38,8 @@ export default function DiscoverScreen(){
  const [display,setDisplay]=useState<'map'|'list'>('list');
  const [selectedPin,setSelectedPin]=useState<number|null>(null);
  const viewport=useRef<Region>(PORTUGAL);
+ // The page must not scroll while the user drags or pinches the map.
+ const [pageScroll,setPageScroll]=useState(true);
  const openMap=async()=>{
    // A native map currently crashes some signed Android APKs on first mount.
    // Use the system browser until the native map has passed device diagnostics.
@@ -99,7 +101,7 @@ export default function DiscoverScreen(){
  useFocusEffect(useCallback(()=>{void load();return()=>{loadVersion.current++;};},[load]));
  useRefreshOnReconnect(useCallback(()=>{void load();},[load]));
  return <SafeAreaView style={styles.page} edges={['top','left','right']}>
-  <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+  <ScrollView scrollEnabled={pageScroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
    refreshControl={<RefreshControl refreshing={loading&&sessions.length>0} onRefresh={()=>{void load();}} tintColor={C.mint}/>}
    showsVerticalScrollIndicator={false}>
    <Text maxFontSizeMultiplier={1.3} style={styles.title} accessibilityRole="header">{t('Jogar')}</Text>
@@ -183,11 +185,11 @@ export default function DiscoverScreen(){
        <SessionNativeMap initialRegion={PORTUGAL} sessions={mappedSessions}
          onRegionChange={region=>{viewport.current=region;}}
          onSelectSession={setSelectedPin}/>
-     </Suspense>:<>
-       <OfflineSessionMap sessions={mappedSessions} selectedId={selectedPin} onSelect={setSelectedPin}/>
-       <Message>{t('Esta APK não tem o mapa Google configurado. Mostramos um esquema geográfico simplificado e seguro; o mapa com ruas requer uma APK com a chave da SDK Android.')}</Message>
-     </>}
-     {NATIVE_MAP_READY?<View style={styles.mapActions}>
+     </Suspense>:<OsmSessionMap sessions={mappedSessions}
+       onOpen={id=>router.push({pathname:'/sessions/[id]',params:{id:String(id)}})}
+       onRegion={region=>{viewport.current=region;}}
+       onInteraction={active=>setPageScroll(!active)}/>}
+     {<View style={styles.mapActions}>
        <Pressable accessibilityRole="button" accessibilityLabel={t('Pesquisar jogos nesta área do mapa')}
          style={styles.areaSearch} onPress={()=>{
            const r=viewport.current;
@@ -203,13 +205,13 @@ export default function DiscoverScreen(){
        {mapArea?<Pressable accessibilityRole="button" style={styles.clearArea} onPress={()=>setMapArea(null)}>
          <Text style={styles.clearAreaText}>{t('Limpar zona')}</Text>
        </Pressable>:null}
-     </View>:null}
+     </View>}
      {mapArea?<Text style={styles.mapNotice}>{t('Pesquisa num raio aproximado de {km} km',{km:mapArea.radiusKm})}</Text>:null}
      <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir mapa no navegador')} style={styles.areaSearch} onPress={()=>{void openMap();}}>
        <View style={{flexDirection:'row',alignItems:'center',gap:6}}><JynloIcon name="location" size={17} color={C.background}/><Text style={styles.areaSearchText}>{t('Abrir Google Maps')}</Text></View>
      </Pressable>
-     {!NATIVE_MAP_READY&&mappedSessions.length>0&&!currentPin?<Text style={styles.mapNotice}>{t('Toca num pino para consultar o jogo correspondente.')}</Text>:null}
-     {currentPin?<View style={styles.pinCard}><SessionCard session={currentPin}
+     {!NATIVE_MAP_READY&&mappedSessions.length>0?<Text style={styles.mapNotice}>{t('Toca num pino para ver o jogo. Arrasta para mover e usa dois dedos ou + / − para aproximar.')}</Text>:null}
+     {NATIVE_MAP_READY&&currentPin?<View style={styles.pinCard}><SessionCard session={currentPin}
        onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(currentPin.id)}})}/></View>:null}
      <Text style={styles.mapNotice}>{t('{mapped} jogos com coordenadas públicas · {total} resultados',{mapped:mappedSessions.length,total:sessions.length})}</Text>
      {NATIVE_MAP_READY?<Text style={styles.mapNotice}>{t('Mapa Google · coordenadas fornecidas pelos organizadores')}</Text>:null}
