@@ -13,6 +13,8 @@ import {claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,
  */
 export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number;token:string|null}){
  const [data,setData]=useState<SessionPayments|null>(null);
+ /** The organiser's list is long: closed until opened. Players always see how to pay. */
+ const [expanded,setExpanded]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[phone,setPhone]=useState(''),[mbwayDraft,setMbwayDraft]=useState(false);
  const [online,setOnline]=useState<OnlinePaymentStatus|null>(null),[onlineDraft,setOnlineDraft]=useState(false);
  const identity=useRef('');
@@ -73,14 +75,17 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
   catch{awaitingMbway.current=false;}
  }
  if(!data)return error?<Message>{error}</Message>:null;
+ const showBody=!data.organiser||expanded;
  const amount=money(data.priceAmount??0);
  const pending=data.playerCount-data.confirmedCount;
  return <View style={styles.panel} accessibilityLabel={t('Pagamentos')}>
   <View style={styles.head}>
    <Text style={styles.title}>{t('💶 Pagamentos')}</Text>
    <Text style={styles.count} accessibilityRole="text">{t('{a} de {b} pagos',{a:data.confirmedCount,b:data.playerCount})}</Text>
+   {data.organiser?<Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)}
+     style={styles.toggle}><Text style={styles.toggleText}>{expanded?t('Esconder ▴'):t('Mostrar ▾')}</Text></Pressable>:null}
   </View>
-  {data.organiser?<>
+  {!showBody?null:data.organiser?<>
    <Text style={styles.label}>{t('Como se paga este jogo?')}</Text>
    <View style={styles.row}>
     <Choice label={t('📱 MB WAY')} selected={mbwayDraft} disabled={busy} onPress={()=>{setOnlineDraft(false);setMbwayDraft(true);}}/>
@@ -163,6 +168,8 @@ const styles=StyleSheet.create({
  undoRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'},
  panel:{gap:10,padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  head:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
+ toggle:{paddingHorizontal:12,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:'rgba(95,227,192,0.35)'},
+ toggleText:{color:C.white,fontSize:12,fontWeight:'800'},
  title:{color:C.white,fontSize:18,fontWeight:'900'},
  count:{color:C.mint,fontSize:13,fontWeight:'900'},
  label:{color:C.white,fontSize:14,fontWeight:'800'},
