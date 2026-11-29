@@ -2,6 +2,12 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+"Esta comunidade é privada":"This community is private",
+"Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.":"Games, members and the chat become visible once an admin accepts your request.",
+"A cancelar…":"Cancelling…",
+"Não foi possível cancelar o pedido. Tenta novamente.":"Could not cancel the request. Try again.",
+"Pedido enviado ✓ O teu pedido de entrada está pendente de aprovação.":"Request sent ✓ Your request to join is waiting for approval.",
+
 "Novo na Jynlo":"New on Jynlo",
 "Sugestão para ti":"Suggested for you",
 
@@ -63,7 +69,6 @@ const EN={
 "Existe há {n} anos":"{n} years old",
 "{n} inscritos":"{n} signed up",
 "Completo":"Full",
-"Comunidade privada com {n} membros. Os jogos e os membros ficam visíveis depois de aceitarem o teu pedido.":"Private community with {n} members. Games and members become visible once your request is accepted.",
 "Sobre esta comunidade":"About this community",
 "membro":"member",
 "membros":"members",

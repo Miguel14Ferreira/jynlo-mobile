@@ -79,6 +79,11 @@ export async function myPendingCommunityRequest(id:number,token:string,username:
   auth(token,username);if(DEMO_MODE)return demo.myPendingRequest(uid(id),username) as CommunityJoinRequest|null;
   return request<CommunityJoinRequest|null>(`${root}/${uid(id)}/join-requests/me`,{token});
 }
+/** Withdraw your own pending request to join a private community. */
+export async function cancelMyCommunityRequest(id:number,token:string,username:string):Promise<void>{
+  auth(token,username);if(DEMO_MODE)return;
+  await request<unknown>(`${root}/${uid(id)}/join-requests/me`,{token,method:'DELETE'});
+}
 export async function pendingCommunityRequests(id:number,token:string,username:string):Promise<CommunityJoinRequest[]>{
   auth(token,username);if(DEMO_MODE)return demo.pendingRequests(uid(id),username) as CommunityJoinRequest[];
   return request<CommunityJoinRequest[]>(`${root}/${uid(id)}/join-requests`,{token});

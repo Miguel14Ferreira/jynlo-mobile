@@ -52,8 +52,18 @@ export function CommunityPreviewCard({communityId,token}:{communityId:number;tok
     return()=>{alive=false;};
   },[communityId,token]);
   if(!p)return null;
-  if(!p.publicCommunity)return <Text style={styles.muted}>{t('Comunidade privada com {n} membros. Os jogos e os membros ficam visíveis depois de aceitarem o teu pedido.',{n:p.memberCount})}</Text>;
-  const age=previewAge(p.createdAt),friends=previewFriendsLine(p);
+  const age=previewAge(p.createdAt);
+  // Private: a lock, how many members and how old it is. Nobody's name, games or place.
+  if(!p.publicCommunity)return <View style={styles.card} accessibilityLabel={t('Esta comunidade é privada')}>
+    <View style={styles.lock}><Text style={styles.lockIcon}>🔒</Text>
+     <View style={{flex:1}}><Text style={styles.adminName}>{t('Esta comunidade é privada')}</Text>
+      <Text style={styles.muted}>{t('Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.')}</Text></View></View>
+    <View style={styles.facts}>
+     <Text style={styles.fact}>{p.memberCount} {p.memberCount===1?t('membro'):t('membros')}</Text>
+     {age?<Text style={styles.fact}>{age}</Text>:null}
+    </View>
+   </View>;
+  const friends=previewFriendsLine(p);
   const open=(username:string)=>router.push({pathname:'/social/[username]',params:{username}});
   return <View style={styles.card} accessibilityLabel={t('Sobre esta comunidade')}>
     <View style={styles.facts}>
@@ -96,6 +106,7 @@ export function CommunityPreviewCard({communityId,token}:{communityId:number;tok
 }
 
 const styles=StyleSheet.create({
+  lock:{flexDirection:'row',gap:10,alignItems:'flex-start'},lockIcon:{fontSize:22},
   card:{gap:14,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
   facts:{flexDirection:'row',flexWrap:'wrap',gap:6},
   fact:{color:C.white,fontSize:12,paddingHorizontal:10,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:C.border,overflow:'hidden'},

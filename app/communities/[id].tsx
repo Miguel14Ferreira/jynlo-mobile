@@ -16,8 +16,7 @@ import {DEMO_MODE} from '../../src/lib/api';
 import {
   acceptCommunityRequest,communityDetails,communitySessions,communityFollowState,setCommunityFollow,inviteCommunityMember,
   joinPublicCommunity,myPendingCommunityRequest,pendingCommunityRequests,requestCommunityMembership,
-  rejectCommunityRequest,leaveCommunity,removeCommunityMember,setCommunityMemberRole,transferCommunityOwnership
-} from '../../src/lib/community-api';
+  rejectCommunityRequest,leaveCommunity,removeCommunityMember,setCommunityMemberRole,transferCommunityOwnership,cancelMyCommunityRequest} from '../../src/lib/community-api';
 import {communitySports,describeCommunitySports} from '../../src/lib/community-core.cjs';
 import {communityShareUrl} from '../../src/lib/share-links.cjs';
 import type {CommunityFollowState} from '../../src/lib/community-api';
@@ -328,7 +327,10 @@ export default function CommunityDetailScreen(){
       {!role&&myRequestError?<Message tone="error">{myRequestError}</Message>:null}
       {!role&&myRequestError?<Button secondary title={t('Verificar estado do pedido novamente')} disabled={busy||loading} onPress={()=>{void reload();}}/>:null}
       {!role&&auth.token&&community.visibility==='PRIVATE'&&!myRequest&&!myRequestError?<Button title={busy?t('A enviar…'):t('Pedir para entrar')} disabled={busy} onPress={()=>{void take('request');}}/>:null}
-      {!role&&myRequest?<Message>{t('O teu pedido de entrada está pendente de aprovação.')}</Message>:null}
+      {!role&&myRequest?<Message>{t('Pedido enviado ✓ O teu pedido de entrada está pendente de aprovação.')}</Message>:null}
+      {!role&&myRequest&&auth.token&&auth.username?<Button secondary title={busy?t('A cancelar…'):t('Cancelar pedido')} disabled={busy}
+       onPress={()=>{const token=auth.token!,user=auth.username!;setBusy(true);void cancelMyCommunityRequest(id,token,user)
+        .then(()=>setMyRequest(null)).catch(()=>setMyRequestError(t('Não foi possível cancelar o pedido. Tenta novamente.'))).finally(()=>setBusy(false));}}/>:null}
       {!role&&auth.token&&!loading?<CommunityPreviewCard communityId={id} token={auth.token}/>:null}
       {!role&&!auth.token?<Button title={t('Iniciar sessão para participar')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/communities/${id}`}})}/>:null}
       {teamDestination&&role?<Button title={t('Continuar para a equipa do convite')} onPress={()=>router.replace(teamDestination as any)}/>:null}
