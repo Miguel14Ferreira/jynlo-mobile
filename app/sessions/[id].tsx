@@ -461,10 +461,11 @@ export default function SessionScreen(){
   }
   const renderTeam=(title:string,players:SessionTeamPlayer[],score:number)=>
     <View style={styles.teamPanel}>
-      <Text style={styles.teamHeading}>{title}{(teamSource==='RANDOM'||!detail?.teamBalanceSupported)?'':' · '+t('Pontuação estimada {score}',{score:score.toFixed(2)})}</Text>
-      {players.map((p,index)=><Text key={p.username+':'+index} style={styles.hint}>
-        {p.displayName||p.username}{p.statsAvailable?' · '+t('classificação disponível'):''}
-      </Text>)}
+      <Text style={styles.teamHeading}>{title}{(teamSource==='RANDOM'||!detail?.teamBalanceSupported)?'':' · '+t('Pontuação estimada {score}',{score:score.toFixed(1)})}</Text>
+      {players.map((p,index)=><View key={p.username+':'+index} style={{gap:1}}>
+        <Text style={styles.teamPlayerName}>{p.displayName||p.username}</Text>
+        {!p.guest?<Text style={styles.teamPlayerHandle}>@{p.username}</Text>:null}
+      </View>)}
     </View>;
   const saveMeetingPoint=()=>{
     if(!auth.token||!owner||!detail||busy)return;
@@ -813,6 +814,7 @@ export default function SessionScreen(){
   </Page>;
 }
 const styles=StyleSheet.create({
+ teamPlayerName:{color:C.white,fontSize:15,fontWeight:'800'},teamPlayerHandle:{color:C.muted,fontSize:12},
  levelLine:{color:C.mint,fontSize:13,fontWeight:'800'},
  levelRow:{flexDirection:'row',flexWrap:'wrap',gap:8},
  levelChip:{minHeight:40,paddingHorizontal:14,justifyContent:'center',borderRadius:20,borderWidth:1,borderColor:C.border,backgroundColor:C.surface2},
