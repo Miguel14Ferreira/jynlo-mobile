@@ -5,7 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {claimPayment,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments} from '../lib/session-payments-api';
+import {claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -18,6 +18,8 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  const identity=useRef('');
  const awaitingReturn=useRef(false);
  const [askPaid,setAskPaid]=useState(false);
+ // Who "Marcar todos como pago" just marked, so "Desfazer" only touches those.
+ const [lastBatch,setLastBatch]=useState<string[]>([]);
  const awaitingMbway=useRef(false);
  // Back from Stripe (payment page or the organiser's sign-up): the server already knows, so read it again.
  useEffect(()=>{
@@ -102,6 +104,12 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     <Button title={t('Guardar número')} disabled={busy||!phone.trim()} onPress={()=>void run(()=>setPaymentMethod(sessionId,'MBWAY',phone.trim(),token))}/>
     <Text style={styles.muted}>{t('Pode ser o teu ou o de outra pessoa do grupo. Só os jogadores inscritos veem este número.')}</Text>
    </>:null}
+   {data.players.length>0&&pending>0?<Button title={t('✓ Marcar todos como pago ({n})',{n:pending})} disabled={busy}
+    onPress={()=>{const batch=data.players.filter(p=>!p.confirmedAt).map(p=>p.username);setLastBatch(batch);void run(()=>confirmManyPayments(sessionId,batch,true,token));}}/>
+   :lastBatch.length?<View style={styles.undoRow}>
+    <Text style={styles.muted}>{lastBatch.length===1?t('Marcaste 1 pagamento.'):t('Marcaste {n} pagamentos.',{n:lastBatch.length})}</Text>
+    <Button secondary title={t('Desfazer')} disabled={busy} onPress={()=>{const undo=lastBatch;setLastBatch([]);void run(()=>confirmManyPayments(sessionId,undo,false,token));}}/>
+   </View>:null}
    {data.players.length===0?<Text style={styles.muted}>{t('Ainda não há jogadores inscritos.')}</Text>:
     data.players.map(player=><View key={player.username} style={styles.player}>
      <Text style={styles.name} numberOfLines={1}>{player.guest?(player.displayName||player.username):'@'+player.username}</Text>
@@ -109,7 +117,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
       {player.confirmedAt?t('✅ Pago'):player.claimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
      <Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!player.confirmedAt&&styles.smallPrimary]}
       accessibilityLabel={player.confirmedAt?t('Anular pagamento de {user}',{user:player.guest?(player.displayName||player.username):player.username}):t('Marcar como pago: {user}',{user:player.guest?(player.displayName||player.username):player.username})}
-      onPress={()=>void run(()=>confirmPayment(sessionId,player.username,!player.confirmedAt,token))}>
+      onPress={()=>{setLastBatch([]);void run(()=>confirmPayment(sessionId,player.username,!player.confirmedAt,token));}}>
       <Text style={[styles.smallText,!player.confirmedAt&&styles.smallTextPrimary]}>{player.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
      </Pressable>
     </View>)}
@@ -152,6 +160,7 @@ function Choice({label,selected,disabled,onPress}:{label:string;selected:boolean
 }
 
 const styles=StyleSheet.create({
+ undoRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'},
  panel:{gap:10,padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  head:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
  title:{color:C.white,fontSize:18,fontWeight:'900'},

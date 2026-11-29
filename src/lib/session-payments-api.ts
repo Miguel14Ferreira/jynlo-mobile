@@ -25,6 +25,9 @@ export const claimPayment=(id:number,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/me',{token:requireToken(token),method:'PUT',body:{paid}});
 export const confirmPayment=(id:number,username:string,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/'+encodeURIComponent(username),{token:requireToken(token),method:'PUT',body:{paid}});
+/** Marks every unpaid player (or only the usernames given, e.g. to undo) in one request. */
+export const confirmManyPayments=(id:number,usernames:string[]|null,paid:boolean,token:string|null)=>
+ request<SessionPayments>(base(id)+'/players/batch',{token:requireToken(token),method:'POST',body:{usernames,paid}});
 export const remindUnpaid=(id:number,token:string|null)=>
  request<SessionPayments>(base(id)+'/remind',{token:requireToken(token),method:'POST',body:{}});
 

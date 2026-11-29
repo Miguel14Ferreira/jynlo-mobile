@@ -84,3 +84,10 @@ test('choosing a community fills its usual venue unless the organiser already ch
  assert.match(s,/const userPlace=autoPlace\.current===null&&/);
  assert.ok((s.match(/applyCommunityPlace\(/g)||[]).length>=3,'used on tap and on preselection');
 });
+test('organiser can mark everyone as paid and undo only those',()=>{
+ const s=fs.readFileSync(path.join(__dirname,'..','src/components/SessionPaymentsPanel.tsx'),'utf8');
+ assert.match(s,/confirmManyPayments\(sessionId,batch,true,token\)/);
+ assert.match(s,/confirmManyPayments\(sessionId,undo,false,token\)/);
+ const api=fs.readFileSync(path.join(__dirname,'..','src/lib/session-payments-api.ts'),'utf8');
+ assert.match(api,/base\(id\)\+'\/players\/batch'/);
+});
