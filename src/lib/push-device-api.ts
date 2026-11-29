@@ -7,6 +7,8 @@ export type MobileDeviceRegistration={
  language?:'pt'|'en'
  /** This build can ring like a phone call from a data-only push (Android). */
  callRinger?:boolean;
+ /** iPhone PushKit token: rings the native call screen. */
+ voipToken?:string|null;
 };
 export async function registerPushDevice(token:string,device:MobileDeviceRegistration):Promise<void>{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para ativar notificações.');

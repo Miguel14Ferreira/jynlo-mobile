@@ -1,7 +1,7 @@
 import {Platform} from 'react-native';
 // Load expo-notifications only when the user enables push or logs out.
 // expo-crypto is only needed if push opt-in creates a new installation ID.
-import {callRingerAvailable} from '../../modules/jynlo-call-ringer';
+import {callRingerAvailable,waitForVoipToken} from '../../modules/jynlo-call-ringer';
 import {currentLanguage} from './i18n-core.cjs';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
@@ -95,7 +95,8 @@ export async function enableMobilePush(username:string,token:string):Promise<voi
   deviceId,expoPushToken,
   platform:Platform.OS as 'android'|'ios',
   language:currentLanguage()==='en'?'en':'pt',
-  callRinger:callRingerAvailable
+  callRinger:callRingerAvailable,
+  voipToken:Platform.OS==='ios'?await waitForVoipToken():null
  });
  // Logout might happen while the server is processing the authenticated PUT.
  if(operation!==pushOperationEpoch){

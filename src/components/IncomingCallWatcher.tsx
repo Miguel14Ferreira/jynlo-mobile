@@ -8,7 +8,7 @@ import {useAuth} from '../lib/auth';
 import {declineDirectCall,pendingDirectCall,type DirectCallInvitation} from '../lib/direct-call-api';
 import {getNativeNotifications} from '../lib/optional-notifications.cjs';
 import {JynloIcon} from './JynloIcon';
-import {releaseLockScreen,stopRinging} from '../../modules/jynlo-call-ringer';
+import {nativeCallRinging,nativeCallScreen,onCallRingerChange,releaseLockScreen,stopRinging,takeCallActions} from '../../modules/jynlo-call-ringer';
 
 /**
  * Whatever screen is open, a call ringing for this account takes the whole screen
@@ -33,6 +33,29 @@ export function IncomingCallWatcher(){
   const sub=Linking.addEventListener('url',event=>read(event.url));
   return()=>sub.remove();
  },[]);
+ // iPhone: what was tapped on the native call screen (answer / decline / hang up).
+ const onCallScreenRef=useRef(onCallScreen);onCallScreenRef.current=onCallScreen;
+ useEffect(()=>{
+  if(!nativeCallScreen)return;
+  const drain=()=>{
+   for(const action of takeCallActions()){
+    if(!/^[A-Za-z0-9._@-]{1,128}$/.test(action.caller))continue;
+    if(action.type==='answer'){
+     setCall(null);router.push({pathname:'/messages/call',params:{peer:action.caller,answer:'voice'}});
+    }else if(action.type==='decline'){
+     declineCaller.current=action.caller.toLowerCase();void check();
+    }else if(action.type==='hangup'&&onCallScreenRef.current){
+     // Closing the call screen ends the call.
+     router.back();
+    }
+   }
+  };
+  drain();
+  const stop=onCallRingerChange(drain);
+  const resume=AppState.addEventListener('change',state=>{if(state==='active')drain();});
+  return()=>{stop();resume.remove();};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[auth.token]);
  // Leaving the call screen ends the "over the lock screen" mode.
  const wasOnCall=useRef(false);
  useEffect(()=>{
@@ -65,7 +88,8 @@ export function IncomingCallWatcher(){
   }catch{/* Polling still finds the call without native push. */}
   return()=>{clearInterval(timer);resume.remove();received?.remove();};
  },[auth.token,check]);
- const visible=!!call&&!onCallScreen;
+ // On iPhone the native call screen may already be ringing: don't show a second one.
+ const visible=!!call&&!onCallScreen&&!(nativeCallScreen&&nativeCallRinging());
  // Ring with a vibration pattern while it is on screen.
  useEffect(()=>{
   if(!visible)return;

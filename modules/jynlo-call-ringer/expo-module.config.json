@@ -1,5 +1,9 @@
 {
-  "platforms": ["android"],
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["JynloCallRingerModule"],
+    "appDelegateSubscribers": ["JynloCallRingerAppDelegate"]
+  },
   "android": {
     "modules": ["expo.modules.jynlocallringer.JynloCallRingerModule"]
   }
