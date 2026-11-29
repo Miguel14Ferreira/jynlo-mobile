@@ -515,3 +515,20 @@ export async function publishPostTo(destination:PostDestination,content:string,f
     type:file.type,width:0,height:0})) as unknown as import('expo-image-picker').ImagePickerAsset[];
   await sendChatPhotoAlbum({scope:'team',id:destination.id,kind:'feed'},token,assets,null,caption);
 }
+
+/** Poll totals and question answers on Story stickers (answers only come back for the author). */
+export type StickerResults={polls:Array<{index:number;counts:number[];myVote:number|null}>;answered:number[];
+ answers:Array<{index:number;username:string;displayName:string;text:string;createdAt:string}>};
+const storyPath=(id:number)=>{if(!Number.isSafeInteger(id)||id<=0)throw Error('Story inválida.');return '/api/stories/'+id;};
+export async function storyStickerResults(storyId:number,token:string|null):Promise<StickerResults>{
+ if(DEMO_MODE||!token)return {polls:[],answered:[],answers:[]};
+ return request<StickerResults>(storyPath(storyId)+'/stickers/results',{token});
+}
+export async function voteStoryPoll(storyId:number,index:number,option:number,token:string|null):Promise<StickerResults>{
+ if(!token)throw Error('Inicia sessão para votar.');
+ return request<StickerResults>(storyPath(storyId)+'/stickers/'+index+'/vote',{token,method:'POST',body:{option}});
+}
+export async function answerStoryQuestion(storyId:number,index:number,text:string,token:string|null):Promise<StickerResults>{
+ if(!token)throw Error('Inicia sessão para responder.');
+ return request<StickerResults>(storyPath(storyId)+'/stickers/'+index+'/answer',{token,method:'POST',body:{text}});
+}

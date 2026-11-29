@@ -33,3 +33,12 @@ test('story stickers: parsed safely and sent with the Story',()=>{
  assert.match(layer,/export function parseStickers/);
  assert.match(layer,/catch\{return \[\];\}/);
 });
+
+test('story polls and questions: vote, answer privately, author sees answers',()=>{
+ const api=fs.readFileSync(path.join(__dirname,'..','src/lib/social-feed-api.ts'),'utf8');
+ assert.match(api,/\/stickers\/'\+index\+'\/vote'/);
+ assert.match(api,/\/stickers\/'\+index\+'\/answer'/);
+ const feed=fs.readFileSync(path.join(__dirname,'..','app/(tabs)/index.tsx'),'utf8');
+ assert.match(feed,/onVote:\(i,option\)=>\{if\(!token\|\|ownStory\)return;/);
+ assert.match(feed,/answersOpen!==null&&ownStory/);
+});

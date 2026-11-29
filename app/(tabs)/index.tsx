@@ -15,7 +15,7 @@ import {mediaRequestSource} from '../../src/lib/protected-media-source';
 import {DEMO_MODE,request,sessionDetail,cancelSession} from '../../src/lib/api';
 import {myNotifications} from '../../src/lib/notifications-api';
 import {myCommunityInvites} from '../../src/lib/community-api';
-import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost} from '../../src/lib/social-feed-api';
+import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults} from '../../src/lib/social-feed-api';
 import type {StoryAudience,PostDestination} from '../../src/lib/social-feed-api';
 import {publishPostTo} from '../../src/lib/social-feed-api';
 import {feedEntryKey,hideEntry,showEntry} from '../../src/lib/feed-visibility.cjs';
@@ -173,6 +173,19 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
     });
     return ()=>{animation.stop();};
   },[story?.id,story?.video,mediaState,paused,replyFocused,reactionsOpen,storyBusy,audienceOpen,appActive,index,currentKey,groups,activeGroup?.key,onClose,progress]);
+  // Polls and questions: load totals for this Story; answering pauses the Story.
+  const storyStickerList=React.useMemo(()=>parseStickers(story?.stickers),[story?.id,story?.stickers]);
+  const interactive=storyStickerList.some(x=>x.type==='POLL'||x.type==='QUESTION');
+  const [stickerResults,setStickerResults]=useState<StickerResults|null>(null);
+  const [answerIndex,setAnswerIndex]=useState<number|null>(null),[answerText,setAnswerText]=useState(''),[answerBusy,setAnswerBusy]=useState(false);
+  const [answersOpen,setAnswersOpen]=useState<number|null>(null);
+  React.useEffect(()=>{
+    setStickerResults(null);setAnswerIndex(null);setAnswersOpen(null);
+    if(!story||!interactive||!token)return;
+    let alive=true;
+    void storyStickerResults(story.id,token).then(r=>{if(alive)setStickerResults(r);}).catch(()=>{});
+    return()=>{alive=false;};
+  },[story?.id,interactive,token]);
   if(!group||!activeGroup||!story)return null;
   const uri=mediaSource(story.mediaUrl);
   const ownStory=story.authorUsername.toLowerCase()===username?.toLowerCase();
@@ -322,7 +335,12 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           <Pressable {...tapZone(-1)} accessibilityRole="button" accessibilityLabel={t('Story anterior')} style={styles.storyTapZone}/>
           <Pressable {...tapZone(1)} accessibilityRole="button" accessibilityLabel={t('Story seguinte')} style={styles.storyTapZone}/>
         </View>
-        <StoryStickersLayer stickers={parseStickers(story.stickers)}
+        <StoryStickersLayer stickers={storyStickerList}
+          interaction={{polls:stickerResults?.polls,answered:stickerResults?.answered,isAuthor:ownStory,
+            answerCount:i=>stickerResults?.answers.filter(a=>a.index===i).length??0,
+            onVote:(i,option)=>{if(!token||ownStory)return;void voteStoryPoll(story.id,i,option,token).then(setStickerResults).catch(e=>Alert.alert(t('Sondagem'),e instanceof Error?e.message:t('Não foi possível votar.')));},
+            onAnswer:i=>{pauseProgress();setAnswerText('');setAnswerIndex(i);},
+            onShowAnswers:i=>{pauseProgress();setAnswersOpen(i);}}}
           onOpenGame={sessionId=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/sessions/[id]',params:{id:String(sessionId)}});}}}
           onOpenProfile={profile=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/social/[username]',params:{username:profile}});}}}/>
         <StoryDetailsView locationLabel={story.locationLabel} taggedUsernames={story.taggedUsernames} showTime={story.showTime===true} createdAt={story.createdAt}
@@ -370,6 +388,36 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           </Pressable>)}</View>:null}
       </View>:null}
       {!ownStory&&viewerHeight>=720?<Text style={styles.storyReplyHint}>{t('O autor pode ver que visualizaste esta Story. As reações e respostas são privadas.')}</Text>:null}
+      {answerIndex!==null?<View style={styles.storyAudiencePanel}>
+        <Text style={styles.storyAudienceTitle}>{storyStickerList[answerIndex]?.text}</Text>
+        <TextInput value={answerText} onChangeText={setAnswerText} maxLength={200} autoFocus editable={!answerBusy}
+          placeholder={t('Escreve a tua resposta')} placeholderTextColor={MUTED} style={styles.storyReplyInput} accessibilityLabel={t('Resposta à pergunta')}/>
+        <View style={{flexDirection:'row',gap:8,justifyContent:'flex-end'}}>
+          <Pressable accessibilityRole="button" onPress={()=>{setAnswerIndex(null);setPaused(false);}} style={styles.storyEngagementAction}>
+            <Text style={styles.storyEngagementText}>{t('Cancelar')}</Text></Pressable>
+          <Pressable accessibilityRole="button" disabled={answerBusy||!answerText.trim()} onPress={()=>{
+            const i=answerIndex;setAnswerBusy(true);
+            void answerStoryQuestion(story.id,i,answerText.trim(),token).then(r=>{setStickerResults(r);setAnswerIndex(null);setPaused(false);
+              Alert.alert(t('Resposta enviada'),t('Só o autor da Story a vê.'));})
+              .catch(e=>Alert.alert(t('Pergunta'),e instanceof Error?e.message:t('Não foi possível enviar a resposta.')))
+              .finally(()=>setAnswerBusy(false));
+          }} style={[styles.storyReplySend,(answerBusy||!answerText.trim())&&{opacity:.5}]}>
+            <Text style={styles.storyReplySendText}>{answerBusy?t('A enviar…'):t('Enviar')}</Text></Pressable>
+        </View>
+      </View>:null}
+      {answersOpen!==null&&ownStory?<View style={styles.storyAudiencePanel}>
+        <View style={styles.storyAudienceHeader}>
+          <Text style={styles.storyAudienceTitle}>{storyStickerList[answersOpen]?.text}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar respostas')} onPress={()=>{setAnswersOpen(null);setPaused(false);}} style={styles.closeStory}>
+            <Text style={styles.closeStoryText}>✕</Text></Pressable>
+        </View>
+        <ScrollView style={{maxHeight:260}}>
+          {(stickerResults?.answers||[]).filter(a=>a.index===answersOpen).map((a,k)=><View key={k} style={{paddingVertical:8,gap:2}}>
+            <Text style={{color:WHITE,fontWeight:'900'}}>{a.displayName} <Text style={{color:MUTED,fontWeight:'600'}}>@{a.username}</Text></Text>
+            <Text style={{color:WHITE}}>{a.text}</Text></View>)}
+          {!(stickerResults?.answers||[]).some(a=>a.index===answersOpen)?<Text style={{color:MUTED}}>{t('Ainda não há respostas.')}</Text>:null}
+        </ScrollView>
+      </View>:null}
       {audienceOpen&&ownStory?<View style={styles.storyAudiencePanel}>
         <View style={styles.storyAudienceHeader}>
           <Text style={styles.storyAudienceTitle}>{t('Quem viu a tua Story')}</Text>

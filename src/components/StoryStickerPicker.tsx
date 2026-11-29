@@ -20,7 +20,8 @@ function gameLabel(s:SessionSummary){
 export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
  stickers:StorySticker[];onAdd:(s:StorySticker)=>void;token:string|null;username:string|null;disabled?:boolean;
 }){
- const [open,setOpen]=useState<null|'TEXT'|'COUNTDOWN'|'GAME'|'MENTION'>(null);
+ const [open,setOpen]=useState<null|'TEXT'|'COUNTDOWN'|'GAME'|'MENTION'|'POLL'|'QUESTION'>(null);
+ const [optionA,setOptionA]=useState(t('Sim')),[optionB,setOptionB]=useState(t('Não'));
  const [text,setText]=useState(''),[color,setColor]=useState('white'),[hours,setHours]=useState(24);
  const [games,setGames]=useState<SessionSummary[]|null>(null),[error,setError]=useState('');
  const full=stickers.length>=MAX;
@@ -39,10 +40,10 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
  return <View style={styles.wrap}>
   <Text style={styles.title}>{t('Autocolantes')}</Text>
   <View style={styles.row}>
-   {(['TEXT','COUNTDOWN','GAME','MENTION'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
+   {(['TEXT','POLL','QUESTION','COUNTDOWN','GAME','MENTION'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
      accessibilityState={{selected:open===kind,disabled:disabled||full}} disabled={disabled||full} onPress={()=>choose(kind)}
      style={[styles.chip,open===kind&&styles.chipOn]}>
-    <Text style={[styles.chipText,open===kind&&styles.chipTextOn]}>{kind==='TEXT'?'Aa '+t('Texto'):kind==='COUNTDOWN'?'⏱ '+t('Contagem'):kind==='GAME'?'⚽ '+t('Jogo'):'@ '+t('Menção')}</Text>
+    <Text style={[styles.chipText,open===kind&&styles.chipTextOn]}>{kind==='TEXT'?'Aa '+t('Texto'):kind==='POLL'?'📊 '+t('Sondagem'):kind==='QUESTION'?'❓ '+t('Pergunta'):kind==='COUNTDOWN'?'⏱ '+t('Contagem'):kind==='GAME'?'⚽ '+t('Jogo'):'@ '+t('Menção')}</Text>
    </Pressable>)}
   </View>
   {full?<Text style={styles.hint}>{t('Chegaste ao máximo de {n} autocolantes.',{n:MAX})}</Text>:null}
@@ -54,6 +55,24 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
      accessibilityLabel={t('Cor do texto')} accessibilityState={{selected:color===key}} onPress={()=>setColor(key)}
      style={[styles.swatch,{backgroundColor:value},color===key&&styles.swatchOn]}/>)}</View>
    <Pressable accessibilityRole="button" disabled={!text.trim()} onPress={()=>add({type:'TEXT',text:text.trim(),color,x:50,y})}
+    style={[styles.add,!text.trim()&&{opacity:.5}]}><Text style={styles.addText}>{t('Adicionar')}</Text></Pressable>
+  </View>:null}
+  {open==='POLL'?<View style={styles.form}>
+   <TextInput value={text} onChangeText={setText} maxLength={60} placeholder={t('Ex.: Quem ganha no sábado?')} placeholderTextColor={C.muted}
+    style={styles.input} accessibilityLabel={t('Pergunta da sondagem')}/>
+   <View style={styles.row}>
+    <TextInput value={optionA} onChangeText={setOptionA} maxLength={25} style={[styles.input,{flex:1}]} accessibilityLabel={t('Opção 1')}/>
+    <TextInput value={optionB} onChangeText={setOptionB} maxLength={25} style={[styles.input,{flex:1}]} accessibilityLabel={t('Opção 2')}/>
+   </View>
+   <Pressable accessibilityRole="button" disabled={!text.trim()||!optionA.trim()||!optionB.trim()}
+    onPress={()=>add({type:'POLL',text:text.trim(),options:[optionA.trim(),optionB.trim()],x:50,y})}
+    style={[styles.add,(!text.trim()||!optionA.trim()||!optionB.trim())&&{opacity:.5}]}><Text style={styles.addText}>{t('Adicionar')}</Text></Pressable>
+  </View>:null}
+  {open==='QUESTION'?<View style={styles.form}>
+   <TextInput value={text} onChangeText={setText} maxLength={60} placeholder={t('Ex.: Que campo preferes?')} placeholderTextColor={C.muted}
+    style={styles.input} accessibilityLabel={t('Pergunta')}/>
+   <Text style={styles.hint}>{t('As respostas só aparecem para ti.')}</Text>
+   <Pressable accessibilityRole="button" disabled={!text.trim()} onPress={()=>add({type:'QUESTION',text:text.trim(),x:50,y})}
     style={[styles.add,!text.trim()&&{opacity:.5}]}><Text style={styles.addText}>{t('Adicionar')}</Text></Pressable>
   </View>:null}
   {open==='COUNTDOWN'?<View style={styles.form}>
