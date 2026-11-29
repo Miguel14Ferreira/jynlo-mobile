@@ -70,11 +70,11 @@ test('real-device UX: native video call foreground and actions remain accessible
  const call=source('src/features/direct-call-screen.tsx');
  // Redesigned stage: dominant remote camera with own preview (video-stage-layout.cjs).
  assert.match(call,/chooseVideoStageTracks\(tracks\.filter\(isTrackReference\)\)/);
- assert.match(call,/accessibilityLabel=\{expandedVideo\?'Reduzir vídeo da chamada':'Ampliar vídeo da chamada'\}/);
- assert.match(call,/callActions:\{flexDirection:'row'/);
+ assert.match(call,/callBar:\{position:'absolute'/);
+ assert.match(call,/round:\{width:56,height:56,borderRadius:28/);
  for(const label of ['Desligar microfone','Desligar câmara','Terminar chamada'])
   assert.ok(call.includes(label),label);
- assert.match(call,/onPress=\{onHangup\}/);
+ assert.match(call,/danger onPress=\{onHangup\}/);
 });
 
 test('mobile inbox supports clear category filters without mixing private and group messages',()=>{

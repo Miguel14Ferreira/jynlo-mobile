@@ -68,8 +68,9 @@ test('native calls only connect after audio is ready and release server session 
  for(const text of [
   'setAudioReady(false)',
   'void startAudio().then',
-  'session&&audioReady?<LiveKitRoom',
-  'session&&!audioReady?',
+  'if(session)return <View style={styles.fullScreen}>',
+  '{audioReady?<LiveKitRoom',
+  'A preparar o áudio da chamada…',
   "void endDirectCall(orphan.callId,auth.token).catch(()=>{})",
   'sessionRef.current=result;setSession(result)',
   "if(AppState.currentState==='active'&&!operation.current&&!sessionRef.current)",
@@ -101,7 +102,7 @@ test('call screen checks server state and leaves the room when invitation expire
   "setError('A chamada terminou, expirou ou deixou de estar acessível.')",
   "if(AppState.currentState==='active')void inspect()",
   'clearInterval(timer)',
-  'À espera de resposta do contacto'
+  'A chamar…'
  ])assert.ok(screen.includes(marker),marker);
  assert.ok(!screen.includes('setConnectedToPeer(false);setConnectedToPeer(false)'));
 });
@@ -280,8 +281,9 @@ test('LiveKit VideoTrack accepts one merged ViewStyle object rather than a React
  const screen=read('src/features/direct-call-screen.tsx');
  // Video stage: one dominant camera plus small previews; each VideoTrack gets a single style object.
  const stage=read('src/lib/video-stage-layout.cjs');
- assert.match(screen,/<VideoTrack trackRef=\{dominant\} style=\{styles\.video\}\/>/);
- assert.match(screen,/<VideoTrack trackRef=\{track\} style=\{styles\.video\}\/>/);
+ assert.match(screen,/<VideoTrack trackRef=\{main\} style=\{styles\.video\} objectFit="cover"/);
+ assert.match(screen,/<VideoTrack trackRef=\{pip\} style=\{styles\.video\} objectFit="cover"/);
+ assert.match(screen,/<VideoTrack trackRef=\{track\} style=\{styles\.video\} objectFit="cover"\/>/);
  assert.doesNotMatch(screen,/<VideoTrack[^>]*style=\{\[/);
  // Remote participants lead; the SDK-owned array is copied, never reordered in place.
  assert.match(stage,/\[\.\.\.selected\]\.sort\(\(a,b\)=>Number\(a\.participant\.isLocal\)-Number\(b\.participant\.isLocal\)\)/);

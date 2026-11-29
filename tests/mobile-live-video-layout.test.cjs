@@ -26,18 +26,28 @@ test('personal Live retains publisher moderation, chat restrictions and end conf
  assert.match(s,/endPersonalLive\(auth\.token!,id\)/);
  assert.match(s,/connection&&showChat\?<View style=\{styles\.panel\}>/);
 });
-test('private calls show the remote camera with self-view PiP and safe controls',()=>{
+test('private calls show the remote camera full screen with a draggable self-view and safe controls',()=>{
  const s=read('src/features/direct-call-screen.tsx');
  assert.match(s,/chooseVideoStageTracks\(tracks\.filter\(isTrackReference\)\)/);
- assert.match(s,/const \{dominant,previews,remaining\}=chooseVideoStageTracks/);
- assert.match(s,/VideoTrack trackRef=\{dominant\} style=\{styles\.video\}/);
- assert.match(s,/videoStageDimensions\(wide&&showChat\?width-345:width,height,expandedVideo\)/);
- assert.match(s,/previewVideo:\{position:'absolute'/);
- assert.match(s,/accessibilityLabel=\{expandedVideo\?'Reduzir vídeo da chamada':'Ampliar vídeo da chamada'\}/);
+ assert.match(s,/const main=swapped\?local:remote,pip=group\?local:swapped\?remote:local/);
+ assert.match(s,/<VideoTrack trackRef=\{main\} style=\{styles\.video\} objectFit="cover"/);
+ assert.match(s,/pip:\{position:'absolute'/);
+ assert.match(s,/PanResponder\.create/);
+ assert.match(s,/nearestCorner\(/);
  assert.match(s,/await room\.localParticipant\.setMicrophoneEnabled\(muted\)/);
  assert.match(s,/await room\.localParticipant\.setCameraEnabled\(cameraOff\)/);
- assert.match(s,/accessibilityLabel="Terminar chamada"/);
+ assert.match(s,/label="Terminar chamada"/);
  assert.match(s,/endDirectCall\(activeSession\.callId,auth\.token\)/);
+});
+test('group calls: grid for 2+ other people, people count and add up to 6',()=>{
+ const s=read('src/features/direct-call-screen.tsx');
+ assert.match(s,/const group=remotes\.length>=2/);
+ assert.match(s,/remotes\.slice\(0,5\)\.map\(participant=>/);
+ assert.match(s,/Chamada de grupo · /);
+ assert.match(s,/inviteDirectCallMember\(callId,username,token\)/);
+ assert.match(s,/connected&&remotes\.length<5\?/);
+ const {gridCell}=(()=>{const src=s.slice(s.indexOf('export function gridCell'));return {gridCell:null,src};})();
+ assert.ok(s.includes("const cols=n<=2?1:2,rows=Math.max(1,Math.ceil(n/cols))"));
 });
 
 test('responsive stage dimensions stay usable on small and large screens',()=>{

@@ -5,21 +5,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 
-test('in-call chat stays inside the mounted LiveKit room and alongside participants',()=>{
+test('in-call chat stays inside the mounted LiveKit room as a sheet over the video',()=>{
  const call=read('src/features/direct-call-screen.tsx');
  assert.match(call,/import CallChatSidePanel from '\.\.\/components\/CallChatSidePanel'/);
- assert.match(call,/const \[expandedVideo,setExpandedVideo\]=useState\(false\),\[showChat,setShowChat\]=useState\(false\)/);
- assert.match(call,/const wide=width>=720/);
- assert.match(call,/videoStageDimensions\(wide&&showChat\?width-345:width,height,expandedVideo\)/);
- assert.match(call,/accessibilityLabel="Participantes da chamada"/);
- assert.match(call,/accessibilityLabel=\{showChat\?'Ocultar chat da chamada':'Abrir chat da chamada'\}/);
- assert.match(call,/<CallChatSidePanel peer=\{peer\} self=\{self\} token=\{token\} visible=\{showChat\} wide=\{wide\} typing=\{typingInChat\}\/>/);
- assert.match(call,/callColumnsWide:\{flexDirection:'row'/);
+ assert.match(call,/\[showChat,setShowChat\]=useState\(false\)/);
+ assert.match(call,/label="Abrir chat da chamada"/);
+ assert.match(call,/accessibilityLabel="Ocultar chat da chamada"/);
+ assert.match(call,/<CallChatSidePanel peer=\{peer\} self=\{self\} token=\{token\} visible wide=\{false\} typing=\{typingInChat\}\/>/);
+ assert.match(call,/chatSheet:\{position:'absolute'/);
  assert.match(call,/<MediaControls media=\{session\.media\} cameraStartsOff=\{!cameraOnJoin\} peer=\{peer\} self=\{auth\.username\|\|''\} token=\{auth\.token\}/);
  assert.match(call,/const \[muted,setMuted\]=useState\(false\)/);
- const position=call.indexOf('const dimensions=videoStageDimensions');
- const state=call.indexOf('const [expandedVideo,setExpandedVideo]');
- assert.ok(state>=0&&position>state,'video size must not reference expandedVideo before state initializes');
 });
 test('in-call chat uses real authenticated direct messages and realtime invalidations',()=>{
  const panel=read('src/components/CallChatSidePanel.tsx');
@@ -77,15 +72,12 @@ test('the call chat respects server deletions while retaining recent acknowledge
  assert.doesNotMatch(panel,/for\(const row of \[\.\.\.current,\.\.\.rows\]\)/);
 });
 
-test('phone calls prioritize readable chat without leaving the LiveKit room',()=>{
+test('phone calls keep the chat composer above the keyboard without leaving the LiveKit room',()=>{
  const call=read('src/features/direct-call-screen.tsx');
  const panel=read('src/components/CallChatSidePanel.tsx');
- assert.match(call,/const compactChatVideo=!wide&&showChat/);
- assert.match(call,/Math\.min\(dimensions\.stageHeight,Math\.max\(150,Math\.round\(height\*\.27\)\)\)/);
- assert.match(call,/height:stageHeight/);
- assert.match(call,/compactChatVideo&&styles\.callColumnsChatOpen/);
- assert.match(call,/compactChatVideo\?Math\.min\(dimensions\.previewWidth,96\)/);
- // On a phone the chat fills the screen below the call (the call page does not scroll).
+ assert.match(call,/const typingInChat=showChat&&keyboardOpen/);
+ assert.match(call,/const sheetBottom=keyboardOpen&&keyboardTop!=null\?Math\.max\(0,frame\.y\+frame\.height-keyboardTop\):0/);
+ assert.match(call,/bottom:sheetBottom/);
  assert.match(panel,/narrow:\{flex:1,minHeight:240\}/);
  assert.match(panel,/Na chamada/);
  assert.match(panel,/style=\{\[styles\.history,typing&&!wide&&styles\.historyTyping\]\}/);

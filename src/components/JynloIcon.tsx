@@ -7,7 +7,8 @@ export type JynloIconName=
  'venue'|'tournament'|'championship'|'notifications'|'camera'|'gallery'|
  'like'|'views'|'comment'|'share'|'location'|'more'|'close'|'send'|'chevron-down'|
  'chevron-up'|'chevron-right'|'calendar'|'settings'|'search'|'check'|
- 'attachment'|'remove'|'back'|'reply'|'edit'|'document'|'microphone'|'video'|'volume'|'volume-off';
+ 'attachment'|'remove'|'back'|'reply'|'edit'|'document'|'microphone'|'video'|'volume'|'volume-off'|
+ 'microphone-off'|'video-off'|'flip-camera'|'hangup'|'person-add';
 
 const icons:Record<JynloIconName,{regular:ComponentProps<typeof Ionicons>['name'];active:ComponentProps<typeof Ionicons>['name']}>={
  home:{regular:'home-outline',active:'home'},
@@ -49,6 +50,11 @@ const icons:Record<JynloIconName,{regular:ComponentProps<typeof Ionicons>['name'
  video:{regular:'videocam-outline',active:'videocam'},
  volume:{regular:'volume-high-outline',active:'volume-high'},
  'volume-off':{regular:'volume-mute-outline',active:'volume-mute'},
+ 'microphone-off':{regular:'mic-off-outline',active:'mic-off'},
+ 'video-off':{regular:'videocam-off-outline',active:'videocam-off'},
+ 'flip-camera':{regular:'camera-reverse-outline',active:'camera-reverse'},
+ hangup:{regular:'call',active:'call'},
+ 'person-add':{regular:'person-add-outline',active:'person-add'},
 };
 
 export function JynloIcon({name,size=24,color='#D4F6F2',active=false}:{
