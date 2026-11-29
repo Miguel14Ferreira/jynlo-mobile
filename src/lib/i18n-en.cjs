@@ -2,6 +2,7 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ 'Ver o direto de {name}':'Watch {name} live',
  'Não foi possível atualizar o resultado.':'Couldn\'t update the score.',
  'Gerir o direto':'Manage the live',
  'Resultado ao vivo':'Live score',

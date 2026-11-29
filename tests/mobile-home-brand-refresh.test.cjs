@@ -27,7 +27,7 @@ test('home leads with the next games before Stories and the feed',()=>{
  assert.match(home,/accessibilityLabel="Criar publicação no Feed" onPress=\{\(\)=>openPostComposer\(\)\}/);
 });
 test('quick actions are accessible without blocking or replacing the existing Stories, feed or post interactions',()=>{
- assert.match(home,/visibleStoryGroups\.length\?<ScrollView horizontal/);
+ assert.match(home,/visibleStoryGroups\.length\|\|visibleLives\.length\?<ScrollView horizontal/);
  assert.match(home,/accessibilityLabel="Criar a minha story" onPress=\{\(\)=>requireLogin\(\)&&openStoryComposer\(\)\}/);
  assert.match(home,/ListHeaderComponent=\{Header\(\)\}/);
  assert.match(home,/renderItem=\{\(\{item\}\)=><View style=\{styles\.feedCardWrap\}>/);
