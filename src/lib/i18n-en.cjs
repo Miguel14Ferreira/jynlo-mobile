@@ -2,6 +2,19 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ 'Enviar um sticker':'Send a sticker',
+ 'Não foi possível enviar o sticker.':"Couldn't send the sticker.",
+ 'GOLO!':'GOAL!',
+ 'FALTA 1!':'NEED 1 MORE!',
+ 'BORA JOGAR?':"LET'S PLAY?",
+ 'CAMPEÕES!':'CHAMPIONS!',
+ 'BOM JOGO!':'GOOD GAME!',
+ 'A CAMINHO!':'ON MY WAY!',
+ 'VOU ATRASADO':'RUNNING LATE',
+ 'QUE DEFESA!':'WHAT A SAVE!',
+ 'REVANCHE?':'REMATCH?',
+ 'ACE!':'ACE!',
+ 'CESTO!':'BUCKET!',
  'Ver o direto de {name}':'Watch {name} live',
  'Não foi possível atualizar o resultado.':'Couldn\'t update the score.',
  'Gerir o direto':'Manage the live',

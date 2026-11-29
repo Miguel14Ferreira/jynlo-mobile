@@ -36,6 +36,8 @@ import {giphyImageUrl} from '../../src/lib/chat-giphy.cjs';
 import {encodeCallUp,readCallUp} from '../../src/lib/chat-callup.cjs';
 import {CallUpCard} from '../../src/components/CallUpCard';
 import {CallUpPicker} from '../../src/components/CallUpPicker';
+import {ChatSticker,ChatStickerPicker} from '../../src/components/ChatSticker';
+import {encodeSticker,readSticker} from '../../src/lib/chat-stickers.cjs';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
 import {ChatMessageMenu} from '../../src/components/ChatMessageMenu';
 import ChatSearchPanel from '../../src/components/ChatSearchPanel';
@@ -91,6 +93,7 @@ export default function DirectConversation(){
  const [mutationBusy,setMutationBusy]=useState(false),mutationLock=useRef(false);
  const [loading,setLoading]=useState(true),[sending,setSending]=useState(false);
  const [callUpOpen,setCallUpOpen]=useState(false);
+ const [stickersOpen,setStickersOpen]=useState(false);
  const [error,setError]=useState('');
  const [syncWarning,setSyncWarning]=useState('');
  const historyError=useRef<string|null>(null);
@@ -448,6 +451,22 @@ export default function DirectConversation(){
   }
  }
  /** Convocatória: one of my sessions, sent alone as the server envelope. */
+ /** A sticker is sent at once, like WhatsApp; whatever is being written stays in the box. */
+ async function sendSticker(id:string){
+  setStickersOpen(false);
+  const text=encodeSticker(id),identity=peer+'|'+auth.token;
+  if(!text||!auth.token||blocked||sending||sendingNow.current||pendingWrites.current.has(identity))return;
+  const version=generation.current;
+  sendingNow.current=true;setSending(true);setError('');
+  try{
+   const confirmed=await sendDirectChat(peer,text,auth.token);
+   if(version!==generation.current||conversation.current!==identity)return;
+   setMessages(current=>current.some(m=>m.id===confirmed.id)?current:[...current,confirmed].sort((a,b)=>a.id-b.id));
+   void refresh(true,version);
+  }catch(e){
+   if(version===generation.current)setError((e instanceof Error?e.message:t('Não foi possível enviar o sticker.'))+' '+t('Consulta o histórico antes de repetir.'));
+  }finally{if(conversation.current===identity){sendingNow.current=false;setSending(false);}}
+ }
  async function sendCallUp(sessionId:number){
   setCallUpOpen(false);
   const text=encodeCallUp(sessionId),identity=peer+'|'+auth.token;
@@ -694,6 +713,7 @@ export default function DirectConversation(){
    {m.replyToText?<Text style={styles.quote}>{m.replyToSender}: {m.replyToText}</Text>:null}
    {m.deletedAt?<Text style={styles.body}>{t('Mensagem removida')}</Text>:
     readCallUp(m.text)?<CallUpCard sessionId={readCallUp(m.text)!} token={auth.token} username={auth.username}/>:
+    readSticker(m.text)?<ChatSticker sticker={readSticker(m.text)!}/>:
     giphyImageUrl(m.text)?<Image source={{uri:giphyImageUrl(m.text)!}} resizeMode="contain" style={styles.gif}
       accessibilityLabel={t('GIF enviado na conversa')}/>:
     m.attachmentName&&(!m.text||m.text.trim()===m.attachmentName.trim())?null:
@@ -777,6 +797,10 @@ export default function DirectConversation(){
   {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Convocatória: convocar para um dos teus jogos')}
      style={styles.iconAction} disabled={sending||photoBusy}
      onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={23} color={C.mint}/></Pressable>:null}
+  {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
+     style={styles.iconAction} disabled={sending||photoBusy}
+     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Text style={{fontSize:21}}>🏷️</Text></Pressable>:null}
+  <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={id=>void sendSticker(id)}/>
   <CallUpPicker visible={callUpOpen} token={auth.token} username={auth.username} onClose={()=>setCallUpOpen(false)} onPick={id=>void sendCallUp(id)}/>
 
   </View>

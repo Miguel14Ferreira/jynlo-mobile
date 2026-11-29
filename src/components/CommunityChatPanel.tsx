@@ -1,4 +1,6 @@
 import {TypingBubble} from './TypingBubble';
+import {ChatSticker} from '../components/ChatSticker';
+import {readSticker} from '../lib/chat-stickers.cjs';
 import {ensureChatCameraPermission} from '../lib/chat-camera-permission';
 import {chatLook} from '../lib/chat-look';
 import {useChatTyping} from '../lib/chat-typing';
@@ -500,7 +502,8 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
       </Pressable>:null}
      {m.replyToMessageId?<View style={styles.quote}><Text style={styles.quoteTitle}>↩ {m.replyToSender||t('Mensagem anterior')}</Text><Text numberOfLines={2} style={styles.quoteBody}>{m.replyToText||t('Mensagem citada')}</Text></View>:null}
      {!m.deletedAt&&giphyImageUrl(m.body)?<Image source={{uri:giphyImageUrl(m.body)!}} resizeMode="contain" style={styles.gif}/>:null}
-     {!m.deletedAt&&readPoll(m.body)?<PollCard poll={readPoll(m.body)!} kind="community" conversationId={id} messageId={m.id} token={auth.token}/>:
+     {!m.deletedAt&&readSticker(m.body)?<ChatSticker sticker={readSticker(m.body)!} size={100}/>:
+     !m.deletedAt&&readPoll(m.body)?<PollCard poll={readPoll(m.body)!} kind="community" conversationId={id} messageId={m.id} token={auth.token}/>:
      !m.deletedAt&&readCallUp(m.body)?<CallUpCard sessionId={readCallUp(m.body)!} token={auth.token} username={auth.username}/>:
      <ChatMentionText body={m.deletedAt?t('Mensagem removida'):giphyImageUrl(m.body)?'GIF':m.body||m.attachmentName||'Anexo'} style={[styles.body,m.deletedAt&&styles.deleted]}/>}
      {!m.deletedAt&&chatLocationUrl(m.body)?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir localização partilhada no mapa')} onPress={()=>void Linking.openURL(chatLocationUrl(m.body)!).catch(()=>Alert.alert(t('Localização'),t('Não foi possível abrir o mapa.')))}>

@@ -1,4 +1,6 @@
 import {TypingBubble} from '../../src/components/TypingBubble';
+import {ChatSticker} from '../../src/components/ChatSticker';
+import {readSticker} from '../../src/lib/chat-stickers.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {useChatTyping} from '../../src/lib/chat-typing';
 import {ChatMentionText} from '../../src/components/ChatMentions';
@@ -316,6 +318,7 @@ export default function GroupChatScreen(){
     {!mine?<Text style={styles.sender}>{group.members.find(x=>x.username.toLowerCase()===m.sender.toLowerCase())?.displayName||m.sender}</Text>:null}
     {quote?<Text style={[styles.quote]} numberOfLines={2}>{quote.sender?quote.sender+': ':''}{quote.text}</Text>:null}
     {m.deleted?<Text style={[styles.text,styles.deleted]}>{t('Mensagem apagada')}</Text>:
+     !m.deleted&&readSticker(m.text)?<ChatSticker sticker={readSticker(m.text)!} size={100}/>:
      gif?<Image source={{uri:gif}} resizeMode="contain" style={styles.gif} accessibilityLabel={t('GIF enviado no grupo')}/>:
      readPoll(m.text)?<PollCard poll={readPoll(m.text)!} kind="private" conversationId={groupId} messageId={m.id} token={auth.token}/>:
      onlyFileName?null:<ChatMentionText body={m.text} style={styles.text}/>}
