@@ -129,6 +129,9 @@ export interface CommunityGroup extends CommunitySummary {
   habitualLongitude?:number|null;
   habitualCity?:string|null;
   habitualAddress?:string|null;
+  /** The community's usual Jynlo venue, when it was chosen from the catalogue. */
+  defaultVenueId?:number|null;
+  defaultVenueName?:string|null;
   myRole:CommunityRole|null; memberCount:number; createdAt:string; members:CommunityMember[];
 }
 export interface CommunitySearchResponse { communities:CommunitySummary[]; page:number; hasMore:boolean; }

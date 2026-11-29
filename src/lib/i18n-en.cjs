@@ -2,6 +2,7 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+"Recinto habitual da comunidade {name}. Podes trocar por outro.":"Usual venue of the {name} community. You can change it.",
 "Não foi possível convidar: {a}":"Could not invite: {a}",
 "Não foi possível trocar de câmara.":"Could not switch camera.",
 "A chamar…":"Calling…",

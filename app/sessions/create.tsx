@@ -118,6 +118,10 @@ export default function CreateSessionScreen(){
  const confirmedCreation=useRef<{id:number;identity:string}|null>(null);
  const [createdId,setCreatedId]=useState<number|null>(null);
  const [form,setForm]=useState<CreateSessionForm>(emptySessionForm);
+ const formRef=useRef(form);formRef.current=form;
+ // The community whose usual place filled the location. A place the organiser picks or types is never replaced.
+ const autoPlace=useRef<number|null>(null);
+ const [habitualName,setHabitualName]=useState<string|null>(null);
  // "Quem pode?" opens this screen with the chosen day and time already filled in.
  // "Criar jogo neste campo": open at the booked venue, then link the game to that booking.
  const bookedVenueId=typeof params.venueId==='string'&&/^[1-9][0-9]*$/.test(params.venueId)?Number(params.venueId):null;
@@ -252,12 +256,40 @@ export default function CreateSessionScreen(){
    if(version===venueSearchVersion.current)setVenueLoading(false);
   }
  }
- function useVenue(v:VenueSummary){
+ function useVenue(v:VenueSummary,fromCommunity:CommunityGroup|null=null){
   clearMappedLocation();clearVenueSearch();
   setVenueChosen(v);
   setForm(previous=>chooseVenueLocation(previous,v));
+  autoPlace.current=fromCommunity?fromCommunity.id:null;
+  setHabitualName(fromCommunity?fromCommunity.name:null);
+ }
+ /** Choosing a community fills its usual place (venue or saved spot), unless the organiser already chose one. */
+ function applyCommunityPlace(c:CommunityGroup){
+  const now=formRef.current;
+  const userPlace=autoPlace.current===null&&(!!now.venueId||!!now.city.trim()||!!now.address.trim()||now.locationConfirmed);
+  if(userPlace)return;
+  const wasAuto=autoPlace.current!==null;
+  const venueId=c.defaultVenueId;
+  if(venueId){
+   const communityId=c.id;
+   void venueDetails(venueId,auth.token).then(v=>{
+    if(formRef.current.communityId!==communityId)return;
+    if(autoPlace.current===null&&(formRef.current.venueId||formRef.current.city.trim()||formRef.current.address.trim()))return;
+    setLocationMode('saved');
+    useVenue(v,c);
+   }).catch(()=>{/* The organiser can still choose the venue by hand. */});
+   return;
+  }
+  if(wasAuto){setVenueChosen(null);setForm(previous=>({...detachVenueLocation(previous),city:'',address:'',latitude:null,longitude:null,locationConfirmed:false}));}
+  autoPlace.current=null;setHabitualName(null);
+  const lat=c.habitualLatitude,lng=c.habitualLongitude;
+  if(typeof lat==='number'&&typeof lng==='number'&&Number.isFinite(lat)&&Number.isFinite(lng)){
+   setForm(previous=>withHabitualLocation(previous,c));
+   autoPlace.current=c.id;setHabitualName(c.name);
+  }
  }
  function removeVenue(){
+  autoPlace.current=null;setHabitualName(null);
   clearMappedLocation();clearVenueSearch();
   setVenueChosen(null);setForm(previous=>detachVenueLocation(previous));
  }
@@ -281,8 +313,10 @@ export default function CreateSessionScreen(){
      const chosenSport=typeof params.sport==='string'&&sports.includes(params.sport)&&SPORTS.includes(params.sport)?params.sport:
        sports.length===1&&typeof sports[0]==='string'&&SPORTS.includes(sports[0])?sports[0]:'';
      setCommunityMode('SINGLE');
-     setForm(previous=>withHabitualLocation({...changeCommunityMode(previous,'SINGLE'),communityId:chosen.id,
-      sport:chosenSport||(sports.includes(previous.sport)?previous.sport:''),communityRankingsEnabled:chosen.rankingsEnabled},chosen));
+     setForm(previous=>({...changeCommunityMode(previous,'SINGLE'),communityId:chosen.id,
+      sport:chosenSport||(sports.includes(previous.sport)?previous.sport:''),communityRankingsEnabled:chosen.rankingsEnabled}));
+     formRef.current={...formRef.current,communityId:chosen.id};
+     applyCommunityPlace(chosen);
     }else setCommunityError(t('Já não pertences a esta comunidade. Seleciona outra antes de criares o jogo.'));
    }
   }
@@ -572,7 +606,7 @@ export default function CreateSessionScreen(){
  }
  const field=(label:string,key:keyof CreateSessionForm,placeholder:string,keyboardType:'default'|'numeric'|'decimal-pad'='default')=>
   <View style={styles.field}><Text style={styles.label}>{label}</Text>
-   <TextInput style={styles.input} value={String(form[key]??'')} onChangeText={v=>patch(key,v)}
+   <TextInput style={styles.input} value={String(form[key]??'')} onChangeText={v=>{if(key==='city'||key==='address'){autoPlace.current=null;setHabitualName(null);}patch(key,v);}}
     placeholder={placeholder} placeholderTextColor={C.muted} keyboardType={keyboardType}
     secureTextEntry={key==='password'} autoCorrect={key==='password'?false:undefined}
     autoCapitalize={key==='password'?'none':'sentences'}
@@ -712,11 +746,11 @@ export default function CreateSessionScreen(){
         const sports=communitySports(c);
         const sport=sports.includes(prev.sport)?prev.sport:
          sports.length===1&&typeof sports[0]==='string'&&SPORTS.includes(sports[0])?sports[0]:'';
-        return withHabitualLocation({...prev,communityId:c.id,communityShareIds:[],seasonGame:false,
-         sport,venueId:null,
-         communityRankingsEnabled:c.rankingsEnabled,confirmActivateRankings:false},c);
+        return {...prev,communityId:c.id,communityShareIds:[],seasonGame:false,sport,
+         communityRankingsEnabled:c.rankingsEnabled,confirmActivateRankings:false};
        });
-       setVenueChosen(null);clearVenueSearch();
+       formRef.current={...formRef.current,communityId:c.id};
+       applyCommunityPlace(c);
       }else toggleShared(c.id);
      }} style={[styles.option,(form.communityId===c.id||sharedIds.includes(c.id))&&styles.chosen]}>
       <Text style={styles.optionText}>{(form.communityId===c.id||sharedIds.includes(c.id))?'✓  ':''}{c.name}</Text>
@@ -808,6 +842,7 @@ export default function CreateSessionScreen(){
    {locationMode==='saved'?<>
    {venueChosen?<View style={styles.option}>
     <Text style={styles.optionText}>{t('Recinto selecionado: {name}',{name:venueChosen.name})}</Text>
+    {habitualName?<Text style={styles.note}>{t('Recinto habitual da comunidade {name}. Podes trocar por outro.',{name:habitualName})}</Text>:null}
     <Text style={styles.note}>{venueChosen.address||t('Morada por indicar')} · {venueChosen.city||t('Localidade por indicar')}</Text>
     <Button title={t('Retirar recinto')} secondary disabled={busy} onPress={removeVenue}/>
    </View>:null}

@@ -75,3 +75,12 @@ test('non-members see the community preview',()=>{
  const card=fs.readFileSync(path.join(__dirname,'..','src/components/CommunityPreviewCard.tsx'),'utf8');
  assert.match(card,/O local e o chat ficam disponíveis quando entrares\./);
 });
+test('choosing a community fills its usual venue unless the organiser already chose a place',()=>{
+ const s=fs.readFileSync(path.join(__dirname,'..','app/sessions/create.tsx'),'utf8');
+ assert.match(s,/function applyCommunityPlace\(c:CommunityGroup\)/);
+ assert.match(s,/const venueId=c\.defaultVenueId;/);
+ assert.match(s,/venueDetails\(venueId,auth\.token\)/);
+ assert.match(s,/useVenue\(v,c\)/);
+ assert.match(s,/const userPlace=autoPlace\.current===null&&/);
+ assert.ok((s.match(/applyCommunityPlace\(/g)||[]).length>=3,'used on tap and on preselection');
+});
