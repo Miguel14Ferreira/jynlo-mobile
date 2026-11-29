@@ -2,6 +2,17 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+"Toca num jogador para o trocar de equipa. Quem não apareceu vai para \"Faltou\".":"Tap a player to switch teams. Whoever did not show up goes to \"No-show\".",
+"🔀 Equipas aleatórias":"🔀 Random teams",
+"1 jogador":"1 player",
+"{n} jogadores":"{n} players",
+"Passar {user} para a outra equipa":"Move {user} to the other team",
+"Marcar {user} como faltou":"Mark {user} as no-show",
+"Ninguém nesta equipa.":"Nobody in this team.",
+"Sem equipa":"No team",
+"{user} afinal jogou":"{user} did play",
+"Ninguém faltou.":"Nobody missed it.",
+
 "✓ Estás inscrito.":"✓ You're in.",
 "A morada passa a estar visível para quem procura jogos.":"The address is now visible to people browsing games.",
 "A morada fica visível só para quem se inscrever.":"The address is only visible to people who join.",

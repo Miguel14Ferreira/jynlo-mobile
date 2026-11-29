@@ -198,19 +198,43 @@ export default function SessionCompetitionResultScreen(){
     <Text style={styles.sectionTitle}>{t('Jogadores que participaram')}</Text>
     <Text style={styles.hint}>{t('Confirma quem jogou e em que equipa. Só serão incluídos jogadores inscritos que o servidor devolveu.')}</Text>
     {roster.length===0?<Message>{t('Sem jogadores elegíveis. Atualiza o jogo e confirma as inscrições antes de registar o resultado.')}</Message>:null}
-    {roster.map(player=><View key={player.id} style={styles.player}>
-     <Pressable accessibilityRole="checkbox" accessibilityState={{checked:player.selected,disabled:busy}}
-      disabled={busy} onPress={()=>change(player.id,{selected:!player.selected})} style={styles.checkbox}>
-      <Text style={styles.playerName}>{player.selected?'☑':'☐'} {player.label}</Text>
-     </Pressable>
-     {(['A','B'] as CompetitionTeam[]).map(team=><Pressable key={team}
-      accessibilityRole="button" accessibilityLabel={t('Atribuir {user} à equipa {v}',{user:player.label,v:team})}
-      accessibilityState={{selected:player.team===team,disabled:busy}} disabled={busy}
-      onPress={()=>change(player.id,{team,selected:true})}
-      style={[styles.teamButton,player.team===team&&player.selected&&styles.teamSelected]}>
-      <Text style={styles.teamText}>{team}</Text>
-     </Pressable>)}
-    </View>)}
+    {roster.length?<>
+     <Text style={styles.hint}>{t('Toca num jogador para o trocar de equipa. Quem não apareceu vai para "Faltou".')}</Text>
+     <Pressable accessibilityRole="button" disabled={busy||roster.filter(p=>p.selected).length<2} style={styles.shuffle}
+      onPress={()=>{const playing=roster.filter(p=>p.selected).map(p=>p.id);for(let i=playing.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=playing[i]!;playing[i]=playing[j]!;playing[j]=tmp;}
+       playing.forEach((id,i)=>change(id,{team:i%2===0?'A':'B'}));}}>
+      <Text style={styles.teamText}>{t('🔀 Equipas aleatórias')}</Text></Pressable>
+     <View style={styles.cols}>
+      {(['A','B'] as CompetitionTeam[]).map(team=>{const members=roster.filter(p=>p.selected&&p.team===team);return <View key={team} style={[styles.col,team==='A'?styles.colA:styles.colB]}>
+       <Text style={styles.colTitle}>{t('Equipa {v}',{v:team})} · {members.length===1?t('1 jogador'):t('{n} jogadores',{n:members.length})}</Text>
+       {members.map(player=><View key={player.id} style={styles.card}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Passar {user} para a outra equipa',{user:player.label})} disabled={busy}
+         onPress={()=>change(player.id,{team:team==='A'?'B':'A'})} style={{flex:1,minHeight:44,justifyContent:'center'}}>
+         <Text style={styles.playerName} numberOfLines={1}>{player.label} ⇄</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Marcar {user} como faltou',{user:player.label})} disabled={busy}
+         onPress={()=>change(player.id,{selected:false})} style={styles.absentBtn}><Text style={styles.absentText}>{t('Faltou')}</Text></Pressable>
+       </View>)}
+       {members.length===0?<Text style={styles.hint}>{t('Ninguém nesta equipa.')}</Text>:null}
+      </View>;})}
+     </View>
+     {roster.some(p=>p.selected&&p.team!=='A'&&p.team!=='B')?<View style={styles.zone}>
+      <Text style={styles.colTitle}>{t('Sem equipa')}</Text>
+      {roster.filter(p=>p.selected&&p.team!=='A'&&p.team!=='B').map(player=><View key={player.id} style={styles.card}>
+       <Text style={[styles.playerName,{flex:1}]} numberOfLines={1}>{player.label}</Text>
+       {(['A','B'] as CompetitionTeam[]).map(team=><Pressable key={team} accessibilityRole="button"
+        accessibilityLabel={t('Atribuir {user} à equipa {v}',{user:player.label,v:team})} disabled={busy}
+        onPress={()=>change(player.id,{team,selected:true})} style={styles.teamButton}><Text style={styles.teamText}>{team}</Text></Pressable>)}
+       <Pressable accessibilityRole="button" disabled={busy} onPress={()=>change(player.id,{selected:false})} style={styles.absentBtn}><Text style={styles.absentText}>{t('Faltou')}</Text></Pressable>
+      </View>)}
+     </View>:null}
+     <View style={[styles.zone,styles.zoneAbsent]}>
+      <Text style={styles.colTitle}>{t('Faltou')} ({roster.filter(p=>!p.selected).length})</Text>
+      <View style={styles.chips}>{roster.filter(p=>!p.selected).map(player=><Pressable key={player.id} accessibilityRole="button"
+       accessibilityLabel={t('{user} afinal jogou',{user:player.label})} disabled={busy}
+       onPress={()=>change(player.id,{selected:true})} style={styles.chip}><Text style={styles.playerName}>{player.label} ↩</Text></Pressable>)}</View>
+      {roster.every(p=>p.selected)?<Text style={styles.hint}>{t('Ninguém faltou.')}</Text>:null}
+     </View>
+    </>:null}
     {football&&playerStatsSupported?<Text style={styles.hint}>{t('Indica apenas as estatísticas que conheces. Deixa em branco quando não souberes; zero significa que confirmaste 0.')}</Text>:null}
     {football&&playerStatsSupported?roster.filter(player=>player.selected).map(player=><View key={'stats-'+player.id} style={styles.statsRow}>
       <Text style={styles.statsName} numberOfLines={1}>{t('{a} · Equipa {b}',{a:player.label,b:player.team||'?'})}</Text>
@@ -238,6 +262,13 @@ const styles=StyleSheet.create({
  choiceActive:{borderColor:C.mint,backgroundColor:C.surface2},choiceText:{fontSize:12,color:C.white,fontWeight:'800'},
  player:{flexDirection:'row',gap:9,alignItems:'center',minHeight:48,paddingVertical:6,borderBottomWidth:1,borderBottomColor:C.border},
  checkbox:{flex:1,minHeight:44,justifyContent:'center'},playerName:{color:C.white,fontSize:13,fontWeight:'700'},
+ cols:{flexDirection:'row',gap:8},col:{flex:1,gap:6,padding:8,borderRadius:12,borderWidth:1,borderStyle:'dashed',minHeight:90},
+ colA:{borderColor:C.mint},colB:{borderColor:'#82AAFF'},colTitle:{color:C.white,fontWeight:'900',fontSize:13},
+ card:{flexDirection:'row',alignItems:'center',gap:4,paddingLeft:8,borderRadius:10,backgroundColor:C.surface2},
+ absentBtn:{minHeight:32,paddingHorizontal:8,borderRadius:8,borderWidth:1,borderColor:'#7A3B45',justifyContent:'center',marginRight:4},absentText:{color:'#FFC2C2',fontSize:11,fontWeight:'800'},
+ zone:{gap:6,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:C.border},zoneAbsent:{borderColor:'#7A3B45'},
+ chips:{flexDirection:'row',flexWrap:'wrap',gap:6},chip:{minHeight:36,paddingHorizontal:12,borderRadius:18,borderWidth:1,borderColor:C.border,justifyContent:'center'},
+ shuffle:{alignSelf:'flex-end',minHeight:40,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  teamButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:10},
  teamSelected:{borderColor:C.mint,backgroundColor:C.surface2},teamText:{color:C.white,fontSize:13,fontWeight:'900'},
  statsRow:{gap:9,paddingVertical:9,borderBottomWidth:1,borderBottomColor:C.border},statsName:{fontSize:13,color:C.white,fontWeight:'800'},statFields:{flexDirection:'row',gap:10},statField:{flex:1,gap:5},statLabel:{fontSize:11,color:C.muted,fontWeight:'800'},statInput:{minHeight:46,backgroundColor:C.surface2,color:C.white,borderRadius:10,borderWidth:1,borderColor:C.border,paddingHorizontal:12,fontSize:15},
