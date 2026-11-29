@@ -47,7 +47,7 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
    </Pressable>)}
   </View>
   {full?<Text style={styles.hint}>{t('Chegaste ao máximo de {n} autocolantes.',{n:MAX})}</Text>:null}
-  {stickers.length?<Text style={styles.hint}>{t('Arrasta os autocolantes na imagem. Toca num para o remover.')}</Text>:null}
+  {stickers.length?<Text style={styles.hint}>{t('Arrasta os autocolantes na imagem; com dois dedos rodas e mudas o tamanho. Toca num para o remover.')}</Text>:null}
   {open==='TEXT'?<View style={styles.form}>
    <TextInput value={text} onChangeText={setText} maxLength={80} placeholder={t('Escreve algo')} placeholderTextColor={C.muted}
     style={styles.input} accessibilityLabel={t('Texto do autocolante')}/>

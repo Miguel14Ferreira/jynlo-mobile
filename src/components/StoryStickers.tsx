@@ -103,7 +103,7 @@ export function StoryStickersLayer({stickers,editable,onChange,onOpenGame,onOpen
  if(!stickers.length)return null;
  return <View style={StyleSheet.absoluteFill} pointerEvents="box-none" onLayout={onLayout}>
   {size.w>0?stickers.map((s,i)=><Draggable key={i} s={s} index={i} size={size} editable={!!editable}
-    onMove={(x,y)=>onChange?.(stickers.map((it,j)=>j===i?{...it,x,y}:it))}
+    onMove={next=>onChange?.(stickers.map((it,j)=>j===i?{...it,...next}:it))}
     onPress={()=>{
      if(editable){onRemove?.(i);return;}
      if(s.type==='GAME'&&s.sessionId)onOpenGame?.(s.sessionId);
@@ -117,28 +117,50 @@ export function StoryStickersLayer({stickers,editable,onChange,onOpenGame,onOpen
 }
 
 function Draggable({s,index,size,editable,onMove,onPress,children}:{s:StorySticker;index:number;size:{w:number;h:number};
- editable:boolean;onMove:(x:number,y:number)=>void;onPress:()=>void;children:React.ReactNode}){
- const [drag,setDrag]=useState({dx:0,dy:0});
+ editable:boolean;onMove:(next:Partial<StorySticker>)=>void;onPress:()=>void;children:React.ReactNode}){
+ const [live,setLive]=useState({dx:0,dy:0,scale:1,rotation:0});
  const latest=useRef({s,size,onMove,onPress});latest.current={s,size,onMove,onPress};
+ const pinch=useRef<{dist:number;angle:number}|null>(null);
+ const twoFingers=(e:{nativeEvent:{touches:ReadonlyArray<{pageX:number;pageY:number}>}})=>{
+  const [a,b]=e.nativeEvent.touches;if(!a||!b)return null;
+  return {dist:Math.hypot(a.pageX-b.pageX,a.pageY-b.pageY),angle:Math.atan2(b.pageY-a.pageY,b.pageX-a.pageX)*180/Math.PI};
+ };
  const responder=useRef(PanResponder.create({
   onStartShouldSetPanResponder:()=>editable||!(latest.current.s.type==='POLL'||latest.current.s.type==='QUESTION'),
-  onPanResponderMove:(_,g)=>{if(editable)setDrag({dx:g.dx,dy:g.dy});},
+  onPanResponderGrant:()=>{pinch.current=null;},
+  onPanResponderMove:(e,g)=>{
+   if(!editable)return;
+   const two=twoFingers(e);
+   if(two){
+    if(!pinch.current)pinch.current=two;
+    // Two fingers: resize and rotate, like Instagram.
+    setLive({dx:0,dy:0,scale:two.dist/Math.max(1,pinch.current.dist),rotation:two.angle-pinch.current.angle});
+    return;
+   }
+   if(!pinch.current)setLive(v=>({...v,dx:g.dx,dy:g.dy}));
+  },
   onPanResponderRelease:(_,g)=>{
    const {s:cur,size:sz,onMove:move,onPress:press}=latest.current;
-   if(editable&&(Math.abs(g.dx)>6||Math.abs(g.dy)>6)){
-    const x=Math.min(100,Math.max(0,cur.x+g.dx/sz.w*100)),y=Math.min(100,Math.max(0,cur.y+g.dy/sz.h*100));
-    setDrag({dx:0,dy:0});move(x,y);return;
-   }
-   setDrag({dx:0,dy:0});press();
+   setLive(current=>{
+    if(editable&&pinch.current){
+     const scale=Math.min(3,Math.max(.5,(cur.scale||1)*current.scale));
+     const rotation=Math.max(-180,Math.min(180,((cur.rotation||0)+current.rotation+540)%360-180));
+     move({scale,rotation});
+    }else if(editable&&(Math.abs(g.dx)>6||Math.abs(g.dy)>6)){
+     move({x:Math.min(100,Math.max(0,cur.x+g.dx/sz.w*100)),y:Math.min(100,Math.max(0,cur.y+g.dy/sz.h*100))});
+    }else press();
+    return {dx:0,dy:0,scale:1,rotation:0};
+   });
+   pinch.current=null;
   },
   onPanResponderTerminationRequest:()=>false
  })).current;
- const left=s.x/100*size.w+drag.dx,top=s.y/100*size.h+drag.dy;
+ const left=s.x/100*size.w+live.dx,top=s.y/100*size.h+live.dy;
  const label=s.type==='GAME'?t('Ver jogo'):s.type==='MENTION'?'@'+(s.username||''):s.text||'';
  return <View accessible accessibilityRole={editable?'button':s.type==='GAME'||s.type==='MENTION'?'link':'text'}
-  accessibilityLabel={editable?t('Autocolante {n}: arrasta para mover, toca para remover',{n:index+1}):label}
+  accessibilityLabel={editable?t('Autocolante {n}: arrasta para mover, dois dedos para rodar e mudar o tamanho, toca para remover',{n:index+1}):label}
   {...responder.panHandlers}
-  style={[styles.anchor,{left,top,transform:[{translateX:-60},{translateY:-22},{rotate:(s.rotation||0)+'deg'},{scale:s.scale||1}]}]}>
+  style={[styles.anchor,{left,top,transform:[{translateX:-60},{translateY:-22},{rotate:((s.rotation||0)+live.rotation)+'deg'},{scale:(s.scale||1)*live.scale}]}]}>
   {children}
  </View>;
 }
