@@ -97,6 +97,12 @@ export async function sessionConfirmedGuests(id:number,token:string):Promise<Con
   if(DEMO_MODE)return [];
   return request<ConfirmedGuest[]>(`/api/sessions/${id}/guest-confirmed-guests`,{token});
 }
+export interface WaitlistEntry{position:number;name:string;username:string|null;guest:boolean}
+/** Waiting list in promotion order: registered players first, then invitation guests. */
+export async function sessionWaitlist(id:number,token:string):Promise<WaitlistEntry[]>{
+  if(DEMO_MODE)return [];
+  return request<WaitlistEntry[]>(`/api/sessions/${id}/waitlist`,{token});
+}
 /** IMPORTANT: never automatically retry a POST on a connection timeout. */
 export async function joinSession(id:number,token:string,username?:string,password?:string):Promise<JoinSessionResponse>{
   if(!Number.isSafeInteger(id)||id<=0||!token)throw Error('Jogo ou autenticação inválida.');

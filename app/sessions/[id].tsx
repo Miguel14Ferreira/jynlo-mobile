@@ -6,7 +6,7 @@ import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} fro
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
-import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest} from '../../src/lib/api';
+import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
@@ -60,11 +60,13 @@ export default function SessionScreen(){
   const [detail,setDetail]=useState<SessionDetail|null>(null);
   const [participants,setParticipants]=useState<SessionParticipant[]>([]);
   const [confirmedGuests,setConfirmedGuests]=useState<ConfirmedGuest[]>([]);
+  const [waitlistEntries,setWaitlistEntries]=useState<WaitlistEntry[]>([]);
   // Guests from the invitation link have no account: list them in "Quem vai" too.
   useEffect(()=>{
    let alive=true;
-   if(!auth.token||!id||participants.length===0){setConfirmedGuests([]);return;}
+   if(!auth.token||!id||participants.length===0){setConfirmedGuests([]);setWaitlistEntries([]);return;}
    sessionConfirmedGuests(id,auth.token).then(rows=>{if(alive)setConfirmedGuests(Array.isArray(rows)?rows:[]);}).catch(()=>{if(alive)setConfirmedGuests([]);});
+   sessionWaitlist(id,auth.token).then(rows=>{if(alive)setWaitlistEntries(Array.isArray(rows)?rows:[]);}).catch(()=>{if(alive)setWaitlistEntries([]);});
    return()=>{alive=false;};
   },[id,auth.token,participants]);
   const [rosterError,setRosterError]=useState('');
@@ -819,6 +821,13 @@ export default function SessionScreen(){
             </View>
           </View>
         </View>)}
+        {waitlistEntries.length>0?<View style={styles.waitlistBox}>
+          <Text style={styles.waitlistTitle}>{t('⏳ Lista de espera ({n})',{n:waitlistEntries.length})}</Text>
+          <Text style={styles.hint}>{t('Se alguém sair, a vaga passa automaticamente para o primeiro da lista.')}</Text>
+          {waitlistEntries.map(w=><Text key={'w-'+w.position} style={styles.memberName} numberOfLines={1}>
+            {w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}
+          </Text>)}
+        </View>:null}
         </>:null}
       </View>:null}
       {(detail?.joined||owner)&&detail&&detail.status!=='CANCELLED'?
@@ -875,6 +884,8 @@ const styles=StyleSheet.create({
   memberInfo:{flex:1,gap:4},
   memberName:{color:C.white,fontSize:14,fontWeight:'700'},
   memberStatus:{color:C.muted,fontSize:13,lineHeight:18},
+  waitlistBox:{marginTop:10,padding:12,gap:6,borderRadius:14,borderWidth:1,borderStyle:'dashed',borderColor:'rgba(255,216,77,0.45)',backgroundColor:'rgba(255,216,77,0.05)'},
+  waitlistTitle:{color:'#ffe08a',fontSize:15,fontWeight:'800'},
   guestAvatar:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:'#123b4a',borderWidth:1,borderColor:'#2b6170'},
   guestAvatarText:{color:C.white,fontWeight:'800',fontSize:16},
   memberYou:{color:C.mint,fontWeight:'800',fontSize:12},

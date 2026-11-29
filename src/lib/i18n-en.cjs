@@ -2,6 +2,8 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ 'Se alguém sair, a vaga passa automaticamente para o primeiro da lista.':'If someone drops out, the place goes automatically to the first on the list.',
+ '⏳ Lista de espera ({n})':'⏳ Waiting list ({n})',
  'Sem conta':'No account',
  'Já está reservado':'Already booked',
  'Esconder ▴':'Hide ▴',
