@@ -247,7 +247,10 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  </View>;
 }
 export default function DirectCallScreen(){
- const params=useLocalSearchParams<{peer?:string}>();
+ const params=useLocalSearchParams<{peer?:string;answer?:string}>();
+ // Coming from the incoming-call screen: answer straight away ("video" with camera, "voice" without).
+ const autoAnswer=params.answer==='video'||params.answer==='voice'?params.answer:null;
+ const autoAnswered=useRef('');
  const peer=typeof params.peer==='string'?params.peer:'';
  const auth=useAuth(),router=useRouter(),navigation=useNavigation();
  const [available,setAvailable]=useState(false),[providerStatus,setProviderStatus]=useState('');
@@ -396,6 +399,12 @@ export default function DirectCallScreen(){
  }
  // A video call can be answered with the camera off; it can be turned on during the call.
  const [cameraOnJoin,setCameraOnJoin]=useState(true);
+ useEffect(()=>{
+  if(!autoAnswer||!pending||!available||busy||autoAnswered.current===pending.callId)return;
+  autoAnswered.current=pending.callId;
+  void answer(true,autoAnswer==='video'&&pending.media==='video');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[autoAnswer,pending?.callId,available,busy]);
  async function answer(accept:boolean,withCamera=true){
   if(operation.current||!auth.token||!pending)return;
   setCameraOnJoin(withCamera);

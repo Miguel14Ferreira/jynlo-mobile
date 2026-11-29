@@ -1,4 +1,5 @@
 import React,{useEffect,useRef} from 'react';
+import {IncomingCallWatcher} from '../src/components/IncomingCallWatcher';
 import {AppState,View} from 'react-native';
 import {LanguageProvider,t,useLanguage} from '../src/lib/i18n';
 import {configureForegroundNotifications,keepPushRegistered,refreshPushLanguage} from '../src/lib/mobile-push';
@@ -142,7 +143,7 @@ function CallAwareInsets({children}:{children:React.ReactNode}){
     </SafeAreaInsetsContext.Provider>
   </View>;
 }
-function Navigation(){const auth=useAuth();return <><PushNavigation/><PushLanguageSync/><PushAutoOptIn/><ErrorRouteTracker/><OfflineBanner/>
+function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCallWatcher/><PushLanguageSync/><PushAutoOptIn/><ErrorRouteTracker/><OfflineBanner/>
   <StatusBar style="light"/>
   <CallAwareInsets>
   <Stack key={auth.username||"visitor"} screenOptions={{headerStyle:{backgroundColor:C.background},headerTintColor:C.white,

@@ -2,6 +2,8 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ 'Sem câmara':'No camera',
+ 'Atender':'Answer',
  'Enviar um sticker':'Send a sticker',
  'Não foi possível enviar o sticker.':"Couldn't send the sticker.",
  'GOLO!':'GOAL!',

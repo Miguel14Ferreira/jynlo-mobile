@@ -1,0 +1,109 @@
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {AppState,Modal,Pressable,StyleSheet,Text,Vibration,View} from 'react-native';
+import {usePathname,useRouter} from 'expo-router';
+import type * as NotificationTypes from 'expo-notifications';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {t} from '../lib/i18n';
+import {useAuth} from '../lib/auth';
+import {declineDirectCall,pendingDirectCall,type DirectCallInvitation} from '../lib/direct-call-api';
+import {getNativeNotifications} from '../lib/optional-notifications.cjs';
+import {JynloIcon} from './JynloIcon';
+
+/**
+ * Whatever screen is open, a call ringing for this account takes the whole screen
+ * with Atender / Recusar, like a phone call. It checks every few seconds while the
+ * app is open, and right away when a call notification arrives.
+ */
+export function IncomingCallWatcher(){
+ const auth=useAuth(),router=useRouter(),pathname=usePathname(),insets=useSafeAreaInsets();
+ const [call,setCall]=useState<DirectCallInvitation|null>(null);
+ const [busy,setBusy]=useState(false);
+ const dismissed=useRef(new Set<string>());
+ const onCallScreen=pathname==='/messages/call';
+ const check=useCallback(async()=>{
+  if(!auth.token||AppState.currentState!=='active')return;
+  try{
+   const invitation=await pendingDirectCall(auth.token);
+   const live=invitation&&Date.parse(invitation.expiresAt)>Date.now()&&!dismissed.current.has(invitation.callId)?invitation:null;
+   setCall(current=>current?.callId===live?.callId?current:live);
+  }catch{/* A failed check never shows or hides a call by itself. */}
+ },[auth.token]);
+ useEffect(()=>{
+  if(!auth.token){setCall(null);return;}
+  void check();
+  const timer=setInterval(()=>void check(),4000);
+  const resume=AppState.addEventListener('change',state=>{if(state==='active')void check();});
+  let received:{remove:()=>void}|null=null;
+  try{
+   const Notifications=getNativeNotifications() as typeof NotificationTypes|null;
+   if(Notifications)received=Notifications.addNotificationReceivedListener(()=>void check());
+  }catch{/* Polling still finds the call without native push. */}
+  return()=>{clearInterval(timer);resume.remove();received?.remove();};
+ },[auth.token,check]);
+ const visible=!!call&&!onCallScreen;
+ // Ring with a vibration pattern while it is on screen.
+ useEffect(()=>{
+  if(!visible)return;
+  Vibration.vibrate([0,700,900],true);
+  return()=>Vibration.cancel();
+ },[visible,call?.callId]);
+ // Stop showing it when the call expires.
+ useEffect(()=>{
+  if(!call)return;
+  const left=Date.parse(call.expiresAt)-Date.now();
+  const timer=setTimeout(()=>setCall(null),Math.max(0,left));
+  return()=>clearTimeout(timer);
+ },[call]);
+ if(!visible||!call)return null;
+ const video=call.media==='video';
+ const open=(answer:'video'|'voice')=>{
+  dismissed.current.add(call.callId);setCall(null);
+  router.push({pathname:'/messages/call',params:{peer:call.caller,answer}});
+ };
+ const decline=async()=>{
+  if(busy||!auth.token)return;
+  setBusy(true);dismissed.current.add(call.callId);
+  try{await declineDirectCall(call.callId,auth.token);}catch{/* It expires on its own. */}
+  finally{setBusy(false);setCall(null);}
+ };
+ return <Modal visible transparent={false} animationType="fade" onRequestClose={()=>void decline()}>
+  <View style={[styles.screen,{paddingTop:insets.top+40,paddingBottom:insets.bottom+40}]}>
+   <View style={styles.who}>
+    <View style={styles.avatar}><Text maxFontSizeMultiplier={1.3} style={styles.initial}>{call.caller.charAt(0).toUpperCase()}</Text></View>
+    <Text maxFontSizeMultiplier={1.3} style={styles.name}>@{call.caller}</Text>
+    <Text style={styles.kind}>{video?t('Chamada de vídeo a entrar…'):t('Chamada de voz a entrar…')}</Text>
+   </View>
+   <View style={styles.actions}>
+    <View style={styles.action}>
+     <Pressable accessibilityRole="button" accessibilityLabel={t('Recusar chamada')} disabled={busy}
+      onPress={()=>void decline()} style={[styles.round,styles.decline]}><JynloIcon name="hangup" size={30} color="#fff"/></Pressable>
+     <Text style={styles.label}>{t('Recusar')}</Text>
+    </View>
+    {video?<View style={styles.action}>
+     <Pressable accessibilityRole="button" accessibilityLabel={t('Atender sem câmara')} disabled={busy}
+      onPress={()=>open('voice')} style={[styles.round,styles.neutral]}><JynloIcon name="video-off" size={28} color="#fff"/></Pressable>
+     <Text style={styles.label}>{t('Sem câmara')}</Text>
+    </View>:null}
+    <View style={styles.action}>
+     <Pressable accessibilityRole="button" accessibilityLabel={t('Atender chamada de {v}',{v:call.caller})} disabled={busy}
+      onPress={()=>open(video?'video':'voice')} style={[styles.round,styles.accept]}><JynloIcon name={video?'video':'microphone'} size={30} color="#fff"/></Pressable>
+     <Text style={styles.label}>{t('Atender')}</Text>
+    </View>
+   </View>
+  </View>
+ </Modal>;
+}
+
+const styles=StyleSheet.create({
+ screen:{flex:1,backgroundColor:'#06222B',justifyContent:'space-between',alignItems:'center'},
+ who:{alignItems:'center',gap:10,marginTop:40},
+ avatar:{width:128,height:128,borderRadius:64,backgroundColor:'#E0457B',alignItems:'center',justifyContent:'center',borderWidth:4,borderColor:'rgba(255,255,255,0.18)'},
+ initial:{color:'#fff',fontSize:56,fontWeight:'800'},
+ name:{color:'#fff',fontSize:26,fontWeight:'900'},
+ kind:{color:'#BFE3E6',fontSize:15},
+ actions:{flexDirection:'row',gap:44,alignItems:'flex-start'},
+ action:{alignItems:'center',gap:8},
+ round:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center'},
+ decline:{backgroundColor:'#E24B4A'},accept:{backgroundColor:'#23B26D'},neutral:{backgroundColor:'rgba(255,255,255,0.18)'},
+ label:{color:'#fff',fontSize:13,fontWeight:'700'},
+});
