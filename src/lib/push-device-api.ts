@@ -5,6 +5,8 @@ export type MobileDeviceRegistration={
  deviceId:string;expoPushToken:string;platform:'android'|'ios';
  /** App language, so lock-screen notifications use it. */
  language?:'pt'|'en'
+ /** This build can ring like a phone call from a data-only push (Android). */
+ callRinger?:boolean;
 };
 export async function registerPushDevice(token:string,device:MobileDeviceRegistration):Promise<void>{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para ativar notificações.');

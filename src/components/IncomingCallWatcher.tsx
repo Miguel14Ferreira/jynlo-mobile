@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,Modal,Pressable,StyleSheet,Text,Vibration,View} from 'react-native';
+import {AppState,Linking,Modal,Pressable,StyleSheet,Text,Vibration,View} from 'react-native';
 import {usePathname,useRouter} from 'expo-router';
 import type * as NotificationTypes from 'expo-notifications';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import {useAuth} from '../lib/auth';
 import {declineDirectCall,pendingDirectCall,type DirectCallInvitation} from '../lib/direct-call-api';
 import {getNativeNotifications} from '../lib/optional-notifications.cjs';
 import {JynloIcon} from './JynloIcon';
+import {releaseLockScreen,stopRinging} from '../../modules/jynlo-call-ringer';
 
 /**
  * Whatever screen is open, a call ringing for this account takes the whole screen
@@ -20,11 +21,35 @@ export function IncomingCallWatcher(){
  const [busy,setBusy]=useState(false);
  const dismissed=useRef(new Set<string>());
  const onCallScreen=pathname==='/messages/call';
+ // "Recusar" on the ringing notification opens the app with ?decline=1: decline that caller's call.
+ const declineCaller=useRef<string|null>(null);
+ useEffect(()=>{
+  const read=(url:string|null|undefined)=>{
+   if(!url)return;
+   const match=/[?&]incomingCall=([^&]+)/.exec(url);
+   if(match){stopRinging();if(/[?&]decline=1/.test(url))declineCaller.current=decodeURIComponent(match[1]??"").toLowerCase();}
+  };
+  void Linking.getInitialURL().then(read).catch(()=>{});
+  const sub=Linking.addEventListener('url',event=>read(event.url));
+  return()=>sub.remove();
+ },[]);
+ // Leaving the call screen ends the "over the lock screen" mode.
+ const wasOnCall=useRef(false);
+ useEffect(()=>{
+  if(onCallScreen){wasOnCall.current=true;stopRinging();}
+  else if(wasOnCall.current){wasOnCall.current=false;releaseLockScreen();}
+ },[onCallScreen]);
  const check=useCallback(async()=>{
   if(!auth.token||AppState.currentState!=='active')return;
   try{
    const invitation=await pendingDirectCall(auth.token);
    const live=invitation&&Date.parse(invitation.expiresAt)>Date.now()&&!dismissed.current.has(invitation.callId)?invitation:null;
+   if(live&&declineCaller.current&&live.caller.toLowerCase()===declineCaller.current){
+    declineCaller.current=null;dismissed.current.add(live.callId);
+    try{await declineDirectCall(live.callId,auth.token);}catch{/* It expires on its own. */}
+    releaseLockScreen();setCall(null);return;
+   }
+   if(!live)stopRinging();
    setCall(current=>current?.callId===live?.callId?current:live);
   }catch{/* A failed check never shows or hides a call by itself. */}
  },[auth.token]);
@@ -44,6 +69,7 @@ export function IncomingCallWatcher(){
  // Ring with a vibration pattern while it is on screen.
  useEffect(()=>{
   if(!visible)return;
+  stopRinging();
   Vibration.vibrate([0,700,900],true);
   return()=>Vibration.cancel();
  },[visible,call?.callId]);
@@ -64,7 +90,7 @@ export function IncomingCallWatcher(){
   if(busy||!auth.token)return;
   setBusy(true);dismissed.current.add(call.callId);
   try{await declineDirectCall(call.callId,auth.token);}catch{/* It expires on its own. */}
-  finally{setBusy(false);setCall(null);}
+  finally{setBusy(false);setCall(null);releaseLockScreen();}
  };
  return <Modal visible transparent={false} animationType="fade" onRequestClose={()=>void decline()}>
   <View style={[styles.screen,{paddingTop:insets.top+40,paddingBottom:insets.bottom+40}]}>

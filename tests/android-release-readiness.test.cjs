@@ -36,7 +36,8 @@ test('Android release metadata agrees with Expo application identity', () => {
   assert.equal(app.ios.bundleIdentifier, app.android.package);
   assert.equal(app.version, packageJson.version);
   assert.ok(Number.isSafeInteger(app.android.versionCode) && app.android.versionCode > 0);
-  assert.equal(packageJson.main, 'expo-router/entry');
+  // index.ts defines the background call task, then loads expo-router/entry.
+  assert.equal(packageJson.main, 'index.ts');
 });
 
 test('internal Android builds are explicitly APK, never accidentally store bundles', () => {

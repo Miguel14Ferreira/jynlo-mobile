@@ -1,0 +1,21 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
+test('a call rings on a locked Android phone from a data-only push',()=>{
+ const kt=read('modules/jynlo-call-ringer/android/src/main/java/expo/modules/jynlocallringer/JynloCallRingerModule.kt');
+ assert.match(kt,/setFullScreenIntent\(open, true\)/);
+ assert.match(kt,/FLAG_INSISTENT/);
+ assert.match(kt,/setTimeoutAfter\(45_000\)/);
+ assert.match(kt,/CATEGORY_CALL/);
+ assert.match(read('modules/jynlo-call-ringer/android/src/main/AndroidManifest.xml'),/USE_FULL_SCREEN_INTENT/);
+ const task=read('src/background/call-push-task.ts');
+ assert.match(task,/TaskManager\.defineTask\(CALL_PUSH_TASK/);
+ assert.match(task,/push\.kind==='call-ended'\)\{stopRinging\(\)/);
+ assert.match(task,/AppState\.currentState==='active'\)return/);
+ assert.match(read('index.ts'),/import '\.\/src\/background\/call-push-task';\nimport 'expo-router\/entry';/);
+ assert.equal(JSON.parse(read('package.json')).main,'index.ts');
+ assert.match(read('src/lib/mobile-push.ts'),/callRinger:callRingerAvailable/);
+ assert.match(read('src/components/IncomingCallWatcher.tsx'),/declineDirectCall\(live\.callId,auth\.token\)/);
+});
