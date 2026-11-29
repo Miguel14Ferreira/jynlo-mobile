@@ -2,6 +2,13 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Filtro: {name}":"Filter: {name}",
+  "Normal":"Normal",
+  "Quente":"Warm",
+  "Frio":"Cool",
+  "Noite":"Night",
+  "Desbotado":"Faded",
+  "Dourado":"Golden",
   "{option}: {pct}%":"{option}: {pct}%",
   "Votar em {option}":"Vote for {option}",
   "{n} votos":"{n} votes",

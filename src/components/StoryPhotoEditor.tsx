@@ -9,6 +9,12 @@ import {C} from '../lib/theme';
 export type StoryPhotoEditorHandle={edited:()=>boolean;capture:()=>Promise<string|null>};
 type Stroke={color:string;width:number;d:string};
 const COLORS=['#FFFFFF','#111111','#3DCDA5','#F5C542','#F2564B','#4C8DF6'];
+/** Simple colour filters, the same on the website: a tinted layer flattened into the photo. */
+export const STORY_FILTERS:Array<{id:string;label:string;color:string|null}>=[
+ {id:'none',label:'Normal',color:null},{id:'warm',label:'Quente',color:'rgba(255,140,40,0.18)'},
+ {id:'cool',label:'Frio',color:'rgba(40,120,255,0.18)'},{id:'night',label:'Noite',color:'rgba(10,20,60,0.35)'},
+ {id:'faded',label:'Desbotado',color:'rgba(255,255,255,0.22)'},{id:'gold',label:'Dourado',color:'rgba(230,180,40,0.22)'},
+];
 const MIN_SCALE=1,MAX_SCALE=4;
 
 function distance(e:GestureResponderEvent){
@@ -29,6 +35,7 @@ const StoryPhotoEditor=forwardRef<StoryPhotoEditorHandle,{uri:string;disabled?:b
  const [scale,setScale]=useState(1),[tx,setTx]=useState(0),[ty,setTy]=useState(0);
  const [strokes,setStrokes]=useState<Stroke[]>([]);
  const [color,setColor]=useState(COLORS[0]!);
+ const [filter,setFilter]=useState('none');
  const current=useRef<Stroke|null>(null);
  const [,redraw]=useState(0);
  const gesture=useRef({startScale:1,startTx:0,startTy:0,startDist:0});
@@ -74,7 +81,7 @@ const StoryPhotoEditor=forwardRef<StoryPhotoEditorHandle,{uri:string;disabled?:b
   onPanResponderTerminationRequest:()=>false
  })).current;
 
- const edited=()=>mirrored||scale!==1||tx!==0||ty!==0||strokes.length>0;
+ const edited=()=>mirrored||scale!==1||tx!==0||ty!==0||strokes.length>0||filter!=='none';
  useImperativeHandle(ref,()=>({
   edited,
   capture:async()=>{
@@ -87,6 +94,7 @@ const StoryPhotoEditor=forwardRef<StoryPhotoEditorHandle,{uri:string;disabled?:b
  return <View style={styles.wrap}>
   <View ref={canvas} collapsable={false} style={styles.canvas} {...responder.panHandlers}>
    <Image source={{uri}} resizeMode="contain" style={[styles.photo,{transform:[{translateX:tx},{translateY:ty},{scale},{scaleX:mirrored?-1:1}]}]}/>
+   {STORY_FILTERS.find(f=>f.id===filter)?.color?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:STORY_FILTERS.find(f=>f.id===filter)!.color!}]}/>:null}
    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
     {strokes.map((s,i)=><Path key={i} d={s.d} stroke={s.color} strokeWidth={s.width} strokeLinecap="round" strokeLinejoin="round" fill="none"/>)}
     {current.current?<Path d={current.current.d} stroke={current.current.color} strokeWidth={current.current.width} strokeLinecap="round" strokeLinejoin="round" fill="none"/>:null}
@@ -96,6 +104,8 @@ const StoryPhotoEditor=forwardRef<StoryPhotoEditorHandle,{uri:string;disabled?:b
    <Tool label={t('Mover e zoom')} on={mode==='move'} onPress={()=>setMode('move')} disabled={disabled}/>
    <Tool label={t('Desenhar')} on={mode==='draw'} onPress={()=>setMode('draw')} disabled={disabled}/>
    <Tool label={t('Espelhar')} on={mirrored} onPress={()=>setMirrored(v=>!v)} disabled={disabled}/>
+   <Tool label={t('Filtro: {name}',{name:t(STORY_FILTERS.find(f=>f.id===filter)!.label)})} on={filter!=='none'}
+    onPress={()=>setFilter(current=>STORY_FILTERS[(STORY_FILTERS.findIndex(f=>f.id===current)+1)%STORY_FILTERS.length]!.id)} disabled={disabled}/>
    {mode==='move'&&(scale!==1||tx!==0||ty!==0)?<Tool label={t('Repor')} onPress={reset} disabled={disabled}/>:null}
    {mode==='draw'&&strokes.length?<Tool label={t('Anular')} onPress={()=>setStrokes(list=>list.slice(0,-1))} disabled={disabled}/>:null}
   </View>
