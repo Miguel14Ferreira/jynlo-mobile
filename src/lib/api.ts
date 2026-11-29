@@ -106,6 +106,10 @@ export async function leaveSession(id:number,token:string,username?:string):Prom
   if(DEMO_MODE){if(!username)throw new Error('Inicia sessão.');demoLeave(id,username);return;}
   await request<void>(`/api/sessions/${id}/leave`,{token,method:'POST',body:null});
 }
+/** A finished game that never happened: the organiser takes it out of the lists (no one is notified). */
+export async function markSessionNotPlayed(id:number,token:string):Promise<void>{
+  await request<void>(`/api/sessions/${id}/not-played`,{token,method:'POST',body:null});
+}
 export async function cancelSession(id:number,token:string,username?:string):Promise<void>{
   if(DEMO_MODE){if(!username)throw new Error('Inicia sessão.');demoCancel(id,username);return;}
   await request<void>(`/api/sessions/${id}/cancel`,{token,method:'POST',body:null});

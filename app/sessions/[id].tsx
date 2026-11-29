@@ -6,7 +6,7 @@ import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} fro
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
-import {request,ApiError,DEMO_MODE,cancelSession,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams} from '../../src/lib/api';
+import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
@@ -295,6 +295,17 @@ export default function SessionScreen(){
       {text:t('Confirmar'),style:'destructive',onPress:()=>{
         if(promptVersion!==detailRequestGeneration.current||promptEpoch!==actionEpoch.current)return;
         void perform(()=>leaveSession(id,actorToken,actorUsername||undefined),t('A tua presença foi cancelada.'));
+      }}
+    ]);
+  };
+  const notPlayed=()=>{
+    if(!auth.token||!detail||!owner)return;
+    const promptVersion=detailRequestGeneration.current,promptEpoch=actionEpoch.current,actorToken=auth.token;
+    Alert.alert(t('O jogo não se realizou'),t('O jogo deixa de aparecer nas listas. Ninguém é avisado. Confirmas?'),[
+      {text:t('Manter'),style:'cancel'},
+      {text:t('Não se realizou'),style:'destructive',onPress:()=>{
+        if(promptVersion!==detailRequestGeneration.current||promptEpoch!==actionEpoch.current)return;
+        void perform(()=>markSessionNotPlayed(id,actorToken),t('Jogo marcado como não realizado. Já não aparece nas listas.'));
       }}
     ]);
   };
@@ -730,6 +741,7 @@ export default function SessionScreen(){
             onPress={()=>router.push({pathname:'/sessions/[id]/result',params:{id:String(id),communityId:String(detail.communityId),sport:detail.sport}})}/>:null}
           <Button title={t('Marcar o próximo jogo')} secondary disabled={busy||loading}
             onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(id),...(detail.communityId?{communityId:String(detail.communityId)}:{})}})}/>
+          {detail.status==='COMPLETED'?<Button title={t('O jogo não se realizou')} secondary disabled={busy||loading} onPress={notPlayed}/>:null}
         </View>:null}
       {detail&&canViewRoster(detail,auth.username)&&!rosterError&&hasConfirmedTeams?<View style={styles.panel}>
         <Eyebrow>{t('EQUIPAS CONFIRMADAS')}</Eyebrow>

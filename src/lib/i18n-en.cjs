@@ -2,6 +2,10 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ 'O jogo não se realizou':"The game didn't happen",
+ 'O jogo deixa de aparecer nas listas. Ninguém é avisado. Confirmas?':'The game will no longer appear in the lists. No one is notified. Confirm?',
+ 'Não se realizou':"Didn't happen",
+ 'Jogo marcado como não realizado. Já não aparece nas listas.':'Game marked as not played. It no longer appears in the lists.',
  'Chamada a entrar':'Incoming call',
  '{v} está a ligar-te':'{v} is calling you',
  'Sem câmara':'No camera',
