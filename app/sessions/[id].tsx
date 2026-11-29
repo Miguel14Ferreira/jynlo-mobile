@@ -448,7 +448,7 @@ export default function SessionScreen(){
             if(request!==teamsOperation.current||epoch!==actionEpoch.current)return;
             if(refreshed&&isOrganizer(refreshed,auth.username)){
               setTeamPreview(result);
-              setTeamsMessage(t('Equipas confirmadas pelo servidor.'));
+              setTeamsMessage(t('Equipas confirmadas pelo servidor.'));setTeamsOpen(false);setTeamPreview(null);
             }else{
               // The POST was acknowledged. A later refresh failure or changed
               // permission must not be presented as a failed confirmation.
@@ -734,8 +734,8 @@ export default function SessionScreen(){
           (detail.sport !== 'Voleibol de Praia' || detail.maxParticipants === 4)
         ))?<View style={styles.panel}>
         <Eyebrow>{t('EQUIPAS')}</Eyebrow>
-        <Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>
-        {!teamsOpen?<Button title={t('Formar equipas')} onPress={()=>setTeamsOpen(true)}/>:<View style={styles.editor}>
+        {!hasConfirmedTeams?<Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>:null}
+        {!teamsOpen?<Button secondary={hasConfirmedTeams} title={hasConfirmedTeams?t('Alterar equipas'):t('Formar equipas')} onPress={()=>setTeamsOpen(true)}/>:<View style={styles.editor}>
           <Text style={styles.hint}>{t('A Jynlo divide os jogadores com base nos resultados anteriores do grupo. Também podes sortear equipas aleatórias. Só fica guardado quando confirmares.')}</Text>
           {detail.teamBalanceSupported?
           <Button title={t('Equilibrar equipas')} secondary={teamSource!=='AUTO'} disabled={teamsBusy}
@@ -762,7 +762,7 @@ export default function SessionScreen(){
         {(['A','B'] as const).map(team=><View key={team} style={styles.confirmedTeamCard}>
           <Text style={styles.teamHeading}>{t('Equipa {team} · {n} jogadores',{team,n:confirmedTeams[team].length})}</Text>
           {confirmedTeams[team].length?confirmedTeams[team].map(player=><View key={player.id} style={styles.confirmedTeamPlayer}>
-            <ParticipantAvatar participant={player}/><Text style={styles.confirmedTeamName}>{player.username}{player.username.toLowerCase()===auth.username?.toLowerCase()?' · '+t('Tu'):''}</Text>
+            <ParticipantAvatar participant={player}/><Text style={styles.confirmedTeamName}>{player.displayName&&player.displayName!==player.username?player.displayName+' (@'+player.username+')':player.username}{player.username.toLowerCase()===auth.username?.toLowerCase()?' · '+t('Tu'):''}</Text>
           </View>):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
         </View>)}
         {confirmedTeams.unassigned.length>0?<Text style={styles.hint}>{t('{n} jogadores ainda sem equipa atribuída.',{n:confirmedTeams.unassigned.length})}</Text>:null}
@@ -791,7 +791,8 @@ export default function SessionScreen(){
               style={({pressed})=>[{flex:1,flexDirection:'row',alignItems:'center',gap:12},pressed&&{opacity:.7}]}>
             <ParticipantAvatar participant={p}/>
             <View style={styles.memberInfo}>
-              <Text style={styles.memberName} numberOfLines={1}>{p.username}</Text>
+              <Text style={styles.memberName} numberOfLines={1}>{p.displayName&&p.displayName!==p.username&&!p.username.startsWith('guest:')?p.displayName:p.username}</Text>
+              {p.displayName&&p.displayName!==p.username&&!p.username.startsWith('guest:')?<Text style={styles.memberStatus}>@{p.username}</Text>:null}
               {attendance?<Text style={styles.memberStatus}>{attendance}</Text>:null}
               {p.teamCode?<Text style={styles.memberStatus}>{t('Equipa {team}',{team:p.teamCode})}</Text>:null}
             </View>
