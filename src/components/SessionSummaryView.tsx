@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {Linking,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
+import {resolveJynloMedia} from '../lib/social-feed-api';
 import {useRouter} from 'expo-router';
 import {t} from '../lib/i18n';
 import {C} from '../lib/theme';
@@ -20,7 +21,7 @@ type Props={
  /** Opens the full game page: everything that changes the game. */
  onManage:(action?:'join')=>void;
 };
-type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean};
+type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean;photo?:string|null};
 
 /** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
 export function gameWhen(iso:string,now=new Date()):{date:string;time:string;relative:string}|null{
@@ -60,14 +61,15 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const mapsUrl=s.googleMapsUrl&&/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)?s.googleMapsUrl
   :mapsText?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapsText):null;
  const roster:Player[]=[
-  ...participants.filter(p=>!p.username.startsWith('guest:')).map(p=>({key:'m'+p.id,name:p.displayName||p.username,username:p.username,team:p.teamCode??null,guest:false})),
+  ...participants.filter(p=>!p.username.startsWith('guest:')).map(p=>({key:'m'+p.id,name:p.displayName||p.username,username:p.username,team:p.teamCode??null,guest:false,photo:resolveJynloMedia(p.profilePicUrl)})),
   ...guests.map(g=>({key:'g'+g.id,name:g.name,username:null,team:(g.teamCode==='A'||g.teamCode==='B')?g.teamCode as 'A'|'B':null,guest:true} as Player)),
  ];
  const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
  const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
 
  const playerRow=(p:Player)=><View key={p.key} style={styles.player}>
-  <View style={styles.avatar}><Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text></View>
+  <View style={styles.avatar}>{p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>
+   :<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}</View>
   <View style={{flex:1}}>
    <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
    {p.username&&p.username!==p.name?<Pressable onPress={()=>router.push({pathname:'/social/[username]',params:{username:p.username!}})}>
@@ -173,8 +175,9 @@ const styles=StyleSheet.create({
  boxTitle:{color:C.white,fontSize:16,fontWeight:'900'},
  team:{gap:6,marginTop:4},
  teamTitle:{color:C.mint,fontWeight:'800',fontSize:13},
- player:{flexDirection:'row',alignItems:'center',gap:10,padding:8,borderRadius:12,backgroundColor:'rgba(18,59,74,0.7)'},
- avatar:{width:30,height:30,borderRadius:15,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#2B6170'},
+ player:{flexDirection:'row',alignItems:'center',gap:10,minHeight:54,padding:8,borderRadius:12,backgroundColor:'rgba(18,59,74,0.7)'},
+ avatar:{width:36,height:36,borderRadius:18,overflow:'hidden',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#2B6170'},
+ avatarPhoto:{width:36,height:36},
  avatarText:{color:C.white,fontWeight:'800'},
  playerName:{color:C.white,fontWeight:'800',fontSize:14},
  handle:{color:'#9FC4C9',fontSize:12},
