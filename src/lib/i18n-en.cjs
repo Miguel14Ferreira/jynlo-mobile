@@ -2,6 +2,16 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Tirar do destaque":"Remove from highlight",
+  "Tirar do destaque?":"Remove from highlight?",
+  "Se a Story tiver mais de 24 horas, deixa de existir.":"If the Story is older than 24 hours, it will be gone.",
+  "Tirar":"Remove",
+  "Story tirada do destaque.":"Story removed from the highlight.",
+  "Não foi possível tirar a Story.":"Could not remove the Story.",
+  "Apagar este destaque? As Stories com mais de 24 horas deixam de existir.":"Delete this highlight? Stories older than 24 hours will be gone.",
+  "Apagar destaque":"Delete highlight",
+  "Não foi possível apagar o destaque.":"Could not delete the highlight.",
+  "Mantém um destaque premido para o apagar. Para tirar uma Story, abre-a e toca em «Tirar do destaque».":"Press and hold a highlight to delete it. To remove a Story, open it and tap “Remove from highlight”.",
   "Destaques":"Highlights",
   "Ver destaque {name}":"View highlight {name}",
   "Destaque indisponível":"Highlight unavailable",

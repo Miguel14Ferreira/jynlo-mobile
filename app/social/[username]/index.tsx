@@ -135,7 +135,7 @@ export default function PublicSocialProfile(){
    </View>
    {sports.length?<View style={styles.tags}>{sports.map(s=><View key={s} style={styles.tag}><Text style={styles.tagLabel}>{sportName(s)}</Text></View>)}</View>:null}
    {profile.bio?.trim()?<Text style={styles.bio}>{profile.bio.trim()}</Text>:null}
-   {auth.token?<ProfileHighlights username={name} token={auth.token}/>:null}
+   {auth.token?<ProfileHighlights username={name} token={auth.token} canEdit={name.toLowerCase()===auth.username?.toLowerCase()}/>:null}
    {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}>⌖  {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
    {status?<View style={styles.metrics}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Ver seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'followers'}})} style={styles.metric}>

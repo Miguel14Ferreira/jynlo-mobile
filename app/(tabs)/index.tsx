@@ -15,7 +15,7 @@ import {mediaRequestSource} from '../../src/lib/protected-media-source';
 import {DEMO_MODE,request,sessionDetail,cancelSession} from '../../src/lib/api';
 import {myNotifications} from '../../src/lib/notifications-api';
 import {myCommunityInvites} from '../../src/lib/community-api';
-import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults,profileHighlights,highlightDetail,addStoryToHighlight,type HighlightSummary} from '../../src/lib/social-feed-api';
+import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults,profileHighlights,highlightDetail,addStoryToHighlight,removeStoryFromHighlight,type HighlightSummary} from '../../src/lib/social-feed-api';
 import type {StoryAudience,PostDestination} from '../../src/lib/social-feed-api';
 import {publishPostTo} from '../../src/lib/social-feed-api';
 import {feedEntryKey,hideEntry,showEntry} from '../../src/lib/feed-visibility.cjs';
@@ -359,6 +359,17 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           <JynloIcon name="views" size={19} color={WHITE}/>
           <Text style={styles.storyEngagementText}>{audience?String(audience.viewCount):t('Visualizações')}</Text>
         </Pressable>:null}
+        {ownStory&&activeGroup.key.startsWith('highlight-')?<Pressable accessibilityRole="button" accessibilityLabel={t('Tirar do destaque')}
+          onPress={()=>{
+            const highlight=Number(activeGroup.key.slice('highlight-'.length));
+            if(!Number.isSafeInteger(highlight)||!token)return;
+            pauseProgress();
+            Alert.alert(t('Tirar do destaque?'),t('Se a Story tiver mais de 24 horas, deixa de existir.'),[
+              {text:t('Cancelar'),style:'cancel',onPress:()=>setPaused(false)},
+              {text:t('Tirar'),style:'destructive',onPress:()=>{void removeStoryFromHighlight(highlight,story.id,token)
+                .then(()=>{onClose();Alert.alert(t('Destaques'),t('Story tirada do destaque.'));})
+                .catch(e=>{setPaused(false);Alert.alert(t('Destaques'),e instanceof Error?e.message:t('Não foi possível tirar a Story.'));});}}]);
+          }} style={styles.storyEngagementAction}><Text style={styles.storyEngagementText}>{t('Tirar do destaque')}</Text></Pressable>:null}
         {ownStory&&story.communityId==null&&story.teamId==null?<Pressable accessibilityRole="button" accessibilityLabel={t('Adicionar aos destaques')}
           onPress={()=>{pauseProgress();setHighlightOpen(true);setMyHighlights(null);
             if(username)void profileHighlights(username,token).then(setMyHighlights).catch(()=>setMyHighlights([]));}}

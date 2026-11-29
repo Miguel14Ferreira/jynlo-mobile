@@ -134,7 +134,7 @@ export default function ProfileScreen(){
       {profileLoading?<Text style={styles.profileHint}>{t('A carregar o teu perfil…')}</Text>:null}
       {profileError?<Text style={styles.profileHint}>{t('Não foi possível carregar os detalhes do perfil. Podes tentar novamente ao regressar a este ecrã.')}</Text>:null}
       {profile?.bio?.trim()?<Text style={styles.bio}>{profile.bio.trim()}</Text>:null}
-      {auth.token&&auth.username?<ProfileHighlights username={auth.username} token={auth.token}/>:null}
+      {auth.token&&auth.username?<ProfileHighlights username={auth.username} token={auth.token} canEdit/>:null}
       {location?<View style={{flexDirection:'row',alignItems:'center',gap:5}}><JynloIcon name="location" size={16} color={C.muted}/><Text style={styles.location}>{location}</Text></View>:null}
       {favoriteSports.length>0?<View style={styles.favoriteSection}>
         <Text style={styles.favoriteHeading}>{t('MODALIDADES FAVORITAS')}</Text>

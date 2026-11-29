@@ -553,3 +553,7 @@ export async function removeStoryFromHighlight(highlightId:number,storyId:number
  if(!token)throw Error('Inicia sessão.');
  await request<void>('/api/stories/highlights/'+highlightId+'/stories/'+storyId,{token,method:'DELETE',body:null});
 }
+export async function deleteHighlight(highlightId:number,token:string|null):Promise<void>{
+ if(!token)throw Error('Inicia sessão.');
+ await request<void>('/api/stories/highlights/'+highlightId,{token,method:'DELETE',body:null});
+}
