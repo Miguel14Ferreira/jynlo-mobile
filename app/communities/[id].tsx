@@ -1,4 +1,5 @@
 import {listMatchArchives,listStandingArchives} from '../../src/lib/community-results-api';
+import {CommunityPreviewCard} from '../../src/components/CommunityPreviewCard';
 import {CommunityMonthLeaders} from '../../src/components/PlayerHighlights';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
 import {t} from '../../src/lib/i18n';
@@ -309,7 +310,7 @@ export default function CommunityDetailScreen(){
             <JynloIcon name="settings" size={22} color={activeSection==='MANAGE'?C.background:C.mint}/>
           </Pressable>:null}
         </View>
-        <Text style={styles.subtitle}>{community.description||t('Mais do que desporto, uma forma de encontrar pessoas.')}</Text>
+        {community.description||role?<Text style={styles.subtitle}>{community.description||t('Mais do que desporto, uma forma de encontrar pessoas.')}</Text>:null}
         <View style={styles.header}>
           <Text style={styles.identitySports}>{describeCommunitySports(community,3)}</Text>
           <Badge text={community.visibility==='PRIVATE'?t('Privada'):t('Pública')}/>
@@ -328,6 +329,7 @@ export default function CommunityDetailScreen(){
       {!role&&myRequestError?<Button secondary title={t('Verificar estado do pedido novamente')} disabled={busy||loading} onPress={()=>{void reload();}}/>:null}
       {!role&&auth.token&&community.visibility==='PRIVATE'&&!myRequest&&!myRequestError?<Button title={busy?t('A enviar…'):t('Pedir para entrar')} disabled={busy} onPress={()=>{void take('request');}}/>:null}
       {!role&&myRequest?<Message>{t('O teu pedido de entrada está pendente de aprovação.')}</Message>:null}
+      {!role&&auth.token&&!loading?<CommunityPreviewCard communityId={id} token={auth.token}/>:null}
       {!role&&!auth.token?<Button title={t('Iniciar sessão para participar')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/communities/${id}`}})}/>:null}
       {teamDestination&&role?<Button title={t('Continuar para a equipa do convite')} onPress={()=>router.replace(teamDestination as any)}/>:null}
       {teamDestination&&!role&&myRequest?<Message>{t('O pedido está pendente. Quando for aprovado, verifica novamente a adesão para continuares para a equipa.')}</Message>:null}

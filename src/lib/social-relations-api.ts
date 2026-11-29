@@ -120,3 +120,50 @@ export async function peopleYouMayKnow(token:string|null):Promise<KnownSuggestio
  if(DEMO_MODE||!token)return [];
  return request<KnownSuggestion[]>('/api/follows/suggestions?limit=8',{token});
 }
+
+/** "Sugestões para ti": each person with the strongest reason (played together, same community…). */
+export type SuggestionReason='PLAYED_TOGETHER'|'COMMUNITY'|'MUTUAL_FRIEND'|'FOLLOWED_BY'|'NEARBY_SPORT';
+export type PeopleSuggestion={username:string;fullName:string|null;nickname:string|null;profilePicUrl:string|null;
+ reason:SuggestionReason;detail:string|null;count:number;requestSent:boolean};
+export async function peopleSuggestions(token:string|null):Promise<PeopleSuggestion[]>{
+ if(DEMO_MODE||!token)return [];
+ const result=await request<PeopleSuggestion[]>('/api/people/suggestions?limit=30',{token});
+ return Array.isArray(result)?result.filter(s=>s&&typeof s.username==='string'):[];
+}
+export async function dismissPeopleSuggestion(username:string,token:string|null):Promise<void>{
+ if(DEMO_MODE||!token)return;
+ await request<unknown>(`/api/people/suggestions/${encodeURIComponent(username)}/dismiss`,{token,method:'POST'});
+}
+export function suggestionReasonText(s:PeopleSuggestion,tr:(k:string,p?:Record<string,string|number>)=>string):string{
+ const n=Math.max(1,s.count||1),d=s.detail||'';
+ switch(s.reason){
+  case 'PLAYED_TOGETHER':return n>1?tr('Jogaram juntos {n} vezes',{n}):d?tr('Jogaram juntos a {d}',{d}):tr('Já jogaram juntos');
+  case 'COMMUNITY':return n>1?tr('Está em {n} comunidades contigo',{n}):tr('Também está na {c}',{c:d});
+  case 'MUTUAL_FRIEND':return n>1?tr('Amigo de @{a} e mais {n}',{a:d,n:n-1}):tr('Amigo de @{a}',{a:d});
+  case 'FOLLOWED_BY':return n>1?tr('Seguido por @{a} e mais {n}',{a:d,n:n-1}):tr('Seguido por @{a}',{a:d});
+  case 'NEARBY_SPORT':return tr('Joga {s} perto de ti',{s:d.toLowerCase()});
+  default:return tr('Sugestões para ti');
+ }
+}
+
+/** Friendship with someone, for the profile's "Adicionar amigo" button. */
+export type FriendshipState={friends:boolean;pendingRequest:boolean};
+export async function friendshipState(username:string,token:string|null):Promise<FriendshipState>{
+ return request<FriendshipState>(`/api/friends/status/${encodeURIComponent(username)}`,{token});
+}
+export async function sendFriendRequest(username:string,token:string|null):Promise<void>{
+ await request<unknown>(`/api/friends/add/${encodeURIComponent(username)}`,{token,method:'POST'});
+}
+export async function cancelFriendRequest(username:string,token:string|null):Promise<void>{
+ await request<unknown>(`/api/friends/requests/${encodeURIComponent(username)}`,{token,method:'DELETE'});
+}
+
+/** What a non-member sees before joining a community. */
+export type CommunityPreviewPerson={username:string;fullName:string|null;nickname:string|null;profilePicUrl:string|null;friend:boolean;role:string|null};
+export type CommunityPreviewGame={id:number;gameDate:string|null;sport:string|null;players:string|null;confirmed:number};
+export type CommunityPreview={publicCommunity:boolean;memberCount:number;createdAt:string|null;city:string|null;gamesLast30Days:number;
+ friendCount:number;members:CommunityPreviewPerson[];admins:CommunityPreviewPerson[];upcoming:CommunityPreviewGame[]};
+export async function communityPreview(id:number|string,token:string|null):Promise<CommunityPreview|null>{
+ if(DEMO_MODE||!token)return null;
+ return request<CommunityPreview>(`/api/communities/${encodeURIComponent(String(id))}/preview`,{token});
+}

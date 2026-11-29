@@ -10,7 +10,7 @@ import {profileStories,resolveJynloMedia} from '../../../src/lib/social-feed-api
 import type {SocialStory} from '../../../src/lib/types';
 import {reliabilitySummary} from '../../../src/lib/reliability-api';
 import ProfilePosts from '../../../src/components/ProfilePosts';
-import {changeFollow,followStatus,publicSportsProfile,publicProfileAffiliations,publicSportsActivity,publicIndividualTitles,publicCompletedParticipations,type PublicCompletedParticipation,type PublicIndividualTitle,type PublicSportsActivity,type PublicProfileAffiliations,type FollowStatus,type PublicSportsProfile} from '../../../src/lib/social-relations-api';
+import {cancelFriendRequest,friendshipState,sendFriendRequest,type FriendshipState,changeFollow,followStatus,publicSportsProfile,publicProfileAffiliations,publicSportsActivity,publicIndividualTitles,publicCompletedParticipations,type PublicCompletedParticipation,type PublicIndividualTitle,type PublicSportsActivity,type PublicProfileAffiliations,type FollowStatus,type PublicSportsProfile} from '../../../src/lib/social-relations-api';
 import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {ProfileMessageAction} from '../../../src/components/ProfileMessageAction';
 import {InviteToGameSheet} from '../../../src/components/InviteToGameSheet';
@@ -29,6 +29,7 @@ export default function PublicSocialProfile(){
  const [profile,setProfile]=useState<PublicSportsProfile|null>(null);
  const [inviting,setInviting]=useState(false),[moreOpen,setMoreOpen]=useState(false);
  const [status,setStatus]=useState<FollowStatus|null>(null);
+ const [friendship,setFriendship]=useState<FriendshipState|null>(null),[friendBusy,setFriendBusy]=useState(false),[friendError,setFriendError]=useState('');
  const [privacy,setPrivacy]=useState<ProfilePrivacyStatus|null>(null);
  const [stories,setStories]=useState<SocialStory[]>([]);
  // Attendance: shown once there are enough finished games to mean something.
@@ -43,8 +44,9 @@ export default function PublicSocialProfile(){
  const own=!!name&&name.toLowerCase()===auth.username?.toLowerCase();
  useFocusEffect(useCallback(()=>{
   const request=++version.current;setProfile(null);setStatus(null);setPrivacy(null);setStories([]);setAttendance(null);setAffiliations(null);setActivity(null);setTitles([]);setParticipations([]);setError('');setLoading(true);inFlight.current=false;setBusy(false);
-  setBlocked(null);setReporting(false);
+  setBlocked(null);setReporting(false);setFriendship(null);setFriendError('');setFriendBusy(false);
   if(!name||!auth.token){setLoading(false);return()=>{version.current++;};}
+  if(!own)void friendshipState(name,auth.token).then(value=>{if(version.current===request)setFriendship(value);}).catch(()=>{/* Hide the friend button until verified. */});
   if(!own)void userBlockStatus(name,auth.token).then(value=>{if(version.current===request)setBlocked(value);}).catch(()=>{});
   // The public identity is the critical path. Followers and private-content
   // permissions update separately so a slow endpoint cannot freeze the hero.
@@ -104,6 +106,15 @@ export default function PublicSocialProfile(){
  const displayName=profile?.nickname?.trim()||profile?.fullName?.trim()||name;
  const image=resolveJynloMedia(profile?.profilePicUrl);
  const sports=parseFavoriteSports(profile?.favoriteSports).slice(0,8);
+ async function toggleFriend(){
+  if(!friendship||friendBusy||!name)return;
+  const request=version.current;setFriendBusy(true);setFriendError('');
+  try{
+   if(friendship.pendingRequest){await cancelFriendRequest(name,auth.token);if(request===version.current)setFriendship({friends:false,pendingRequest:false});}
+   else{await sendFriendRequest(name,auth.token);if(request===version.current)setFriendship({friends:false,pendingRequest:true});}
+  }catch{if(request===version.current)setFriendError(t('Não foi possível atualizar o pedido de amizade. Tenta novamente.'));}
+  finally{if(request===version.current)setFriendBusy(false);}
+ }
  function toggleBlock(){
   if(!name||!auth.token||safetyBusy||blocked===null)return;
   const token=auth.token,wasBlocked=blocked,request=version.current;
@@ -146,6 +157,23 @@ export default function PublicSocialProfile(){
     </Pressable>
    </View>:null}
    <PlayerStatsRow username={name} token={auth.token}/>
+   {/* Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and "⋯" (block/report). */}
+   {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
+    {status?<Pressable accessibilityRole="button"
+     accessibilityLabel={status.followedByMe?t('Deixar de seguir'):status.requestPending?t('Cancelar pedido para seguir'):status.privateProfile?t('Pedir para seguir'):t('Seguir utilizador')}
+     disabled={busy} onPress={()=>{void toggle();}} style={[styles.follow,styles.relationButton,(status.followedByMe||status.requestPending)&&styles.unfollow,busy&&styles.disabled]}>
+     <Text maxFontSizeMultiplier={1.3} style={[styles.followText,(status.followedByMe||status.requestPending)&&styles.unfollowText]}>
+      {busy?t('A confirmar…'):status.followedByMe?t('A seguir ✓'):status.requestPending?t('Pedido enviado ✓'):status.privateProfile?t('Pedir para seguir +'):t('Seguir +')}
+     </Text>
+    </Pressable>:null}
+    {friendship?friendship.friends?<View style={[styles.relationButton,styles.friendBadge]}><Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Amigos ✓')}</Text></View>
+     :<Pressable accessibilityRole="button" disabled={friendBusy}
+      accessibilityLabel={friendship.pendingRequest?t('Cancelar o pedido de amizade'):t('Adicionar amigo')}
+      onPress={()=>{void toggleFriend();}} style={[styles.relationButton,styles.unfollow,friendBusy&&styles.disabled]}>
+      <Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{friendBusy?t('A confirmar…'):friendship.pendingRequest?t('Pedido enviado · Cancelar'):t('Adicionar amigo')}</Text>
+     </Pressable>:null}
+   </View>:null}
+   {friendError?<Text style={styles.sub}>{friendError}</Text>:null}
    {!own&&auth.token?<View style={styles.primaryRow}>
     <View style={{flex:1}}><Button title={t('Convidar para jogo')} onPress={()=>setInviting(true)}/></View>
     <View style={{flex:1}}><ProfileMessageAction username={name} token={auth.token}/></View>
@@ -153,15 +181,6 @@ export default function PublicSocialProfile(){
      <Text style={styles.moreText}>⋯</Text></Pressable>
    </View>:null}
    {!own&&auth.token&&auth.username?<InviteToGameSheet visible={inviting} onClose={()=>setInviting(false)} username={name} token={auth.token} me={auth.username}/>:null}
-   {own?null:moreOpen||!auth.token?<View style={styles.moreBox}>
-   {!own&&status?<Pressable accessibilityRole="button"
-    accessibilityLabel={status.followedByMe?t('Deixar de seguir'):status.requestPending?t('Cancelar pedido para seguir'):status.privateProfile?t('Pedir para seguir'):t('Seguir utilizador')}
-    disabled={busy} onPress={()=>{void toggle();}} style={[styles.follow,(status.followedByMe||status.requestPending)&&styles.unfollow,busy&&styles.disabled]}>
-    <Text style={[styles.followText,(status.followedByMe||status.requestPending)&&styles.unfollowText]}>
-     {busy?t('A confirmar…'):status.followedByMe?t('A seguir ✓'):status.requestPending?t('Pedido enviado ✓'):status.privateProfile?t('Pedir para seguir +'):t('Seguir +')}
-    </Text>
-   </Pressable>:!own?<Text style={styles.sub}>{t('Não foi possível confirmar a relação de seguimento.')}</Text>:null}
-   </View>:null}
    {!own&&auth.token&&moreOpen?<View style={styles.safetyRow}>
     <Pressable accessibilityRole="button" disabled={safetyBusy||blocked===null} onPress={toggleBlock}
      accessibilityLabel={blocked?t('Desbloquear @{v}',{v:name}):t('Bloquear @{v}',{v:name})} style={[styles.safetyAction,(safetyBusy||blocked===null)&&styles.disabled]}>
@@ -302,6 +321,8 @@ const styles=StyleSheet.create({
  metricNum:{color:T.text,fontSize:19,fontWeight:'900'},follow:{minHeight:MobileTheme.touchTarget,backgroundColor:T.accent,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center'},
  followText:{color:T.background,fontSize:14,fontWeight:'900'},unfollow:{backgroundColor:T.raised,borderWidth:1,borderColor:T.border},unfollowText:{color:T.text},disabled:{opacity:.5},
  primaryRow:{flexDirection:'row',alignItems:'center',gap:8},
+ relationButton:{flex:1,minHeight:MobileTheme.touchTarget,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center',paddingHorizontal:10},
+ friendBadge:{backgroundColor:T.raised,borderWidth:1,borderColor:T.border},
  moreButton:{width:46,height:46,borderRadius:12,borderWidth:1,borderColor:T.border,alignItems:'center',justifyContent:'center'},
  moreText:{color:T.text,fontSize:20,fontWeight:'900'},
  moreBox:{gap:8},

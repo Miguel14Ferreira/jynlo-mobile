@@ -50,3 +50,28 @@ test('saved posts and share by message',()=>{
  const screen=fs.readFileSync(path.join(__dirname,'..','app/feed-saved.tsx'),'utf8');
  assert.match(screen,/savedFeedPosts\(auth\.token\)/);
 });
+test('Ver todos opens Sugestões para ti with a reason, Adicionar and ✕',()=>{
+ const screen=fs.readFileSync(path.join(__dirname,'..','app/people.tsx'),'utf8');
+ assert.match(screen,/useState<Tab>\('suggestions'\)/);
+ assert.match(screen,/suggestionReasonText\(s,t\)/);
+ assert.match(screen,/sendFriendRequest\(s\.username,auth\.token\)/);
+ assert.match(screen,/dismissPeopleSuggestion\(s\.username,auth\.token\)/);
+ const api=fs.readFileSync(path.join(__dirname,'..','src/lib/social-relations-api.ts'),'utf8');
+ assert.match(api,/'\/api\/people\/suggestions\?limit=30'/);
+ assert.match(api,/\/api\/people\/suggestions\/\$\{encodeURIComponent\(username\)\}\/dismiss/);
+});
+test('profile shows Seguir and Adicionar amigo outside the ⋯ menu',()=>{
+ const s=fs.readFileSync(path.join(__dirname,'..','app/social/[username]/index.tsx'),'utf8');
+ const relation=s.slice(s.indexOf('Seguir and Adicionar amigo on top'),s.indexOf("title={t('Convidar para jogo')}"));
+ assert.match(relation,/toggle\(\)/);
+ assert.match(relation,/toggleFriend\(\)/);
+ assert.match(s,/friendshipState\(name,auth\.token\)/);
+ const menu=s.slice(s.indexOf('styles.safetyRow'));
+ assert.doesNotMatch(menu.slice(0,800),/toggle\(\)/);
+});
+test('non-members see the community preview',()=>{
+ const s=fs.readFileSync(path.join(__dirname,'..','app/communities/[id].tsx'),'utf8');
+ assert.match(s,/!role&&auth\.token&&!loading\?<CommunityPreviewCard communityId=\{id\} token=\{auth\.token\}\/>/);
+ const card=fs.readFileSync(path.join(__dirname,'..','src/components/CommunityPreviewCard.tsx'),'utf8');
+ assert.match(card,/O local e o chat ficam disponíveis quando entrares\./);
+});
