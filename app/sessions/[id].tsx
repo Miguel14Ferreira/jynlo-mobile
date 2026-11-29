@@ -25,6 +25,7 @@ import SessionChatPanel from '../../src/components/SessionChatPanel';
 import SessionMemoriesPanel from '../../src/components/SessionMemoriesPanel';
 import SessionLocationPanel from '../../src/components/SessionLocationPanel';
 import SessionPaymentsPanel from '../../src/components/SessionPaymentsPanel';
+import SessionSummaryView from '../../src/components/SessionSummaryView';
 import PreviousUnpaidWarning from '../../src/components/PreviousUnpaidWarning';
 import {confirmedSessionTeams,sessionParticipationLabel} from '../../src/lib/session-teams-presentation.cjs';
 import SessionCourtBooking from '../../src/components/SessionCourtBooking';
@@ -45,7 +46,10 @@ function ParticipantAvatar({participant}:{participant:SessionParticipant}){
 const PROBLEM_LABELS:Record<'NOT_OCCURRED'|'VENUE_PROBLEM'|'OTHER',string>={NOT_OCCURRED:'O jogo não aconteceu',VENUE_PROBLEM:'Problema com o recinto',OTHER:'Outro problema'};
 export default function SessionScreen(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
-  const {id:rawId,guest:rawGuest}=useLocalSearchParams<{id:string;guest?:string}>();
+  const params=useLocalSearchParams<{id:string;guest?:string;join?:string;promote?:string;chat?:string;manage?:string}>();
+  const {id:rawId,guest:rawGuest}=params;
+  // "Ver detalhes" shows the game at a glance; links to an action open the full page ("Gerir jogo").
+  const [manage,setManage]=useState(Boolean(params.join||params.promote||params.chat||params.manage));
   const id=Number(rawId), router=useRouter(), auth=useAuth();
   const guestToken=typeof rawGuest==='string'&&/^[A-Za-z0-9_-]{43}$/.test(rawGuest)?rawGuest:null;
   const [preview,setPreview]=useState<PublicSessionPreview|null>(null);
@@ -536,7 +540,12 @@ export default function SessionScreen(){
      </View>:null}
     {guestToken&&auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy||Boolean(detail?.joined||detail?.waitlisted||owner)} onPress={joinWithGuestInvitation}/>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
-    {s&&!loading?<>
+    {detail&&!loading&&!manage&&!guestToken?<SessionSummaryView detail={detail} participants={participants}
+      guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
+      onManage={()=>setManage(true)}/>:null}
+    {s&&!loading&&(manage||guestToken||!detail)?<>
+      {detail&&!guestToken?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
+        <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
       <View style={styles.hero}>
         {sessionPhoto?<><Pressable accessibilityRole="imagebutton" style={{width:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>setZoomPhoto({uris:[sessionPhoto],index:0})}><Image source={{uri:sessionPhoto}} style={styles.sessionPhoto} accessibilityLabel={t('Fotografia do jogo')}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>:null}
         <View style={styles.top}><Text maxFontSizeMultiplier={1.3} style={styles.sportIcon}>{sportIcon(s.sport)}</Text>

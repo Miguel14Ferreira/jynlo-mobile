@@ -109,6 +109,7 @@ const TRANSLATED=[
  'src/components/GuestSessionRSVP.tsx',
  'src/components/JynloIcon.tsx',
  'src/components/OsmSessionMap.tsx',
+ 'src/components/SessionSummaryView.tsx',
  'src/components/PollCard.tsx',
  'src/components/PollComposer.tsx',
  'src/components/PostAlbumCarousel.tsx',

@@ -1,0 +1,184 @@
+import React,{useEffect,useState} from 'react';
+import {Linking,Pressable,StyleSheet,Text,View} from 'react-native';
+import {useRouter} from 'expo-router';
+import {t} from '../lib/i18n';
+import {C} from '../lib/theme';
+import {request,type ConfirmedGuest,type WaitlistEntry} from '../lib/api';
+import {sportName} from '../lib/sport-names.cjs';
+import type {SessionDetail,SessionParticipant} from '../lib/types';
+import {Button} from './UI';
+import SessionChatPanel from './SessionChatPanel';
+import SessionPaymentsPanel from './SessionPaymentsPanel';
+
+type Props={
+ detail:SessionDetail;
+ participants:SessionParticipant[];
+ guests:ConfirmedGuest[];
+ waitlist:WaitlistEntry[];
+ owner:boolean;
+ token:string|null;
+ /** Opens the full game page: everything that changes the game. */
+ onManage:(action?:'join')=>void;
+};
+type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean};
+
+/** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
+export function gameWhen(iso:string,now=new Date()):{date:string;time:string;relative:string}|null{
+ const start=new Date(iso);
+ if(Number.isNaN(start.getTime()))return null;
+ const days=[t('Domingo'),t('Segunda'),t('Terça'),t('Quarta'),t('Quinta'),t('Sexta'),t('Sábado')];
+ const pad=(n:number)=>String(n).padStart(2,'0');
+ const today=new Date(now);today.setHours(0,0,0,0);
+ const day=new Date(start);day.setHours(0,0,0,0);
+ const diff=Math.round((day.getTime()-today.getTime())/86400000);
+ const relative=diff===0?t('Hoje'):diff===1?t('Amanhã'):diff>1&&diff<7?t('Daqui a {n} dias',{n:diff}):'';
+ return {date:days[start.getDay()]+', '+pad(start.getDate())+'/'+pad(start.getMonth()+1),time:pad(start.getHours())+':'+pad(start.getMinutes()),relative};
+}
+
+/** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage}:Props){
+ const router=useRouter();
+ const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
+ const [chat,setChat]=useState(false);
+ useEffect(()=>{
+  let alive=true;
+  if(!token)return;
+  request<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}>(`/api/sessions/${s.id}/context`,{token})
+   .then(c=>{if(alive)setContext(c);}).catch(()=>{});
+  return()=>{alive=false;};
+ },[s.id,token]);
+
+ const insider=s.joined||owner;
+ const started=Date.parse(s.gameDate)<=Date.now();
+ const open=(s.status==='OPEN'||s.status==='FULL')&&!started;
+ const full=s.status==='FULL'||s.participantCount>=s.maxParticipants;
+ const when=gameWhen(s.gameDate);
+ const kind=s.privateGame?t('Jogo privado'):s.audience==='COMMUNITY_ONLY'?t('Jogo da comunidade'):t('Jogo público');
+ const communities=(context?.communities||[]).map(c=>c.name).join(', ');
+ const place=s.venue?.name||(s.canSeeExactAddress&&s.address)||s.city||'';
+ const mapsText=[s.canSeeExactAddress?s.address:null,s.venue?.name,s.city].filter(Boolean).join(', ');
+ const mapsUrl=s.googleMapsUrl&&/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)?s.googleMapsUrl
+  :mapsText?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapsText):null;
+ const roster:Player[]=[
+  ...participants.filter(p=>!p.username.startsWith('guest:')).map(p=>({key:'m'+p.id,name:p.displayName||p.username,username:p.username,team:p.teamCode??null,guest:false})),
+  ...guests.map(g=>({key:'g'+g.id,name:g.name,username:null,team:(g.teamCode==='A'||g.teamCode==='B')?g.teamCode as 'A'|'B':null,guest:true} as Player)),
+ ];
+ const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
+ const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
+
+ const playerRow=(p:Player)=><View key={p.key} style={styles.player}>
+  <View style={styles.avatar}><Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text></View>
+  <View style={{flex:1}}>
+   <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
+   {p.username&&p.username!==p.name?<Pressable onPress={()=>router.push({pathname:'/social/[username]',params:{username:p.username!}})}>
+    <Text style={styles.handle}>@{p.username}</Text></Pressable>
+    :p.guest?<Text style={styles.handle}>{t('Sem conta')}</Text>:null}
+  </View>
+ </View>;
+
+ return <View style={styles.wrap}>
+  <Text style={[styles.status,!open&&styles.statusClosed]}>{status}</Text>
+  <Text style={styles.eyebrow}>{kind.toUpperCase()}{communities?' · '+communities:''}</Text>
+  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{sportName(s.sport)}</Text>
+  {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>🏆 {t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
+
+  <View style={styles.fact}>
+   <Text style={styles.label}>{t('Local')}</Text>
+   <Text style={styles.value}>{place}</Text>
+   {s.canSeeExactAddress&&s.address&&s.address!==place?<Text style={styles.hint}>{s.address}</Text>:null}
+   {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.link}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
+   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}>📍 {s.meetingPointInstructions}</Text>:null}
+  </View>
+  <View style={styles.factRow}>
+   <View style={[styles.fact,styles.factHalf]}>
+    <Text style={styles.label}>{t('Quando')}</Text>
+    {when?<Text style={styles.value}>{when.date} <Text style={styles.time}>{when.time}</Text></Text>:null}
+    {when?.relative?<Text style={styles.chip}>{when.relative}</Text>:null}
+   </View>
+   <View style={[styles.fact,styles.factHalf]}>
+    <Text style={styles.label}>{t('Preço')}</Text>
+    <Text style={styles.value}>{s.priceAmount>0?s.priceAmount.toFixed(2)+' €':t('Grátis')}</Text>
+    {s.priceAmount>0&&s.paymentMethod?<Text style={styles.hint}>{s.paymentMethod==='MBWAY'?t('MB WAY'):t('Em mão, no dia')}</Text>:null}
+   </View>
+  </View>
+  <View style={styles.fact}>
+   <Text style={styles.label}>{t('Jogadores')}</Text>
+   <Text style={styles.value}>{s.participantCount}/{s.maxParticipants}{s.courtBooked?'  ·  ✓ '+t('Campo reservado'):''}</Text>
+  </View>
+  {s.description?<Text style={styles.description}>{s.description}</Text>:null}
+
+  {owner?<View style={styles.card}>
+   <Text style={styles.cardTitle}>{t('És o organizador')}</Text>
+   <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
+   <Button title={t('Gerir jogo')} onPress={()=>onManage()}/>
+  </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
+   <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
+   <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
+   <Button secondary title={t('Mais opções (cancelar, avaliar, reportar)')} onPress={()=>onManage()}/>
+  </View>:s.waitlisted?<View style={styles.card}>
+   <Text style={styles.cardTitle}>⏳ {t('Estás na lista de espera')}</Text>
+   {s.waitlistPosition?<Text style={styles.hint}>{t('Posição {n}. Se alguém sair, a vaga passa para ti automaticamente.',{n:s.waitlistPosition})}</Text>:null}
+   <Button secondary title={t('Mais opções')} onPress={()=>onManage()}/>
+  </View>:open?<View style={styles.card}>
+   <Text style={styles.cardTitle}>{full?t('O jogo está cheio'):t('Queres jogar?')}</Text>
+   <Text style={styles.hint}>{full?t('Entra na lista de espera: se alguém sair, a vaga é tua.'):t('Garante já o teu lugar.')}</Text>
+   <Button title={full?t('Entrar na lista de espera'):t('Participar')} onPress={()=>onManage('join')}/>
+  </View>:<Button secondary title={t('Ver todos os detalhes')} onPress={()=>onManage()}/>}
+
+  {s.joined&&!owner&&s.priceAmount>0&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
+
+  {insider?<View style={styles.box}>
+   <Text style={styles.boxTitle}>{t('Quem vai')} · {Math.max(s.participantCount,roster.length)}/{s.maxParticipants}</Text>
+   {hasTeams?(['A','B'] as const).map(code=><View key={code} style={styles.team}>
+    <Text style={styles.teamTitle}>{code==='A'?t('Equipa A'):t('Equipa B')}</Text>
+    {roster.filter(p=>p.team===code).map(playerRow)}
+   </View>):roster.map(playerRow)}
+   {waitlist.length?<View style={styles.waitlist}>
+    <Text style={styles.waitTitle}>⏳ {t('Lista de espera')} ({waitlist.length})</Text>
+    {waitlist.map(w=><Text key={'w'+w.position} style={styles.hint}>{w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}</Text>)}
+   </View>:null}
+  </View>:<Text style={styles.hint}>{t('Quem vai e o chat aparecem quando entrares no jogo.')}</Text>}
+
+  {insider&&!started&&s.status!=='CANCELLED'?<View style={styles.box}>
+   <Pressable accessibilityRole="button" onPress={()=>setChat(v=>!v)} style={styles.chatHead}>
+    <Text style={styles.boxTitle}>{t('Chat do jogo')}</Text><Text style={styles.link}>{chat?t('Fechar chat'):t('Abrir chat')}</Text>
+   </Pressable>
+   {chat?<SessionChatPanel embedded/>:null}
+  </View>:null}
+ </View>;
+}
+const styles=StyleSheet.create({
+ wrap:{gap:12},
+ status:{alignSelf:'flex-start',color:'#BBF7D0',fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:'rgba(0,230,118,0.12)'},
+ statusClosed:{color:C.muted,backgroundColor:'rgba(148,163,184,0.14)'},
+ eyebrow:{color:'#7DD3FC',fontWeight:'800',fontSize:12,letterSpacing:0.6},
+ title:{color:C.white,fontSize:34,fontWeight:'900'},
+ seasonRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
+ season:{color:'#FFE08A',fontWeight:'800',fontSize:12,paddingHorizontal:10,paddingVertical:3,borderRadius:999,borderWidth:1,borderColor:'rgba(255,216,77,0.45)'},
+ factRow:{flexDirection:'row',gap:10},
+ fact:{gap:4,padding:12,borderRadius:14,borderWidth:1,borderColor:'rgba(125,211,252,0.18)',backgroundColor:'rgba(125,211,252,0.05)'},
+ factHalf:{flex:1},
+ label:{color:'#94A3B8',fontSize:12},
+ value:{color:C.white,fontWeight:'800',fontSize:15},
+ time:{color:C.mint,fontWeight:'900'},
+ chip:{alignSelf:'flex-start',color:C.mint,fontSize:11,fontWeight:'800',paddingHorizontal:8,paddingVertical:2,borderRadius:999,borderWidth:1,borderColor:'rgba(124,246,223,0.4)'},
+ hint:{color:C.muted,fontSize:13,lineHeight:19},
+ link:{color:'#7DD3FC',fontWeight:'800',fontSize:13},
+ meeting:{color:'#FFE08A',fontSize:13},
+ description:{color:C.white,fontSize:14,lineHeight:21},
+ card:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(44,224,198,0.4)',backgroundColor:'rgba(10,60,70,0.45)'},
+ cardIn:{borderColor:'rgba(94,230,200,0.6)'},
+ cardTitle:{color:C.white,fontSize:17,fontWeight:'900'},
+ box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(73,194,194,0.3)',backgroundColor:C.surface},
+ boxTitle:{color:C.white,fontSize:16,fontWeight:'900'},
+ team:{gap:6,marginTop:4},
+ teamTitle:{color:C.mint,fontWeight:'800',fontSize:13},
+ player:{flexDirection:'row',alignItems:'center',gap:10,padding:8,borderRadius:12,backgroundColor:'rgba(18,59,74,0.7)'},
+ avatar:{width:30,height:30,borderRadius:15,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#2B6170'},
+ avatarText:{color:C.white,fontWeight:'800'},
+ playerName:{color:C.white,fontWeight:'800',fontSize:14},
+ handle:{color:'#9FC4C9',fontSize:12},
+ waitlist:{marginTop:6,gap:4,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:'rgba(255,216,77,0.45)'},
+ waitTitle:{color:'#FFE08A',fontWeight:'800'},
+ chatHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+});
