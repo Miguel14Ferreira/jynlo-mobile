@@ -532,3 +532,24 @@ export async function answerStoryQuestion(storyId:number,index:number,text:strin
  if(!token)throw Error('Inicia sessão para responder.');
  return request<StickerResults>(storyPath(storyId)+'/stickers/'+index+'/answer',{token,method:'POST',body:{text}});
 }
+
+/** "Destaques": the author's own Stories kept on the profile after 24 hours. */
+export type HighlightSummary={id:number;title:string;coverUrl:string|null;coverVideo:boolean;count:number};
+export type HighlightDetail={id:number;title:string;ownerUsername:string;canEdit:boolean;stories:SocialStory[]};
+export async function profileHighlights(username:string,token:string|null):Promise<HighlightSummary[]>{
+ if(DEMO_MODE||!token)return [];
+ const r=await request<HighlightSummary[]>('/api/stories/highlights/profile/'+encodeURIComponent(username),{token});
+ return Array.isArray(r)?r:[];
+}
+export async function highlightDetail(id:number,token:string|null):Promise<HighlightDetail>{
+ if(!token||!Number.isSafeInteger(id)||id<=0)throw Error('Destaque indisponível.');
+ return request<HighlightDetail>('/api/stories/highlights/'+id,{token});
+}
+export async function addStoryToHighlight(storyId:number,token:string|null,highlightId:number|null,title:string|null):Promise<HighlightSummary>{
+ if(!token)throw Error('Inicia sessão.');
+ return request<HighlightSummary>('/api/stories/highlights',{token,method:'POST',body:{storyId,highlightId,title}});
+}
+export async function removeStoryFromHighlight(highlightId:number,storyId:number,token:string|null):Promise<void>{
+ if(!token)throw Error('Inicia sessão.');
+ await request<void>('/api/stories/highlights/'+highlightId+'/stories/'+storyId,{token,method:'DELETE',body:null});
+}

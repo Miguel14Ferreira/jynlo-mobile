@@ -23,7 +23,7 @@ test('creation options reuse existing routes and require authentication',()=>{
  assert.match(tabs,/router\.push\('\/tournaments\/create'\)/);
  assert.match(tabs,/router\.push\(\{pathname:'\/teams',params:\{create:'1'\}\}\)/);
  assert.match(tabs,/params:\{compose:destination\}/);
- assert.match(feed,/useLocalSearchParams<\{compose\?:string;storyId\?:string;momentSession\?:string(;teamStory\?:string)?\}>\(\)/);
+ assert.match(feed,/useLocalSearchParams<\{compose\?:string;storyId\?:string;momentSession\?:string(;teamStory\?:string)?(;highlightId\?:string)?\}>\(\)/);
  assert.match(feed,/if\(compose==='post'\)openPostComposer\(\)/);
  assert.match(feed,/else \{?\s*openStoryComposer\(\)/);
  assert.match(feed,/router\.setParams\(\{compose:undefined(,teamStory:undefined)?\}\)/);

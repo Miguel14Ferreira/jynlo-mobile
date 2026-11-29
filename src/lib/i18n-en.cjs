@@ -2,6 +2,16 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Destaques":"Highlights",
+  "Ver destaque {name}":"View highlight {name}",
+  "Destaque indisponível":"Highlight unavailable",
+  "Este destaque já não está acessível.":"This highlight is no longer available.",
+  "Adicionar aos destaques":"Add to highlights",
+  "Fechar destaques":"Close highlights",
+  "Guardada em «{name}». Fica no teu perfil depois das 24 horas.":"Saved in “{name}”. It stays on your profile after 24 hours.",
+  "Novo destaque, ex.: Época 2026/27":"New highlight, e.g. Season 2026/27",
+  "Nome do novo destaque":"New highlight name",
+  "Destacar":"Highlight",
   "Filtro: {name}":"Filter: {name}",
   "Normal":"Normal",
   "Quente":"Warm",

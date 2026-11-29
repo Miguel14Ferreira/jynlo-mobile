@@ -15,7 +15,7 @@ import {mediaRequestSource} from '../../src/lib/protected-media-source';
 import {DEMO_MODE,request,sessionDetail,cancelSession} from '../../src/lib/api';
 import {myNotifications} from '../../src/lib/notifications-api';
 import {myCommunityInvites} from '../../src/lib/community-api';
-import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults} from '../../src/lib/social-feed-api';
+import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults,profileHighlights,highlightDetail,addStoryToHighlight,type HighlightSummary} from '../../src/lib/social-feed-api';
 import type {StoryAudience,PostDestination} from '../../src/lib/social-feed-api';
 import {publishPostTo} from '../../src/lib/social-feed-api';
 import {feedEntryKey,hideEntry,showEntry} from '../../src/lib/feed-visibility.cjs';
@@ -179,8 +179,10 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
   const [stickerResults,setStickerResults]=useState<StickerResults|null>(null);
   const [answerIndex,setAnswerIndex]=useState<number|null>(null),[answerText,setAnswerText]=useState(''),[answerBusy,setAnswerBusy]=useState(false);
   const [answersOpen,setAnswersOpen]=useState<number|null>(null);
+  const [highlightOpen,setHighlightOpen]=useState(false),[myHighlights,setMyHighlights]=useState<HighlightSummary[]|null>(null);
+  const [highlightTitle,setHighlightTitle]=useState(''),[highlightBusy,setHighlightBusy]=useState(false);
   React.useEffect(()=>{
-    setStickerResults(null);setAnswerIndex(null);setAnswersOpen(null);
+    setStickerResults(null);setAnswerIndex(null);setAnswersOpen(null);setHighlightOpen(false);
     if(!story||!interactive||!token)return;
     let alive=true;
     void storyStickerResults(story.id,token).then(r=>{if(alive)setStickerResults(r);}).catch(()=>{});
@@ -357,6 +359,10 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           <JynloIcon name="views" size={19} color={WHITE}/>
           <Text style={styles.storyEngagementText}>{audience?String(audience.viewCount):t('Visualizações')}</Text>
         </Pressable>:null}
+        {ownStory&&story.communityId==null&&story.teamId==null?<Pressable accessibilityRole="button" accessibilityLabel={t('Adicionar aos destaques')}
+          onPress={()=>{pauseProgress();setHighlightOpen(true);setMyHighlights(null);
+            if(username)void profileHighlights(username,token).then(setMyHighlights).catch(()=>setMyHighlights([]));}}
+          style={styles.storyEngagementAction}><Text style={styles.storyEngagementText}>★ {t('Destacar')}</Text></Pressable>:null}
         {story.video?<Pressable accessibilityRole="button" accessibilityLabel={storyMuted?t('Ativar som do vídeo'):t('Silenciar vídeo')} onPress={()=>setStoryMuted(v=>!v)} style={styles.storyEngagementAction}>
           <JynloIcon name={storyMuted?'volume-off':'volume'} color={WHITE} size={21}/>
         </Pressable>:null}
@@ -388,6 +394,27 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           </Pressable>)}</View>:null}
       </View>:null}
       {!ownStory&&viewerHeight>=720?<Text style={styles.storyReplyHint}>{t('O autor pode ver que visualizaste esta Story. As reações e respostas são privadas.')}</Text>:null}
+      {highlightOpen&&ownStory?<View style={styles.storyAudiencePanel}>
+        <View style={styles.storyAudienceHeader}>
+          <Text style={styles.storyAudienceTitle}>{t('Adicionar aos destaques')}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar destaques')} onPress={()=>{setHighlightOpen(false);setPaused(false);}} style={styles.closeStory}>
+            <Text style={styles.closeStoryText}>✕</Text></Pressable>
+        </View>
+        {myHighlights===null?<ActivityIndicator color={TEAL}/>:myHighlights.map(h=><Pressable key={h.id} accessibilityRole="button" disabled={highlightBusy}
+          onPress={()=>{setHighlightBusy(true);void addStoryToHighlight(story.id,token,h.id,null).then(()=>{setHighlightOpen(false);setPaused(false);
+            Alert.alert(t('Destaques'),t('Guardada em «{name}». Fica no teu perfil depois das 24 horas.',{name:h.title}));})
+            .catch(e=>Alert.alert(t('Destaques'),e instanceof Error?e.message:t('Não foi possível guardar.'))).finally(()=>setHighlightBusy(false));}}
+          style={[styles.storyEngagementAction,{marginBottom:6}]}><Text style={styles.storyEngagementText}>{h.title} · {h.count}</Text></Pressable>)}
+        <View style={styles.storyReplyRow}>
+          <TextInput value={highlightTitle} onChangeText={setHighlightTitle} maxLength={40} placeholder={t('Novo destaque, ex.: Época 2026/27')}
+            placeholderTextColor={MUTED} style={styles.storyReplyInput} accessibilityLabel={t('Nome do novo destaque')}/>
+          <Pressable accessibilityRole="button" disabled={highlightBusy||!highlightTitle.trim()} onPress={()=>{
+            setHighlightBusy(true);void addStoryToHighlight(story.id,token,null,highlightTitle.trim()).then(h=>{setHighlightOpen(false);setPaused(false);setHighlightTitle('');
+              Alert.alert(t('Destaques'),t('Guardada em «{name}». Fica no teu perfil depois das 24 horas.',{name:h.title}));})
+              .catch(e=>Alert.alert(t('Destaques'),e instanceof Error?e.message:t('Não foi possível guardar.'))).finally(()=>setHighlightBusy(false));
+          }} style={[styles.storyReplySend,(highlightBusy||!highlightTitle.trim())&&{opacity:.5}]}><Text style={styles.storyReplySendText}>{t('Criar')}</Text></Pressable>
+        </View>
+      </View>:null}
       {answerIndex!==null?<View style={styles.storyAudiencePanel}>
         <Text style={styles.storyAudienceTitle}>{storyStickerList[answerIndex]?.text}</Text>
         <TextInput value={answerText} onChangeText={setAnswerText} maxLength={200} autoFocus editable={!answerBusy}
@@ -450,7 +477,7 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
 export default function JynloFeedHome(){
   const router=useRouter();const auth=useAuth();
   const {width:screenWidth,height:screenHeight}=useWindowDimensions();
-  const {compose,storyId,momentSession,teamStory}=useLocalSearchParams<{compose?:string;storyId?:string;momentSession?:string;teamStory?:string}>();
+  const {compose,storyId,momentSession,teamStory,highlightId}=useLocalSearchParams<{compose?:string;storyId?:string;momentSession?:string;teamStory?:string;highlightId?:string}>();
   const activeStoryAccount=useRef<string|null>(auth.token);
   activeStoryAccount.current=auth.token;
   const [unreadNotifications,setUnreadNotifications]=useState(0);
@@ -819,6 +846,19 @@ export default function JynloFeedHome(){
         Alert.alert(t('Story indisponível'),t('Esta Story pode ter expirado ou já não estar acessível.'));
     });
   },[storyId,auth.ready,auth.token,router]);
+  useEffect(()=>{
+    if(typeof highlightId!=='string'||!auth.ready||!auth.token)return;
+    router.setParams({highlightId:undefined});
+    if(!/^[1-9][0-9]{0,15}$/.test(highlightId))return;
+    const originalToken=auth.token;
+    void highlightDetail(Number(highlightId),originalToken).then(h=>{
+      if(activeStoryAccount.current!==originalToken||!h.stories.length)return;
+      const first=h.stories[0]!;
+      setStoryViewer({key:'highlight-'+h.id,name:h.title,avatar:first.avatarUrl,stories:h.stories});
+    }).catch(()=>{
+      if(activeStoryAccount.current===originalToken)Alert.alert(t('Destaque indisponível'),t('Este destaque já não está acessível.'));
+    });
+  },[highlightId,auth.ready,auth.token,router]);
   // Only render a notification indicator after a successful server-backed count.
   // Clear it on account change, and avoid leaking a previous user's unread state.
   useFocusEffect(useCallback(()=>{
