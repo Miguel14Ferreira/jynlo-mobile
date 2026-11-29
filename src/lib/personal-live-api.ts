@@ -57,3 +57,16 @@ export const decidePersonalLiveGuest=(token:string,id:number,requestId:number,ap
   idPath(id)+'/guest-requests/'+requestId+(approve?'/approve':'/decline'),
   {method:'POST',token:authenticated(token),body:{}});
 };
+
+/** Quick reactions floating over the video, how many are watching and the host's scoreboard. */
+export type PersonalLiveReaction={id:number;emoji:string;at:string};
+export type PersonalLiveScore={nameA:string;nameB:string;a:number;b:number};
+export type PersonalLiveExtras={viewers:number;score:PersonalLiveScore|null;reactions:PersonalLiveReaction[]};
+export const LIVE_REACTIONS=['❤️','⚽','🔥','👏','😂','😮'] as const;
+export const personalLiveExtras=(token:string,id:number)=>
+ request<PersonalLiveExtras>(idPath(id)+'/extras',{token:authenticated(token)});
+export const reactPersonalLive=(token:string,id:number,emoji:string)=>
+ request<PersonalLiveReaction>(idPath(id)+'/reactions',{method:'POST',token:authenticated(token),body:{emoji}});
+export const setPersonalLiveScore=(token:string,id:number,score:PersonalLiveScore|null)=>
+ request<PersonalLiveScore|null>(idPath(id)+'/score',{method:'PUT',token:authenticated(token),
+  body:score?{visible:true,...score}:{visible:false}});

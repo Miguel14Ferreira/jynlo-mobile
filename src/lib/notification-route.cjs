@@ -33,6 +33,8 @@ function notificationDestination(item){
   return validId(item.communityId)?{kind:'community',id:String(item.communityId)}:null;
  }
  // A ringing call is answered from Messages (it shows the incoming call); a missed call opens the chat with the caller.
+ // A friend went live: open the list of lives happening now.
+ if(type==='LIVE_STARTED')return {kind:'lives'};
  if(type==='CALL_INCOMING')return {kind:'messages'};
  if(type==='CALL_MISSED')return validPeer(item.relatedUsername)?{kind:'direct-chat',peer:item.relatedUsername}:null;
  // Court booking news (new request, confirmed, declined, cancelled, venue management decisions).

@@ -13,7 +13,9 @@ test('personal Live video uses a dominant stage and a local PiP preview',()=>{
  assert.match(s,/previews\.map\(track=>/);
  assert.match(s,/videoPreview:\{position:'absolute'/);
  assert.match(s,/videoStageDimensions\(width,height,expanded\)/);
- assert.match(s,/accessibilityLabel=\{expandedVideo\?'Reduzir vídeo do direto':'Ampliar vídeo do direto'\}/);
+ assert.match(s,/const split=!!dominant&&previews\.length>0/);
+ assert.match(s,/<FloatingReactions items=\{floating\}\/>/);
+ assert.match(s,/personalLiveExtras\(token,id\)/);
  assert.match(s,/accessibilityLabel=\{showChat\?'Ocultar chat do direto':'Mostrar chat do direto'\}/);
 });
 test('personal Live retains publisher moderation, chat restrictions and end confirmation',()=>{
@@ -24,7 +26,8 @@ test('personal Live retains publisher moderation, chat restrictions and end conf
  assert.match(s,/decidePersonalLiveGuest\(auth\.token,id,requestId,approve\)/);
  assert.match(s,/Alert\.alert\('Terminar direto\?'/);
  assert.match(s,/endPersonalLive\(auth\.token!,id\)/);
- assert.match(s,/connection&&showChat\?<View style=\{styles\.panel\}>/);
+ assert.match(s,/showChat\?<View style=\{styles\.chatOverlay\}/);
+ assert.match(s,/setPersonalLiveScore\(auth\.token,id,next\)/);
 });
 test('private calls show the remote camera full screen with a draggable self-view and safe controls',()=>{
  const s=read('src/features/direct-call-screen.tsx');
