@@ -36,7 +36,7 @@ test('profile counts and session attendance respect actual backend state',()=>{
  assert.match(profile,/socialCounts\.followers/);
  assert.match(profile,/socialCounts\.following/);
  assert.doesNotMatch(profile,/Não existe troca instantânea entre contas/);
- assert.match(session,/detail\?\.joined&&!\['CANCELLED','COMPLETED'\]\.includes/);
+ assert.match(session,/detail\?\.joined&&!owner&&!\['CANCELLED','COMPLETED'\]\.includes/);
 });
 test('chat sharing is consent-based and photo storage is not required for other attachments',()=>{
  const chat=read('app/messages/[peer].tsx');

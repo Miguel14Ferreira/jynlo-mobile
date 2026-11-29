@@ -1,12 +1,12 @@
 import {FriendsGoing} from '../../src/components/FriendsGoing';
-import React,{useCallback,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {sessionShareUrl} from '../../src/lib/share-links.cjs';
 import {t} from '../../src/lib/i18n';
 import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
-import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams} from '../../src/lib/api';
+import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
@@ -59,6 +59,14 @@ export default function SessionScreen(){
   const foregroundLoadVersion=useRef<number|null>(null);
   const [detail,setDetail]=useState<SessionDetail|null>(null);
   const [participants,setParticipants]=useState<SessionParticipant[]>([]);
+  const [confirmedGuests,setConfirmedGuests]=useState<ConfirmedGuest[]>([]);
+  // Guests from the invitation link have no account: list them in "Quem vai" too.
+  useEffect(()=>{
+   let alive=true;
+   if(!auth.token||!id||participants.length===0){setConfirmedGuests([]);return;}
+   sessionConfirmedGuests(id,auth.token).then(rows=>{if(alive)setConfirmedGuests(Array.isArray(rows)?rows:[]);}).catch(()=>{if(alive)setConfirmedGuests([]);});
+   return()=>{alive=false;};
+  },[id,auth.token,participants]);
   const [rosterError,setRosterError]=useState('');
   const removalInFlight=useRef(false);
   const [removingParticipantId,setRemovingParticipantId]=useState<number|null>(null);
@@ -600,7 +608,7 @@ export default function SessionScreen(){
         </View>:null}
       </View>:null}
 
-      {detail?.joined&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ Estás inscrito.')}</Message>:null}
+      {detail?.joined&&!owner&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ Estás inscrito.')}</Message>:null}
       {auth.token&&detail&&(owner||detail.joined)&&Number(s.priceAmount)>0&&Number.isSafeInteger(id)&&id>0
        ?<SessionPaymentsPanel sessionId={id} token={auth.token}/>:null}
       {detail?.waitlisted?<Message>{detail.waitlistPosition?t('Estás na lista de espera · posição {n}.',{n:detail.waitlistPosition}):t('Estás na lista de espera.')}</Message>:null}
@@ -762,7 +770,7 @@ export default function SessionScreen(){
           accessibilityState={{expanded:showParticipantRoster}} onPress={()=>setShowParticipantRoster(open=>!open)} style={styles.rosterDisclosure}>
           <View style={{flex:1,gap:3}}>
            <Text style={styles.rosterTitle}>{t('Quem vai')}</Text>
-           <Text style={styles.hint}>{rosterError?t('Lista por confirmar'):t('{count} participantes visíveis',{count:participants.length})}</Text>
+           <Text style={styles.hint}>{rosterError?t('Lista por confirmar'):t('{count} participantes visíveis',{count:participants.length+confirmedGuests.length})}</Text>
            <FriendsGoing sessionId={id}/>
           </View>
           <Text maxFontSizeMultiplier={1.3} style={styles.chatDisclosureSymbol}>{showParticipantRoster?'−':'+'}</Text>
@@ -802,6 +810,15 @@ export default function SessionScreen(){
               </Pressable>:null}
           </View>;
         })}
+        {confirmedGuests.map(g=><View key={'guest-'+g.id} style={styles.member}>
+          <View style={{flex:1,flexDirection:'row',alignItems:'center',gap:12}}>
+            <View style={styles.guestAvatar}><Text style={styles.guestAvatarText}>{(g.name||'?').charAt(0).toUpperCase()}</Text></View>
+            <View style={styles.memberInfo}>
+              <Text style={styles.memberName} numberOfLines={1}>{g.name}</Text>
+              <Text style={styles.memberStatus}>{t('Sem conta')}{g.teamCode?' · '+t('Equipa {team}',{team:g.teamCode}):''}</Text>
+            </View>
+          </View>
+        </View>)}
         </>:null}
       </View>:null}
       {(detail?.joined||owner)&&detail&&detail.status!=='CANCELLED'?
@@ -858,6 +875,8 @@ const styles=StyleSheet.create({
   memberInfo:{flex:1,gap:4},
   memberName:{color:C.white,fontSize:14,fontWeight:'700'},
   memberStatus:{color:C.muted,fontSize:13,lineHeight:18},
+  guestAvatar:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:'#123b4a',borderWidth:1,borderColor:'#2b6170'},
+  guestAvatarText:{color:C.white,fontWeight:'800',fontSize:16},
   memberYou:{color:C.mint,fontWeight:'800',fontSize:12},
   attendanceActions:{flexDirection:'row',gap:5,alignItems:'center'},
   attendanceButton:{borderColor:C.border,borderWidth:1,borderRadius:8,paddingHorizontal:11,minHeight:44,alignItems:'center',justifyContent:'center'},

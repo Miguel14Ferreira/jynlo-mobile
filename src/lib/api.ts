@@ -91,6 +91,12 @@ export async function sessionParticipants(id:number,token:string):Promise<Sessio
   if(DEMO_MODE)return demoParticipants(id);
   return request<SessionParticipant[]>(`/api/sessions/${id}/participants`,{token});
 }
+/** Guests who confirmed through the invitation link (no account): organiser and participants only. */
+export interface ConfirmedGuest{id:number;name:string;teamCode:string|null}
+export async function sessionConfirmedGuests(id:number,token:string):Promise<ConfirmedGuest[]>{
+  if(DEMO_MODE)return [];
+  return request<ConfirmedGuest[]>(`/api/sessions/${id}/guest-confirmed-guests`,{token});
+}
 /** IMPORTANT: never automatically retry a POST on a connection timeout. */
 export async function joinSession(id:number,token:string,username?:string,password?:string):Promise<JoinSessionResponse>{
   if(!Number.isSafeInteger(id)||id<=0||!token)throw Error('Jogo ou autenticação inválida.');
