@@ -3348,7 +3348,6 @@ const EN={
   "O teu direto": "Your live stream",
   "O teu nome": "Your name",
   "Número MB WAY que recebe os pagamentos": "MB WAY number that receives the payments",
-  "O teu pedido de entrada está pendente de aprovação.": "Your request to join is waiting for approval.",
   "O teu pedido para gerir este recinto está a ser analisado.": "Your request to manage this venue is being reviewed.",
   "O teu perfil ainda tem {a} referência(s) de multimédia sem proteção. É necessária uma migração segura antes de ativar a privacidade.": "Your profile still has {a} unprotected media reference(s). A secure migration is needed before turning on privacy.",
   "O teu perfil não tem referências públicas por migrar; falta validar a segurança e ativar esta funcionalidade no servidor.": "Your profile has no public references to migrate; security still has to be validated and this feature turned on on the server.",
