@@ -1,3 +1,4 @@
+import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {StoryStickersLayer,parseStickers,type StorySticker} from '../../src/components/StoryStickers';
 import {StoryStickerPicker} from '../../src/components/StoryStickerPicker';
 import StoryPhotoEditor,{type StoryPhotoEditorHandle} from '../../src/components/StoryPhotoEditor';
@@ -15,7 +16,7 @@ import {mediaRequestSource} from '../../src/lib/protected-media-source';
 import {DEMO_MODE,request,sessionDetail,cancelSession} from '../../src/lib/api';
 import {myNotifications} from '../../src/lib/notifications-api';
 import {myCommunityInvites} from '../../src/lib/community-api';
-import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults,profileHighlights,highlightDetail,addStoryToHighlight,removeStoryFromHighlight,type HighlightSummary} from '../../src/lib/social-feed-api';
+import {socialFeed,profilePosts,storyFeed,myStories,likePost,postComments,addPostComment,editPostComment,togglePostCommentLike,publishPost,publishStory,toggleStoryLike,replyToStory,storyById,recordStoryView,storyAudience,deleteStory,deletePost,hideAttendanceActivity,resolveJynloMedia,hideFeedPost,restoreFeedPost,storyStickerResults,voteStoryPoll,answerStoryQuestion,type StickerResults,profileHighlights,highlightDetail,addStoryToHighlight,removeStoryFromHighlight,type HighlightSummary,savedFeedPostIds,setPostSaved,sharePostMessage} from '../../src/lib/social-feed-api';
 import type {StoryAudience,PostDestination} from '../../src/lib/social-feed-api';
 import {publishPostTo} from '../../src/lib/social-feed-api';
 import {feedEntryKey,hideEntry,showEntry} from '../../src/lib/feed-visibility.cjs';
@@ -643,6 +644,25 @@ export default function JynloFeedHome(){
   const postInFlight=useRef(false),storyInFlight=useRef(false),mediaPickerInFlight=useRef(false);
   const [editingPost,setEditingPost]=useState<FeedItem|null>(null);
   const [postMenuItem,setPostMenuItem]=useState<FeedItem|null>(null);
+  const [savedIds,setSavedIds]=useState<number[]>([]);
+  const [shareText,setShareText]=useState<string|null>(null);
+  useFocusEffect(useCallback(()=>{
+    let alive=true;
+    if(!auth.token){setSavedIds([]);return()=>{alive=false;};}
+    void savedFeedPostIds(auth.token).then(ids=>{if(alive)setSavedIds(ids);}).catch(()=>{});
+    return()=>{alive=false;};
+  },[auth.token]));
+  function toggleSaved(post:FeedItem){
+    const id=post.postId;if(!id||!auth.token)return;
+    const saved=!savedIds.includes(id);
+    setSavedIds(list=>saved?[id,...list]:list.filter(x=>x!==id));
+    void setPostSaved(id,saved,auth.token).then(()=>{
+      Alert.alert(t('Guardados'),saved?t('Publicação guardada. Encontras em Perfil → Guardados.'):t('Publicação tirada dos guardados.'));
+    }).catch(e=>{
+      setSavedIds(list=>saved?list.filter(x=>x!==id):[id,...list]);
+      Alert.alert(t('Guardados'),e instanceof Error?e.message:t('Não foi possível guardar.'));
+    });
+  }
   // Store requirement: any post, comment or author can be reported/blocked from where it is seen.
   const [reportTarget,setReportTarget]=useState<{kind:'post';postId:number;author:string}|{kind:'comment';postId:number;commentId:number;author:string}|null>(null);
   const [blockedAuthors,setBlockedAuthors]=useState<string[]>([]);
@@ -1652,6 +1672,7 @@ export default function JynloFeedHome(){
       onSubmit={async reason=>{const target=reportTarget;if(!target||target.kind!=='post'||!auth.token)return;
         await reportPost(target.postId,reason,auth.token);}}/>
 
+    <SharePostSheet text={shareText} token={auth.token} onClose={sentTo=>{setShareText(null);if(sentTo)Alert.alert(t('Enviado'),t('Publicação enviada a @{user}.',{user:sentTo}));}}/>
     <Modal visible={identityMatches&&!!postMenuItem} transparent animationType="fade" onRequestClose={()=>setPostMenuItem(null)}>
       <View style={styles.commentsModal}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar opções da publicação')} style={styles.commentsBackdrop} onPress={()=>setPostMenuItem(null)}/>
@@ -1665,6 +1686,14 @@ export default function JynloFeedHome(){
            </Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.postMenuContents}>
+          {postMenuItem&&auth.token&&postMenuItem.type==='POST'&&postMenuItem.postId?<>
+            <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{const post=postMenuItem;setPostMenuItem(null);toggleSaved(post);}}>
+              <Text style={styles.postMenuText}>{savedIds.includes(postMenuItem.postId)?t('Tirar dos guardados'):t('Guardar publicação')}</Text></Pressable>
+            <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{const post=postMenuItem;setPostMenuItem(null);setShareText(sharePostMessage(post));}}>
+              <Text style={styles.postMenuText}>{t('Enviar por mensagem')}</Text></Pressable>
+            <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{setPostMenuItem(null);router.push('/feed-saved');}}>
+              <Text style={styles.postMenuText}>{t('Ver guardados')}</Text></Pressable>
+          </>:null}
           {postMenuItem?<Pressable accessibilityRole="button" accessibilityLabel={t('Ocultar do meu feed')} style={styles.postMenuAction} onPress={()=>{
             const post=postMenuItem;setPostMenuItem(null);hideFromFeed(post);
           }}><Text style={styles.postMenuText}>{t('Ocultar do meu feed')}</Text></Pressable>:null}

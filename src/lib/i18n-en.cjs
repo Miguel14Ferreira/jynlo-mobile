@@ -2,6 +2,22 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+  "Guardados":"Saved",
+  "Publicação guardada. Encontras em Perfil → Guardados.":"Post saved. Find it in Profile → Saved.",
+  "Publicação tirada dos guardados.":"Post removed from saved.",
+  "Tirar dos guardados":"Remove from saved",
+  "Guardar publicação":"Save post",
+  "Enviar por mensagem":"Send in a message",
+  "Ver guardados":"See saved",
+  "Enviado":"Sent",
+  "Publicação enviada a @{user}.":"Post sent to @{user}.",
+  "Não foi possível carregar os guardados.":"Could not load saved posts.",
+  "Não foi possível tirar dos guardados. Tenta de novo.":"Could not remove from saved. Try again.",
+  "Publicações que guardaste para ver mais tarde. Só tu vês esta lista.":"Posts you saved for later. Only you see this list.",
+  "Ainda não guardaste publicações. Usa «Guardar publicação» no menu de uma publicação.":"You have not saved any posts yet. Use “Save post” in a post's menu.",
+  "Tirar dos guardados a publicação de {v}":"Remove {v}'s post from saved",
+  "Utilizador a quem enviar":"User to send to",
+  "Ainda não tens conversas.":"You have no conversations yet.",
   "Tirar do destaque":"Remove from highlight",
   "Tirar do destaque?":"Remove from highlight?",
   "Se a Story tiver mais de 24 horas, deixa de existir.":"If the Story is older than 24 hours, it will be gone.",

@@ -212,6 +212,7 @@ export default function ProfileScreen(){
     </View>:null}
     {auth.username?<><Eyebrow>{t('A MINHA ATIVIDADE')}</Eyebrow>
     <Button title={t('Os meus jogos')} secondary onPress={()=>router.push('/my-sessions')}/>
+    {auth.token?<Button title={t('Guardados')} secondary onPress={()=>router.push('/feed-saved')}/>:null}
     {bookingsOpen?<Button title={t('As minhas reservas')} secondary onPress={()=>router.push('/venue-bookings')}/>:null}
     <Button title={t('Equipas e torneios')} secondary onPress={()=>router.push('/teams')}/>
     {myVenues.length?<Button title={t('Recintos que giro')} secondary onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}

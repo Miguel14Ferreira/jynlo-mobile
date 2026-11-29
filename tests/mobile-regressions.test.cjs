@@ -42,3 +42,11 @@ test('story polls and questions: vote, answer privately, author sees answers',()
  assert.match(feed,/onVote:\(i,option\)=>\{if\(!token\|\|ownStory\)return;/);
  assert.match(feed,/answersOpen!==null&&ownStory/);
 });
+
+test('saved posts and share by message',()=>{
+ const api=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','src/lib/social-feed-api.ts'),'utf8');
+ assert.match(api,/'\/api\/feed\/posts\/'\+savedPostId\(postId\)\+'\/save'/);
+ assert.match(api,/https:\/\/jynlosports\.com\/menu\/profiles\//);
+ const screen=fs.readFileSync(path.join(__dirname,'..','app/feed-saved.tsx'),'utf8');
+ assert.match(screen,/savedFeedPosts\(auth\.token\)/);
+});

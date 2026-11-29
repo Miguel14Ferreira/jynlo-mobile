@@ -185,6 +185,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><PushLangua
     <Stack.Screen name="posts/[postId]/likers" options={{title:t("Quem gostou")}}/>
     <Stack.Screen name="feed" options={{title:t("Feed")}}/>
     <Stack.Screen name="feed-hidden" options={{title:t("Publicações ocultas")}}/>
+    <Stack.Screen name="feed-saved" options={{title:t("Guardados")}}/>
     <Stack.Screen name="people" options={{title:t("Pessoas para conhecer")}}/>
     <Stack.Screen name="search" options={{title:t("Pesquisar")}}/>
     <Stack.Screen name="first-steps" options={{title:t("Primeiros passos")}}/>

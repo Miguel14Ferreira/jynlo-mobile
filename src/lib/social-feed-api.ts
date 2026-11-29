@@ -557,3 +557,27 @@ export async function deleteHighlight(highlightId:number,token:string|null):Prom
  if(!token)throw Error('Inicia sessão.');
  await request<void>('/api/stories/highlights/'+highlightId,{token,method:'DELETE',body:null});
 }
+
+/** "Guardados": posts the viewer keeps for later (private, shared with the web). */
+const savedPostId=(id:number)=>{if(!Number.isSafeInteger(id)||id<=0)throw Error('Publicação inválida.');return id;};
+export async function savedFeedPosts(token:string|null):Promise<FeedItem[]>{
+ if(DEMO_MODE||!token)return [];
+ const r=await request<FeedItem[]>('/api/feed/posts/saved',{token});
+ return Array.isArray(r)?r.filter(i=>i&&Number.isSafeInteger(i.postId)):[];
+}
+export async function savedFeedPostIds(token:string|null):Promise<number[]>{
+ if(DEMO_MODE||!token)return [];
+ const r=await request<number[]>('/api/feed/posts/saved/ids',{token});
+ return Array.isArray(r)?r.filter(Number.isSafeInteger):[];
+}
+export async function setPostSaved(postId:number,saved:boolean,token:string|null):Promise<void>{
+ if(!token)throw Error('Inicia sessão para guardar publicações.');
+ await request<void>('/api/feed/posts/'+savedPostId(postId)+'/save',{token,method:saved?'PUT':'DELETE',body:null});
+}
+/** Text sent when a post is shared by message: who posted, a short excerpt and a link to their profile. */
+export function sharePostMessage(item:{authorUsername:string;authorDisplayName?:string|null;content?:string|null}):string{
+ const excerpt=(item.content||'').trim().replace(/\s+/g,' ');
+ const short=excerpt.length>140?excerpt.slice(0,137)+'…':excerpt;
+ const who=item.authorDisplayName||('@'+item.authorUsername);
+ return (short?`${who}: «${short}»`:`${who} publicou na Jynlo`)+'\nhttps://jynlosports.com/menu/profiles/'+encodeURIComponent(item.authorUsername);
+}
