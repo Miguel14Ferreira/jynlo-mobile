@@ -138,7 +138,7 @@ export function suggestionReasonText(s:PeopleSuggestion,tr:(k:string,p?:Record<s
  const n=Math.max(1,s.count||1),d=s.detail||'';
  switch(s.reason){
   case 'PLAYED_TOGETHER':return n>1?tr('Jogaram juntos {n} vezes',{n}):d?tr('Jogaram juntos a {d}',{d}):tr('Já jogaram juntos');
-  case 'COMMUNITY':return n>1?tr('Está em {n} comunidades contigo',{n}):tr('Também está na {c}',{c:d});
+  case 'COMMUNITY':return n>1?tr('Está em {n} comunidades contigo',{n}):tr('Também está na comunidade {c}',{c:d});
   case 'MUTUAL_FRIEND':return n>1?tr('Amigo de @{a} e mais {n}',{a:d,n:n-1}):tr('Amigo de @{a}',{a:d});
   case 'FOLLOWED_BY':return n>1?tr('Seguido por @{a} e mais {n}',{a:d,n:n-1}):tr('Seguido por @{a}',{a:d});
   case 'NEARBY_SPORT':return tr('Joga {s} perto de ti',{s:d.toLowerCase()});
