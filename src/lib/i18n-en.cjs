@@ -5166,7 +5166,7 @@ const EN={
  "MAIS":"MORE",
  "Equipas e torneios":"Teams and tournaments",
  "Recintos que giro":"Venues I manage",
-"Confirma a ordem de chegada.":"Check the finishing order.",
+ "Confirma a ordem de chegada.":"Check the finishing order.",
  "Registar classificação?":"Record standings?",
  "1.º lugar: {name} · {n} participantes. Esta ação cria uma jornada na classificação e não pode ser repetida.":"1st place: {name} · {n} participants. This creates a round in the standings and cannot be repeated.",
  "Classificação registada. Os pontos por lugar já contam para a época.":"Standings recorded. Points by place already count for the season.",
