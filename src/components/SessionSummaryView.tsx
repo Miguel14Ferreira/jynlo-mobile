@@ -19,7 +19,7 @@ type Props={
  owner:boolean;
  token:string|null;
  /** Opens the full game page: everything that changes the game. */
- onManage:(action?:'join')=>void;
+ onManage:(action?:'join'|'teams')=>void;
 };
 type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean;photo?:string|null};
 
@@ -41,6 +41,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const router=useRouter();
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
+ const [payments,setPayments]=useState(false);
  useEffect(()=>{
   let alive=true;
   if(!token)return;
@@ -112,7 +113,11 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   {owner?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('És o organizador')}</Text>
    <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
-   <Button title={t('Gerir jogo')} onPress={()=>onManage()}/>
+   {s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
+    <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
+   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Pagamentos')} onPress={()=>setPayments(v=>!v)}/>:null}
+   {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
+   <Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>

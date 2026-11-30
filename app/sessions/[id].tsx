@@ -542,7 +542,7 @@ export default function SessionScreen(){
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestToken?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
-      onManage={()=>setManage(true)}/>:null}
+      onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}}/>:null}
     {s&&!loading&&(manage||guestToken||!detail)?<>
       {detail&&!guestToken?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
