@@ -39,7 +39,7 @@ export default function CompetitionSettingsScreen(){
  const [file,setFile]=useState<DocumentPicker.DocumentPickerAsset|null>(null);
  const [plan,setPlan]=useState<AutoImportPlan|null>(null);
  const [columns,setColumns]=useState<ImportColumns|null>(null);
- const [year,setYear]=useState('');
+ const [year,setYear]=useState(String(new Date().getFullYear()));
 
  const load=useCallback(async(nextSeason:number|null)=>{
   if(!auth.token||!Number.isSafeInteger(id))return;
