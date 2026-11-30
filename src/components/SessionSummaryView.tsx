@@ -115,7 +115,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
    {s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
-   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Pagamentos')} onPress={()=>setPayments(v=>!v)}/>:null}
+   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
    <Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>

@@ -2,6 +2,7 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "Registar pagamentos (opcional)":"Track payments (optional)",
  "Fechar pagamentos":"Close payments",
  "Fazer equipas":"Make teams",
  "Abrir chat":"Open chat",
