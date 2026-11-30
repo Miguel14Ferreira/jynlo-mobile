@@ -1,6 +1,6 @@
 import {request,DEMO_MODE} from './api';
 import type {SessionParticipant} from './types';
-import type {CompetitionResultPayload} from './session-competition-result.cjs';
+import type {CompetitionResultPayload,RaceResultPayload} from './session-competition-result.cjs';
 
 function resource(communityId:number,sessionId:number){
  if(!Number.isSafeInteger(communityId)||communityId<=0||!Number.isSafeInteger(sessionId)||sessionId<=0)
@@ -17,7 +17,7 @@ export async function competitionSessionRoster(communityId:number,sessionId:numb
  */
 export async function competitionSessionCapabilities(communityId:number,sessionId:number,token:string|null){
  if(!token||DEMO_MODE)throw Error('Inicia sessão para confirmar as funcionalidades.');
- return request<{footballGoalsAssists:boolean;footballFinalScore?:boolean;version:number}>(
+ return request<{footballGoalsAssists:boolean;footballFinalScore?:boolean;version:number;race?:boolean}>(
   resource(communityId,sessionId)+'/competition-result/capabilities',{token});
 }
 /** Admin-only recorded IDs; used to avoid submitting a duplicate round. */
@@ -26,7 +26,7 @@ export async function recordedCompetitionSessionIds(communityId:number,token:str
  if(!Number.isSafeInteger(communityId)||communityId<=0)throw Error('Comunidade inválida.');
  return request<number[]>('/api/communities/'+communityId+'/sessions/competition-results',{token});
 }
-export async function recordCompetitionSessionResult(communityId:number,sessionId:number,token:string|null,payload:CompetitionResultPayload){
+export async function recordCompetitionSessionResult(communityId:number,sessionId:number,token:string|null,payload:CompetitionResultPayload|RaceResultPayload){
  if(!token||DEMO_MODE)throw Error('Inicia sessão para registar resultados.');
  return request<{id:number;entries?:Array<{username:string;goals:number;assists:number}>;teamScore?:{sideA:number;sideB:number}|null}>(resource(communityId,sessionId)+'/competition-result',{
   token,method:'POST',body:payload

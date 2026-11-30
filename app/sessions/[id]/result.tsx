@@ -7,13 +7,15 @@ import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
 import {inviteCommunityMember,removeCommunityMember} from '../../../src/lib/community-api';
-import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore} from '../../../src/lib/session-competition-result.cjs';
+import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore,buildRaceResult,isRaceGame,parseDuration} from '../../../src/lib/session-competition-result.cjs';
 import type {CompetitionOutcome,CompetitionRosterEntry,CompetitionTeam} from '../../../src/lib/session-competition-result.cjs';
 
 export default function SessionCompetitionResultScreen(){
  const params=useLocalSearchParams<{id:string;communityId?:string;sport?:string}>();
  const sport=typeof params.sport==='string'?params.sport:'';
  const football=sport==='Futebol';
+ // Race sports (corrida, ciclismo, natação…) record a finishing order, not team A against B.
+ const [race,setRace]=useState(isRaceGame(sport));
  const sessionId=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):NaN;
  const communityId=typeof params.communityId==='string'&&/^[1-9]\d*$/.test(params.communityId)?Number(params.communityId):NaN;
  const valid=Number.isSafeInteger(sessionId)&&Number.isSafeInteger(communityId);
@@ -44,7 +46,7 @@ export default function SessionCompetitionResultScreen(){
    const [players,recordedIds,capabilities]=await Promise.all([
     competitionSessionRoster(communityId,sessionId,auth.token),
     recordedCompetitionSessionIds(communityId,auth.token),
-    football?competitionSessionCapabilities(communityId,sessionId,auth.token).catch(()=>null):Promise.resolve(null)
+    competitionSessionCapabilities(communityId,sessionId,auth.token).catch(()=>null)
    ]);
    if(version!==generation.current||actor!==identityRef.current)return;
    if(!Array.isArray(recordedIds))throw Error(t('O servidor não confirmou os resultados anteriores.'));
@@ -52,7 +54,10 @@ export default function SessionCompetitionResultScreen(){
    setRecorded(already);
    setPlayerStatsSupported(football&&capabilities?.version===1&&capabilities.footballGoalsAssists===true);
    setScoreSupported(football&&capabilities?.version===1&&capabilities.footballFinalScore===true);
-   if(!already)setRoster(editableCompetitionRoster(players));
+   const isRace=typeof capabilities?.race==='boolean'?capabilities.race:isRaceGame(sport);
+   setRace(isRace);
+   // In a race everyone who confirmed took part unless marked otherwise; there are no teams.
+   if(!already)setRoster(isRace?editableCompetitionRoster(players).map(p=>({...p,selected:true,time:''})):editableCompetitionRoster(players));
    setLoadedIdentity(actor);
   }catch(e){
    if(version===generation.current&&actor===identityRef.current)
@@ -68,7 +73,44 @@ export default function SessionCompetitionResultScreen(){
   setRoster(current=>current.map(p=>p.id===id?{...p,...patch}:p));
   setError('');
  };
+ const move=(id:number,step:-1|1)=>{
+  if(busy||writing.current||!confirmedIdentity||recorded)return;
+  setRoster(current=>{
+   const order=current.filter(p=>p.selected),i=order.findIndex(p=>p.id===id),target=order[i+step];
+   if(i<0||!target)return current;
+   const next=[...current],a=next.findIndex(p=>p.id===id),b=next.findIndex(p=>p.id===target.id);
+   [next[a],next[b]]=[next[b]!,next[a]!];return next;
+  });
+ };
+ function confirmRace(){
+  if(!confirmedIdentity||recorded||busy||writing.current||!auth.token||!valid)return;
+  let payload:ReturnType<typeof buildRaceResult>;
+  try{payload=buildRaceResult(roster);}
+  catch(e){setError(e instanceof Error?e.message:t('Confirma a ordem de chegada.'));return;}
+  const version=generation.current,actor=identity,token=auth.token;
+  const first=roster.find(p=>p.selected)?.label||'';
+  Alert.alert(t('Registar classificação?'),t('1.º lugar: {name} · {n} participantes. Esta ação cria uma jornada na classificação e não pode ser repetida.',{name:first,n:payload.players.length}),[
+   {text:t('Voltar'),style:'cancel'},
+   {text:t('Registar'),onPress:()=>{
+    if(writing.current||version!==generation.current||actor!==identityRef.current)return;
+    setBusy(true);writing.current=true;setError('');
+    recordCompetitionSessionResult(communityId,sessionId,token,payload).then(reply=>{
+     if(version!==generation.current||actor!==identityRef.current)return;
+     if(!Number.isSafeInteger(reply?.id)||reply.id<=0)
+      throw Error(t('O servidor não confirmou a jornada. Verifica as classificações antes de repetir.'));
+     setAbsentees(roster.filter(p=>!p.selected).map(p=>({key:p.username,label:p.label,account:!p.username.startsWith('guest:'),done:''})));
+     void competitionSessionOutsiders(communityId,sessionId,token).then(list=>setOutsiders((list||[]).map(username=>({username,done:''})))).catch(()=>{});
+     setRecorded(true);setRoster([]);
+     setSuccess(t('Classificação registada. Os pontos por lugar já contam para a época.'));
+    }).catch(e=>{
+     if(version===generation.current&&actor===identityRef.current)
+      setError((e instanceof Error?e.message:t('Não foi possível confirmar o registo.'))+' '+t('Consulta as jornadas antes de repetir, para evitar resultados duplicados.'));
+    }).finally(()=>{if(version===generation.current&&actor===identityRef.current)setBusy(false);writing.current=false;});
+   }}
+  ]);
+ }
  function confirm(){
+  if(race){confirmRace();return;}
   if(!confirmedIdentity||recorded||busy||writing.current||!auth.token||!valid)return;
   let payload:ReturnType<typeof buildSessionCompetitionResult>;
   try{payload=buildSessionCompetitionResult(outcome,roster,sport,scoreA,scoreB);}
@@ -123,7 +165,7 @@ export default function SessionCompetitionResultScreen(){
   <DemoBanner/><Eyebrow>{t('JYNLO · APÓS O JOGO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Resultado do jogo')}</Text>
   <Text style={styles.hint}>{t('Registo rápido de vitória ou empate para as classificações da comunidade. O resultado é validado pelo servidor e só a administração da comunidade pode submetê-lo.')}</Text>
-  <Message>{football?(scoreSupported?t('Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.'):t('Ainda não é possível registar o marcador. Podes registar vitória ou empate.')):t('Este formulário regista a vitória ou o empate. Estatísticas individuais desta modalidade não são calculadas automaticamente.')}</Message>
+  <Message>{race?t('Indica a ordem de chegada de quem participou. Os pontos vêm da tabela de pontos por lugar da época.'):football?(scoreSupported?t('Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.'):t('Ainda não é possível registar o marcador. Podes registar vitória ou empate.')):t('Este formulário regista a vitória ou o empate. Estatísticas individuais desta modalidade não são calculadas automaticamente.')}</Message>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {error&&!busy&&auth.token?<Button secondary title={t('Verificar novamente')} onPress={()=>{void load();}}/>:null}
@@ -172,7 +214,32 @@ export default function SessionCompetitionResultScreen(){
     <Text style={styles.hint}>{t('Este jogo já originou uma jornada. Consulta as classificações da comunidade; não vamos criar uma segunda jornada.')}</Text>
     <Button secondary title={t('Abrir comunidade')} onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(communityId)}})}/>
    </View>:null}
-  {confirmedIdentity&&!recorded&&!loading?<View style={styles.panel}>
+  {confirmedIdentity&&!recorded&&!loading&&race?<View style={styles.panel}>
+    <Text style={styles.sectionTitle}>{t('Ordem de chegada')}</Text>
+    <Text style={styles.hint}>{t('Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).')}</Text>
+    {roster.length===0?<Message>{t('Sem jogadores elegíveis. Atualiza o jogo e confirma as inscrições antes de registar o resultado.')}</Message>:null}
+    {roster.filter(p=>p.selected).map((player,index,list)=>{const bad=Number.isNaN(parseDuration(player.time));return <View key={player.id} style={styles.card}>
+      <Text style={styles.place}>{index+1}.º</Text>
+      <Text style={[styles.playerName,{flex:1}]} numberOfLines={1}>{player.label}</Text>
+      <TextInput accessibilityLabel={t('Tempo de {name}',{name:player.label})} value={player.time||''} editable={!busy}
+        onChangeText={value=>change(player.id,{time:value})} placeholder={t('Tempo')} placeholderTextColor={C.muted}
+        keyboardType="numbers-and-punctuation" style={[styles.timeInput,bad&&styles.timeBad]}/>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Subir {name}',{name:player.label})} disabled={busy||index===0}
+        onPress={()=>move(player.id,-1)} style={[styles.teamButton,index===0&&{opacity:.35}]}><Text style={styles.teamText}>↑</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Descer {name}',{name:player.label})} disabled={busy||index===list.length-1}
+        onPress={()=>move(player.id,1)} style={[styles.teamButton,index===list.length-1&&{opacity:.35}]}><Text style={styles.teamText}>↓</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Marcar {user} como faltou',{user:player.label})} disabled={busy}
+        onPress={()=>change(player.id,{selected:false})} style={styles.absentBtn}><Text style={styles.absentText}>{t('Faltou')}</Text></Pressable>
+    </View>;})}
+    {roster.some(p=>!p.selected)?<View style={[styles.zone,styles.zoneAbsent]}>
+      <Text style={styles.colTitle}>{t('Não participaram')} ({roster.filter(p=>!p.selected).length})</Text>
+      <View style={styles.chips}>{roster.filter(p=>!p.selected).map(player=><Pressable key={player.id} accessibilityRole="button"
+       accessibilityLabel={t('{user} afinal participou',{user:player.label})} disabled={busy}
+       onPress={()=>change(player.id,{selected:true})} style={styles.chip}><Text style={styles.playerName}>{player.label} ↩</Text></Pressable>)}</View>
+    </View>:null}
+    <Button title={busy?t('A registar…'):t('Registar classificação')} disabled={busy||!roster.some(p=>p.selected)} onPress={confirm}/>
+   </View>:null}
+  {confirmedIdentity&&!recorded&&!loading&&!race?<View style={styles.panel}>
     {football&&scoreSupported?<View style={styles.scorePanel}>
       <Text style={styles.sectionTitle}>{t('Marcador oficial')}</Text>
       <Text style={styles.hint}>{t('Preenche ambos os resultados ou deixa ambos vazios. O marcador tem de concordar com o vencedor escolhido.')}</Text>
@@ -272,5 +339,8 @@ const styles=StyleSheet.create({
  teamButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:10},
  teamSelected:{borderColor:C.mint,backgroundColor:C.surface2},teamText:{color:C.white,fontSize:13,fontWeight:'900'},
  statsRow:{gap:9,paddingVertical:9,borderBottomWidth:1,borderBottomColor:C.border},statsName:{fontSize:13,color:C.white,fontWeight:'800'},statFields:{flexDirection:'row',gap:10},statField:{flex:1,gap:5},statLabel:{fontSize:11,color:C.muted,fontWeight:'800'},statInput:{minHeight:46,backgroundColor:C.surface2,color:C.white,borderRadius:10,borderWidth:1,borderColor:C.border,paddingHorizontal:12,fontSize:15},
+ place:{color:C.mint,fontWeight:'900',fontSize:13,minWidth:30},
+ timeInput:{width:78,minHeight:38,backgroundColor:C.surface,color:C.white,borderRadius:8,borderWidth:1,borderColor:C.border,paddingHorizontal:8,fontSize:13},
+ timeBad:{borderColor:'#FF8F8F'},
  scorePanel:{gap:12},scoreRow:{flexDirection:'row',alignItems:'center',gap:12},scoreField:{flex:1,gap:6},scoreDivider:{color:C.white,fontSize:24,fontWeight:'900'},scoreInput:{minHeight:64,backgroundColor:C.surface2,borderRadius:12,borderWidth:1,borderColor:C.border,color:C.white,textAlign:'center',fontSize:30,fontWeight:'900'}
 });

@@ -175,7 +175,8 @@ test('legacy winner-only match reporting skips stats negotiation and keeps real 
 test('result editor negotiates football fields at load and preserves legacy winner-only submissions',()=>{
  const view=read('app/sessions/[id]/result.tsx');
  assert.match(view,/const \[playerStatsSupported,setPlayerStatsSupported\]=useState\(false\)/);
- assert.match(view,/football\?competitionSessionCapabilities\(communityId,sessionId,auth.token\)\.catch\(\(\)=>null\):Promise.resolve\(null\)/);
+ // Capabilities are read for every sport: they also say whether the game is a race (finishing order).
+ assert.match(view,/competitionSessionCapabilities\(communityId,sessionId,auth.token\)\.catch\(\(\)=>null\)/);
  assert.match(view,/setPlayerStatsSupported\(football&&capabilities\?\.version===1&&capabilities.footballGoalsAssists===true\)/);
  assert.match(view,/setPlayerStatsSupported\(false\)/);
  assert.match(view,/football&&playerStatsSupported\?roster.filter\(player=>player.selected\)/);
@@ -244,4 +245,29 @@ test('players who confirmed through the WhatsApp link (no account) can be part o
  assert.ok(roster[1].id<0);
  const result=buildSessionCompetitionResult('A',roster,'Futebol');
  assert.deepEqual(result.players.map(p=>p.username),['ana','guest:12']);
+});
+
+test('race sports record a finishing order with optional times, never teams',()=>{
+ const {buildRaceResult,parseDuration,isRaceGame}=require('../src/lib/session-competition-result.cjs');
+ assert.equal(isRaceGame('Corrida'),true);
+ assert.equal(isRaceGame('Natação'),true);
+ assert.equal(isRaceGame('Futebol'),false);
+ assert.equal(isRaceGame('Padel'),false);
+ assert.equal(isRaceGame('Atletismo'),false);
+ assert.equal(parseDuration(''),null);
+ assert.equal(parseDuration('25:40'),1540);
+ assert.equal(parseDuration('1:02:30'),3750);
+ assert.ok(Number.isNaN(parseDuration('abc')));
+ const players=[
+  {id:1,username:'bea',label:'Bea',team:null,selected:true,goals:'',assists:'',time:'25:40'},
+  {id:2,username:'ana',label:'Ana',team:null,selected:false,goals:'',assists:'',time:''},
+  {id:3,username:'guest:4',label:'Rui',team:null,selected:true,goals:'',assists:'',time:''}
+ ];
+ assert.deepEqual(buildRaceResult(players),{outcome:null,players:[
+  {username:'bea',position:1,elapsedSeconds:1540},{username:'guest:4',position:2,elapsedSeconds:null}]});
+ assert.throws(()=>buildRaceResult([{...players[0],time:'x'}]));
+ assert.throws(()=>buildRaceResult([{...players[1]}]));
+ const view=read('app/sessions/[id]/result.tsx');
+ assert.match(view,/typeof capabilities\?\.race==='boolean'\?capabilities.race:isRaceGame\(sport\)/);
+ assert.match(view,/payload=buildRaceResult\(roster\)/);
 });

@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {resolveJynloMedia} from '../lib/social-feed-api';
 import {useRouter} from 'expo-router';
@@ -113,7 +114,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   {owner?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('És o organizador')}</Text>
    <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
-   {s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
+   {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}

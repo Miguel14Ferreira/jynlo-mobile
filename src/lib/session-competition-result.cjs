@@ -90,4 +90,37 @@ function confirmedOfficialScore(payload,round){
  if(payload?.scoreA===undefined&&payload?.scoreB===undefined)return true;
  return round?.teamScore?.sideA===payload.scoreA&&round?.teamScore?.sideB===payload.scoreB;
 }
-module.exports={buildSessionCompetitionResult,editableCompetitionRoster,optionalStat,confirmedPlayerStatistics,confirmedOfficialScore};
+/** "1:02:30", "25:40" or "95" (seconds) → seconds; '' → null; anything else → NaN. */
+function parseDuration(value){
+ const text=String(value??'').trim().replace(',','.');
+ if(!text)return null;
+ const parts=text.split(':');
+ if(parts.length>3||parts.some(part=>!/^\d+(\.\d{1,3})?$/.test(part)))return NaN;
+ const seconds=parts.reduce((total,part)=>total*60+Number(part),0);
+ return seconds>0?Math.round(seconds*1000)/1000:NaN;
+}
+/** Sports recorded as a finishing order (same rule as the server for a game without event type). */
+const NOT_RACE_WITHOUT_EVENT=new Set(['atletismo','snowboard']);
+function isRaceGame(sport){
+ const {sportFamily}=require('./competition-settings-core.cjs');
+ const key=String(sport||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ return sportFamily(sport)==='race'&&!NOT_RACE_WITHOUT_EVENT.has(key);
+}
+/** Race sports: finishing order of those who took part (1 = first) and an optional time each. */
+function buildRaceResult(players){
+ if(!Array.isArray(players))throw Error(tr('A lista de jogadores não está disponível.'));
+ const seen=new Set(),out=[];
+ for(const player of players){
+  if(!player?.selected)continue;
+  const username=typeof player.username==='string'?player.username.trim():'';
+  if(!username||seen.has(username.toLowerCase()))throw Error(tr('Verifica os participantes antes de registar a classificação.'));
+  const time=parseDuration(player.time);
+  if(time!==null&&Number.isNaN(time))throw Error(tr('O tempo de {user} tem de ser como 25:40 ou 1:02:30.',{user:player.label||username}));
+  seen.add(username.toLowerCase());
+  out.push({username,position:out.length+1,elapsedSeconds:time});
+ }
+ if(!out.length||out.length>100)throw Error(tr('Indica pelo menos um participante.'));
+ return {outcome:null,players:out};
+}
+module.exports={buildSessionCompetitionResult,editableCompetitionRoster,optionalStat,confirmedPlayerStatistics,confirmedOfficialScore,
+ parseDuration,isRaceGame,buildRaceResult};
