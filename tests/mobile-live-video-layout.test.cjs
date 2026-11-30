@@ -32,7 +32,7 @@ test('personal Live retains publisher moderation, chat restrictions and end conf
 test('private calls show the remote camera full screen with a draggable self-view and safe controls',()=>{
  const s=read('src/features/direct-call-screen.tsx');
  assert.match(s,/chooseVideoStageTracks\(tracks\.filter\(isTrackReference\)\)/);
- assert.match(s,/const main=swapped\?local:remote,pip=group\?local:swapped\?remote:local/);
+ assert.match(s,/const main=swapped\?local:remote,pip=sideBySide\|\|gridWithSelf\?null:group\?local:swapped\?remote:local/);
  assert.match(s,/<VideoTrack trackRef=\{main\} style=\{styles\.video\} objectFit="cover"/);
  assert.match(s,/pip:\{position:'absolute'/);
  assert.match(s,/PanResponder\.create/);

@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import * as SecureStore from 'expo-secure-store';
 import {t} from '../lib/i18n';
 import type {HostInstance} from 'react-native';
 import {Animated,AppState,Image,Keyboard,PanResponder,PermissionsAndroid,Platform,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -43,6 +44,20 @@ export function callDuration(ms:number):string{
  return h?`${h}:${pad2(m%60)}:${pad2(s%60)}`:`${pad2(m)}:${pad2(s%60)}`;
 }
 type Corner='tl'|'tr'|'bl'|'br';
+export type CallLayoutChoice='auto'|'grid'|'focus';
+/**
+ * Automatic: two people with both cameras on side by side; with one camera, the other person fills
+ * the screen and you stay in a corner. Three or more: everyone the same size. A choice overrides it.
+ */
+export function callLayoutFor(choice:CallLayoutChoice,people:number,bothCamerasOn:boolean):'grid'|'focus'{
+ if(choice!=='auto')return choice;
+ if(people>=3)return 'grid';
+ return bothCamerasOn?'grid':'focus';
+}
+export function nextLayoutChoice(choice:CallLayoutChoice):CallLayoutChoice{
+ return choice==='auto'?'grid':choice==='grid'?'focus':'auto';
+}
+const LAYOUT_KEY='jynlo.call-layout';
 /** Grid cell for n other people: 2 stacked, 3-4 in a 2x2, 5 in 2x3. */
 export function gridCell(n:number):{width:`${number}%`;height:`${number}%`}{
  const cols=n<=2?1:2,rows=Math.max(1,Math.ceil(n/cols));
@@ -90,6 +105,9 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  const [showChat,setShowChat]=useState(false),[chrome,setChrome]=useState(true),[swapped,setSwapped]=useState(false);
  const [speaker,setSpeaker]=useState(media==='video'),[frontCamera,setFrontCamera]=useState(true);
  const [corner,setCorner]=useState<Corner>('tr'),[now,setNow]=useState(Date.now());
+ const [layoutChoice,setLayoutChoice]=useState<CallLayoutChoice>('auto');
+ useEffect(()=>{void SecureStore.getItemAsync(LAYOUT_KEY).then(v=>{if(v==='grid'||v==='focus')setLayoutChoice(v);}).catch(()=>{});},[]);
+ const cycleLayout=()=>setLayoutChoice(current=>{const next=nextLayoutChoice(current);void SecureStore.setItemAsync(LAYOUT_KEY,next).catch(()=>{});return next;});
  const [keyboardOpen,setKeyboardOpen]=useState(false),[keyboardTop,setKeyboardTop]=useState<number|null>(null);
  // Where this screen sits in the window: the chat sheet stops right above the keyboard whether or not
  // the system resized the window.
@@ -155,7 +173,12 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  const {dominant,previews}=chooseVideoStageTracks(tracks.filter(isTrackReference));
  const all=[dominant,...previews].filter(Boolean) as NonNullable<typeof dominant>[];
  const remote=all.find(track=>!track.participant.isLocal)||null,local=all.find(track=>track.participant.isLocal)||null;
- const main=swapped?local:remote,pip=group?local:swapped?remote:local;
+ const layout=callLayoutFor(layoutChoice,remotes.length+1,!!remote&&!!local&&!cameraOff);
+ // Side by side (two people) or everyone in the grid (three or more): no corner self-view.
+ const sideBySide=!group&&layout==='grid'&&media==='video'&&connected&&!!remote&&!!local;
+ const gridWithSelf=group&&layout==='grid';
+ const main=swapped?local:remote,pip=sideBySide||gridWithSelf?null:group?local:swapped?remote:local;
+ const portrait=(frame.height||640)>=(frame.width||360);
  const status=!connected?t('A chamar…'):connectedAt?callDuration(now-connectedAt):t('A ligar…');
  const showChrome=chrome||media!=='video'||!connected||showChat;
  const pipW=Math.round(Math.min(120,Math.max(88,(frame.width||360)*.27))),pipH=Math.round(pipW*1.45);
@@ -177,11 +200,20 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  return <View ref={rootRef} onLayout={measureRoot} style={styles.callRoot}>
   <Pressable accessibilityRole="button" accessibilityLabel={showChrome?t('Esconder os botões da chamada'):t('Mostrar os botões da chamada')}
    onPress={()=>{if((media==='video'||group)&&connected)setChrome(value=>!value);}} style={StyleSheet.absoluteFill}>
-   {group?<View style={styles.grid}>
+   {sideBySide?<View style={[styles.grid,{flexDirection:portrait?'column':'row',flexWrap:'nowrap'}]}>
+    {[remote!,local!].map(track=><View key={track.participant.identity} style={[styles.tile,{flex:1}]}>
+     <VideoTrack trackRef={track} style={styles.video} objectFit="cover" mirror={track.participant.isLocal&&frontCamera}/>
+     <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.tileName}>{track.participant.isLocal?t('Tu'):'@'+usernameOf(track.participant.identity,track.participant.name)}</Text>
+    </View>)}
+   </View>:group?<View style={styles.grid}>
+    {gridWithSelf&&local?<View style={[styles.tile,gridCell(Math.min(remotes.length+1,6))]}>
+     <VideoTrack trackRef={local} style={styles.video} objectFit="cover" mirror={frontCamera}/>
+     <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.tileName}>{t('Tu')}</Text>
+    </View>:null}
     {remotes.slice(0,5).map(participant=>{
      const track=all.find(item=>item.participant.identity===participant.identity)||null;
      const who=usernameOf(participant.identity,participant.name);
-     return <View key={participant.identity} style={[styles.tile,gridCell(Math.min(remotes.length,5))]}>
+     return <View key={participant.identity} style={[styles.tile,gridCell(Math.min(remotes.length+(gridWithSelf&&local?1:0),6))]}>
       {track&&media==='video'?<VideoTrack trackRef={track} style={styles.video} objectFit="cover"/>
        :<View style={styles.tileEmpty}><PeerAvatar name={who} photo={null} size={64}/></View>}
       <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.tileName}>{'@'+who}</Text>
@@ -241,6 +273,8 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
     <RoundAction icon={cameraOff?"video-off":"video"} label={cameraOff?t('Ligar câmara'):t('Desligar câmara')} active={!cameraOff} disabled={changing} onPress={()=>{void toggle('camera');}}/>
     <RoundAction icon="flip-camera" label={t('Virar a câmara')} disabled={changing||cameraOff} onPress={()=>{void flipCamera();}}/>
    </>:<RoundAction icon={speaker?"volume":"volume-off"} label={speaker?t('Desligar o altifalante'):t('Ligar o altifalante')} active={speaker} onPress={()=>{void selectSpeaker(!speaker);}}/>}
+   {media==='video'&&connected?<RoundAction icon={layout==='grid'?'layout-grid':'layout-focus'}
+    label={t('Vista: {a}',{a:layoutChoice==='auto'?t('Automática'):layoutChoice==='grid'?t('Lado a lado'):t('Em destaque')})} onPress={cycleLayout}/>:null}
    <RoundAction icon="messages" label={t('Abrir chat da chamada')} onPress={()=>setShowChat(true)}/>
    <RoundAction icon="hangup" label={t('Terminar chamada')} danger onPress={onHangup}/>
   </View>:null}

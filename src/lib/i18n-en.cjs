@@ -5187,5 +5187,9 @@ const EN={
  "Usa as setas para pôr cada um no seu lugar: 1.º, 2.º, 3.º…":"Use the arrows to put everyone in their place: 1st, 2nd, 3rd…",
  "Esta atividade não tem vencedores, por isso não há resultado a registar.":"This activity has no winners, so there is no result to record.",
  "Indica a classificação final de quem participou. Os pontos vêm da tabela de pontos por lugar da época.":"Enter the final placings of those who took part. Points come from the season's points-by-place table.",
+ "Vista: {a}":"View: {a}",
+ "Automática":"Automatic",
+ "Lado a lado":"Side by side",
+ "Em destaque":"Spotlight",
 };
 module.exports={EN};

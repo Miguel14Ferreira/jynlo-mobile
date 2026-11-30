@@ -8,7 +8,7 @@ export type JynloIconName=
  'like'|'views'|'comment'|'share'|'location'|'more'|'close'|'send'|'chevron-down'|
  'chevron-up'|'chevron-right'|'calendar'|'settings'|'search'|'check'|
  'attachment'|'remove'|'back'|'reply'|'edit'|'document'|'microphone'|'video'|'volume'|'volume-off'|
- 'microphone-off'|'video-off'|'flip-camera'|'hangup'|'person-add';
+ 'microphone-off'|'video-off'|'flip-camera'|'hangup'|'person-add'|'layout-grid'|'layout-focus';
 
 const icons:Record<JynloIconName,{regular:ComponentProps<typeof Ionicons>['name'];active:ComponentProps<typeof Ionicons>['name']}>={
  home:{regular:'home-outline',active:'home'},
@@ -53,6 +53,8 @@ const icons:Record<JynloIconName,{regular:ComponentProps<typeof Ionicons>['name'
  'microphone-off':{regular:'mic-off-outline',active:'mic-off'},
  'video-off':{regular:'videocam-off-outline',active:'videocam-off'},
  'flip-camera':{regular:'camera-reverse-outline',active:'camera-reverse'},
+ 'layout-grid':{regular:'grid-outline',active:'grid'},
+ 'layout-focus':{regular:'tablet-landscape-outline',active:'tablet-landscape'},
  hangup:{regular:'call',active:'call'},
  'person-add':{regular:'person-add-outline',active:'person-add'},
 };

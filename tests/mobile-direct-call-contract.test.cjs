@@ -288,3 +288,12 @@ test('LiveKit VideoTrack accepts one merged ViewStyle object rather than a React
  // Remote participants lead; the SDK-owned array is copied, never reordered in place.
  assert.match(stage,/\[\.\.\.selected\]\.sort\(\(a,b\)=>Number\(a\.participant\.isLocal\)-Number\(b\.participant\.isLocal\)\)/);
 });
+
+test('calls arrange themselves: side by side with two cameras, grid for three or more, and a remembered view switch',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/features/direct-call-screen.tsx'),'utf8');
+ assert.match(src,/if\(people>=3\)return 'grid';\n return bothCamerasOn\?'grid':'focus';/);
+ assert.match(src,/const sideBySide=!group&&layout==='grid'/);
+ assert.match(src,/pip=sideBySide\|\|gridWithSelf\?null/);
+ assert.match(src,/SecureStore\.setItemAsync\(LAYOUT_KEY,next\)/);
+ assert.match(src,/label=\{t\('Vista: \{a\}'/);
+});
