@@ -3,7 +3,7 @@ node_modules/
 .env
 .env.local
 /android/
-ios/
+/ios/
 dist/
 *.log
 .DS_Store
