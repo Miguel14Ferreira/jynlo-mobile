@@ -106,6 +106,24 @@ function isRaceGame(sport){
  const key=String(sport||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
  return sportFamily(sport)==='race'&&!NOT_RACE_WITHOUT_EVENT.has(key);
 }
+/** Individual judged/scored/measured sports: a final placing (same lists as the server). */
+const PLACEMENT=['Aeromodelismo','Aikido','Artes Marciais Chinesas','Bodyboard','Breaking','Dança Desportiva','Esqui Freestyle',
+ 'Ginástica','Ginástica Artística','Ginástica Rítmica','Natação Artística','Paraquedismo','Parkour','Patinagem Artística','Skate',
+ 'Snowboard','Stand Up Paddle','Surf','Trampolim','Bowling','Bridge','Golfe','Pesca Desportiva','Tiro','Tiro com Arco',
+ 'Apneia','Atletismo','Atividades Subaquáticas','Calistenia','Escalada','Esqui','Halterofilismo','Hipismo','Mergulho',
+ 'Patinagem','Powerlifting','Voo Livre'];
+/** Activities: nobody wins, so a game has no result. */
+const ACTIVITY=['Airsoft','Caminhada','Campismo','Ginásio','Montanhismo','Musculação','Pilates','Yoga'];
+const normSport=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const PLACEMENT_SET=new Set(PLACEMENT.map(normSport)),ACTIVITY_SET=new Set(ACTIVITY.map(normSport));
+/** teams = A/B/empate · race = order + optional time · placement = final placing · none = activities. */
+function gameResultFormat(sport){
+ if(isRaceGame(sport))return 'race';
+ const key=normSport(sport);
+ if(PLACEMENT_SET.has(key))return 'placement';
+ if(ACTIVITY_SET.has(key))return 'none';
+ return 'teams';
+}
 /** Race sports: finishing order of those who took part (1 = first) and an optional time each. */
 function buildRaceResult(players){
  if(!Array.isArray(players))throw Error(tr('A lista de jogadores não está disponível.'));
@@ -123,4 +141,4 @@ function buildRaceResult(players){
  return {outcome:null,players:out};
 }
 module.exports={buildSessionCompetitionResult,editableCompetitionRoster,optionalStat,confirmedPlayerStatistics,confirmedOfficialScore,
- parseDuration,isRaceGame,buildRaceResult};
+ parseDuration,isRaceGame,buildRaceResult,gameResultFormat};

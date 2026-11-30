@@ -75,7 +75,7 @@ test('absent and late-cancelled players cannot be inserted into a quick result',
 });
 test('community administrators also receive the official result entry for played ranked sessions',()=>{
  const community=read('app/communities/[id].tsx');
- assert.match(community,/owner&&isMember\(community\)&&community.rankingsEnabled&&s.status!=='CANCELLED'/);
+ assert.match(community,/owner&&isMember\(community\)&&community.rankingsEnabled&&gameResultFormat\(s.sport\)!=='none'&&s.status!=='CANCELLED'/);
  assert.match(community,/Date.parse\(s.gameDate\)<Date.now\(\)/);
  assert.match(community,/title="Registar resultado do jogo"/);
  assert.match(community,/pathname:'\/sessions\/\[id\]\/result'/);
@@ -268,6 +268,20 @@ test('race sports record a finishing order with optional times, never teams',()=
  assert.throws(()=>buildRaceResult([{...players[0],time:'x'}]));
  assert.throws(()=>buildRaceResult([{...players[1]}]));
  const view=read('app/sessions/[id]/result.tsx');
- assert.match(view,/typeof capabilities\?\.race==='boolean'\?capabilities.race:isRaceGame\(sport\)/);
- assert.match(view,/payload=buildRaceResult\(roster\)/);
+ assert.match(view,/const resolved=serverFormat\?\?gameResultFormat\(sport\)/);
+ assert.match(view,/payload=buildRaceResult\(/);
+});
+
+test('each sport family records its own kind of game result',()=>{
+ const {gameResultFormat}=require('../src/lib/session-competition-result.cjs');
+ assert.equal(gameResultFormat('Futebol'),'teams');
+ assert.equal(gameResultFormat('Padel'),'teams');
+ assert.equal(gameResultFormat('Corrida'),'race');
+ assert.equal(gameResultFormat('Atletismo'),'placement');
+ assert.equal(gameResultFormat('Snowboard'),'placement');
+ assert.equal(gameResultFormat('Golfe'),'placement');
+ assert.equal(gameResultFormat('Yoga'),'none');
+ const view=read('app/sessions/[id]/result.tsx');
+ assert.match(view,/capabilities\?\.format==='PLACEMENT'\?'placement'/);
+ assert.match(view,/timed\?roster:roster.map\(p=>\(\{\.\.\.p,time:''\}\)\)/);
 });

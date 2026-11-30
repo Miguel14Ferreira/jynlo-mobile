@@ -1,4 +1,5 @@
 import {FriendsGoing} from '../../src/components/FriendsGoing';
+import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {sessionShareUrl} from '../../src/lib/share-links.cjs';
 import {t} from '../../src/lib/i18n';
@@ -723,7 +724,7 @@ export default function SessionScreen(){
           <Text style={styles.hint}>{detail.communityId
             ?t('Regista o resultado para a classificação, confirma quem pagou e marca já o próximo.')
             :t('Correu bem? Marca o próximo com as mesmas definições e convida os mesmos jogadores.')}</Text>
-          {detail.communityId?<Button title={t('Registar resultado do jogo')}
+          {detail.communityId&&gameResultFormat(detail.sport)!=='none'?<Button title={t('Registar resultado do jogo')}
             onPress={()=>router.push({pathname:'/sessions/[id]/result',params:{id:String(id),communityId:String(detail.communityId),sport:detail.sport}})}/>:null}
           <Button title={t('Marcar o próximo jogo')} secondary disabled={busy||loading}
             onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(id),...(detail.communityId?{communityId:String(detail.communityId)}:{})}})}/>

@@ -1,4 +1,5 @@
 import {listMatchArchives,listStandingArchives} from '../../src/lib/community-results-api';
+import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import {CommunityPreviewCard} from '../../src/components/CommunityPreviewCard';
 import {CommunityMonthLeaders} from '../../src/components/PlayerHighlights';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
@@ -488,7 +489,7 @@ export default function CommunityDetailScreen(){
             ?t('Os membros continuam a poder juntar-se. O jogo passa também a aparecer a outros jogadores.')
             :t('Remove o jogo da pesquisa pública. Inscrições já confirmadas não são anuladas.')}</Text>
           </View>:null}
-          {owner&&isMember(community)&&community.rankingsEnabled&&s.status!=='CANCELLED'&&Number.isFinite(Date.parse(s.gameDate))&&Date.parse(s.gameDate)<Date.now()?
+          {owner&&isMember(community)&&community.rankingsEnabled&&gameResultFormat(s.sport)!=='none'&&s.status!=='CANCELLED'&&Number.isFinite(Date.parse(s.gameDate))&&Date.parse(s.gameDate)<Date.now()?
            <Button secondary title={t('Registar resultado do jogo')}
             onPress={()=>router.push({pathname:'/sessions/[id]/result',params:{id:String(s.id),communityId:String(id),sport:s.sport}})}/>:null}
         </View>)}

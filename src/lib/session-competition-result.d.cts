@@ -12,3 +12,5 @@ export type RaceResultPayload={outcome:null;players:Array<{username:string;posit
 export declare function parseDuration(value:string|null|undefined):number|null;
 export declare function isRaceGame(sport:string|null|undefined):boolean;
 export declare function buildRaceResult(players:CompetitionRosterEntry[]):RaceResultPayload;
+export type GameResultFormat='teams'|'race'|'placement'|'none';
+export declare function gameResultFormat(sport:string|null|undefined):GameResultFormat;

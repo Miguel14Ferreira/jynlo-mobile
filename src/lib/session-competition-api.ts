@@ -17,7 +17,7 @@ export async function competitionSessionRoster(communityId:number,sessionId:numb
  */
 export async function competitionSessionCapabilities(communityId:number,sessionId:number,token:string|null){
  if(!token||DEMO_MODE)throw Error('Inicia sessão para confirmar as funcionalidades.');
- return request<{footballGoalsAssists:boolean;footballFinalScore?:boolean;version:number;race?:boolean}>(
+ return request<{footballGoalsAssists:boolean;footballFinalScore?:boolean;version:number;race?:boolean;format?:'TEAMS'|'RACE'|'PLACEMENT'|'NONE'}>(
   resource(communityId,sessionId)+'/competition-result/capabilities',{token});
 }
 /** Admin-only recorded IDs; used to avoid submitting a duplicate round. */

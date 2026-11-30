@@ -7,15 +7,17 @@ import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
 import {inviteCommunityMember,removeCommunityMember} from '../../../src/lib/community-api';
-import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore,buildRaceResult,isRaceGame,parseDuration} from '../../../src/lib/session-competition-result.cjs';
+import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore,buildRaceResult,gameResultFormat,parseDuration} from '../../../src/lib/session-competition-result.cjs';
 import type {CompetitionOutcome,CompetitionRosterEntry,CompetitionTeam} from '../../../src/lib/session-competition-result.cjs';
 
 export default function SessionCompetitionResultScreen(){
  const params=useLocalSearchParams<{id:string;communityId?:string;sport?:string}>();
  const sport=typeof params.sport==='string'?params.sport:'';
  const football=sport==='Futebol';
- // Race sports (corrida, ciclismo, natação…) record a finishing order, not team A against B.
- const [race,setRace]=useState(isRaceGame(sport));
+ // Race sports record a finishing order (with optional time); individual judged/scored/measured
+ // sports a final placing; activities have no result. Team and duel sports keep A/B/empate.
+ const [format,setFormat]=useState(gameResultFormat(sport));
+ const race=format==='race'||format==='placement',timed=format==='race';
  const sessionId=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):NaN;
  const communityId=typeof params.communityId==='string'&&/^[1-9]\d*$/.test(params.communityId)?Number(params.communityId):NaN;
  const valid=Number.isSafeInteger(sessionId)&&Number.isSafeInteger(communityId);
@@ -54,8 +56,11 @@ export default function SessionCompetitionResultScreen(){
    setRecorded(already);
    setPlayerStatsSupported(football&&capabilities?.version===1&&capabilities.footballGoalsAssists===true);
    setScoreSupported(football&&capabilities?.version===1&&capabilities.footballFinalScore===true);
-   const isRace=typeof capabilities?.race==='boolean'?capabilities.race:isRaceGame(sport);
-   setRace(isRace);
+   const serverFormat=capabilities?.format==='RACE'?'race':capabilities?.format==='PLACEMENT'?'placement'
+    :capabilities?.format==='NONE'?'none':capabilities?.format==='TEAMS'?'teams':null;
+   const resolved=serverFormat??gameResultFormat(sport);
+   setFormat(resolved);
+   const isRace=resolved==='race'||resolved==='placement';
    // In a race everyone who confirmed took part unless marked otherwise; there are no teams.
    if(!already)setRoster(isRace?editableCompetitionRoster(players).map(p=>({...p,selected:true,time:''})):editableCompetitionRoster(players));
    setLoadedIdentity(actor);
@@ -85,7 +90,7 @@ export default function SessionCompetitionResultScreen(){
  function confirmRace(){
   if(!confirmedIdentity||recorded||busy||writing.current||!auth.token||!valid)return;
   let payload:ReturnType<typeof buildRaceResult>;
-  try{payload=buildRaceResult(roster);}
+  try{payload=buildRaceResult(timed?roster:roster.map(p=>({...p,time:''})));}
   catch(e){setError(e instanceof Error?e.message:t('Confirma a ordem de chegada.'));return;}
   const version=generation.current,actor=identity,token=auth.token;
   const first=roster.find(p=>p.selected)?.label||'';
@@ -165,7 +170,7 @@ export default function SessionCompetitionResultScreen(){
   <DemoBanner/><Eyebrow>{t('JYNLO · APÓS O JOGO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Resultado do jogo')}</Text>
   <Text style={styles.hint}>{t('Registo rápido de vitória ou empate para as classificações da comunidade. O resultado é validado pelo servidor e só a administração da comunidade pode submetê-lo.')}</Text>
-  <Message>{race?t('Indica a ordem de chegada de quem participou. Os pontos vêm da tabela de pontos por lugar da época.'):football?(scoreSupported?t('Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.'):t('Ainda não é possível registar o marcador. Podes registar vitória ou empate.')):t('Este formulário regista a vitória ou o empate. Estatísticas individuais desta modalidade não são calculadas automaticamente.')}</Message>
+  <Message>{format==='none'?t('Esta atividade não tem vencedores, por isso não há resultado a registar.'):race?(timed?t('Indica a ordem de chegada de quem participou. Os pontos vêm da tabela de pontos por lugar da época.'):t('Indica a classificação final de quem participou. Os pontos vêm da tabela de pontos por lugar da época.')):football?(scoreSupported?t('Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.'):t('Ainda não é possível registar o marcador. Podes registar vitória ou empate.')):t('Este formulário regista a vitória ou o empate. Estatísticas individuais desta modalidade não são calculadas automaticamente.')}</Message>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {error&&!busy&&auth.token?<Button secondary title={t('Verificar novamente')} onPress={()=>{void load();}}/>:null}
@@ -215,15 +220,15 @@ export default function SessionCompetitionResultScreen(){
     <Button secondary title={t('Abrir comunidade')} onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(communityId)}})}/>
    </View>:null}
   {confirmedIdentity&&!recorded&&!loading&&race?<View style={styles.panel}>
-    <Text style={styles.sectionTitle}>{t('Ordem de chegada')}</Text>
-    <Text style={styles.hint}>{t('Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).')}</Text>
+    <Text style={styles.sectionTitle}>{timed?t('Ordem de chegada'):t('Classificação final')}</Text>
+    <Text style={styles.hint}>{timed?t('Usa as setas para pôr cada um no seu lugar. O tempo é opcional (ex.: 25:40 ou 1:02:30).'):t('Usa as setas para pôr cada um no seu lugar: 1.º, 2.º, 3.º…')}</Text>
     {roster.length===0?<Message>{t('Sem jogadores elegíveis. Atualiza o jogo e confirma as inscrições antes de registar o resultado.')}</Message>:null}
     {roster.filter(p=>p.selected).map((player,index,list)=>{const bad=Number.isNaN(parseDuration(player.time));return <View key={player.id} style={styles.card}>
       <Text style={styles.place}>{index+1}.º</Text>
       <Text style={[styles.playerName,{flex:1}]} numberOfLines={1}>{player.label}</Text>
-      <TextInput accessibilityLabel={t('Tempo de {name}',{name:player.label})} value={player.time||''} editable={!busy}
+      {timed?<TextInput accessibilityLabel={t('Tempo de {name}',{name:player.label})} value={player.time||''} editable={!busy}
         onChangeText={value=>change(player.id,{time:value})} placeholder={t('Tempo')} placeholderTextColor={C.muted}
-        keyboardType="numbers-and-punctuation" style={[styles.timeInput,bad&&styles.timeBad]}/>
+        keyboardType="numbers-and-punctuation" style={[styles.timeInput,bad&&styles.timeBad]}/>:null}
       <Pressable accessibilityRole="button" accessibilityLabel={t('Subir {name}',{name:player.label})} disabled={busy||index===0}
         onPress={()=>move(player.id,-1)} style={[styles.teamButton,index===0&&{opacity:.35}]}><Text style={styles.teamText}>↑</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={t('Descer {name}',{name:player.label})} disabled={busy||index===list.length-1}
@@ -239,7 +244,7 @@ export default function SessionCompetitionResultScreen(){
     </View>:null}
     <Button title={busy?t('A registar…'):t('Registar classificação')} disabled={busy||!roster.some(p=>p.selected)} onPress={confirm}/>
    </View>:null}
-  {confirmedIdentity&&!recorded&&!loading&&!race?<View style={styles.panel}>
+  {confirmedIdentity&&!recorded&&!loading&&!race&&format!=='none'?<View style={styles.panel}>
     {football&&scoreSupported?<View style={styles.scorePanel}>
       <Text style={styles.sectionTitle}>{t('Marcador oficial')}</Text>
       <Text style={styles.hint}>{t('Preenche ambos os resultados ou deixa ambos vazios. O marcador tem de concordar com o vencedor escolhido.')}</Text>
