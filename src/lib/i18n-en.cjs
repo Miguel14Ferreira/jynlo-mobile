@@ -2015,7 +2015,6 @@ const EN={
   "Este jogo já não aceita inscrições": "This game no longer accepts sign-ups",
   "Este jogo já não está disponível para edição.": "This game can no longer be edited.",
   "Este jogo já não pode ser cancelado ou não és o organizador.": "This game can no longer be cancelled, or you aren't the organiser.",
-  "Este jogo já originou uma jornada. Consulta as classificações da comunidade; não vamos criar uma segunda jornada.": "This game already produced a round. See the community standings; we won't create a second round.",
   "Este jogo terminou ou foi cancelado. Podes continuar a explorar outros jogos públicos.": "This game has ended or was cancelled. You can keep exploring other public games.",
   "Esta é uma demonstração isolada: associar e retirar provas está desativado.": "This is an isolated demo: linking and removing events is turned off.",
   "Estacionamento": "Parking",
@@ -5238,5 +5237,7 @@ const EN={
   "Deixas de fazer parte de {a} neste torneio. Podes voltar a pedir lugar enquanto o torneio estiver em preparação.": "You will no longer be part of {a} in this tournament. You can ask for a place again while the tournament is being prepared.",
   "Saíste da equipa.": "You left the team.",
   "Não foi possível sair da equipa.": "Could not leave the team.",
+  "O resultado deste jogo já conta para a classificação da comunidade.": "This game's result already counts towards the community standings.",
+  "Equipa {a}": "Team {a}",
 };
 module.exports={EN};

@@ -4,6 +4,7 @@ import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
 import {useAuth} from '../../../src/lib/auth';
+import {SessionOfficialResultCard} from '../../../src/components/SessionOfficialResultCard';
 import {C} from '../../../src/lib/theme';
 import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
 import {inviteCommunityMember,removeCommunityMember} from '../../../src/lib/community-api';
@@ -27,6 +28,7 @@ export default function SessionCompetitionResultScreen(){
  const [scoreA,setScoreA]=useState(''),[scoreB,setScoreB]=useState('');
  const [scoreSupported,setScoreSupported]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [recordedPlayers,setRecordedPlayers]=useState<CompetitionRosterEntry[]>([]);
  const [recorded,setRecorded]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
  // After the result: who missed it ("Alguém faltou?") and who played from outside the community.
  const [absentees,setAbsentees]=useState<{key:string;label:string;account:boolean;done:string}[]>([]);
@@ -62,6 +64,7 @@ export default function SessionCompetitionResultScreen(){
    setFormat(resolved);
    const isRace=resolved==='race'||resolved==='placement';
    // In a race everyone who confirmed took part unless marked otherwise; there are no teams.
+   setRecordedPlayers(already?editableCompetitionRoster(players):[]);
    if(!already)setRoster(isRace?editableCompetitionRoster(players).map(p=>({...p,selected:true,time:''})):editableCompetitionRoster(players));
    setLoadedIdentity(actor);
   }catch(e){
@@ -216,7 +219,12 @@ export default function SessionCompetitionResultScreen(){
   </View>:null}
   {confirmedIdentity&&recorded?<View style={styles.panel}>
     <Text style={styles.sectionTitle}>{t('Resultado já registado')}</Text>
-    <Text style={styles.hint}>{t('Este jogo já originou uma jornada. Consulta as classificações da comunidade; não vamos criar uma segunda jornada.')}</Text>
+    <Text style={styles.hint}>{t('O resultado deste jogo já conta para a classificação da comunidade.')}</Text>
+    {auth.token?<SessionOfficialResultCard sessionId={sessionId} token={auth.token}/>:null}
+    {(['A','B'] as const).map(side=>{const list=recordedPlayers.filter(p=>p.team===side);return list.length?<View key={side} style={{gap:4}}>
+     <Text style={styles.sectionTitle}>{t('Equipa {a}',{a:side})}</Text>
+     {list.map(p=><Text key={p.id} style={styles.hint}>{p.label}</Text>)}
+    </View>:null;})}
     <Button secondary title={t('Abrir comunidade')} onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(communityId)}})}/>
    </View>:null}
   {confirmedIdentity&&!recorded&&!loading&&race?<View style={styles.panel}>
