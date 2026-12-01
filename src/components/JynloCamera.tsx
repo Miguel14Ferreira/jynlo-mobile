@@ -12,7 +12,7 @@ import {JynloIcon} from './JynloIcon';
  * came out the other way round from what you saw. Here the selfie is saved exactly as it looks on the screen,
  * the same everywhere in the app (posts, chats, Stories, teams).
  */
-/** Accepts the same options the screens already passed to ImagePicker.launchCameraAsync. */
+/** Accepts the same options the screens already passed to the image picker camera. */
 export type JynloCameraOptions={allowVideo?:boolean;videoMaxDuration?:number;quality?:number;front?:boolean;
  mediaTypes?:string|string[];exif?:boolean;base64?:boolean;cameraType?:unknown;allowsEditing?:boolean;aspect?:[number,number]};
 export type JynloCameraResult={canceled:false;assets:ImagePickerAsset[]}|{canceled:true;assets:null};
@@ -22,7 +22,7 @@ let pending:Request|null=null;
 const listeners=new Set<()=>void>();
 const notify=()=>listeners.forEach(l=>l());
 
-/** Same result shape as ImagePicker.launchCameraAsync, so screens only swap the function. */
+/** Same result shape as the image picker camera, so screens only swap the function. */
 export function launchJynloCamera(options:JynloCameraOptions={}):Promise<JynloCameraResult>{
  if(pending){pending.resolve({canceled:true,assets:null});}
  const media=Array.isArray(options.mediaTypes)?options.mediaTypes:options.mediaTypes?[options.mediaTypes]:[];
