@@ -5191,5 +5191,6 @@ const EN={
  "Sem reservas neste dia.":"No bookings on this day.",
  "Mais contas":"More accounts",
  "Enviar mensagem a {u}":"Send a message to {u}",
+ "Ninguém na Jynlo com esse nome.":"No one on Jynlo with that name.",
 };
 module.exports={EN};

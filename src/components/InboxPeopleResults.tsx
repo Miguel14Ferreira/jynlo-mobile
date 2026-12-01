@@ -29,10 +29,11 @@ export function InboxPeopleResults({term,token,me,exclude}:{term:string;token:st
   return()=>{live=false;clearTimeout(timer);};
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[q,token,me,excludeKey]);
- if(q.length<2||(!loading&&!people.length))return null;
+ if(q.length<2)return null;
  return <View style={styles.wrap}>
   <Text style={styles.title}>{t('Mais contas')}</Text>
   {loading&&!people.length?<Text style={styles.muted}>{t('A procurar…')}</Text>:null}
+  {!loading&&!people.length?<Text style={styles.muted}>{t('Ninguém na Jynlo com esse nome.')}</Text>:null}
   {people.map(p=>{
    const photo=resolveJynloMedia(p.profilePicUrl);
    const sports=(p.favoriteSports||'').split(/[;,]/).map(s=>s.trim()).filter(Boolean).slice(0,2).join(', ');
