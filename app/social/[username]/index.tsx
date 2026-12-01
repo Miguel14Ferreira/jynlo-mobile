@@ -173,7 +173,7 @@ export default function PublicSocialProfile(){
    </View>:null}
    {friendError?<Text style={styles.sub}>{friendError}</Text>:null}
    {!own&&auth.token?<View style={styles.primaryRow}>
-    <View style={{flex:1}}><Button title={t('Convidar para jogo')} onPress={()=>setInviting(true)}/></View>
+    <View style={{flex:1}}><Button title={t('Convidar')} onPress={()=>setInviting(true)}/></View>
     <View style={{flex:1}}><ProfileMessageAction username={name} token={auth.token}/></View>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Mais ações')} onPress={()=>setMoreOpen(v=>!v)} style={styles.moreButton}>
      <Text style={styles.moreText}>⋯</Text></Pressable>
