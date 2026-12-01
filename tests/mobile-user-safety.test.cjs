@@ -20,7 +20,7 @@ test('user reporting and blocking use authenticated backend endpoints',()=>{
 
 test('direct chat exposes reporting and blocking without allowing blocked sends',()=>{
  const screen=read('app/messages/[peer].tsx');
- assert.match(screen,/Segurança da conversa/);
+ assert.match(screen,/Avisos, bloquear e denunciar/);
  assert.match(screen,/Denunciar utilizador/);
  assert.match(screen,/Bloquear utilizador/);
  assert.match(screen,/Desbloquear utilizador/);

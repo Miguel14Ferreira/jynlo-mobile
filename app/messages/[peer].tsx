@@ -663,8 +663,6 @@ export default function DirectConversation(){
     }}>
   <DemoBanner/>
   <ChatSearchPanel kind="direct" conversationId={peer} token={auth.token} enabled={blockStatusKnown&&!blocked}/>
-  <Text style={styles.note}>{t('Conversas sincronizadas com a tua conta Jynlo. As permissões de amizade e bloqueio são verificadas pelo servidor.')}</Text>
-  {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<Button secondary title={t('Chamada de voz ou vídeo')} onPress={()=>router.push({pathname:'/messages/call',params:{peer}})}/>:null}
   {!auth.token?<Button title={t('Entrar para conversar')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
@@ -673,7 +671,8 @@ export default function DirectConversation(){
    onPress={()=>{uncertainSendRef.current=null;setUncertainSend(null);}}/>:null}
   {syncWarning?<Message tone="error">{syncWarning}</Message>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
-  {muteKnown&&auth.token&&!DEMO_MODE?<View style={styles.muteRow}>
+  {muteKnown&&muted&&!safetyOpen?<Text style={styles.note}>🔕 {t('Avisos silenciados nesta conversa')}</Text>:null}
+  {muteKnown&&auth.token&&!DEMO_MODE&&safetyOpen?<View style={styles.muteRow}>
     <View style={{flex:1,gap:3}}>
       <Text style={styles.muteTitle}>{muted?t('Avisos silenciados'):t('Avisos ativos')}</Text>
       <Text style={styles.note}>{t('Esta preferência é sincronizada com a tua conta na Web e na Mobile.')}</Text>
@@ -685,7 +684,7 @@ export default function DirectConversation(){
    </View>:null}
   {auth.token&&!DEMO_MODE&&peer.toLowerCase()!==auth.username?.toLowerCase()?<View style={styles.safety}>
    <Pressable accessibilityRole="button" accessibilityState={{expanded:safetyOpen}} onPress={()=>setSafetyOpen(open=>!open)}>
-    <Text style={styles.safetyToggle}>{safetyOpen?t('Ocultar opções de segurança'):t('Segurança da conversa ▾')}</Text>
+    <Text style={styles.safetyToggle}>{safetyOpen?t('Ocultar opções ▴'):t('Avisos, bloquear e denunciar ▾')}</Text>
    </Pressable>
    {safetyOpen?<>
    {blocked?<Message>{t('Bloqueaste este utilizador. As mensagens estão desativadas.')}</Message>:null}
@@ -728,7 +727,11 @@ export default function DirectConversation(){
      <Text style={styles.storyReplyLinkText}>{t('Ver todas as respostas ›')}</Text>
     </Pressable>
    </View>:null}
-  {!loading&&!error&&messages.length===0?<Message>{t('Ainda não existem mensagens nesta conversa.')}</Message>:null}
+  {!loading&&!error&&messages.length===0?<View style={styles.emptyChat}>
+   <View style={styles.emptyChatIcon}><JynloIcon name="messages" size={28} color={C.mint}/></View>
+   <Text style={styles.emptyChatTitle}>{t('Diz olá a @{a}',{a:peer})}</Text>
+   <Text style={styles.note}>{t('Combina um jogo, partilha uma foto ou a tua localização.')}</Text>
+  </View>:null}
   {messages.map(m=><Pressable key={m.id} accessibilityRole="button"
     accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.username1})}
     accessibilityState={{expanded:menuId===m.id}} delayLongPress={280}
@@ -771,7 +774,7 @@ export default function DirectConversation(){
    <Button secondary title={t('Cancelar anexos')} disabled={photoBusy} onPress={()=>{setPhoto(null);setExtraPhotos([]);setAttachmentCaption('');}}/>
   </View>:null}
 
-  {blocked?<Text style={styles.note}>{t('Este contacto está bloqueado. Abre «Segurança da conversa» para o desbloquear.')}</Text>:null}
+  {blocked?<Text style={styles.note}>{t('Este contacto está bloqueado. Abre «Avisos, bloquear e denunciar» para o desbloquear.')}</Text>:null}
   {!blockStatusKnown&&auth.token&&!DEMO_MODE?<View style={{gap:7}}>
     <Text style={styles.note}>{t('Não foi possível confirmar as opções de bloqueio. O envio continua protegido pelas permissões do servidor.')}</Text>
     <Pressable accessibilityRole="button" onPress={()=>{
@@ -853,6 +856,9 @@ export default function DirectConversation(){
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
+ emptyChat:{alignItems:'center',gap:8,marginTop:48,paddingHorizontal:24},
+ emptyChatIcon:{width:60,height:60,borderRadius:30,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyChatTitle:{color:C.white,fontSize:17,fontWeight:'800'},
  friendBanner:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,marginHorizontal:12,marginTop:6,paddingHorizontal:12,paddingVertical:8,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface2},
  friendBannerText:{flex:1,color:C.white,fontSize:13},
  friendBannerButton:{minHeight:36,paddingHorizontal:12,borderRadius:10,justifyContent:'center',backgroundColor:C.mint},
