@@ -17,7 +17,8 @@ function confirmedSocialMediaReceipt(reply,mediaTypes,isStory){
     mediaTypes.length<1||mediaTypes.length>(isStory?1:6)||
     mediaTypes.some(type=>typeof type!=='string'||
       !['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(type)))return false;
- const id=isStory?reply.id:reply.postId;
+ // Profile posts answer with postId; community and team feed posts answer with the entry id.
+ const id=isStory?reply.id:(reply.postId??reply.id);
  if(!Number.isSafeInteger(id)||id<=0)return false;
  if(isStory)return hasMedia(reply.mediaUrl)&&typeof reply.video==='boolean'&&
    reply.video===mediaTypes[0].startsWith('video/');
