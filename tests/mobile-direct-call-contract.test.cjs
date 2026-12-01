@@ -297,3 +297,9 @@ test('calls arrange themselves: side by side with two cameras, grid for three or
  assert.match(src,/SecureStore\.setItemAsync\(LAYOUT_KEY,next\)/);
  assert.match(src,/label=\{t\('Vista: \{a\}'/);
 });
+
+test('teams can be made Top vs Bottom (best half against the rest)',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/sessions/[id].tsx'),'utf8');
+ assert.match(src,/setTeamSource\('TOP_BOTTOM'\)/);
+ assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/lib/api.ts'),'utf8'),/'RANDOM'\|'TOP_BOTTOM'/);
+});

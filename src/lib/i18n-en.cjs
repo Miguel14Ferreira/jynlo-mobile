@@ -5191,5 +5191,6 @@ const EN={
  "Automática":"Automatic",
  "Lado a lado":"Side by side",
  "Em destaque":"Spotlight",
+ "Top {a} vs Bottom {b}":"Top {a} vs Bottom {b}",
 };
 module.exports={EN};

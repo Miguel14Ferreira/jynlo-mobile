@@ -93,7 +93,7 @@ export default function SessionScreen(){
   const [problemNote,setProblemNote]=useState('');
   const [showSessionChat,setShowSessionChat]=useState(false);
   const [showParticipantRoster,setShowParticipantRoster]=useState(true);
-  const [teamSource,setTeamSource]=useState<'AUTO'|'RANDOM'>('AUTO');
+  const [teamSource,setTeamSource]=useState<'AUTO'|'RANDOM'|'TOP_BOTTOM'>('AUTO');
   const [teamsOpen,setTeamsOpen]=useState(false);
   const [teamPreview,setTeamPreview]=useState<SessionTeamSuggestion|null>(null);
   const [teamsBusy,setTeamsBusy]=useState(false),[teamsError,setTeamsError]=useState('');
@@ -750,6 +750,10 @@ export default function SessionScreen(){
           {detail.teamBalanceSupported?
           <Button title={t('Equilibrar equipas')} secondary={teamSource!=='AUTO'} disabled={teamsBusy}
             onPress={()=>{setTeamSource('AUTO');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
+          {detail.teamBalanceSupported?
+          <Button title={t('Top {a} vs Bottom {b}',{a:Math.floor((detail.maxParticipants||10)/2),b:(detail.maxParticipants||10)-Math.floor((detail.maxParticipants||10)/2)})}
+            secondary={teamSource!=='TOP_BOTTOM'} disabled={teamsBusy}
+            onPress={()=>{setTeamSource('TOP_BOTTOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
           <Button title={t('Equipas aleatórias')} secondary={teamSource!=='RANDOM'} disabled={teamsBusy}
             onPress={()=>{setTeamSource('RANDOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>
           <Button title={teamsBusy?t('A calcular…'):(!detail.teamBalanceSupported||teamSource==='RANDOM')?t('Sortear equipas'):t('Pré-visualizar equipas')} disabled={teamsBusy||busy}
