@@ -923,7 +923,6 @@ const EN={
   "Anexar ficheiro": "Attach file",
   "Anexo": "Attachment",
   "Anexo inválido.": "Invalid attachment.",
-  "Anexo partilhado": "Shared attachment",
   "Anexo privado indisponível.": "Private attachment unavailable.",
   "Anexo privado: {a} (formato ainda sem visualizador)": "Private attachment: {a} (format without a viewer yet)",
   "Ano": "Year",
@@ -5211,5 +5210,7 @@ const EN={
  "Localização partilhada":"Shared location",
  "Localização partilhada · ±{n} m":"Shared location · ±{n} m",
  "Abrir no mapa":"Open in maps",
+  "Anexar fotografia ou vídeo na chamada": "Attach a photo or video during the call",
+  "Não foi possível enviar o anexo.": "Could not send the attachment.",
 };
 module.exports={EN};

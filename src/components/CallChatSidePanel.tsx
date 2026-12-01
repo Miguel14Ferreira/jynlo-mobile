@@ -10,6 +10,11 @@ import {ApiError} from '../lib/api';
 import {confirmedDirectChatSend} from '../lib/chat-send-receipt.cjs';
 import {uncertainChatSend} from '../lib/chat-send-uncertainty.cjs';
 import {observeDirectChat} from '../lib/direct-chat-realtime';
+import SecureChatAttachment from './SecureChatAttachment';
+import {chatAttachmentList,appendChatMediaSelection} from '../lib/chat-attachments-core.cjs';
+import {sendDirectPhoto} from '../lib/direct-photo-attachment';
+import {sendChatPhotoAlbum} from '../lib/chat-photo-album';
+import {validateChatPhoto} from '../lib/chat-photo-validation';
 
 /** This panel shares the authenticated DM history and never creates a parallel
  * call-only conversation. The video room remains mounted while it is shown.
@@ -126,6 +131,30 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
   });
   return()=>{active=false;generation.current++;stop();clearInterval(timer);resume.remove();queued.current=false;readOwner.current='';busy.current=false;};
  },[identity,visible,peer,self,token,load]);
+ // Same as the website: photos and videos can be sent from the call without leaving it.
+ const [attaching,setAttaching]=useState(false);
+ async function attach(){
+  if(!visible||owner.current!==identity||accessRevoked||attaching||sendLock.current||!token)return;
+  const actor=identity,version=generation.current;
+  setAttaching(true);setError('');
+  try{
+   const ImagePicker=await import('expo-image-picker');
+   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,allowsMultipleSelection:true,selectionLimit:4});
+   if(picked.canceled||!picked.assets?.length||owner.current!==actor)return;
+   for(const asset of picked.assets){if(asset.type==='image')validateChatPhoto(asset);}
+   const result=appendChatMediaSelection([],picked.assets);
+   if(result.error)throw Error(result.error);
+   const items=result.items,first=items[0];
+   if(!first)return;
+   if(items.length>1||first.type==='video')await sendChatPhotoAlbum({scope:'direct',id:peer},token,items,null,'');
+   else await sendDirectPhoto(peer,token,first,null);
+   if(owner.current!==actor)return;
+   nearBottom.current=true;
+   void load(version,true);
+  }catch(e){
+   if(owner.current===actor)setError(e instanceof Error?e.message:t('Não foi possível enviar o anexo.'));
+  }finally{setAttaching(false);}
+ }
  async function send(){
   if(!visible||owner.current!==identity||accessRevoked||sendLock.current||pendingSend.current?.identity===identity||!token||!draft.trim())return;
   const body=draft.trim(),actor=owner.current;
@@ -197,7 +226,10 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
      {message.replyToText?<Text style={styles.reply}>↳ {message.replyToText}</Text>:null}
      {!message.deletedAt&&message.text?<ChatMentionText body={message.text} style={styles.body}/>
       :<Text style={styles.body}>{message.deletedAt?t('Mensagem removida'):
-      message.attachmentName||(message.attachments?.length?t('Anexo partilhado'):t('Mensagem'))}</Text>}
+      chatAttachmentList(message).length?'':message.attachmentName||t('Mensagem')}</Text>}
+     {!message.deletedAt?chatAttachmentList(message).map(attachment=><SecureChatAttachment key={attachment.index} index={attachment.index}
+      scope="direct" conversationId={peer} messageId={message.id} token={token} name={attachment.name} mime={attachment.mime} size={attachment.size}
+      autoPreview={attachment.mime?.startsWith('image/')===true}/>):null}
      <Text style={styles.time}>{message.date&&Number.isFinite(Date.parse(message.date))?
       new Date(message.date).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):''}</Text>
     </View>;
@@ -217,6 +249,11 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
    </Pressable>
   </View>:null}
   <View style={styles.composer}>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Anexar fotografia ou vídeo na chamada')}
+    disabled={!sameConversation||attaching||sending||accessRevoked} onPress={()=>{void attach();}}
+    style={[styles.attach,(!sameConversation||attaching||sending||accessRevoked)&&styles.disabled]}>
+    {attaching?<ActivityIndicator color={C.mint} size="small"/>:<Text style={styles.attachIcon}>📎</Text>}
+   </Pressable>
    <TextInput value={visibleDraft} onChangeText={setDraft} editable={sameConversation&&!sending&&!accessRevoked}
     placeholder={t('Mensagem para o chat…')} placeholderTextColor={C.muted}
     multiline maxLength={2000} style={styles.input} accessibilityLabel={t('Escrever mensagem na chamada')}/>
@@ -261,6 +298,8 @@ const styles=StyleSheet.create({
  input:{flex:1,minHeight:44,maxHeight:110,borderRadius:11,borderWidth:1,borderColor:C.border,
   color:C.white,backgroundColor:C.surface2,paddingHorizontal:11,paddingVertical:9,fontSize:13},
  send:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:11,borderRadius:11,backgroundColor:C.mint},
+ attach:{minHeight:44,minWidth:40,justifyContent:'center',alignItems:'center',borderRadius:11,borderWidth:1,borderColor:C.border},
+ attachIcon:{fontSize:18},
  sendText:{color:'#082B31',fontWeight:'900',fontSize:12},
  disabled:{opacity:.45}
 });
