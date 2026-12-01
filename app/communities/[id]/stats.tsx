@@ -8,6 +8,17 @@ import {C} from '../../../src/lib/theme';
 import {sportName} from '../../../src/lib/sport-names.cjs';
 import {communityResultsOverview,type CommunityResultsOverview,type CommunityStanding} from '../../../src/lib/community-results-api';
 
+type SortKey='position'|'name'|'games'|'wins'|'draws'|'losses'|'points'|'goals'|'assists'|'mvps'|'winRate';
+/** Tap a column title to sort by it (again to reverse); # stays the official position. */
+const SORT_COLUMNS:[string,SortKey|null][]=[['#','position'],['Jogador','name'],['J','games'],['V','wins'],['E','draws'],['D','losses'],['Pts','points'],
+ ['Golos','goals'],['Assist.','assists'],['MVP','mvps'],['% V','winRate'],['Série',null]];
+function sortRows(rows:CommunityStanding[],sort:{key:SortKey;dir:'asc'|'desc'}):CommunityStanding[]{
+ if(sort.key==='position'&&sort.dir==='asc')return rows;
+ const sign=sort.dir==='asc'?1:-1;
+ const v=(r:CommunityStanding):number|string=>sort.key==='name'?(r.fullName||r.username||'').toLowerCase():Number((r as unknown as Record<string,unknown>)[sort.key]??0);
+ return rows.map((r,i)=>({r,i})).sort((a,b)=>{const x=v(a.r),y=v(b.r);
+  const c=typeof x==='string'?x.localeCompare(String(y),'pt'):(x as number)-(y as number);return c!==0?sign*c:a.i-b.i;}).map(e=>e.r);
+}
 const nameOf=(r:CommunityStanding)=>r.fullName||r.username||t('Jogador');
 const keyOf=(r:CommunityStanding)=>(r.username||r.fullName||'')+'#'+r.position;
 
@@ -20,6 +31,7 @@ function best(rows:CommunityStanding[],value:(r:CommunityStanding)=>number):Comm
 
 /** Community statistics: leaders, records, a head-to-head and the full table — the website's "Estatísticas" tab. */
 export default function CommunityStatsScreen(){
+ const [sort,setSort]=useState<{key:SortKey;dir:'asc'|'desc'}>({key:'position',dir:'asc'});
  const {id:rawId}=useLocalSearchParams<{id:string}>();
  const id=typeof rawId==='string'&&/^[1-9]\d*$/.test(rawId)?Number(rawId):NaN;
  const auth=useAuth();
@@ -92,9 +104,13 @@ export default function CommunityStatsScreen(){
      <Text style={styles.sectionTitle}>{t('Tabela completa')}</Text>
      <ScrollView horizontal showsHorizontalScrollIndicator>
       <View>
-       <View style={styles.tr}>{[t('#'),t('Jogador'),t('J'),t('V'),t('E'),t('D'),t('Pts'),t('Golos'),t('Assist.'),t('MVP'),t('% V'),t('Série')].map((h,i)=>
-        <Text key={h+i} style={[styles.th,i===1&&styles.nameCol]}>{h}</Text>)}</View>
-       {rows.map(r=><View key={keyOf(r)} style={styles.tr}>
+       <View style={styles.tr}>{SORT_COLUMNS.map(([h,key],i)=>{
+        const on=sort.key===key;
+        return key?<Pressable key={h+i} accessibilityRole="button" accessibilityLabel={t('Ordenar por {c}',{c:t(h)})}
+          onPress={()=>setSort(s=>s.key===key?{key,dir:s.dir==='asc'?'desc':'asc'}:{key,dir:key==='position'||key==='name'?'asc':'desc'})}>
+         <Text style={[styles.th,i===1&&styles.nameCol,on&&{color:C.mint}]}>{t(h)}{on?(sort.dir==='asc'?' ▲':' ▼'):''}</Text></Pressable>
+         :<Text key={h+i} style={[styles.th,i===1&&styles.nameCol]}>{t(h)}</Text>;})}</View>
+       {sortRows(rows,sort).map(r=><View key={keyOf(r)} style={styles.tr}>
         <Text style={styles.td}>{r.position}</Text>
         <Text style={[styles.td,styles.nameCol,{fontWeight:'800'}]} numberOfLines={1}>{nameOf(r)}</Text>
         <Text style={styles.td}>{r.games}</Text><Text style={styles.td}>{r.wins}</Text><Text style={styles.td}>{r.draws}</Text>

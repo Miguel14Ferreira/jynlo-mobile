@@ -5200,5 +5200,6 @@ const EN={
  "Chamada":"Call",
  "{names} e mais {n}":"{names} and {n} more",
  "Ver membros":"See members",
+ "Ordenar por {c}":"Sort by {c}",
 };
 module.exports={EN};
