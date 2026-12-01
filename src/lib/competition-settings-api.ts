@@ -19,6 +19,9 @@ export const updateRacketRule=(id:number,token:string|null,seasonId:number,sport
  request<unknown>(base(id)+'/seasons/'+season(seasonId)+'/racket-rules',{token:need(token),method:'PUT',body:{sport,matchFormat,...r}});
 export const updateRaceRule=(id:number,token:string|null,seasonId:number,sport:string,pointsByPlace:string)=>
  request<unknown>(base(id)+'/seasons/'+season(seasonId)+'/race-rules',{token:need(token),method:'PUT',body:{sport,pointsByPlace}});
+/** A Jynlo venue as the community's usual place (null removes it), same as the website. */
+export const updateDefaultVenue=(id:number,token:string|null,venueId:number|null)=>
+ request<unknown>(base(id)+'/default-venue',{token:need(token),method:'PUT',body:{venueId}});
 export const updateHabitualLocation=(id:number,token:string|null,place:{latitude:number;longitude:number;city:string;address:string})=>
  request<unknown>(base(id)+'/habitual-location',{token:need(token),method:'PUT',body:{source:'GPS',...place}});
 

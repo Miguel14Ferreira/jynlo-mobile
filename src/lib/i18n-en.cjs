@@ -5216,5 +5216,16 @@ const EN={
   "Fechar resultado": "Close result",
   "Ver / corrigir resultado": "View / fix result",
   "Apontar resultado": "Record result",
+  "Recinto habitual": "Usual venue",
+  "Recinto Jynlo": "Jynlo venue",
+  "Ver recinto": "View venue",
+  "Remover recinto": "Remove venue",
+  "Recinto habitual removido.": "Usual venue removed.",
+  "Trocar por outro recinto Jynlo": "Change to another Jynlo venue",
+  "Procura o recinto Jynlo onde costumam jogar": "Search for the Jynlo venue where you usually play",
+  "Procurar recinto": "Search venue",
+  "Nenhum recinto encontrado com esse nome.": "No venue found with that name.",
+  "Recinto habitual guardado.": "Usual venue saved.",
+  "Ou guarda um ponto no mapa:": "Or save a point on the map:",
 };
 module.exports={EN};

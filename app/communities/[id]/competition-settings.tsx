@@ -13,12 +13,13 @@ import {communityDetails} from '../../../src/lib/community-api';
 import {communitySports} from '../../../src/lib/community-core.cjs';
 import {communityResultsOverview,type CommunityResultsOverview} from '../../../src/lib/community-results-api';
 import {racePoints,racketRule,sportFamily,teamPoints} from '../../../src/lib/competition-settings-core.cjs';
-import {autoImportConfirm,autoImportPlan,importColumns,mappingOf,updateDefaultPoints,updateHabitualLocation,updateRaceRule,updateRacketRule,
+import {autoImportConfirm,autoImportPlan,importColumns,mappingOf,updateDefaultPoints,updateDefaultVenue,updateHabitualLocation,updateRaceRule,updateRacketRule,
  updateSportPoints,type AutoImportPlan,type ImportColumns,type ImportField} from '../../../src/lib/competition-settings-api';
 
 const FIELD_LABELS:[ImportField,string][]=[['PLAYER','Jogador'],['DATE','Data'],['RESULT','Resultado (V/E/D)'],['WIN','Vitórias'],
  ['DRAW','Empates'],['LOSS','Derrotas'],['GOALS','Golos'],['ASSISTS','Assistências'],['POINTS','Pontos'],['MVP','MVP'],['IGNORE','Ignorar']];
-import type {CommunityGroup} from '../../../src/lib/types';
+import type {CommunityGroup,VenueSummary} from '../../../src/lib/types';
+import {venues} from '../../../src/lib/parity-api';
 
 type Section='POINTS'|'RACKET'|'RACE'|'PLACE'|'IMPORT'|null;
 type Scoring={sport:string;winPoints:number;drawPoints:number;lossPoints:number};
@@ -82,6 +83,17 @@ export default function CompetitionSettingsScreen(){
   const g=((overview?.raceStandings||[]) as {sport?:string;rule?:{pointsByPlace?:number[]}|null}[]).find(x=>x.sport===sport)?.rule;
   return g?.pointsByPlace?.length?g.pointsByPlace.join(', '):'25, 18, 15, 12, 10, 8, 6, 4, 2, 1';
  };
+ const [venueQuery,setVenueQuery]=useState('');
+ const [venueResults,setVenueResults]=useState<VenueSummary[]|null>(null);
+ async function searchVenues(){
+  const q=venueQuery.trim();
+  if(q.length<2||busy)return;
+  await run(async()=>{
+   const sports=community?communitySports(community):[];
+   const page=await venues({name:q,sport:sports.length===1?sports[0]:undefined});
+   setVenueResults((page.venues||[]).slice(0,6));
+  },'',false);
+ }
  async function run(action:()=>Promise<unknown>,done:string,reload=true){
   if(busy)return;
   setBusy(true);setError('');setNotice('');
@@ -195,6 +207,25 @@ export default function CompetitionSettingsScreen(){
     </View>;})}
    </>):null}
    {card('PLACE',t('Local habitual'),t('Onde costumam jogar. Preenche o local dos novos jogos desta comunidade.'),<>
+    {community?.defaultVenueId?<View style={styles.venueNow}>
+     <Text style={styles.hint}>{t('Recinto habitual')}</Text>
+     <Text style={styles.venueName}>{community.defaultVenueName||t('Recinto Jynlo')}</Text>
+     <View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>
+      <Button secondary title={t('Ver recinto')} onPress={()=>router.push(`/venues/${community.defaultVenueId}` as never)}/>
+      <Button secondary title={t('Remover recinto')} disabled={busy} onPress={()=>void run(()=>updateDefaultVenue(id,auth.token,null),t('Recinto habitual removido.'))}/>
+     </View>
+    </View>:null}
+    <Text style={styles.hint}>{community?.defaultVenueId?t('Trocar por outro recinto Jynlo'):t('Procura o recinto Jynlo onde costumam jogar')}</Text>
+    <TextInput value={venueQuery} onChangeText={setVenueQuery} onSubmitEditing={()=>void searchVenues()} returnKeyType="search" maxLength={100}
+     style={styles.input} placeholder={t('Nome do recinto')} placeholderTextColor={C.muted} accessibilityLabel={t('Nome do recinto')}/>
+    <Button secondary title={t('Procurar recinto')} disabled={busy||venueQuery.trim().length<2} onPress={()=>void searchVenues()}/>
+    {venueResults&&!venueResults.length?<Text style={styles.hint}>{t('Nenhum recinto encontrado com esse nome.')}</Text>:null}
+    {venueResults?.map(v=><Pressable key={v.id} accessibilityRole="button" disabled={busy} style={styles.venueOption}
+     onPress={()=>void run(async()=>{await updateDefaultVenue(id,auth.token,v.id);setVenueResults(null);setVenueQuery('');},t('Recinto habitual guardado.'))}>
+     <Text style={styles.venueName}>{v.name}</Text>
+     <Text style={styles.hint}>{[v.address,v.city].filter(Boolean).join(' · ')}</Text>
+    </Pressable>)}
+    <Text style={styles.hint}>{t('Ou guarda um ponto no mapa:')}</Text>
     <Button secondary title={t('Usar a minha localização atual')} disabled={busy} onPress={()=>void useMyLocation()}/>
     <TextInput value={place.city} onChangeText={v=>setPlace(p=>({...p,city:v}))} maxLength={100} style={styles.input} placeholder={t('Cidade')} placeholderTextColor={C.muted} accessibilityLabel={t('Cidade')}/>
     <TextInput value={place.address} onChangeText={v=>setPlace(p=>({...p,address:v}))} maxLength={255} style={styles.input} placeholder={t('Morada ou nome do campo')} placeholderTextColor={C.muted} accessibilityLabel={t('Morada')}/>
@@ -243,6 +274,9 @@ export default function CompetitionSettingsScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
+ venueNow:{gap:6,padding:12,borderRadius:12,borderWidth:1,borderColor:C.mint},
+ venueName:{color:C.white,fontWeight:'800',fontSize:15},
+ venueOption:{gap:2,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},
  title:{fontSize:27,color:C.white,fontWeight:'900'},hint:{color:C.muted,fontSize:12,lineHeight:18},
  card:{borderWidth:1,borderColor:C.border,borderRadius:18,backgroundColor:C.surface,overflow:'hidden'},
  cardHead:{flexDirection:'row',alignItems:'center',gap:10,padding:15,minHeight:56},cardTitle:{color:C.white,fontSize:16,fontWeight:'900'},
