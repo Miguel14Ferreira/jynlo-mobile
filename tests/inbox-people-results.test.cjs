@@ -18,3 +18,12 @@ test('organiser can cancel the game from the game summary',()=>{
  assert.match(view,/<Button danger title=\{t\('Cancelar jogo'\)\} onPress=\{onCancel\}\/>/);
  assert.match(read('app/sessions/[id].tsx'),/onCancel=\{owner\?cancel:undefined\}/);
 });
+
+test('group chats have call buttons that open the call screen in group mode',()=>{
+ const bar=read('src/components/GroupCallBar.tsx');
+ assert.match(bar,/pathname:'\/messages\/call',params:\{group:kind\+':'\+id,title,media\}/);
+ for(const f of ['src/components/CommunityChatPanel.tsx','src/components/SessionChatPanel.tsx','app/groups/[id].tsx'])assert.match(read(f),/<GroupCallBar kind="/);
+ const screen=read('src/features/direct-call-screen.tsx');
+ assert.match(screen,/joinGroupCall\(group\.kind,group\.id,media,auth\.token\)/);
+ assert.match(screen,/leaveGroupCall\(group\.kind,group\.id,auth\.token\)/);
+});

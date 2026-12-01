@@ -20,6 +20,7 @@ import {CHAT_REACTION_EMOJIS} from '../lib/chat-reactions-api';
 import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
+import {GroupCallBar} from './GroupCallBar';
 import {Button,DemoBanner,Loader,Message} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
@@ -677,6 +678,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     <Text style={styles.newMessagesText}>{t('Mensagens novas')}</Text></Pressable>:null;
  if(embedded)return <View style={styles.inline}>
    <ChatSearchPanel kind="community" conversationId={String(id)} token={auth.token} enabled={!accessRevoked}/>
+   {auth.token&&!accessRevoked&&id>0?<GroupCallBar kind="community" id={id} title={name||t('Comunidade')} token={auth.token}/>:null}
    {alerts}{history}{newMessagesPill}{footer}
   </View>;
  return <SafeAreaView style={styles.screen} edges={['top','bottom','left','right']}>
@@ -696,6 +698,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
       <JynloIcon name="notifications" size={22} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
    </View>
    {searchOpen?<View style={styles.searchWrap}><ChatSearchPanel kind="community" conversationId={String(id)} token={auth.token} enabled={!accessRevoked}/></View>:null}
+   {auth.token&&!accessRevoked&&id>0?<GroupCallBar kind="community" id={id} title={name||t('Comunidade')} token={auth.token}/>:null}
    {alerts}
    {history}
    {newMessagesPill}

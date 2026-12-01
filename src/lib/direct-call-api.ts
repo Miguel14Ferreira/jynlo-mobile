@@ -73,3 +73,26 @@ export async function inviteDirectCallMember(callId:string,username:string,token
  requireToken(token);
  await request<void>(callPath(callId)+'/invite/'+validPeer(username),{token,method:'POST'});
 }
+
+/** Calls in group conversations (community, session/game, team, private group): one open call per conversation. */
+export type GroupCallKind='community'|'session'|'team'|'private';
+export interface GroupCallStatus {active:boolean;media:DirectCallMedia|null;participants:number;startedBy:string|null;members?:{username:string;identity:string}[]}
+const GROUP_ID=/^[a-zA-Z0-9_-]{1,64}$/;
+function groupPath(kind:GroupCallKind,id:string){
+ if(!['community','session','team','private'].includes(kind)||!GROUP_ID.test(id))throw Error('Conversa inválida.');
+ return '/api/calls/group/'+kind+'/'+encodeURIComponent(id);
+}
+export async function groupCallStatus(kind:GroupCallKind,id:string,token:string):Promise<GroupCallStatus>{
+ requireToken(token);return request<GroupCallStatus>(groupPath(kind,id),{token});
+}
+export async function joinGroupCall(kind:GroupCallKind,id:string,media:DirectCallMedia,token:string):Promise<DirectCallSession>{
+ requireToken(token);
+ const s=await request<{callId:string;media:DirectCallMedia;serverUrl:string;token:string;expiresAt:string}>(groupPath(kind,id),{token,method:'POST',body:{media}});
+ return {callId:s.callId,peer:'',media:s.media,serverUrl:s.serverUrl,token:s.token,expiresAt:s.expiresAt};
+}
+export async function groupCallHeartbeat(kind:GroupCallKind,id:string,token:string):Promise<GroupCallStatus>{
+ requireToken(token);return request<GroupCallStatus>(groupPath(kind,id)+'/heartbeat',{token,method:'POST',body:{}});
+}
+export async function leaveGroupCall(kind:GroupCallKind,id:string,token:string):Promise<void>{
+ requireToken(token);await request<void>(groupPath(kind,id)+'/leave',{token,method:'POST',body:{}});
+}

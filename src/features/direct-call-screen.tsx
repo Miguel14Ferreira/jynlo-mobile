@@ -20,6 +20,7 @@ import {C} from '../lib/theme';
 import {chooseVideoStageTracks} from '../lib/video-stage-layout.cjs';
 import {
  directCallAvailability,pendingDirectCall,startDirectCall,acceptDirectCall,declineDirectCall,endDirectCall,directCallMembers,inviteDirectCallMember,
+ joinGroupCall,groupCallHeartbeat,leaveGroupCall,type GroupCallKind,
  type DirectCallSession,type DirectCallInvitation,type DirectCallMedia
 } from '../lib/direct-call-api';
 import {setActiveCall} from '../lib/active-call';
@@ -281,11 +282,15 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  </View>;
 }
 export default function DirectCallScreen(){
- const params=useLocalSearchParams<{peer?:string;answer?:string}>();
+ const params=useLocalSearchParams<{peer?:string;answer?:string;group?:string;title?:string;media?:string}>();
+ // A call in a group conversation: group="kind:id", title = the conversation name (shown instead of a person).
+ const groupMatch=typeof params.group==='string'?/^(community|session|team|private):([a-zA-Z0-9_-]{1,64})$/.exec(params.group):null;
+ const group=groupMatch?{kind:groupMatch[1] as GroupCallKind,id:groupMatch[2] as string}:null;
  // Coming from the incoming-call screen: answer straight away ("video" with camera, "voice" without).
  const autoAnswer=params.answer==='video'||params.answer==='voice'?params.answer:null;
  const autoAnswered=useRef('');
- const peer=typeof params.peer==='string'?params.peer:'';
+ const peer=group?(typeof params.title==='string'?params.title:''):typeof params.peer==='string'?params.peer:'';
+ const validTarget=group?true:PEER.test(peer);
  const auth=useAuth(),router=useRouter(),navigation=useNavigation();
  const [available,setAvailable]=useState(false),[providerStatus,setProviderStatus]=useState('');
  const [pending,setPending]=useState<DirectCallInvitation|null>(null);
@@ -310,12 +315,12 @@ export default function DirectCallScreen(){
  // Session ownership is updated synchronously in start/accept/end handlers.
  // A delayed React effect must never resurrect an already closed server session.
  const refresh=useCallback(async(version:number)=>{
-  if(!auth.token||!PEER.test(peer))return;
+  if(!auth.token||!validTarget)return;
   try{
    const [status,invitation]=await Promise.all([directCallAvailability(auth.token),pendingDirectCall(auth.token)]);
    if(version!==generation.current)return;
    setAvailable(status.enabled&&status.status==='ready');setProviderStatus(status.status);
-   setPending(invitation&&invitation.caller.toLowerCase()===peer.toLowerCase()?invitation:null);
+   setPending(!group&&invitation&&invitation.caller.toLowerCase()===peer.toLowerCase()?invitation:null);
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível consultar as chamadas.'));}
   finally{if(version===generation.current)setLoading(false);}
  },[auth.token,peer]);
@@ -401,6 +406,12 @@ export default function DirectCallScreen(){
    if(inspectInFlight)return;
    inspectInFlight=true;
    try{
+    if(group){
+     // Group calls: the heartbeat keeps this person in the call and returns who is in it.
+     const status=await groupCallHeartbeat(group.kind,group.id,auth.token!);
+     if(active&&sessionRef.current?.callId===callId){setConnectedToPeer(true);setMembers(status.members??[]);}
+     return;
+    }
     const members=await directCallMembers(callId,auth.token!);
     if(active&&sessionRef.current?.callId===callId){setConnectedToPeer(members.participants.length>=2);setMembers(members.participants);}
    }catch(e){
@@ -419,18 +430,27 @@ export default function DirectCallScreen(){
   return()=>{active=false;clearInterval(timer);};
  },[session?.callId,auth.token,connectedToPeer]);
  async function create(media:DirectCallMedia){
-  if(operation.current||!auth.token||!available||!PEER.test(peer))return;
+  if(operation.current||!auth.token||!available||!validTarget)return;
   setCameraOnJoin(true);
   const version=generation.current;operation.current=true;setBusy(true);setError('');
   try{
    await ensureCallPermissions(media);
    if(version!==generation.current)return;
-   const result=await startDirectCall(peer,media,auth.token);
-   if(version!==generation.current){void endDirectCall(result.callId,auth.token).catch(()=>{});return;}
+   const result=group?{...await joinGroupCall(group.kind,group.id,media,auth.token),peer}:await startDirectCall(peer,media,auth.token);
+   if(version!==generation.current){void (group?leaveGroupCall(group.kind,group.id,auth.token):endDirectCall(result.callId,auth.token)).catch(()=>{});return;}
    setPending(null);setConnectedToPeer(false);ending.current=false;sessionRef.current=result;setSession(result);
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível iniciar a chamada.'));}
   finally{if(version===generation.current){operation.current=false;setBusy(false);}}
  }
+ // Opened from a group chat's call button: join straight away with the chosen media.
+ const groupAutoStarted=useRef(false);
+ useEffect(()=>{
+  if(!group||groupAutoStarted.current||!available||busy||session)return;
+  const media=params.media==='video'?'video':'voice';
+  groupAutoStarted.current=true;
+  void create(media);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[available,busy,session]);
  // A video call can be answered with the camera off; it can be turned on during the call.
  const [cameraOnJoin,setCameraOnJoin]=useState(true);
  useEffect(()=>{
@@ -461,7 +481,7 @@ export default function DirectCallScreen(){
   ending.current=true;
   const activeSession=sessionRef.current;
   sessionRef.current=null;setSession(null);
-  try{await endDirectCall(activeSession.callId,auth.token);}
+  try{if(group)await leaveGroupCall(group.kind,group.id,auth.token);else await endDirectCall(activeSession.callId,auth.token);}
   catch(e){
    // Already over on the server (the other person hung up or it expired): nothing to warn about.
    if(e instanceof ApiError&&(e.status===404||e.status===410))return;
@@ -469,7 +489,7 @@ export default function DirectCallScreen(){
   }
   finally{ending.current=false;}
  },[auth.token]);
- if(!auth.token||!PEER.test(peer))return <Page><Message tone="error">{t('Inicia sessão e escolhe um contacto válido para realizar chamadas.')}</Message><Button title={t('Voltar')} secondary onPress={()=>router.back()}/></Page>;
+ if(!auth.token||!validTarget)return <Page><Message tone="error">{t('Inicia sessão e escolhe um contacto válido para realizar chamadas.')}</Message><Button title={t('Voltar')} secondary onPress={()=>router.back()}/></Page>;
  // During a call the screen takes the whole screen; the chat sheet sits above the keyboard.
  if(session)return <View style={styles.fullScreen}>
   {audioReady?<LiveKitRoom key={session.callId} serverUrl={session.serverUrl} token={session.token}

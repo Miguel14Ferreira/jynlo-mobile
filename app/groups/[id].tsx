@@ -12,6 +12,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {chatLook} from '../../src/lib/chat-look';
 import {Stack,useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
+import {GroupCallBar} from '../../src/components/GroupCallBar';
 import {Button,Loader,Message} from '../../src/components/UI';
 import {FriendPicker} from '../../src/components/FriendPicker';
 import {AvailabilityPanel} from '../../src/components/AvailabilityPanel';
@@ -260,6 +261,7 @@ export default function GroupChatScreen(){
    {group?<Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={styles.headerIcon}>
     <JynloIcon name="more" size={22} color={C.mint}/></Pressable>:null}
   </View>
+  {group&&auth.token&&groupId>0?<View style={{paddingHorizontal:12}}><GroupCallBar kind="private" id={groupId} title={title} token={auth.token}/></View>:null}
   {group&&(infoOpen||panel)?<ScrollView style={styles.info} contentContainerStyle={{gap:10,padding:12}} keyboardShouldPersistTaps="handled">
    <View style={styles.actions}>
     {creator?<>

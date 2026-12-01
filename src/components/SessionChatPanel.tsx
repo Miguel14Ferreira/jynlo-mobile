@@ -15,6 +15,7 @@ import {Alert,AppState,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pres
 import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
+import {GroupCallBar} from './GroupCallBar';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
@@ -469,6 +470,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   </Pressable>);
  const content=<>{!embedded?<><Brand subtitle={t('SESSÃO')}/><DemoBanner/><Eyebrow>{t('CHAT DA SESSÃO')}</Eyebrow></>:null}
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>
+  {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
   <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/> 
   {!embedded?<Text style={styles.note}>{t('Apenas o organizador e participantes confirmados. O chat encerra quando o jogo começa.')}</Text>:null}
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}

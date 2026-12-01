@@ -5192,5 +5192,11 @@ const EN={
  "Mais contas":"More accounts",
  "Enviar mensagem a {u}":"Send a message to {u}",
  "Ninguém na Jynlo com esse nome.":"No one on Jynlo with that name.",
+ "Chamada a decorrer":"Call in progress",
+ "1 pessoa":"1 person",
+ "{n} pessoas":"{n} people",
+ "Chamada de grupo":"Group call",
+ "Videochamada de grupo":"Group video call",
+ "Chamada":"Call",
 };
 module.exports={EN};
