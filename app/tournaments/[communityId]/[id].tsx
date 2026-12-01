@@ -1,12 +1,12 @@
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
-import {StyleSheet,Text,View} from 'react-native';
+import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
 import TournamentPaymentsPanel from '../../../src/components/TournamentPaymentsPanel';
 import {DEMO_MODE} from '../../../src/lib/api';
 import {useAuth} from '../../../src/lib/auth';
-import {tournamentDetails,tournamentTable} from '../../../src/lib/competition-api';
+import {deleteTournament,tournamentDetails,tournamentTable} from '../../../src/lib/competition-api';
 import {communityDetails} from '../../../src/lib/community-api';
 import {classificationKind,label,standingsColumns,isPerformanceKind} from '../../../src/lib/competition-core.cjs';
 import {formatChessPoints} from '../../../src/lib/performance-core.cjs';
@@ -120,6 +120,15 @@ export default function TournamentDetailScreen(){
      {tournament.entryType==='TEAM'&&!isPerformanceKind(kind)?<Button title={t('Equipas e convites')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/teams',params:{communityId:String(communityId),id:String(id)}})}/>:null}
      {tournament.entryType==='TEAM'&&kind==='TEAM'?<Button secondary title={tournament.format==='GROUP_KNOCKOUT'?t('Fase de grupos e eliminatórias'):tournament.format==='KNOCKOUT'?t('Ver eliminatórias'):t('Calendário de jogos')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/fixtures',params:{communityId:String(communityId),id:String(id)}})}/>:null}
      {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&kind!=='EVENT_RANKING'?<Button secondary title={t('Gerir competição')} onPress={()=>router.push({pathname:"/tournaments/[communityId]/[id]/manage",params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&tournament.status!=='COMPLETED'?<Button danger title={t('Eliminar torneio')} onPress={()=>{
+      if(!auth.token)return;
+      const token=auth.token;
+      Alert.alert(t('Eliminar torneio?'),t('{a} é apagado com as equipas, inscrições e calendário. Não dá para desfazer.',{a:tournament.name}),[
+       {text:t('Cancelar'),style:'cancel'},
+       {text:t('Eliminar'),style:'destructive',onPress:()=>{void deleteTournament(communityId,id,token)
+        .then(()=>router.back())
+        .catch(e=>setError(e instanceof Error?e.message:t('Não foi possível eliminar o torneio.')));}}]);
+     }}/>:null}
      <Button secondary title={t('Voltar aos torneios')} onPress={()=>router.back()}/>
    </>:null}
  </Page>;

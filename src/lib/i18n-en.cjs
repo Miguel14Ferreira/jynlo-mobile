@@ -5239,5 +5239,9 @@ const EN={
   "Não foi possível sair da equipa.": "Could not leave the team.",
   "O resultado deste jogo já conta para a classificação da comunidade.": "This game's result already counts towards the community standings.",
   "Equipa {a}": "Team {a}",
+  "Eliminar torneio": "Delete tournament",
+  "Eliminar torneio?": "Delete tournament?",
+  "{a} é apagado com as equipas, inscrições e calendário. Não dá para desfazer.": "{a} will be deleted with its teams, entries and schedule. This can't be undone.",
+  "Não foi possível eliminar o torneio.": "Could not delete the tournament.",
 };
 module.exports={EN};

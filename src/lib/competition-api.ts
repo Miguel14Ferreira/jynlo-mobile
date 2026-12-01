@@ -88,3 +88,7 @@ export async function myTournaments(token:string,username:string):Promise<{commu
  }
  return result;
 }
+/** Owners and admins can delete a tournament that has no results yet (the server enforces it). */
+export async function deleteTournament(communityId:number,tournamentId:number,token:string):Promise<void>{
+ await request<void>(base(communityId,tournamentId),{token,method:'DELETE'});
+}
