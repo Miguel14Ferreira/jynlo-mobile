@@ -96,3 +96,23 @@ export async function groupCallHeartbeat(kind:GroupCallKind,id:string,token:stri
 export async function leaveGroupCall(kind:GroupCallKind,id:string,token:string):Promise<void>{
  requireToken(token);await request<void>(groupPath(kind,id)+'/leave',{token,method:'POST',body:{}});
 }
+
+/** Who is in a group conversation, for the line under its name (as in WhatsApp). */
+export interface ConversationMember {username:string|null;fullName:string|null;profilePicUrl:string|null;guest:boolean}
+export async function conversationMembers(kind:GroupCallKind,id:string,token:string):Promise<{total:number;members:ConversationMember[]}>{
+ requireToken(token);
+ if(!['community','session','team','private'].includes(kind)||!GROUP_ID.test(id))throw Error('Conversa inválida.');
+ return request<{total:number;members:ConversationMember[]}>('/api/conversations/'+kind+'/'+encodeURIComponent(id)+'/members',{token});
+}
+/** "Ana, Rui, Tiago e mais 9 · 12 membros", with you ("Tu") last. */
+export function membersLine(total:number,members:ConversationMember[],me:string,tr:(k:string,p?:Record<string,string|number>)=>string):string{
+ if(!total)return '';
+ const mine=(m:ConversationMember)=>(m.username??'').toLowerCase()===me.toLowerCase();
+ const first=(m:ConversationMember)=>mine(m)?tr('Tu'):((m.fullName||m.username||'').split(/\s+/)[0]||'');
+ const others=members.filter(m=>!mine(m));
+ const ordered=[...others,...members.filter(mine)];
+ const count=total===1?tr('1 membro'):tr('{n} membros',{n:total});
+ if(total<=4)return ordered.map(first).join(', ')+' · '+count;
+ const shown=others.slice(0,3).map(first);
+ return tr('{names} e mais {n}',{names:shown.join(', '),n:total-shown.length})+' · '+count;
+}

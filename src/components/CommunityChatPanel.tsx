@@ -21,6 +21,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import {ConversationMembersLine} from './ConversationMembersLine';
 import {Button,DemoBanner,Loader,Message} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
@@ -689,7 +690,8 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     <View style={styles.headerAvatar}><JynloIcon name="community" size={22} color={C.mint}/></View>
     <View style={{flex:1,minWidth:0}}>
      <Text maxFontSizeMultiplier={1.2} style={styles.headerTitle} numberOfLines={1}>{name}</Text>
-     <Text maxFontSizeMultiplier={1.2} style={styles.headerStatus} numberOfLines={1}>{status}</Text>
+     {connection==='online'&&auth.token&&id>0?<ConversationMembersLine kind="community" id={id} token={auth.token} me={auth.username??''}/>
+      :<Text maxFontSizeMultiplier={1.2} style={styles.headerStatus} numberOfLines={1}>{status}</Text>}
     </View>
     <Pressable accessibilityRole="button" accessibilityState={{expanded:searchOpen}} accessibilityLabel={searchOpen?t('Fechar pesquisa'):t('Pesquisar no chat')}
       onPress={()=>setSearchOpen(value=>!value)} style={styles.headerIcon}><JynloIcon name={searchOpen?'close':'search'} size={22} color={C.mint}/></Pressable>

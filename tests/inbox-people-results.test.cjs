@@ -27,3 +27,8 @@ test('group chats have call buttons that open the call screen in group mode',()=
  assert.match(screen,/joinGroupCall\(group\.kind,group\.id,media,auth\.token\)/);
  assert.match(screen,/leaveGroupCall\(group\.kind,group\.id,auth\.token\)/);
 });
+
+test('group chats show who is in them under the name',()=>{
+ for(const f of ['src/components/CommunityChatPanel.tsx','src/components/SessionChatPanel.tsx','app/groups/[id].tsx'])assert.match(read(f),/<ConversationMembersLine kind="/);
+ assert.match(read('src/lib/direct-call-api.ts'),/export function membersLine/);
+});

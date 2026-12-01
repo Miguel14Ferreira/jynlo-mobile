@@ -5198,5 +5198,7 @@ const EN={
  "Chamada de grupo":"Group call",
  "Videochamada de grupo":"Group video call",
  "Chamada":"Call",
+ "{names} e mais {n}":"{names} and {n} more",
+ "Ver membros":"See members",
 };
 module.exports={EN};

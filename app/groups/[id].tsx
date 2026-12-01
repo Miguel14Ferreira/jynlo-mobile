@@ -13,6 +13,7 @@ import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {chatLook} from '../../src/lib/chat-look';
 import {Stack,useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from '../../src/components/GroupCallBar';
+import {ConversationMembersLine} from '../../src/components/ConversationMembersLine';
 import {Button,Loader,Message} from '../../src/components/UI';
 import {FriendPicker} from '../../src/components/FriendPicker';
 import {AvailabilityPanel} from '../../src/components/AvailabilityPanel';
@@ -254,7 +255,7 @@ export default function GroupChatScreen(){
    <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:10}}>
     <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Text style={{fontSize:18}}>👥</Text>}</View>
-    <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
+    <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group&&auth.token&&groupId>0?<ConversationMembersLine kind="private" id={groupId} token={auth.token} me={auth.username??''}/>:group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
    </Pressable>
    {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('🔕 Ativar notificações'):t('🔔 Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
     <Text style={{fontSize:19}}>{muted?'🔕':'🔔'}</Text></Pressable>:null}
