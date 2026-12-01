@@ -20,6 +20,8 @@ import SportsTeamChallengesPanel from '../../src/components/SportsTeamChallenges
 import type {TeamKitPattern} from '../../src/lib/sports-teams-api';
 import {sportsTeamCommunities,answerTeamCommunityMembership,removeTeamCommunityMembership,type TeamCommunityMembership} from '../../src/lib/team-community-memberships-api';
 import {sportName} from '../../src/lib/sport-names.cjs';
+import {GroupCallBar} from '../../src/components/GroupCallBar';
+import {ConversationMembersLine} from '../../src/components/ConversationMembersLine';
 
 export default function TeamDetail(){
  const {id,tab}=useLocalSearchParams<{id:string;tab?:string}>(),router=useRouter(),auth=useAuth();
@@ -740,6 +742,10 @@ export default function TeamDetail(){
       isOwner={isOwner&&rosterVerified} sport={team.sport}/>
    </View>:null}
    {activeTab==='CHAT'?<View style={styles.panel}><Text style={styles.heading}>{t('Mensagens da equipa')}</Text>
+    {team.chatEnabled&&isMember&&auth.token&&teamId>0?<>
+     <ConversationMembersLine kind="team" id={teamId} token={auth.token} me={auth.username??''} style={{fontSize:13}}/>
+     <GroupCallBar kind="team" id={teamId} title={team.name} token={auth.token}/>
+    </>:null}
     {team.chatEnabled&&isMember&&auth.token?<Pressable accessibilityRole="button" disabled={chatMuteBusy} onPress={()=>{void toggleChatMute();}}
      accessibilityLabel={chatMuted?t('Ativar avisos do chat da equipa'):t('Silenciar o chat da equipa')} style={styles.muteChip}>
      <Text style={styles.muteText}>{chatMuted?t('🔕 Ativar avisos'):t('🔔 Silenciar')}</Text></Pressable>:null}
