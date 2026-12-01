@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Badge,Button,DemoBanner,Eyebrow,LinkRow,Loader,Message,Page} from '../../../src/components/UI';
 import TournamentPaymentsPanel from '../../../src/components/TournamentPaymentsPanel';
 import {DEMO_MODE} from '../../../src/lib/api';
 import {useAuth} from '../../../src/lib/auth';
@@ -113,13 +113,15 @@ export default function TournamentDetailScreen(){
      {auth.token?<PublicShareCard target={{kind:'TOURNAMENT',communityId,tournamentId:id}} name={tournament.name}
       token={auth.token} canManage={organizerRole==='OWNER'||organizerRole==='ADMIN'}/>:null}
      {isPerformanceKind(kind)?<Button title={kind==='RACE'?t('Ver resultados de corridas'):kind==='TIMED'?t('Ver tempos da prova'):kind==='MEASURED'?t('Ver marcas da prova'):t('Ver resultados das estafetas')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/results',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&['RACE','TIMED','MEASURED'].includes(kind)?<Button secondary title={t('Gerir jornadas da competição')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/events',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {kind==='RELAY'&&(organizerRole==='OWNER'||organizerRole==='ADMIN')?<Button secondary title={t('Gerir séries, final e júri')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/relays',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {kind==='INDIVIDUAL'||kind==='CHESS'?<Button secondary title={t('Calendário e jogos individuais')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/matches',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {tournament.entryType!=='TEAM'?<Button secondary title={t('Participantes e inscrições')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/participants',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {tournament.entryType==='TEAM'&&!isPerformanceKind(kind)?<Button title={t('Equipas e convites')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/teams',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {tournament.entryType==='TEAM'&&kind==='TEAM'?<Button secondary title={tournament.format==='GROUP_KNOCKOUT'?t('Fase de grupos e eliminatórias'):tournament.format==='KNOCKOUT'?t('Ver eliminatórias'):t('Calendário de jogos')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/fixtures',params:{communityId:String(communityId),id:String(id)}})}/>:null}
-     {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&kind!=='EVENT_RANKING'?<Button secondary title={t('Gerir competição')} onPress={()=>router.push({pathname:"/tournaments/[communityId]/[id]/manage",params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     <View style={styles.linkList}>
+     {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&['RACE','TIMED','MEASURED'].includes(kind)?<LinkRow title={t('Gerir jornadas da competição')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/events',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {kind==='RELAY'&&(organizerRole==='OWNER'||organizerRole==='ADMIN')?<LinkRow title={t('Gerir séries, final e júri')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/relays',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {kind==='INDIVIDUAL'||kind==='CHESS'?<LinkRow title={t('Calendário e jogos individuais')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/matches',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {tournament.entryType!=='TEAM'?<LinkRow title={t('Participantes e inscrições')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/participants',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {tournament.entryType==='TEAM'&&!isPerformanceKind(kind)?<LinkRow title={t('Equipas e convites')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/teams',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {tournament.entryType==='TEAM'&&kind==='TEAM'?<LinkRow title={tournament.format==='GROUP_KNOCKOUT'?t('Fase de grupos e eliminatórias'):tournament.format==='KNOCKOUT'?t('Ver eliminatórias'):t('Calendário de jogos')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/fixtures',params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&kind!=='EVENT_RANKING'?<LinkRow title={t('Gerir competição')} onPress={()=>router.push({pathname:"/tournaments/[communityId]/[id]/manage",params:{communityId:String(communityId),id:String(id)}})}/>:null}
+     </View>
      {(organizerRole==='OWNER'||organizerRole==='ADMIN')&&tournament.status!=='COMPLETED'?<Button danger title={t('Eliminar torneio')} onPress={()=>{
       if(!auth.token)return;
       const token=auth.token;
@@ -133,6 +135,7 @@ export default function TournamentDetailScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
+ linkList:{borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,overflow:'hidden'},
  hero:{gap:12,padding:19,borderWidth:1,borderColor:'#40D4B958',borderRadius:20,backgroundColor:'#0A303D'},
  heroEyebrow:{fontSize:11,color:'#72F2D8',letterSpacing:1.4,fontWeight:'900'},
  title:{color:C.white,fontSize:28,lineHeight:34,fontWeight:'900',letterSpacing:-0.6},

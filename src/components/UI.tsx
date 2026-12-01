@@ -83,6 +83,14 @@ export function Button({title,onPress,disabled=false,secondary=false,danger=fals
     <Text style={[styles.buttonText,secondary&&styles.buttonTextSecondary,danger&&styles.buttonTextDanger]}>{title}</Text>
   </Pressable>;
 }
+/** Navigation inside a page ("Equipas e convites ›"): a light row instead of yet another big button. */
+export function LinkRow({title,hint,onPress,disabled=false}:{title:string;hint?:string;onPress:()=>void;disabled?:boolean}){
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={()=>{markUserAction();onPress();}}
+    style={({pressed})=>[styles.linkRow,(pressed||disabled)&&{opacity:0.6}]}>
+    <View style={{flex:1,gap:2}}><Text style={styles.linkRowTitle}>{title}</Text>{hint?<Text style={styles.linkRowHint}>{hint}</Text>:null}</View>
+    <Text style={styles.linkRowChevron}>›</Text>
+  </Pressable>;
+}
 export function Badge({text}:{text:string}){
   return <View style={styles.badge}><Text style={styles.badgeText}>{text}</Text></View>;
 }
@@ -152,6 +160,9 @@ const styles=StyleSheet.create({
   buttonText:{color:C.background,fontSize:15,fontWeight:'800'},buttonTextSecondary:{color:C.white,fontSize:14,fontWeight:'700'},
   // Light text on the dark red background (dark text was unreadable).
   buttonTextDanger:{color:'#FFE1DE'},
+  linkRow:{flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingVertical:10,paddingHorizontal:14,borderBottomWidth:1,borderBottomColor:C.border},
+  linkRowTitle:{color:C.white,fontSize:15,fontWeight:'700'},linkRowHint:{color:C.muted,fontSize:12},
+  linkRowChevron:{color:C.mint,fontSize:24,fontWeight:'700',marginTop:-2},
   badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:'#1B473E'},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},
   message:{padding:16,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface},
   messageText:{color:C.white,fontSize:14,lineHeight:21},
