@@ -37,9 +37,9 @@ export async function teamCompetitionApplicationSettings(communityId:number,type
   '/'+valid(competitionId)+'/settings',{token});
 }
 export async function configureTeamApplications(communityId:number,type:TeamCompetitionKind,
- competitionId:number,open:boolean,token:string):Promise<OpenTeamCompetition>{
+ competitionId:number,open:boolean,token:string,makeCommunityPublic=false):Promise<OpenTeamCompetition>{
  return request<OpenTeamCompetition>(prefix+'/communities/'+valid(communityId)+'/'+type+
-  '/'+valid(competitionId)+'/open',{token,method:'PUT',body:{open}});
+  '/'+valid(competitionId)+'/open',{token,method:'PUT',body:makeCommunityPublic?{open,makeCommunityPublic:true}:{open}});
 }
 export async function decideTeamApplication(id:number,approve:boolean,token:string):
  Promise<TeamCompetitionApplication>{

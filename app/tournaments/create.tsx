@@ -60,7 +60,7 @@ export default function CreateTournamentScreen(){
  const [athleticsMode,setAthleticsMode]=useState<'FIELD'|'TRACK'>('FIELD');
  const [format,setFormat]=useState<TournamentCreateFormat>('LEAGUE');
  const [event,setEvent]=useState(''),[discipline,setDiscipline]=useState('');
- const [groupCount,setGroupCount]=useState<2|4>(2),[teamSize,setTeamSize]=useState('5'),[legs,setLegs]=useState<1|2>(1);
+ const [groupCount,setGroupCount]=useState<2|4>(2),[teamSize,setTeamSize]=useState(''),[legs,setLegs]=useState<1|2>(1);
  const [win,setWin]=useState('3'),[draw,setDraw]=useState('1'),[loss,setLoss]=useState('0');
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const load=useCallback(async(version=generation.current)=>{
@@ -116,7 +116,7 @@ export default function CreateTournamentScreen(){
  const data:CreateTournamentInput={
   name,sport,entryType,format:effectiveFormat,athleticsMode,
   eventType:effectiveEvent||null,eventDiscipline:effectiveDiscipline||null,
-  groupCount:groupCount,playersPerTeam:Number(teamSize),roundRobinLegs:legs,
+  groupCount:groupCount,playersPerTeam:teamSize.trim()?Number(teamSize):null,roundRobinLegs:legs,
   winPoints:win.trim()?Number(win):NaN,drawPoints:draw.trim()?Number(draw):NaN,lossPoints:loss.trim()?Number(loss):NaN
  };
  let validation='';
@@ -205,8 +205,8 @@ export default function CreateTournamentScreen(){
     <View style={styles.chips}>{profile.formats.map(option=><Choice key={option} title={t(FORMAT_LABELS[option])} active={effectiveFormat===option} onPress={()=>selectFormat(option)}/>)}</View>
     {effectiveFormat==='GROUP_KNOCKOUT'?<><Text style={styles.label}>{t('NÚMERO DE GRUPOS')}</Text>
       <View style={styles.chips}>{([2,4] as const).map(n=><Choice key={n} title={t('{n} grupos',{n})} active={groupCount===n} onPress={()=>setGroupCount(n)}/>)}</View></>:null}
-    {entryType==='TEAM'&&profile.model!=='RELAY_BEST_TIME'?<><Text style={styles.label}>JOGADORES POR EQUIPA (1–30)</Text>
-     <TextInput style={styles.input} keyboardType="number-pad" maxLength={2} value={teamSize} onChangeText={setTeamSize} accessibilityLabel={t('Jogadores por equipa')}/></>:null}
+    {entryType==='TEAM'&&profile.model!=='RELAY_BEST_TIME'?<><Text style={styles.label}>{t('JOGADORES POR EQUIPA (OPCIONAL)')}</Text>
+     <TextInput style={styles.input} keyboardType="number-pad" maxLength={2} value={teamSize} onChangeText={v=>setTeamSize(v.replace(/[^0-9]/g,''))} placeholder={t('Ex.: 5 — podes deixar em branco')} placeholderTextColor={C.muted} accessibilityLabel={t('Jogadores por equipa')}/></>:null}
     {profile.model==='RELAY_BEST_TIME'?<Text style={styles.helper}>{t('As equipas de estafeta têm quatro atletas.')}</Text>:null}
     {effectiveFormat==='LEAGUE'&&profile.model==='NUMERIC_TEAM'?<><Text style={styles.label}>{t('VOLTAS DO CAMPEONATO')}</Text>
       <View style={styles.chips}>{([1,2] as const).map(n=><Choice key={n} title={n===2?t('2 voltas'):t('1 volta')} active={legs===n} onPress={()=>setLegs(n)}/>)}</View></>:null}

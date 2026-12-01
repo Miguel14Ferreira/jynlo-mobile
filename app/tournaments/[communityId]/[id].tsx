@@ -48,7 +48,8 @@ export default function TournamentDetailScreen(){
    if(!('myRole' in community)||!community.myRole)throw Error(t('Já não pertences a esta comunidade.'));
    setOrganizerRole(community.myRole);
    setTournament(result);
-   try{
+   // Knockout formats have a bracket, not a league table: nothing to load and no error to show.
+   if(result.format!=='KNOCKOUT'&&result.format!=='GROUP_KNOCKOUT')try{
     const standings=await tournamentTable(communityId,result,auth.token,auth.username);
     if(version===generation.current&&request===requestVersion.current)setTable(standings);
    }catch(e){
@@ -82,6 +83,9 @@ export default function TournamentDetailScreen(){
       <Text style={styles.heading}>{officialOutcome.title}</Text>
       <Text style={styles.meta}>{officialOutcome.detail}</Text>
      </View>:null}
+     {tournament.format==='KNOCKOUT'||tournament.format==='GROUP_KNOCKOUT'?<Message>{tournament.format==='KNOCKOUT'?
+      t('Este torneio é por eliminatórias: os confrontos e quem passa ficam no quadro do torneio.'):
+      t('A fase de grupos e as eliminatórias ficam no quadro do torneio.')}</Message>:null}
      {tableError?<Message tone="error">{t('A classificação não está disponível: {a}',{a:tableError})}</Message>:null}
      {tableError?<Button secondary title={t('Tentar carregar novamente')} onPress={()=>{void load();}}/>:null}
      {table?<View style={styles.panel}>
@@ -104,7 +108,7 @@ export default function TournamentDetailScreen(){
        <Text style={styles.heading}>{t('🏅 Classificação por provas')}</Text>
        <Text style={styles.meta}>{t('Cada prova conta: os lugares dão pontos e a soma decide o campeão.')}</Text>
        <Button title={t('Ver provas e classificação')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/provas',params:{communityId:String(communityId),id:String(id),name:tournament.name}})}/>
-     </View>:!tableError&&!isPerformanceKind(kind)?<Message>{t('Esta modalidade tem regras próprias. Não aplicamos classificações de futebol sem confirmação das regras.')}</Message>:null}
+     </View>:!tableError&&!isPerformanceKind(kind)&&tournament.format!=='KNOCKOUT'&&tournament.format!=='GROUP_KNOCKOUT'?<Message>{t('Esta modalidade tem regras próprias. Não aplicamos classificações de futebol sem confirmação das regras.')}</Message>:null}
      {auth.token&&!DEMO_MODE?<TournamentPaymentsPanel communityId={communityId} tournamentId={id} token={auth.token}/>:null}
      {auth.token?<PublicShareCard target={{kind:'TOURNAMENT',communityId,tournamentId:id}} name={tournament.name}
       token={auth.token} canManage={organizerRole==='OWNER'||organizerRole==='ADMIN'}/>:null}

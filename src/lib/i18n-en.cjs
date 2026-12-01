@@ -5228,5 +5228,12 @@ const EN={
   "Recinto habitual guardado.": "Usual venue saved.",
   "Ou guarda um ponto no mapa:": "Or save a point on the map:",
   "Jogador histórico sem conta associada": "Historical player without a linked account",
+  "Este torneio é por eliminatórias: os confrontos e quem passa ficam no quadro do torneio.": "This is a knockout tournament: the matches and who goes through are in the tournament bracket.",
+  "A fase de grupos e as eliminatórias ficam no quadro do torneio.": "The group stage and knockouts are in the tournament bracket.",
+  "JOGADORES POR EQUIPA (OPCIONAL)": "PLAYERS PER TEAM (OPTIONAL)",
+  "Ex.: 5 — podes deixar em branco": "E.g. 5 — you can leave it blank",
+  "Tornar a comunidade pública?": "Make the community public?",
+  "Para equipas de fora poderem pedir para entrar, a comunidade passa a ser pública: qualquer pessoa a encontra na pesquisa da Jynlo e vê a página dela. Podes voltar a torná-la privada nas definições da comunidade.": "For outside teams to apply, the community becomes public: anyone can find it in Jynlo search and see its page. You can make it private again in the community settings.",
+  "Tornar pública e abrir": "Make public and open",
 };
 module.exports={EN};

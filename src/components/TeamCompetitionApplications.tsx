@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
-import {StyleSheet,Text,View} from 'react-native';
+import {Alert,StyleSheet,Text,View} from 'react-native';
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {GlobalTeamEnrollment} from './GlobalTeamEnrollment';
@@ -34,15 +34,23 @@ export function TeamCompetitionApplications({communityId,competitionId,type,toke
   });
   return()=>{generation.current++;};
  },[communityId,competitionId,type,token,refreshKey]);
- const toggle=async()=>{
+ const toggle=async(makeCommunityPublic=false)=>{
   if(!loaded||operationRef.current)return;
   const version=generation.current;
   operationRef.current=true;setBusy(true);setError('');setNotice('');
   try{
-   const state=await configureTeamApplications(communityId,type,competitionId,!open,token);
+   const state=await configureTeamApplications(communityId,type,competitionId,!open,token,makeCommunityPublic);
    if(version!==generation.current)return;
    setOpen(state.applicationsOpen);setNotice(t('Configuração guardada.'));
   }catch(e){if(version===generation.current){
+   const message=e instanceof Error?e.message:'';
+   // A private community can't receive applications from other teams: explain it and let the owner decide.
+   if(!open&&!makeCommunityPublic&&message.includes('comunidade pública')){
+    Alert.alert(t('Tornar a comunidade pública?'),
+     t('Para equipas de fora poderem pedir para entrar, a comunidade passa a ser pública: qualquer pessoa a encontra na pesquisa da Jynlo e vê a página dela. Podes voltar a torná-la privada nas definições da comunidade.'),
+     [{text:t('Cancelar'),style:'cancel'},{text:t('Tornar pública e abrir'),onPress:()=>{operationRef.current=false;setBusy(false);void toggle(true);}}]);
+    return;
+   }
    setLoaded(false);
    setError((e instanceof Error?e.message:t('Não foi possível alterar a configuração.'))+
     ' '+t('O estado pode ter mudado. Atualiza os dados antes de repetir.'));
