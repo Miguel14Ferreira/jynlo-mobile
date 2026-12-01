@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
-import {Alert,Animated,AppState,Easing,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
+import {Alert,Animated,AppState,Easing,KeyboardAvoidingView,Pressable,ScrollView,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from 'expo-router';
 import {JynloIcon} from '../../src/components/JynloIcon';
