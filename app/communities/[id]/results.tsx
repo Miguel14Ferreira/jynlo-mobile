@@ -12,6 +12,7 @@ import {communityResults,officialRoundScore,roundPlayerContributions} from '../.
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import {sportName} from '../../../src/lib/sport-names.cjs';
+import {nextSort,sortRowsBy,winRate,type ListSort} from '../../../src/lib/list-sort.cjs';
 
 export default function CommunityResultsScreen(){
  const {id:rawId}=useLocalSearchParams<{id:string}>();
@@ -66,6 +67,25 @@ export default function CommunityResultsScreen(){
  const visibleRounds=showAll?results.rounds:results.rounds.slice(0,8);
  const tabs=useMemo(()=>standingTabs(ready?data:null),[ready,data]);
  const tab=tabs.find(item=>item.key===tabKey)||tabs[0]||null;
+ // Tap a field to sort the list by it (again to reverse); the number on the left stays the official place.
+ const [sortState,setSortState]=useState<{table:string;sort:ListSort}|null>(null);
+ const sortOf=(table:string)=>sortState?.table===table?sortState.sort:null;
+ const sortRows=<T,>(table:string,rows:readonly T[])=>sortRowsBy(rows,sortOf(table),(row,key)=>{
+  const r=row as unknown as Record<string,unknown>;
+  if(key==='winRate')return winRate(Number(r.wins??0),Number(r.matches??r.games??0));
+  const v=r[key];return typeof v==='number'?v:null;
+ });
+ const sortBar=(table:string,kind:string)=>{
+  const fields:[string,string][]=kind==='overall'?[['position','Posição'],['wins','Vitórias'],['games','Jogos'],['winRate','% V']]
+   :kind==='racket'?[['position','Posição'],['championshipPoints','Pontos'],['wins','Vitórias'],['losses','Derrotas'],['winRate','% V'],['setDifference','Sets'],['matches','Jogos']]
+   :[['position','Posição'],['points','Pontos'],['wins','Vitórias'],['draws','Empates'],['losses','Derrotas'],['winRate','% V'],['games','Jogos']];
+  const current=sortOf(table);
+  return <View style={styles.wrap}>{fields.map(([key,label])=>{
+   const on=(current?.key??'position')===key;const arrow=on?((current?.dir??'asc')==='asc'?' ▲':' ▼'):'';
+   return <Pressable key={key} accessibilityRole="button" accessibilityLabel={t('Ordenar por {c}',{c:t(label)})} accessibilityState={{selected:on}}
+    onPress={()=>setSortState({table,sort:nextSort(current??{key:'position',dir:'asc'},key)})}
+    style={[styles.sortChip,on&&styles.active]}><Text style={styles.seasonLabel}>{t(label)}{arrow}</Text></Pressable>;})}</View>;
+ };
  const selectedSeason=results.seasons.find(item=>item.id===seasonId)||null;
  const overallEnabled=data?.settings?.overallStandingsEnabled===true;
  function openSeasonForm(){
@@ -166,7 +186,8 @@ export default function CommunityResultsScreen(){
      accessibilityState={{selected:item.key===tab.key}} onPress={()=>setTabKey(item.key)}
      style={[styles.season,item.key===tab.key&&styles.active]}><Text style={styles.seasonLabel}>{item.label}</Text></Pressable>)}</View>:null}
    {tab.kind==='overall'?<Text style={styles.hint}>{t('Vitórias e jogos somados entre modalidades. Os pontos de cada modalidade ficam nas tabelas próprias.')}</Text>:null}
-   {tab.rows.map((player,index)=><View key={(player.username||player.fullName||'')+index} style={styles.standing}>
+   {sortBar('tab:'+tab.key,tab.kind)}
+   {sortRows('tab:'+tab.key,tab.rows).map((player,index)=><View key={(player.username||player.fullName||'')+index} style={styles.standing}>
     <Text style={styles.position}>{player.position}.</Text>
     <View style={styles.standingName}><Text style={styles.playerName} numberOfLines={1}>{player.fullName||player.username||t('Jogador')}</Text>
      <Text style={styles.hint}>{tab.kind==='overall'?t('{a} jogos · {b} vitórias · {c} modalidades',{a:player.games??0,b:player.wins,c:player.sports??0})
@@ -179,7 +200,8 @@ export default function CommunityResultsScreen(){
   {ready&&seasonId!==null&&!tab?<View style={styles.section}>
    <Text style={styles.sectionTitle}>{t('Classificação · {a} jogadores',{a:results.standings.length})}</Text>
    {results.standings.length===0?<Text style={styles.hint}>{t('Ainda não existem classificações para esta época.')}</Text>:null}
-   {results.standings.map(player=><View key={player.username||player.position} style={styles.standing}>
+   {results.standings.length>1?sortBar('season','points'):null}
+   {sortRows('season',results.standings).map(player=><View key={player.username||player.position} style={styles.standing}>
     <Text style={styles.position}>{player.position}.</Text>
     <View style={styles.standingName}><Text style={styles.playerName} numberOfLines={1}>{player.fullName||player.username||t('Jogador')}</Text>
      <Text style={styles.hint}>{t('{a} jogos · {b}V {c}E {d}D · {e} golos · {f} assist.',{a:player.games,b:player.wins,c:player.draws,d:player.losses,e:player.goals,f:player.assists})}</Text></View>
@@ -213,6 +235,7 @@ const styles=StyleSheet.create({
  section:{padding:15,gap:13,borderColor:C.border,borderWidth:1,borderRadius:18,backgroundColor:C.surface},
  sectionTitle:{fontSize:18,fontWeight:'900',color:C.white},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},
  season:{minHeight:42,paddingHorizontal:12,paddingVertical:8,borderColor:C.border,borderWidth:1,borderRadius:12,justifyContent:'center'},
+ sortChip:{minHeight:36,paddingHorizontal:10,paddingVertical:6,borderColor:C.border,borderWidth:1,borderRadius:10,justifyContent:'center'},
  active:{borderColor:C.mint,backgroundColor:C.surface2},seasonLabel:{fontSize:12,color:C.white,fontWeight:'700'},
  standing:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:7,borderBottomWidth:1,borderBottomColor:C.border},
  position:{color:C.mint,fontWeight:'900',width:26},standingName:{flex:1,gap:3},playerName:{fontSize:13,color:C.white,fontWeight:'800'},

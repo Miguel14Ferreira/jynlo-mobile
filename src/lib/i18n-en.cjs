@@ -5201,5 +5201,6 @@ const EN={
  "{names} e mais {n}":"{names} and {n} more",
  "Ver membros":"See members",
  "Ordenar por {c}":"Sort by {c}",
+ "Sets":"Sets",
 };
 module.exports={EN};
