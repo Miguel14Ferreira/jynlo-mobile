@@ -485,7 +485,11 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   {!closed&&uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Button secondary title={t('Já confirmei no histórico · Permitir novo envio')}
    onPress={()=>{uncertainSendRef.current=null;setUncertainSend(null);}}/>:null}
   {syncWarning&&!closed?<Message>{syncWarning}</Message>:null}
-  {!loading&&!closed&&!entries.length?<Message>{t('Sem mensagens. Inicia a conversa!')}</Message>:null}
+  {!loading&&!closed&&!entries.length?<View style={styles.emptyBox}>
+   <View style={styles.emptyIcon}><JynloIcon name="messages" size={28} color={C.mint}/></View>
+   <Text style={styles.emptyTitle}>{t('Ainda não há mensagens')}</Text>
+   <Text style={styles.emptyText}>{t('Combina a hora, quem leva a bola e partilha fotos com quem vai.')}</Text>
+  </View>:null}
   {<ScrollView ref={inlineHistoryRef} style={[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
    onScrollBeginDrag={()=>{initialAutoScrollPending.current=false;}}
     onScroll={event=>{const {contentOffset,layoutMeasurement,contentSize}=event.nativeEvent;
@@ -625,6 +629,10 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  return embedded?<View style={styles.inline}>{content}</View>:<Page>{content}</Page>;
 }
 const styles=StyleSheet.create({
+ emptyBox:{alignItems:'center',gap:8,paddingVertical:24,paddingHorizontal:20},
+ emptyIcon:{width:58,height:58,borderRadius:29,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyTitle:{color:C.white,fontSize:16,fontWeight:'800'},
+ emptyText:{color:C.muted,fontSize:13,textAlign:'center',lineHeight:19},
  ...chatLook,
  inline:{gap:10,padding:12,borderWidth:1,borderColor:C.border,borderRadius:16,backgroundColor:C.surface},
  inlineHistory:{height:470,maxHeight:470,minHeight:240,borderWidth:1,borderColor:'#3AAEAA55',borderRadius:14,backgroundColor:'#041D29'},

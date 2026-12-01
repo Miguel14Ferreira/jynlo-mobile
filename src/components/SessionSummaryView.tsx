@@ -8,7 +8,7 @@ import {C} from '../lib/theme';
 import {request,type ConfirmedGuest,type WaitlistEntry} from '../lib/api';
 import {sportName} from '../lib/sport-names.cjs';
 import type {SessionDetail,SessionParticipant} from '../lib/types';
-import {Button} from './UI';
+import {Button,LinkRow} from './UI';
 import SessionChatPanel from './SessionChatPanel';
 import SessionPaymentsPanel from './SessionPaymentsPanel';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
@@ -23,6 +23,7 @@ type Props={
  token:string|null;
  /** Opens the full game page: everything that changes the game. */
  onManage:(action?:'join'|'teams')=>void;
+ onShare?:()=>void;
  /** Organiser: cancel the game (the screen asks for confirmation). */
  onCancel?:()=>void;
 };
@@ -42,7 +43,7 @@ export function gameWhen(iso:string,now=new Date()):{date:string;time:string;rel
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onCancel}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onCancel}:Props){
  const router=useRouter();
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
@@ -130,13 +131,19 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    </>:null}
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
+   {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
-   {started?null:<Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>}
+   {started?null:<View style={styles.linkList}>
+    <LinkRow title={t('Gerir jogo')} hint={t('Equipas, convites, lista de espera e regras')} onPress={()=>onManage()}/>
+    <LinkRow title={t('Editar dados do jogo')} hint={t('Data, hora, local, preço e vagas')} onPress={()=>router.push({pathname:'/sessions/[id]/edit',params:{id:String(s.id)}})}/>
+    <LinkRow title={t('Jogar outra vez')} hint={t('Copia o jogo e convida os mesmos')} onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(s.id),...(s.communityId?{communityId:String(s.communityId)}:{})}})}/>
+   </View>}
    {onCancel&&!started&&(s.status==='OPEN'||s.status==='FULL')?<Button danger title={t('Cancelar jogo')} onPress={onCancel}/>:null}
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
+   {open&&onShare?<Button secondary title={t('Convidar amigos')} onPress={onShare}/>:null}
    <Button secondary title={t('Mais opções (cancelar, avaliar, reportar)')} onPress={()=>onManage()}/>
   </View>:s.waitlisted?<View style={styles.card}>
    <Text style={styles.cardTitle}>⏳ {t('Estás na lista de espera')}</Text>
@@ -163,14 +170,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>:<Text style={styles.hint}>{t('Quem vai e o chat aparecem quando entrares no jogo.')}</Text>}
 
   {insider&&!started&&s.status!=='CANCELLED'?<View style={styles.box}>
-   <Pressable accessibilityRole="button" onPress={()=>setChat(v=>!v)} style={styles.chatHead}>
-    <Text style={styles.boxTitle}>{t('Chat do jogo')}</Text><Text style={styles.link}>{chat?t('Fechar chat'):t('Abrir chat')}</Text>
+   <Pressable accessibilityRole="button" onPress={()=>router.push({pathname:'/sessions/[id]/chat',params:{id:String(s.id)}})} style={styles.chatHead}>
+    <View style={{flex:1,gap:2}}><Text style={styles.boxTitle}>{t('Chat do jogo')}</Text>
+     <Text style={styles.hint}>{t('Combina a hora, quem leva a bola e partilha fotos com quem vai.')}</Text></View>
+    <Text style={styles.link}>{t('Abrir chat')} ›</Text>
    </Pressable>
-   {chat?<SessionChatPanel embedded/>:null}
   </View>:null}
  </View>;
 }
 const styles=StyleSheet.create({
+ linkList:{borderRadius:12,borderWidth:1,borderColor:'#24485A',overflow:'hidden'},
  wrap:{gap:12},
  status:{alignSelf:'flex-start',color:'#BBF7D0',fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:'rgba(0,230,118,0.12)'},
  statusClosed:{color:C.muted,backgroundColor:'rgba(148,163,184,0.14)'},
