@@ -270,7 +270,6 @@ export default function CompetitionSettingsScreen(){
    </>)}
    <Text style={styles.hint}>{t('A classificação pública partilha-se na página da comunidade, em Classificação pública.')}</Text>
   </>:null}
-  <Button secondary title={t('Voltar')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

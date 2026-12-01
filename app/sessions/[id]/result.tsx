@@ -331,7 +331,6 @@ export default function SessionCompetitionResultScreen(){
     </View>):null}
     <Button title={busy?t('A registar…'):t('Registar resultado nas classificações')} disabled={busy||!roster.length||!outcome} onPress={confirm}/>
    </View>:null}
-  <Button secondary title={t('Voltar ao jogo')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

@@ -42,7 +42,6 @@ export default function ChangeEmailScreen(){
    secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={editable}/>
   <Text style={styles.hint}>{t('Se entras só com Google ou Apple, deixa em branco.')}</Text>
   <Button title={busy?t('A enviar…'):t('Enviar link de confirmação')} onPress={()=>{void submit();}} disabled={!editable||!newEmail.trim()}/>
-  <Button title={t('Voltar ao perfil')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

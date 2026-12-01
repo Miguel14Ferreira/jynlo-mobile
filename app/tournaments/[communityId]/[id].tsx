@@ -129,7 +129,6 @@ export default function TournamentDetailScreen(){
         .then(()=>router.back())
         .catch(e=>setError(e instanceof Error?e.message:t('Não foi possível eliminar o torneio.')));}}]);
      }}/>:null}
-     <Button secondary title={t('Voltar aos torneios')} onPress={()=>router.back()}/>
    </>:null}
  </Page>;
 }

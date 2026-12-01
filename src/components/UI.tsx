@@ -146,9 +146,10 @@ const styles=StyleSheet.create({
   demoBanner:{padding:13,borderRadius:14,backgroundColor:'#15362F',borderWidth:1,borderColor:'#306B59',gap:4},
   demoText:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:0.8},demoSub:{fontSize:13,lineHeight:19,color:'#C0D9D1'},
   eyebrow:{fontSize:12,color:C.mint,fontWeight:'800',letterSpacing:1.5,textTransform:'uppercase'},
-  button:{minHeight:52,borderRadius:16,backgroundColor:C.mint,paddingVertical:14,paddingHorizontal:20,alignItems:'center',justifyContent:'center'},
-  buttonSecondary:{backgroundColor:C.surface2,borderColor:C.border,borderWidth:1},buttonDanger:{backgroundColor:'#61383A'},
-  buttonText:{color:C.background,fontSize:15,fontWeight:'800'},buttonTextSecondary:{color:C.white},
+  // Smaller and calmer than before (52/16): still above the 44 touch target, so screens don't fill with buttons.
+  button:{minHeight:46,borderRadius:12,backgroundColor:C.mint,paddingVertical:11,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},
+  buttonSecondary:{minHeight:44,paddingVertical:10,backgroundColor:C.surface2,borderColor:C.border,borderWidth:1},buttonDanger:{backgroundColor:'#61383A'},
+  buttonText:{color:C.background,fontSize:15,fontWeight:'800'},buttonTextSecondary:{color:C.white,fontSize:14,fontWeight:'700'},
   // Light text on the dark red background (dark text was unreadable).
   buttonTextDanger:{color:'#FFE1DE'},
   badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:'#1B473E'},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},

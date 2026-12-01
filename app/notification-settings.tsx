@@ -79,7 +79,6 @@ export default function NotificationSettingsScreen(){
    <Button title={busy?t('A guardar…'):dirty?t('Guardar alterações'):t('Sem alterações')} disabled={busy||!dirty} onPress={()=>{void save();}}/>
    {dirty?<Button secondary title={t('Descartar alterações')} disabled={busy} onPress={()=>{setDraft(saved);setNotice('');}}/>:null}
   </>:null}
-  <Button secondary title={t('Voltar às notificações')} onPress={()=>router.back()}/>
  </Page>;
 }
 function Row({label,value,disabled,onChange}:{label:string;value:boolean;disabled:boolean;onChange:(value:boolean)=>void}){

@@ -237,7 +237,6 @@ export default function CreateTournamentScreen(){
    </View>
   </>:null}
   </>:null}
-  <Button secondary title={t('Voltar')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

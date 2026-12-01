@@ -101,7 +101,6 @@ export default function TeamFixturesScreen(){
     {hasMore?<Button secondary title={loadingMore?t('A carregar…'):t('Carregar mais jogos')} disabled={loadingMore} onPress={()=>{void more();}}/>:null}
     <Message>{t('Os grupos, resultados e apuramentos são atualizados à medida que a organização regista os jogos.')}</Message>
    </>:null}
-   <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

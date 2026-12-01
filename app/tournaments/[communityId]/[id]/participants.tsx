@@ -153,7 +153,6 @@ export default function TournamentParticipantsScreen(){
    {more?<Button secondary disabled={busy} title={busy?tr('A carregar…'):tr('Carregar mais participantes')} onPress={()=>{void nextPage();}}/>:null}
    <Button secondary disabled={busy||loading} title={tr('Atualizar inscrições')} onPress={()=>{setNotice('');void load();}}/>
   </>:null}
-  <Button secondary title={tr('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({title:{fontSize:27,fontWeight:'900',color:C.white},row:{flexDirection:'row',flexWrap:'wrap',gap:8},

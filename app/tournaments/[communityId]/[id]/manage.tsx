@@ -258,7 +258,6 @@ export default function TournamentManagerScreen(){
     <Text style={styles.helper}>{t('Os resultados finais estão disponíveis apenas para consulta.')}</Text>
    </View>:null}
   </>:null}
-  <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

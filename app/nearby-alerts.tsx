@@ -99,7 +99,6 @@ export default function NearbyAlertsScreen(){
    <Button title={busy?t('A guardar…'):dirty?t('Guardar'):t('Sem alterações')} disabled={busy||!dirty||!!issue} onPress={()=>{void save();}}/>
    {dirty?<Button secondary title={t('Descartar alterações')} disabled={busy} onPress={()=>{setDraft(saved);setNotice('');setError('');}}/>:null}
   </>:null}
-  <Button secondary title={t('Voltar')} onPress={()=>router.back()}/>
  </Page>;
 }
 function Chip({label,selected,disabled,onPress}:{label:string;selected:boolean;disabled:boolean;onPress:()=>void}){

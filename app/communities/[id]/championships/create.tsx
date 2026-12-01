@@ -63,7 +63,6 @@ export default function CreateChampionship(){
    </Pressable>)}
    <Button title={saving?t('A criar…'):t('Criar campeonato')} disabled={saving||!name.trim()||!seasonLabel.trim()||!sport} onPress={()=>{void submit();}}/>
   </View>:null}
-  <Button secondary title={t('Voltar às competições')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

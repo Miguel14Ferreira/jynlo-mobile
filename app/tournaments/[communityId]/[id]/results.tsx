@@ -122,7 +122,6 @@ export default function TournamentResultsScreen(){
    </View>
    <Message>{t('Os finalistas e os resultados da final aparecem quando a organização os confirmar.')}</Message>
   </>:null}
-  <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

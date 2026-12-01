@@ -247,7 +247,6 @@ export default function ChampionshipOwnedEventsScreen(){
    {canScore&&activeEvent.format==='LEAGUE'&&allDone?<Button danger title={t('Finalizar liga')} disabled={busy} onPress={()=>confirm(t('Finalizar liga?'), t('A classificação e o vencedor serão fixados pelo servidor. A operação é definitiva.'),()=>finishOwnedLeague(cid,chid,activeEvent.id,auth.token!))}/>:null}
    {!football?<Message>{t('Para esta modalidade, os resultados necessitam de regras próprias. Não são utilizados resultados de futebol.')}</Message>:null}
   </View>:null}
-  <Button secondary title={t('Voltar ao campeonato')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

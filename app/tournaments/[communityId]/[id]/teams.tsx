@@ -104,7 +104,6 @@ export default function TeamsScreen(){
   {tournament?.entryType==='TEAM'&&tournament.status==='DRAFT'&&auth.token?<CompetitionTeamSearch communityId={cid} competitionId={tid} type="TOURNAMENT" token={auth.token} onEnrolled={()=>{void load(generation.current,true);}}/>:null}
   {tournament?.entryType==='TEAM'&&tournament.status==='DRAFT'&&auth.token?<TeamCompetitionApplications communityId={cid} competitionId={tid} type="TOURNAMENT" token={auth.token} onEnrolled={()=>{void load(generation.current,true);}}/>:null}
   {DEMO_MODE?<Message>{tr('Modo de demonstração: as equipas são apenas locais e não ficam gravadas na Jynlo real.')}</Message>:null}
-  <Button secondary title={tr('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

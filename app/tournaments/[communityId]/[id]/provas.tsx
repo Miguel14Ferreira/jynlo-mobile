@@ -215,7 +215,6 @@ export default function EventRankingScreen(){
    <Button secondary title={t('Participantes e inscrições')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/participants',params:{communityId:String(cid),id:String(tid)}})}/>
    <Button secondary disabled={busy||loading} title={t('Atualizar')} onPress={()=>{setNotice('');void load();}}/>
   </>:null}
-  <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

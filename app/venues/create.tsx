@@ -182,7 +182,6 @@ export default function CreateVenueScreen(){
    <Button title={busy?t('A enviar…'):t('Enviar recinto para aprovação')}
     disabled={busy||loading||!catalog.length} onPress={()=>{void submit();}}/>
   </View>:null}
-  <Button title={t('Voltar aos recintos')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

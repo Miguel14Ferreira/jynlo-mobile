@@ -232,7 +232,6 @@ export default function CommunityResultsScreen(){
    {results.rounds.length>8?<Button secondary title={showAll?t('Mostrar menos'):t('Ver todas as jornadas')} onPress={()=>setShowAll(v=>!v)}/>:null}
   </View>:null}
   {Number.isSafeInteger(id)&&id>0&&auth.token?<HistoricalArchives communityId={id} token={auth.token}/>:null}
-  <Button secondary title={t('Voltar à comunidade')} onPress={()=>router.back()}/>
  </Page>;
 }
 /** Same as the website: linked rows show the account (photo and @username); imported names say they have none. */

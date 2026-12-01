@@ -44,7 +44,6 @@ export default function BlockedPeopleScreen(){
    </Pressable>
    <Button title={busy===p.username?t('A desbloquear…'):t('Desbloquear')} secondary disabled={!!busy} onPress={()=>{void unblock(p);}}/>
   </View>)}
-  <Button title={t('Voltar ao perfil')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

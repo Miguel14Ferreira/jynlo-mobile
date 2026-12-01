@@ -141,7 +141,6 @@ export default function TournamentEventsScreen(){
     onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/results',
      params:{communityId:String(cid),id:String(tid)}})}/>
   </>:null}
-  <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

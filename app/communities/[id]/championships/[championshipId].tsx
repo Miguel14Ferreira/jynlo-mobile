@@ -119,7 +119,6 @@ export default function ChampionshipDetail(){
     <Text style={styles.sub}>{t('{a} pontos · {b} vitórias · {c} provas',{a:row.points,b:row.victories,c:row.awardedCompetitions})}</Text>
    </View>)}
   </View>:null}
-  <Button secondary title={t('Voltar às competições')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

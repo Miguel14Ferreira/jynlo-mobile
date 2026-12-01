@@ -50,7 +50,6 @@ export default function ChangePasswordScreen(){
    secureTextEntry autoCapitalize="none" autoComplete="new-password" editable={!busy&&!!auth.token&&!DEMO_MODE}/>
   <Button title={busy?t('A guardar…'):t('Alterar palavra-passe')} onPress={()=>{void submit();}}
    disabled={busy||!auth.token||DEMO_MODE||!currentPassword||!newPassword||!confirmPassword}/>
-  <Button title={t('Voltar ao perfil')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

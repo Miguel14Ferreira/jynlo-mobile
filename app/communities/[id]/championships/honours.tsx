@@ -49,7 +49,6 @@ export default function ChampionshipHonoursScreen(){
     <Text style={styles.hint}>{athlete.titles===1?t('1 título'):t('{n} títulos',{n:athlete.titles})}</Text>
    </View>)}
   </View>:null}
-  <Button secondary title={t('Voltar às competições')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

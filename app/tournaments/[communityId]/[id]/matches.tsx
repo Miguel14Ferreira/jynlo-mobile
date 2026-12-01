@@ -76,7 +76,6 @@ export default function IndividualMatchesScreen(){
   {more?<Button secondary title={busy?t('A carregar…'):t('Carregar mais jogos')} disabled={busy} onPress={()=>{void next();}}/>:null}
   <Message>{t('Os confrontos e resultados aparecem aqui assim que forem registados pela organização.')}</Message>
   {supported?<Button secondary title={t('Participantes e inscrições')} onPress={()=>router.push({pathname:"/tournaments/[communityId]/[id]/participants",params:{communityId:String(cid),id:String(tid)}})}/>:null}
-  <Button secondary title={t('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

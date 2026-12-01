@@ -110,7 +110,6 @@ export default function ChampionshipTeamsScreen(){
     </View>;
    })}
   </View>:null}
-  <Button secondary title={t('Voltar ao campeonato')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

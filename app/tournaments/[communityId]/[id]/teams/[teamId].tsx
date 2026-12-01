@@ -170,7 +170,6 @@ export default function TournamentTeamProfileScreen(){
      {hasMore?<Button secondary disabled={loadingMore} title={loadingMore?tr('A carregar…'):tr('Carregar mais jogos')} onPress={()=>{void more();}}/>:null}
    </>:<Message>{tr('Os resultados desta modalidade têm regras específicas e ainda não são apresentados nesta página.')}</Message>}
   </>:null}
-  <Button secondary title={tr('Voltar às equipas')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({title:{fontSize:29,color:C.white,fontWeight:'900'},subtitle:{color:C.muted,fontSize:12,lineHeight:18},

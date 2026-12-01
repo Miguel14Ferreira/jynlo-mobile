@@ -160,7 +160,6 @@ export default function SuggestVenueEditScreen(){
    <Button title={busy?t('A enviar…'):t('Enviar sugestão para aprovação')}
     disabled={busy||hasPending||completed} onPress={()=>{void submit();}}/>
   </View>:null}
-  <Button title={t('Voltar ao recinto')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

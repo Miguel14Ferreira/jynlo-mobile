@@ -102,7 +102,6 @@ export default function CommunityCompetitions(){
    {organizer&&section.selected&&community&&!canCreateTournamentForSport(community,section.sport)?
      <Text style={styles.small}>{t('A criação nativa para esta modalidade ainda precisa de um formato de resultados validado. Os torneios existentes continuam acessíveis.')}</Text>:null}
   </View>):null}
-  <Button secondary title={t('Voltar à comunidade')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

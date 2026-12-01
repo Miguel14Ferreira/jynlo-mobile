@@ -169,7 +169,6 @@ export default function RelayManagement(){
    </View>
    <Button secondary title={tr('Consultar resultados')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/results',params:{communityId:String(cid),id:String(tid)}})}/>
   </>:null}
-  <Button secondary title={tr('Voltar ao torneio')} onPress={()=>router.back()}/>
  </Page>;
 }
 const s=StyleSheet.create({title:{fontSize:28,fontWeight:'900',color:C.white},heading:{fontSize:18,fontWeight:'900',color:C.white},

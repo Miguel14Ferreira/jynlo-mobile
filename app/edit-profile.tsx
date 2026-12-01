@@ -195,7 +195,6 @@ export default function EditProfileScreen(){
    <Message>{t('Modalidades sincronizadas com o catálogo da Jynlo. A segurança MFA é gerida separadamente.')}</Message>
    <Button title={busy?t('A guardar…'):t('Guardar alterações')} disabled={busy||!catalogReady||photoBusy} onPress={()=>{void save();}}/>
   </View>:null}
-  <Button title={t('Voltar ao perfil')} secondary onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({

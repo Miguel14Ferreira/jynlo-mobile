@@ -211,7 +211,6 @@ export default function ChampionshipFixtureScreen(){
    <Button title={busy?t('A registar…'):t('Confirmar acontecimento')}
     disabled={busy||!player||!selectedPlayer||(mode==='SUB'&&(!other||!selectedOther||other===player))||(mode!=='LINEUP'&&!validMinute)} onPress={confirm}/>
   </View>:null}
-  <Button secondary title={t('Voltar às provas')} onPress={()=>router.back()}/>
  </Page>;
 }
 const styles=StyleSheet.create({
