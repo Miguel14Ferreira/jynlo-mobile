@@ -1223,7 +1223,6 @@ const EN={
   "Comentário de @{v}": "Comment by @{v}",
   "Comentários": "Comments",
   "Comentários nas publicações": "Comments on posts",
-  "Começa a conversa. A primeira mensagem pode ser tua!": "Start the conversation. The first message can be yours!",
   "Como criador do grupo, podes apagar esta mensagem.": "As the group's creator, you can delete this message.",
   "Como pedir a eliminação da conta": "How to request account deletion",
   "Como se decide cada prova?": "How is each event decided?",
@@ -5244,5 +5243,7 @@ const EN={
   "{a} é apagado com as equipas, inscrições e calendário. Não dá para desfazer.": "{a} will be deleted with its teams, entries and schedule. This can't be undone.",
   "Não foi possível eliminar o torneio.": "Could not delete the tournament.",
   "Abrir menu de criação": "Open create menu",
+  "Ainda não há mensagens": "No messages yet",
+  "Diz olá ao grupo, combina o próximo jogo ou partilha uma foto. A primeira mensagem pode ser tua!": "Say hi to the group, plan the next game or share a photo. The first message could be yours!",
 };
 module.exports={EN};

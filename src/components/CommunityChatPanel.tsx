@@ -603,7 +603,11 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
    {messages.length>historyLimit&&embedded?<Pressable accessibilityRole="button" onPress={()=>{inlineNearBottom.current=false;setHistoryLimit(count=>count+40);}} style={styles.olderMessages}>
     <Text style={styles.quoteTitle}>{t('Ver mensagens anteriores')}</Text>
    </Pressable>:null}
-   {!loading&&!error&&messages.length===0?<Text style={styles.empty}>{t('Começa a conversa. A primeira mensagem pode ser tua!')}</Text>:null}
+   {!loading&&!error&&messages.length===0?<View style={styles.emptyBox}>
+    <View style={styles.emptyIcon}><JynloIcon name="messages" size={30} color={C.mint}/></View>
+    <Text style={styles.emptyTitle}>{t('Ainda não há mensagens')}</Text>
+    <Text style={styles.empty}>{t('Diz olá ao grupo, combina o próximo jogo ou partilha uma foto. A primeira mensagem pode ser tua!')}</Text>
+   </View>:null}
    {renderedMessages}
   </ScrollView>;
  const attachMenu=auth.token&&!accessRevoked&&attachmentsOpen?<View style={styles.attachmentOptions}>
@@ -719,7 +723,10 @@ const styles=StyleSheet.create({
  inlineHistoryKeyboard:{height:230,maxHeight:230,minHeight:120},
  historyScroll:{flex:1},
  history:{paddingHorizontal:10,paddingTop:10,paddingBottom:12,gap:6,flexGrow:1},
- empty:{color:C.muted,fontSize:13,textAlign:'center',marginTop:24},
+ empty:{color:C.muted,fontSize:13,textAlign:'center',lineHeight:19},
+ emptyBox:{alignItems:'center',gap:8,marginTop:'30%',paddingHorizontal:28},
+ emptyIcon:{width:64,height:64,borderRadius:32,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyTitle:{color:C.white,fontSize:17,fontWeight:'800'},
  olderMessages:{padding:10,alignItems:'center'},
  newMessages:{alignSelf:'center',flexDirection:'row',gap:6,alignItems:'center',paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:C.mint,marginBottom:6},
  newMessagesText:{fontSize:12,fontWeight:'800',color:C.background},
