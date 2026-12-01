@@ -5238,5 +5238,6 @@ const EN={
   "Para atenderes chamadas da Jynlo como uma chamada normal, autoriza as notificações em ecrã inteiro.": "To answer Jynlo calls like a normal phone call, allow full-screen notifications.",
   "Autorizar": "Allow",
   "Acabaste de ligar. Espera um minuto antes de voltares a ligar a esta pessoa.": "You just called. Wait a minute before calling this person again.",
+  "Escolhe um jogo teu ou uma comunidade. A pessoa recebe o convite e decide se entra.": "Pick one of your games or a community. They get the invite and decide whether to join.",
 };
 module.exports={EN};
