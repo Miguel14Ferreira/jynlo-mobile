@@ -12,3 +12,9 @@ test('Messages search also lists other people ("Mais contas") and opens a chat o
  const api=read('src/lib/social-relations-api.ts');
  assert.match(api,/export function rankPeople/);
 });
+
+test('organiser can cancel the game from the game summary',()=>{
+ const view=read('src/components/SessionSummaryView.tsx');
+ assert.match(view,/<Button danger title=\{t\('Cancelar jogo'\)\} onPress=\{onCancel\}\/>/);
+ assert.match(read('app/sessions/[id].tsx'),/onCancel=\{owner\?cancel:undefined\}/);
+});

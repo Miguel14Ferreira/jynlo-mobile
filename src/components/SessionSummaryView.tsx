@@ -21,6 +21,8 @@ type Props={
  token:string|null;
  /** Opens the full game page: everything that changes the game. */
  onManage:(action?:'join'|'teams')=>void;
+ /** Organiser: cancel the game (the screen asks for confirmation). */
+ onCancel?:()=>void;
 };
 type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean;photo?:string|null};
 
@@ -38,7 +40,7 @@ export function gameWhen(iso:string,now=new Date()):{date:string;time:string;rel
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onCancel}:Props){
  const router=useRouter();
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
@@ -119,6 +121,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
    <Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>
+   {onCancel&&!started&&(s.status==='OPEN'||s.status==='FULL')?<Button danger title={t('Cancelar jogo')} onPress={onCancel}/>:null}
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
