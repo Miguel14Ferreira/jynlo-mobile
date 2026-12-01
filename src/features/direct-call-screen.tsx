@@ -156,9 +156,12 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
   setChanging(true);setError('');
   try{
    const track=room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack as unknown as
-    {mediaStreamTrack?:{_switchCamera?:()=>void};restartTrack?:(o:{facingMode:string})=>Promise<void>}|undefined;
-   if(track?.mediaStreamTrack?._switchCamera)track.mediaStreamTrack._switchCamera();
-   else await track?.restartTrack?.({facingMode:frontCamera?'environment':'user'});
+    {mediaStreamTrack?:{applyConstraints?:(c:Record<string,unknown>)=>Promise<void>};restartTrack?:(o:{facingMode:string})=>Promise<void>}|undefined;
+   // Ask for the other camera explicitly: the old _switchCamera() guessed from the track's settings, which often
+   // carry no facingMode on Android, so it kept asking for the front camera and nothing changed.
+   const facingMode=frontCamera?'environment':'user';
+   if(track?.mediaStreamTrack?.applyConstraints)await track.mediaStreamTrack.applyConstraints({facingMode});
+   else await track?.restartTrack?.({facingMode});
    setFrontCamera(!frontCamera);
   }catch{setError(t('Não foi possível trocar de câmara.'));}
   finally{setChanging(false);}

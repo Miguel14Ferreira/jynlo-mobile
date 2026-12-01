@@ -80,9 +80,12 @@ function BroadcastControls({publisher}:{publisher:boolean}){
   setBusy(true);setError('');
   try{
    const track=room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack as unknown as
-    {mediaStreamTrack?:{_switchCamera?:()=>void};restartTrack?:(o:{facingMode:string})=>Promise<void>}|undefined;
-   if(track?.mediaStreamTrack?._switchCamera)track.mediaStreamTrack._switchCamera();
-   else await track?.restartTrack?.({facingMode:front?'environment':'user'});
+    {mediaStreamTrack?:{applyConstraints?:(c:Record<string,unknown>)=>Promise<void>};restartTrack?:(o:{facingMode:string})=>Promise<void>}|undefined;
+   // Ask for the other camera explicitly: the old _switchCamera() guessed from the track's settings, which often
+   // carry no facingMode on Android, so it kept asking for the front camera and nothing changed.
+   const facingMode=front?'environment':'user';
+   if(track?.mediaStreamTrack?.applyConstraints)await track.mediaStreamTrack.applyConstraints({facingMode});
+   else await track?.restartTrack?.({facingMode});
    setFront(value=>!value);
   }catch{setError(t('Não foi possível trocar de câmara.'));}
   finally{setBusy(false);}
@@ -287,7 +290,7 @@ export default function PersonalLiveRoom(){
   {!loading?<Button title={t('Voltar aos diretos')} secondary onPress={leave}/>:null}
  </Page>;
  const chatBlocked=controls?.mutedByHost===true||(!host&&controls?.chatEnabled===false);
- return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.fullScreen}>
+ return <KeyboardAvoidingView behavior="padding" style={styles.fullScreen}>
   {ready?<LiveKitRoom key={id+'-'+role} serverUrl={connection.serverUrl}
    token={connection.token} connect audio={host||role==='GUEST'} video={host||role==='GUEST'}
    onDisconnected={()=>{if(active.current&&!endingRef.current&&connectionRole.current===role)setError(t('A ligação ao vídeo terminou. Volta à lista para entrar novamente.'));}}
