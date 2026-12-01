@@ -302,6 +302,8 @@ export default function NotificationsScreen(){
     case 'lives':router.push('/live');break;
     case 'venue-bookings':router.push('/venue-bookings');break;
     case 'community':router.push({pathname:'/communities/[id]',params:{id:destination.id!}});break;
+    case 'tournament-team':router.push({pathname:'/tournaments/[communityId]/[id]/teams/[teamId]',params:{communityId:destination.communityId!,id:destination.tournamentId!,teamId:destination.id!}});break;
+    case 'championship-teams':router.push({pathname:'/communities/[id]/championships/teams',params:{id:destination.communityId!,championshipId:destination.id!}});break;
     case 'tournament':router.push({pathname:'/tournaments/[communityId]/[id]',params:{communityId:destination.communityId!,id:destination.id!}});break;
     case 'session':router.push({pathname:'/sessions/[id]',params:{id:destination.id!}});break;
     case 'community-chat':router.push({pathname:'/communities/[id]/chat',params:{id:destination.id!}});break;

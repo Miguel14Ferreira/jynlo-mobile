@@ -21,6 +21,16 @@ function notificationDestination(item){
  if(type==='SOCIAL_NEW_FOLLOWER'){
   return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:null;
  }
+ // Team invites and admin changes open the team itself (tournament team page, or the championship teams page).
+ if(type==='TEAM_MEMBER_INVITE'||type==='TEAM_ADMIN_TRANSFER'||type==='TEAM_ADMIN_ASSIGNED'){
+  if(validId(item.communityId)&&validId(item.competitionTournamentId)&&validId(item.competitionTeamId))
+   return {kind:'tournament-team',id:String(item.competitionTeamId),tournamentId:String(item.competitionTournamentId),communityId:String(item.communityId)};
+  if(validId(item.communityId)&&validId(item.competitionTournamentId))
+   return {kind:'tournament',id:String(item.competitionTournamentId),communityId:String(item.communityId)};
+  if(validId(item.communityId)&&validId(item.competitionChampionshipId))
+   return {kind:'championship-teams',id:String(item.competitionChampionshipId),communityId:String(item.communityId)};
+  return validId(item.communityId)?{kind:'community',id:String(item.communityId)}:null;
+ }
  if(type==='TOURNAMENT_RESULT'||type==='TOURNAMENT_LEADER'){
   // Open the tournament itself; older or partial alerts fall back to the community.
   if(validId(item.communityId)&&validId(item.competitionTournamentId))
