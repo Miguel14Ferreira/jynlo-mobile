@@ -46,6 +46,10 @@ export async function acceptTeamPlace(communityId:number,tournamentId:number,tea
  // Backend rechecks membership, roster and invite eligibility.
  return request<JynloTournamentTeam>(base(communityId,tournamentId)+`/${safePositiveId(teamId)}/players/me`,{token,method:'PUT',body:null});
 }
+/** Leave a tournament team (only while the tournament is being prepared). */
+export async function leaveTeamPlace(communityId:number,tournamentId:number,teamId:number,token:string):Promise<void>{
+ await request<void>(base(communityId,tournamentId)+`/${safePositiveId(teamId)}/players/me`,{token,method:'DELETE'});
+}
 
 /** A tournament team stays temporary unless its accepted captain explicitly opts in. */
 export type TeamPromotionStatus={globalTeamId:number|null;canPromote:boolean;archived:boolean};

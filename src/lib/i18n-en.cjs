@@ -5235,5 +5235,8 @@ const EN={
   "Tornar a comunidade pública?": "Make the community public?",
   "Para equipas de fora poderem pedir para entrar, a comunidade passa a ser pública: qualquer pessoa a encontra na pesquisa da Jynlo e vê a página dela. Podes voltar a torná-la privada nas definições da comunidade.": "For outside teams to apply, the community becomes public: anyone can find it in Jynlo search and see its page. You can make it private again in the community settings.",
   "Tornar pública e abrir": "Make public and open",
+  "Deixas de fazer parte de {a} neste torneio. Podes voltar a pedir lugar enquanto o torneio estiver em preparação.": "You will no longer be part of {a} in this tournament. You can ask for a place again while the tournament is being prepared.",
+  "Saíste da equipa.": "You left the team.",
+  "Não foi possível sair da equipa.": "Could not leave the team.",
 };
 module.exports={EN};

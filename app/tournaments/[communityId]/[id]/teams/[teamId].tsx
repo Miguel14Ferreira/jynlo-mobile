@@ -9,7 +9,7 @@ import {tournamentDetails} from '../../../../../src/lib/competition-api';
 import {communityDetails} from '../../../../../src/lib/community-api';
 import {teamProfileMatches} from '../../../../../src/lib/tournament-fixtures-api';
 import {canListMatches} from '../../../../../src/lib/tournament-fixtures-core.cjs';
-import {acceptTeamPlace,shareableTeamInvite,tournamentTeams,tournamentTeamPromotionStatus,promoteTournamentTeam,type TeamPromotionStatus} from '../../../../../src/lib/team-api';
+import {acceptTeamPlace,leaveTeamPlace,shareableTeamInvite,tournamentTeams,tournamentTeamPromotionStatus,promoteTournamentTeam,type TeamPromotionStatus} from '../../../../../src/lib/team-api';
 import {C} from '../../../../../src/lib/theme';
 import type {JynloTournament,JynloTournamentTeam,TournamentTeamMatch} from '../../../../../src/lib/types';
 import {sportName} from '../../../../../src/lib/sport-names.cjs';
@@ -78,6 +78,20 @@ export default function TournamentTeamProfileScreen(){
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:tr('Não foi possível entrar na equipa.'));}
   finally{joining.current=false;if(version===generation.current)setBusy(false);}
  }
+ function leave(){
+  if(!auth.token||joining.current||!team||!tournament||tournament.status!=='DRAFT')return;
+  Alert.alert(tr('Sair da equipa?'),tr('Deixas de fazer parte de {a} neste torneio. Podes voltar a pedir lugar enquanto o torneio estiver em preparação.',{a:team.name}),[
+   {text:tr('Cancelar'),style:'cancel'},
+   {text:tr('Sair da equipa'),style:'destructive',onPress:()=>{void (async()=>{
+    const version=generation.current;
+    joining.current=true;setBusy(true);setError('');setMessage('');
+    try{await leaveTeamPlace(cid,tid,teamId,auth.token!);
+     if(version!==generation.current)return;
+     setMessage(tr('Saíste da equipa.'));await load(version);
+    }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:tr('Não foi possível sair da equipa.'));}
+    finally{joining.current=false;if(version===generation.current)setBusy(false);}
+   })();}}]);
+ }
  async function share(){if(!team)return;
   try{const url=shareableTeamInvite(cid,tid,team.id);
    await Share.share({message:`🏆 ${team.name} — ${tournament?.name||tr('Torneio Jynlo')}\n${tr('Para participar, entra na comunidade e aguarda a validação do servidor.')}\n${url}`});
@@ -144,7 +158,8 @@ export default function TournamentTeamProfileScreen(){
     <Button title={tr('Abrir equipa na Jynlo')} secondary onPress={()=>router.push({pathname:'/teams/[id]',params:{id:String(promotion.globalTeamId)}})}/>
    </View>:null}
    <Button title={tr('Partilhar convite da equipa')} onPress={()=>{void share();}} secondary/>
-   {isMember?<Message>{tr('Já fazes parte desta equipa.')}</Message>:
+   {isMember?<><Message>{tr('Já fazes parte desta equipa.')}</Message>
+    {accepting?<Button danger title={tr('Sair da equipa')} disabled={busy||loading} onPress={leave}/>:null}</>:
     !accepting?<Message>{tr('As inscrições nesta equipa estão encerradas.')}</Message>:
     full?<Message>{tr('Esta equipa já tem o plantel completo.')}</Message>:
     <Button title={busy?tr('A confirmar…'):tr('Pedir lugar na equipa')} onPress={()=>{void join();}} disabled={busy||loading}/> }
