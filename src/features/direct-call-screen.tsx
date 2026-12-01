@@ -198,6 +198,8 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  const frameRef=useRef(frame);frameRef.current=frame;
  const pipPosition={...(corner[0]==='t'?{top:pipTop}:{bottom:pipBottom}),...(corner[1]==='l'?{left:12}:{right:12})};
  const sheetBottom=keyboardOpen&&keyboardTop!=null?Math.max(0,frame.y+frame.height-keyboardTop):0;
+ // Without the keyboard the sheet still has to clear Android's navigation bar (edge-to-edge), or the composer hides behind it.
+ const sheetPad=keyboardOpen?0:insets.bottom;
  return <View ref={rootRef} onLayout={measureRoot} style={styles.callRoot}>
   <Pressable accessibilityRole="button" accessibilityLabel={showChrome?t('Esconder os botões da chamada'):t('Mostrar os botões da chamada')}
    onPress={()=>{if((media==='video'||group)&&connected)setChrome(value=>!value);}} style={StyleSheet.absoluteFill}>
@@ -244,7 +246,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
    {connected&&remotes.length<5?<Pressable accessibilityRole="button" accessibilityLabel={t('Adicionar pessoas à chamada')} onPress={()=>{setAdding(true);setAddNote('');}} hitSlop={8} style={styles.topIcon}>
     <JynloIcon name="person-add" size={24} color={C.white}/></Pressable>:null}
   </View>:null}
-  {showChat?<View style={[styles.chatSheet,{bottom:sheetBottom,top:typingInChat?insets.top+8:'34%'}]}>
+  {showChat?<View style={[styles.chatSheet,{bottom:sheetBottom,top:typingInChat?insets.top+8:'34%',paddingBottom:sheetPad+12}]}>
    {typingInChat?<Pressable accessibilityRole="button" accessibilityLabel={t('Voltar ao vídeo da chamada')} onPress={()=>Keyboard.dismiss()} style={styles.typingBar}>
     <View style={styles.typingDot}/><Text style={styles.typingBarText}>{t('Chamada em curso com @{a} · toca para voltar ao vídeo',{a:peer})}</Text>
    </Pressable>:<View style={styles.sheetHead}>
@@ -254,7 +256,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
    </View>}
    <CallChatSidePanel peer={peer} self={self} token={token} visible wide={false} typing={typingInChat}/>
   </View>:null}
-  {adding?<View style={[styles.chatSheet,styles.addSheet,{bottom:sheetBottom,top:keyboardOpen?insets.top+8:'30%'}]}>
+  {adding?<View style={[styles.chatSheet,styles.addSheet,{bottom:sheetBottom,top:keyboardOpen?insets.top+8:'30%',paddingBottom:sheetPad+12}]}>
    <View style={styles.sheetHead}><View style={styles.grabber}/>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar')} onPress={()=>{Keyboard.dismiss();setAdding(false);setAddPicked([]);}} hitSlop={8} style={styles.sheetClose}>
      <JynloIcon name="close" size={20} color={C.white}/></Pressable></View>

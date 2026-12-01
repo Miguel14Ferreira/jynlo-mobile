@@ -11,6 +11,8 @@ import type {SessionDetail,SessionParticipant} from '../lib/types';
 import {Button} from './UI';
 import SessionChatPanel from './SessionChatPanel';
 import SessionPaymentsPanel from './SessionPaymentsPanel';
+import {SessionOfficialResultCard} from './SessionOfficialResultCard';
+import {gameResultFormat} from '../lib/session-competition-result.cjs';
 
 type Props={
  detail:SessionDetail;
@@ -45,6 +47,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
  const [payments,setPayments]=useState(false);
+ const [resultOpen,setResultOpen]=useState(false);
  useEffect(()=>{
   let alive=true;
   if(!token)return;
@@ -120,12 +123,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
   </View>:owner?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('És o organizador')}</Text>
-   <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
+   <Text style={styles.hint}>{started?t('O jogo já terminou: aponta o resultado e regista os pagamentos.'):t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
+   {started&&s.status!=='CANCELLED'&&gameResultFormat(s.sport)!=='none'&&(context?.communities.length??0)>0?<>
+    <Button title={resultOpen?t('Fechar resultado'):s.status==='COMPLETED'?t('Ver / corrigir resultado'):t('Apontar resultado')} onPress={()=>setResultOpen(v=>!v)}/>
+    {resultOpen&&token?<SessionOfficialResultCard sessionId={s.id} token={token} game={s}/>:null}
+   </>:null}
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
-   <Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>
+   {started?null:<Button secondary title={t('Gerir jogo')} onPress={()=>onManage()}/>}
    {onCancel&&!started&&(s.status==='OPEN'||s.status==='FULL')?<Button danger title={t('Cancelar jogo')} onPress={onCancel}/>:null}
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>

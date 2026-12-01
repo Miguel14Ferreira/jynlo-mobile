@@ -5212,5 +5212,9 @@ const EN={
  "Abrir no mapa":"Open in maps",
   "Anexar fotografia ou vídeo na chamada": "Attach a photo or video during the call",
   "Não foi possível enviar o anexo.": "Could not send the attachment.",
+  "O jogo já terminou: aponta o resultado e regista os pagamentos.": "The game is over: record the result and the payments.",
+  "Fechar resultado": "Close result",
+  "Ver / corrigir resultado": "View / fix result",
+  "Apontar resultado": "Record result",
 };
 module.exports={EN};
