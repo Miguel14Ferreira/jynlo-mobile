@@ -10,6 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.jynlo.app",
+      "appleTeamId": "M5L2Q879XK",
       "buildNumber": "5",
       "infoPlist": {
         "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true },
@@ -211,6 +212,7 @@
     },
     "plugins": [
       "expo-router",
+      "@bacons/apple-targets",
       "expo-secure-store",
       [
         "expo-image-picker",
