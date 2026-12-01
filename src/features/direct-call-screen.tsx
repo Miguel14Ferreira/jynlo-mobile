@@ -444,7 +444,10 @@ export default function DirectCallScreen(){
    const result=group?{...await joinGroupCall(group.kind,group.id,media,auth.token),peer}:await startDirectCall(peer,media,auth.token);
    if(version!==generation.current){void (group?leaveGroupCall(group.kind,group.id,auth.token):endDirectCall(result.callId,auth.token)).catch(()=>{});return;}
    setPending(null);setConnectedToPeer(false);ending.current=false;sessionRef.current=result;setSession(result);
-  }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível iniciar a chamada.'));}
+  }catch(e){if(version===generation.current)setError(
+   // The server limits repeated calls (10 s between calls, 3 per minute to the same person) to stop ringing someone non-stop.
+   e instanceof ApiError&&e.status===429?t('Acabaste de ligar. Espera um minuto antes de voltares a ligar a esta pessoa.')
+   :e instanceof Error?e.message:t('Não foi possível iniciar a chamada.'));}
   finally{if(version===generation.current){operation.current=false;setBusy(false);}}
  }
  // Opened from a group chat's call button: join straight away with the chosen media.
@@ -520,7 +523,6 @@ export default function DirectCallScreen(){
  </View>;
  return <Page><DemoBanner/><Eyebrow>{t('CHAMADAS PRIVADAS')}</Eyebrow>
   <Text style={styles.heading}>{t('Chamada com {a}',{a:peer})}</Text>
-  <Text style={styles.note}>{t('Para receberes um convite, abre este ecrã. As chamadas em segundo plano e os avisos globais ainda precisam de integração nativa.')}</Text>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {!loading&&!available?<Message>{t('As chamadas estão indisponíveis neste momento ({a}). O chat continua disponível.',{a:providerStatus||t('sem ligação ao servidor')})}</Message>:null}

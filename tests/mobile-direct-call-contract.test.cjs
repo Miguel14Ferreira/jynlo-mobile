@@ -73,8 +73,7 @@ test('native calls only connect after audio is ready and release server session 
   'A preparar o áudio da chamada…',
   "void endDirectCall(orphan.callId,auth.token).catch(()=>{})",
   'sessionRef.current=result;setSession(result)',
-  "if(AppState.currentState==='active'&&!operation.current&&!sessionRef.current)",
-  "As chamadas em segundo plano e os avisos globais ainda precisam de integração nativa"
+  "if(AppState.currentState==='active'&&!operation.current&&!sessionRef.current)"
  ])assert.ok(screen.includes(text),text);
 });
 

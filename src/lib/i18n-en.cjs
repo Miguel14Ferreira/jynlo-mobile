@@ -3575,7 +3575,6 @@ const EN={
   "Para participar, entra na comunidade e aguarda a validação do servidor.": "To take part, join the community and wait for the server to validate.",
   "Para participares nesta chamada, permite o acesso ao microfone": "To join this call, allow microphone access",
   "Para participares nesta equipa, primeiro tens de aderir à comunidade.": "To join this team, you first need to join the community.",
-  "Para receberes um convite, abre este ecrã. As chamadas em segundo plano e os avisos globais ainda precisam de integração nativa.": "To receive an invitation, open this screen. Background calls and global alerts still need native integration.",
   "Para receberes um código, volta ao ecrã de login.": "To get a code, go back to the sign-in screen.",
   "Para saíres, passa primeiro a organização a outro membro (toca em ⋯ ao lado do nome).": "To leave, first hand the community over to another member (tap ⋯ next to their name).",
   "Para trás": "Back",
@@ -5238,5 +5237,6 @@ const EN={
   "As chamadas não tocam com o ecrã bloqueado": "Calls don't ring when the phone is locked",
   "Para atenderes chamadas da Jynlo como uma chamada normal, autoriza as notificações em ecrã inteiro.": "To answer Jynlo calls like a normal phone call, allow full-screen notifications.",
   "Autorizar": "Allow",
+  "Acabaste de ligar. Espera um minuto antes de voltares a ligar a esta pessoa.": "You just called. Wait a minute before calling this person again.",
 };
 module.exports={EN};
