@@ -5181,5 +5181,13 @@ const EN={
  "Lado a lado":"Side by side",
  "Em destaque":"Spotlight",
  "Top {a} vs Bottom {b}":"Top {a} vs Bottom {b}",
+ "Lista":"List",
+ "Calendário":"Calendar",
+ "Toca numa reserva para ver os detalhes e responder.":"Tap a booking to see the details and reply.",
+ "Dia anterior":"Previous day",
+ "Dia seguinte":"Next day",
+ "Todos os campos":"All courts",
+ "Paga":"Paid",
+ "Sem reservas neste dia.":"No bookings on this day.",
 };
 module.exports={EN};

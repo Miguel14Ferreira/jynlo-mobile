@@ -9,6 +9,7 @@ import {bookingError,bookingStatusLabel} from '../../../src/components/VenueJynl
 import {answerBooking,confirmBookingPaid,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
  type VenueBlock,type VenueOnlineStatus,type VenuePayMethod,type BookingHours,type BookingOffer,type VenueBooking} from '../../../src/lib/venue-jynlo-api';
 import {phoneLabel} from '../../../src/lib/session-payments-api';
+import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
 import {venueDetails} from '../../../src/lib/parity-api';
 import {formatPrice,lisbonDateTime,lisbonTime,parsePrice,priceField,validateHours} from '../../../src/lib/venue-jynlo-booking.cjs';
 
@@ -50,6 +51,8 @@ export default function VenueManageScreen(){
   return()=>sub.remove();
  },[auth.token,venueId]);
  const [payMsg,setPayMsg]=useState(''),[payError,setPayError]=useState('');
+ // Booking requests as a list or on a day calendar; on the calendar only the tapped booking is detailed below.
+ const [view,setView]=useState<'list'|'calendar'>('list'),[selectedId,setSelectedId]=useState(0);
 
  function applyOffer(o:BookingOffer,withHours:boolean){
   setOffer(o);
@@ -173,8 +176,17 @@ export default function VenueManageScreen(){
   {offer&&!error?<>
   {!adminSetup?<View style={styles.card}>
    <Text style={styles.h2}>{t('Pedidos de reserva')}</Text>
+   <View style={styles.chips}>
+    {(['list','calendar'] as const).map(v=><Pressable key={v} accessibilityRole="radio" accessibilityState={{checked:view===v}}
+      onPress={()=>{setView(v);if(v==='list')setSelectedId(0);}} style={[styles.chip,view===v&&styles.chipOn]}>
+     <Text style={[styles.chipText,view===v&&styles.chipTextOn]}>{v==='list'?t('Lista'):'📅 '+t('Calendário')}</Text></Pressable>)}
+   </View>
+   {view==='calendar'?<>
+    <VenueDayCalendar bookings={requests} courts={offer.courts} hours={offer.hours} selectedId={selectedId} onSelect={setSelectedId}/>
+    {!selectedId?<Text style={styles.muted}>{t('Toca numa reserva para ver os detalhes e responder.')}</Text>:null}
+   </>:null}
    {!requests.length?<Text style={styles.muted}>{t('Ainda não há pedidos.')}</Text>:null}
-   {requests.map(r=><View key={r.id} style={styles.row}>
+   {(view==='list'?requests:requests.filter(r=>r.id===selectedId)).map(r=><View key={r.id} style={styles.row}>
     <Text style={styles.strong}>{lisbonDateTime(r.startAt)}–{lisbonTime(r.endAt)} · {r.courtName}</Text>
     <Text style={styles.muted}>@{r.requesterUsername}{formatPrice(r.priceCents,language)?' · '+formatPrice(r.priceCents,language):''} · {bookingStatusLabel(r.status,true)}</Text>
     {r.playerNote?<Text style={styles.note}>“{r.playerNote}”</Text>:null}
