@@ -9,3 +9,4 @@ export function isoDay(date:string):number;
 export function weekStart(now:Date,weeks?:number):string;
 export function calendarLayout(input:{bookings:VenueBooking[];courts:BookingCourt[];hours:BookingHours[];dates:string[];courtId:number|null}):CalendarLayout;
 export function hhmm(min:number):string;
+export function overlapLanes(sorted:{startMin:number;endMin:number}[]):{lane:number;lanes:number}[];

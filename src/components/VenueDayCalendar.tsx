@@ -32,9 +32,6 @@ export function VenueDayCalendar({bookings,courts,hours,selectedId,onSelect}:{bo
     <Pressable key={String(c.id)} accessibilityRole="radio" accessibilityState={{checked:courtId===c.id}} onPress={()=>setCourtId(c.id)}
      style={[styles.chip,courtId===c.id&&styles.chipOn]}><Text style={[styles.chipText,courtId===c.id&&styles.chipTextOn]}>{c.name}</Text></Pressable>)}
   </View>:null}
-  {layout.lanes>1?<View style={styles.lanesHead}>
-   <View style={styles.axis}/>{active.map(c=><Text key={c.id} numberOfLines={1} style={styles.laneName}>{c.name}</Text>)}
-  </View>:null}
   <View style={[styles.grid,{height}]}>
    <View style={styles.axis}>
     {layout.ticks.map(tk=><Text key={tk.minutes} style={[styles.tick,{top:`${tk.top}%`}]}>{tk.label}</Text>)}

@@ -10,7 +10,8 @@ test('venue calendar places bookings by Lisbon time and court lane, without decl
   {id:3,status:'CONFIRMED',courtId:1,courtName:'Campo 1',requesterUsername:'c',startAt:'2026-07-01T17:00:00Z',endAt:'2026-07-01T18:00:00Z',paidConfirmedAt:'x'}];
  const day=calendarLayout({bookings,courts,hours:[{openTime:'09:00',closeTime:'23:00'}],dates:['2026-12-02'],courtId:null});
  assert.equal(day.columns[0].blocks.length,1);
- assert.equal(day.columns[0].blocks[0].lane,1);
+ assert.equal(day.columns[0].blocks[0].lane,0);
+ assert.equal(day.columns[0].blocks[0].lanes,1,'alone at that time: full width');
  assert.equal(day.start,540);
  const summer=calendarLayout({bookings,courts,hours:[],dates:['2026-07-01'],courtId:1});
  assert.equal(summer.columns[0].blocks[0].startMin,18*60,'summer time: 17:00 UTC is 18:00 in Lisbon');
