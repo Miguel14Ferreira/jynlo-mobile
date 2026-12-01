@@ -12,6 +12,8 @@ import {Button,LinkRow} from './UI';
 import SessionChatPanel from './SessionChatPanel';
 import SessionPaymentsPanel from './SessionPaymentsPanel';
 import * as Clipboard from 'expo-clipboard';
+import {Alert} from 'react-native';
+import {setCommunitySessionAudience} from '../lib/community-api';
 import {claimPayment,phoneLabel,sessionPayments,type SessionPayments} from '../lib/session-payments-api';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
 import {gameResultFormat} from '../lib/session-competition-result.cjs';
@@ -59,6 +61,23 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   sessionPayments(s.id,token).then(r=>{if(alive)setPay(r);}).catch(()=>{});
   return()=>{alive=false;};
  },[s.id,s.priceAmount,s.joined,s.status,owner,token,payments]);
+ // A community game can be opened to players outside the community to fill the spots (and closed again).
+ const [audience,setAudience]=useState(s.audience);
+ const [audienceBusy,setAudienceBusy]=useState(false),[audienceError,setAudienceError]=useState('');
+ useEffect(()=>{setAudience(s.audience);},[s.audience]);
+ function changeAudience(toPublic:boolean){
+  if(!token||!s.communityId||audienceBusy)return;
+  const go=async()=>{
+   setAudienceBusy(true);setAudienceError('');
+   try{const r=await setCommunitySessionAudience(s.communityId!,s.id,toPublic,token);setAudience(r.audience??(toPublic?'PUBLIC':'COMMUNITY_ONLY'));}
+   catch(e){setAudienceError(e instanceof Error?e.message:t('Não foi possível mudar a visibilidade do jogo.'));}
+   finally{setAudienceBusy(false);}
+  };
+  Alert.alert(toPublic?t('Tornar o jogo público?'):t('Voltar a só membros?'),
+   toPublic?t('O jogo passa a aparecer no Explorar para jogadores de fora da comunidade, que se podem inscrever nas vagas livres.')
+    :t('O jogo deixa de aparecer a quem é de fora. Quem já está inscrito mantém o lugar.'),
+   [{text:t('Cancelar'),style:'cancel'},{text:toPublic?t('Tornar público'):t('Só membros'),onPress:()=>{void go();}}]);
+ }
  async function markPaid(paid:boolean){
   if(!token||payBusy)return;setPayBusy(true);
   try{setPay(await claimPayment(s.id,paid,token));}catch{/* the payments panel shows details */}finally{setPayBusy(false);}
@@ -155,6 +174,13 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
+   {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>
+    <Button secondary title={t('🌍 Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
+    <Text style={styles.hint}>{t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')}</Text>
+   </View>:null}
+   {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
+    <Text style={styles.hint}>🌍 {t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
+   {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
    {started?null:<View style={styles.linkList}>

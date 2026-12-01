@@ -5259,5 +5259,14 @@ const EN={
   "Pagamento confirmado": "Payment confirmed",
   "Marcaste como pago": "You marked it as paid",
   "Falta o número MB WAY · Adicionar": "MB WAY number missing · Add",
+  "Não foi possível mudar a visibilidade do jogo.": "Couldn't change the game's visibility.",
+  "Tornar o jogo público?": "Make the game public?",
+  "Voltar a só membros?": "Back to members only?",
+  "O jogo passa a aparecer no Explorar para jogadores de fora da comunidade, que se podem inscrever nas vagas livres.": "The game shows in Explore for players outside the community, who can take the free spots.",
+  "O jogo deixa de aparecer a quem é de fora. Quem já está inscrito mantém o lugar.": "The game is no longer shown to outsiders. Anyone already in keeps their spot.",
+  "Só membros": "Members only",
+  "🌍 Tornar jogo público": "🌍 Make game public",
+  "Faltam jogadores? Abre o jogo a quem não é da comunidade.": "Missing players? Open the game to people outside the community.",
+  "Voltar a só membros": "Back to members only",
 };
 module.exports={EN};
