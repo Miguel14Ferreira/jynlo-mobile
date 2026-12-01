@@ -169,3 +169,22 @@ export async function communityPreview(id:number|string,token:string|null):Promi
  if(DEMO_MODE||!token)return null;
  return request<CommunityPreview>(`/api/communities/${encodeURIComponent(String(id))}/preview`,{token});
 }
+
+export interface PersonResult {username:string;fullName:string|null;profilePicUrl:string|null;location:string|null;favoriteSports:string|null}
+/** "Mais contas" in the Messages search: people matching the term (the server already leaves out blocks). */
+export async function searchPeople(query:string,token:string|null):Promise<PersonResult[]>{
+ const term=query.trim().replace(/^@/,'').slice(0,60);
+ if(!token||term.length<2||DEMO_MODE)return [];
+ const response=await request<Array<Partial<PersonResult>>>('/api/profile/name/'+encodeURIComponent(term),{token});
+ if(!Array.isArray(response))return [];
+ return response.filter(p=>p&&typeof p.username==='string'&&/^[a-zA-Z0-9_.-]{2,45}$/.test(p.username))
+  .map(p=>({username:p.username!,fullName:p.fullName??null,profilePicUrl:p.profilePicUrl??null,location:p.location??null,favoriteSports:p.favoriteSports??null}));
+}
+/** Best matches first (username, then a name word starting with the term); never yourself or someone already listed. */
+export function rankPeople<T extends {username:string;fullName:string|null}>(list:T[],term:string,exclude:string[],me:string):T[]{
+ const q=term.trim().toLowerCase().replace(/^@/,'');
+ const skip=new Set([...exclude,me].filter(Boolean).map(u=>u.toLowerCase()));
+ const score=(p:T)=>{const u=p.username.toLowerCase(),n=(p.fullName||'').toLowerCase();
+  return u===q?0:u.startsWith(q)?1:n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q))?2:3;};
+ return list.filter(p=>!skip.has(p.username.toLowerCase())).map((p,i)=>({p,s:score(p),i})).sort((a,b)=>a.s-b.s||a.i-b.i).map(x=>x.p);
+}

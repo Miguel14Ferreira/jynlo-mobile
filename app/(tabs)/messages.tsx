@@ -3,6 +3,7 @@ import {currentLocale,t} from '../../src/lib/i18n';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import {Alert,AppState,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
+import {InboxPeopleResults} from '../../src/components/InboxPeopleResults';
 import {messageRequestCount} from '../../src/lib/message-requests-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../../src/lib/optional-notifications.cjs';
@@ -254,6 +255,8 @@ export default function MessagesScreen(){
     {formatUnreadBadge(item.unreadCount)?<Text style={styles.unread}>{formatUnreadBadge(item.unreadCount)}</Text>:<Text style={styles.arrow}>›</Text>}
    </Pressable>
   </View>)}
+  {auth.token&&sameIdentity?<InboxPeopleResults term={search} token={auth.token} me={auth.username||''}
+   exclude={items.filter(i=>i.kind==='direct').map(i=>String(i.id))}/>:null}
  </Page>;
 }
 const T=MobileTheme.colors;

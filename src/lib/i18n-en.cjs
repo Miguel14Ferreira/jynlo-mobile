@@ -5189,5 +5189,7 @@ const EN={
  "Todos os campos":"All courts",
  "Paga":"Paid",
  "Sem reservas neste dia.":"No bookings on this day.",
+ "Mais contas":"More accounts",
+ "Enviar mensagem a {u}":"Send a message to {u}",
 };
 module.exports={EN};
