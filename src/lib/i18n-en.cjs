@@ -5243,5 +5243,6 @@ const EN={
   "Eliminar torneio?": "Delete tournament?",
   "{a} é apagado com as equipas, inscrições e calendário. Não dá para desfazer.": "{a} will be deleted with its teams, entries and schedule. This can't be undone.",
   "Não foi possível eliminar o torneio.": "Could not delete the tournament.",
+  "Abrir menu de criação": "Open create menu",
 };
 module.exports={EN};
