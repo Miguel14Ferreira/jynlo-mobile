@@ -765,7 +765,6 @@ const EN={
   "Abrir localização no Google Maps ↗": "Open location in Google Maps ↗",
   "Abrir localização no mapa": "Open location on the map",
   "Abrir localização partilhada no Google Maps": "Open shared location in Google Maps",
-  "Abrir localização partilhada no mapa": "Open shared location on the map",
   "Abrir mapa no navegador": "Open map in the browser",
   "Abrir na app autenticadora": "Open in the authenticator app",
   "Abrir notificações": "Open notifications",
@@ -5209,5 +5208,8 @@ const EN={
  "Ver pagamentos":"See payments",
  "Ainda não são amigos.":"You are not friends yet.",
  "Pedido de amizade enviado.":"Friend request sent.",
+ "Localização partilhada":"Shared location",
+ "Localização partilhada · ±{n} m":"Shared location · ±{n} m",
+ "Abrir no mapa":"Open in maps",
 };
 module.exports={EN};

@@ -23,8 +23,7 @@ test('all three conversations support mute, location and safe GIF rendering',()=
   }
  }
  for(const kind of ['community','session']){
-  assert.match(screens[kind],/chatLocationUrl\(/);
-  assert.match(screens[kind],/Abrir localização no mapa/);
+  assert.match(screens[kind],/<ChatLocationCard text=/);
   assert.match(screens[kind],/m\.deletedAt\?'Mensagem removida':giphyImageUrl\(m\.body\)\?'GIF'/);
  }
 });

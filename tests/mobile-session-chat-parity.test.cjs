@@ -21,12 +21,11 @@ test('session chat mutes notification alerts with server-owned settings and read
 test('location sharing requires foreground permission and an explicit send',()=>{
  const view=read('src/components/SessionChatPanel.tsx');
  assert.match(view,/requestForegroundPermissionsAsync\(\)/);
- assert.match(view,/Location.Accuracy.Balanced/);
+ assert.match(view,/Location.Accuracy.Highest/);
  assert.match(view,/Math.abs\(lat\)>90\|\|Math.abs\(lng\)>180/);
  assert.match(view,/setDraft\(current=>\[current.trim\(\),url\].filter\(Boolean\).join\('\\n'\)\)/);
  assert.match(view,/Partilhar localização atual/);
- assert.match(view,/Abrir localização no mapa/);
- assert.match(view,/chatLocationUrl\(m.body\)/);
+ assert.match(view,/<ChatLocationCard text=\{m.body\}\/>/);
  assert.doesNotMatch(view,/postSessionChat\(id,url/);
 });
 test('historic GIFs are safely decoded and only valid media URL is displayed',()=>{

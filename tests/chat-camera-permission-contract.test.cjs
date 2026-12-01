@@ -41,9 +41,11 @@ test('all three chats display vector previews for videos',()=>{
 test('location links share one validated parser across all chat types',()=>{
  for(const filename of chats){
   const source=read(filename);
-  assert.match(source,/chatLocationUrl\(/);
-  assert.match(source,/Linking\.openURL\(chatLocationUrl\(/);
+  assert.match(source,/<ChatLocationCard text=\{m\.(text|body)\}\/>/);
  }
+ const card=read('src/components/ChatLocationCard.tsx');
+ assert.match(card,/chatLocationUrl\(/);
+ assert.match(card,/Linking\.openURL\(url\)/);
  const helper=read('src/lib/chat-location.cjs');
  assert.match(helper,/Math\.abs\(lat\)>90\|\|Math\.abs\(lng\)>180/);
 });

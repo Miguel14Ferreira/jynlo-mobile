@@ -1,3 +1,4 @@
+import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {ChatSticker} from '../../src/components/ChatSticker';
 import {readSticker} from '../../src/lib/chat-stickers.cjs';
@@ -36,7 +37,7 @@ import {sendChatPhotoAlbum} from '../../src/lib/chat-photo-album';
 import {validateChatPhoto} from '../../src/lib/chat-photo-validation';
 import {ensureChatCameraPermission} from '../../src/lib/chat-camera-permission';
 import {giphyImageUrl} from '../../src/lib/chat-giphy.cjs';
-import {chatLocationUrl} from '../../src/lib/chat-location.cjs';
+import {chatLocationAccuracy,chatLocationText,chatLocationUrl} from '../../src/lib/chat-location.cjs';
 import {readPoll} from '../../src/lib/chat-poll.cjs';
 import {PollCard} from '../../src/components/PollCard';
 import {PollComposer} from '../../src/components/PollComposer';
@@ -191,8 +192,8 @@ export default function GroupChatScreen(){
      const Location=await import('expo-location');
      const permission=await Location.requestForegroundPermissionsAsync();
      if(permission.status!=='granted')throw Error(t('Não autorizaste o acesso à localização.'));
-     const point=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});
-     const url='https://www.google.com/maps?q='+point.coords.latitude.toFixed(5)+','+point.coords.longitude.toFixed(5);
+     const point=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Highest});
+     const url=chatLocationText(point.coords.latitude,point.coords.longitude,point.coords.accuracy);
      setDraft(previous=>[previous.trim(),url].filter(Boolean).join('\n'));
     })().catch(e=>setActionError(e instanceof Error?e.message:t('Não foi possível obter a localização.'))).finally(()=>setLocationBusy(false));
    }}]);
@@ -327,9 +328,7 @@ export default function GroupChatScreen(){
      onlyFileName?null:<ChatMentionText body={m.text} style={styles.text}/>}
     {files.map(file=><SecureChatAttachment key={file.index} index={file.index} scope="private" conversationId={groupId} messageId={m.id}
      token={auth.token} name={file.name} mime={file.mime} size={file.size} onAuthorizationError={()=>{void refresh(true);}}/>)}
-    {location?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir localização partilhada no Google Maps')}
-     onPress={()=>void Linking.openURL(location).catch(()=>Alert.alert(t('Localização'),t('Não foi possível abrir o mapa.')))} style={styles.msgAction}>
-     <JynloIcon name="location" size={15} color={C.mint}/><Text style={[styles.msgActionText]}>{t('Abrir localização no mapa')}</Text></Pressable>:null}
+    {location?<ChatLocationCard text={m.text}/>:null}
     {!m.deleted?<ChatReactionRow id={m.id} summary={reactions.summaries[m.id]} busy={reactions.busyIds.has(m.id)} disabled={!auth.token} onReact={reactions.react} onInspect={reactions.inspect} hideAdd/>:null}
     {menuId===m.id&&!m.deleted?<ChatMessageMenu sentAt={m.createdAt} edited={!!m.editedAt}
       myEmoji={reactions.summaries[m.id]?.myEmoji} busy={reactions.busyIds.has(m.id)||busy}

@@ -1,9 +1,10 @@
+import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {useChatTyping} from '../../src/lib/chat-typing';
 import {ChatMentionText} from '../../src/components/ChatMentions';
 import {useChatViewing} from '../../src/lib/chat-viewing';
-import {chatLocationUrl} from '../../src/lib/chat-location.cjs';
+import {chatLocationAccuracy,chatLocationText,chatLocationUrl} from '../../src/lib/chat-location.cjs';
 import {t} from '../../src/lib/i18n';
 import {ensureChatCameraPermission} from '../../src/lib/chat-camera-permission';
 import {JynloIcon} from '../../src/components/JynloIcon';
@@ -512,9 +513,9 @@ export default function DirectConversation(){
       const Location=await import('expo-location');
       const permission=await Location.requestForegroundPermissionsAsync();
       if(permission.status!=='granted')throw new Error(t('Não autorizaste o acesso à localização. Podes continuar a enviar mensagens normalmente.'));
-      const point=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});
+      const point=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Highest});
       if(!Number.isFinite(point.coords.latitude)||!Number.isFinite(point.coords.longitude))throw new Error(t('Não foi possível determinar a localização.'));
-      const url='https://www.google.com/maps?q='+point.coords.latitude.toFixed(5)+','+point.coords.longitude.toFixed(5);
+      const url=chatLocationText(point.coords.latitude,point.coords.longitude,point.coords.accuracy);
       if(generation.current===version&&conversation.current===identity){
         setDraft(previous=>[previous.trim(),url].filter(Boolean).join('\n'));
         setAttachmentsOpen(false);
@@ -743,9 +744,7 @@ export default function DirectConversation(){
     (m.text?<ChatMentionText body={m.text} style={styles.body}/>:<Text style={styles.body}>{t('Mensagem sem texto')}</Text>)}
    {!m.deletedAt?chatAttachmentList(m).map(attachment=><SecureChatAttachment key={attachment.index} index={attachment.index} scope="direct" conversationId={peer} messageId={m.id} token={auth.token} name={attachment.name} mime={attachment.mime} size={attachment.size} autoPreview={recentPhotoIds.has(m.id)&&attachment.mime?.startsWith('image/')===true}
      onAuthorizationError={()=>{setMessages([]);void refresh(false,generation.current);}}/>):null}
-   {!m.deletedAt&&chatLocationUrl(m.text)?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir localização partilhada no Google Maps')}
-    onPress={()=>void Linking.openURL(chatLocationUrl(m.text)!).catch(()=>Alert.alert(t('Localização'),t('Não foi possível abrir o mapa.')))}
-    style={styles.replyAction}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="location" size={15} color={C.mint}/><Text style={styles.replyActionText}>{t('Abrir localização no mapa')}</Text></View></Pressable>:null}
+   {!m.deletedAt?<ChatLocationCard text={m.text}/>:null}
    {!m.deletedAt?<ChatReactionRow id={m.id} summary={reactions.summaries[m.id]} busy={reactions.busyIds.has(m.id)} disabled={blocked||!blockStatusKnown||!auth.token} onReact={reactions.react} onInspect={reactions.inspect} hideAdd/>:null}
    {menuId===m.id&&!m.deletedAt?<ChatMessageMenu sentAt={m.date} edited={!!m.editedAt}
      myEmoji={reactions.summaries[m.id]?.myEmoji} busy={reactions.busyIds.has(m.id)}
