@@ -163,24 +163,6 @@ export default function ProfileScreen(){
          <Text style={styles.historyHint}>{entry.completedAt?.slice(0,7)||''}</Text>
        </Pressable>)}
       </View>:null}
-    {auth.token&&auth.username&&!DEMO_MODE&&activity?<View style={styles.history}>
-      <Text style={styles.historyTitle}>{t('O meu histórico desportivo')}</Text>
-      <Text style={styles.historyHint}>{t('Estatísticas calculadas pela Jynlo.')}</Text>
-      <View style={styles.historyGrid}>
-       {([
-        ...(attendance&&attendance.games>=3?[[Math.round(attendance.rate)+'%',t('Presença nos jogos')] as const]:[]),
-        [activity.activitiesCompleted,t('Jogos realizados')],
-        [activity.peoplePlayedWith,t('Pessoas com quem joguei')],
-        [activity.sportsPractised,t('Modalidades')],
-        [activity.eventsCreated,t('Eventos criados')],
-        [activity.participantsMobilized,t('Participantes mobilizados')],
-        [activity.communitiesJoined,t('Comunidades')]
-       ] as const).map(([value,label])=><View style={styles.historyStat} key={label}>
-        <Text style={styles.historyValue}>{typeof value==='string'?value:Math.max(0,Number(value)||0)}</Text>
-        <Text style={styles.historyHint}>{label}</Text>
-       </View>)}
-      </View>
-    </View>:null}
     {auth.token&&auth.username&&!DEMO_MODE?<View style={styles.memberships}>
       <Text style={styles.membershipsTitle}>{t('As minhas equipas e comunidades')}</Text>
       <Text style={styles.membershipsHint}>{t('Associações confirmadas pela tua conta Jynlo.')}</Text>

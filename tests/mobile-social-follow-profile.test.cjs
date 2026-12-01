@@ -90,40 +90,6 @@ test('public profile affiliations use the backend projection and never private m
  assert.doesNotMatch(screen,/myCommunities\(/);
 });
 
-test('sports history waits for verified profile privacy and never invents achievements',()=>{
- const apiSource=read('src/lib/social-relations-api.ts');
- assert.match(apiSource,/\/api\/profiles\/\$\{user\}\/activity/);
- assert.match(screen,/if\(value\.canViewContent\)void publicSportsActivity\(name,auth\.token\)/);
- assert.match(screen,/profile&&privacy\?\.canViewContent&&activity/);
- assert.match(screen,/request===version\.current\)setActivity\(activityValue\)/);
- // Generic badges were replaced by attendance; only verified numbers are shown.
- assert.doesNotMatch(screen,/achievementLabels/);
- assert.match(screen,/attendance\.games>=3/);
- assert.match(screen,/activity\.participantsMobilized/);
- assert.match(screen,/activity\.communitiesJoined/);
- assert.match(screen,/setActivity\(null\)/);
-});
-
-test('own mobile profile loads real sporting history without blocking identity',()=>{
- const own=read('app/(tabs)/profile.tsx');
- assert.match(own,/publicSportsActivity\(auth\.username,auth\.token\)/);
- assert.match(own,/if\(active\)setActivity\(stats\)/);
- assert.match(own,/setActivity\(null\)/);
- assert.match(own,/auth\.token&&auth\.username&&!DEMO_MODE&&activity/);
- assert.match(own,/activity\.participantsMobilized/);
- assert.match(own,/activity\.communitiesJoined/);
- assert.doesNotMatch(own,/achievementLabels/);
-});
-
-test('profiles show attendance instead of generic badges',()=>{
- const own=read('app/(tabs)/profile.tsx');
- for(const source of [own,screen]){
-  assert.doesNotMatch(source,/earnedAchievements/);
-  assert.match(source,/reliabilitySummary\(/);
-  assert.match(source,/Presença nos jogos/);
- }
-});
-
 test('competitive profile titles use bounded verified public champion snapshots',()=>{
  const apiSource=read('src/lib/social-relations-api.ts');
  assert.match(apiSource,/\/api\/profile\/\$\{user\}\/individual-titles/);
@@ -161,4 +127,11 @@ test('completed league win-draw-loss is shown only if the backend verifies all t
  assert.match(api,/wins:number\|null;draws:number\|null;losses:number\|null/);
  assert.match(screen,/entry\.wins!=null&&entry\.draws!=null&&entry\.losses!=null/);
  assert.match(own,/entry\.wins!=null&&entry\.draws!=null&&entry\.losses!=null/);
+});
+
+test('profiles no longer show the activity numbers (games, people, events…)',()=>{
+ for(const f of ['app/social/[username]/index.tsx','app/(tabs)/profile.tsx']){
+  const src=read(f);
+  assert.doesNotMatch(src,/participantsMobilized/);
+ }
 });

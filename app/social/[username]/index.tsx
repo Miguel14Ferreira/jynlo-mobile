@@ -11,7 +11,6 @@ import type {SocialStory} from '../../../src/lib/types';
 import {reliabilitySummary} from '../../../src/lib/reliability-api';
 import ProfilePosts from '../../../src/components/ProfilePosts';
 import {cancelFriendRequest,friendshipState,sendFriendRequest,type FriendshipState,changeFollow,followStatus,publicSportsProfile,publicProfileAffiliations,publicSportsActivity,publicIndividualTitles,publicCompletedParticipations,type PublicCompletedParticipation,type PublicIndividualTitle,type PublicSportsActivity,type PublicProfileAffiliations,type FollowStatus,type PublicSportsProfile} from '../../../src/lib/social-relations-api';
-import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {ProfileMessageAction} from '../../../src/components/ProfileMessageAction';
 import {InviteToGameSheet} from '../../../src/components/InviteToGameSheet';
 import {parseFavoriteSports} from '../../../src/lib/favorite-sports.cjs';
@@ -156,7 +155,6 @@ export default function PublicSocialProfile(){
      <Text style={styles.metricNum}>{status.following}</Text><Text style={styles.sub}>{t('A seguir')}</Text>
     </Pressable>
    </View>:null}
-   <PlayerStatsRow username={name} token={auth.token}/>
    {/* Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and "⋯" (block/report). */}
    {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
     {status?<Pressable accessibilityRole="button"
@@ -226,24 +224,6 @@ export default function PublicSocialProfile(){
      <Text style={styles.discoveryHint}>{title.communityName}{title.sport?' · '+sportName(title.sport):''}</Text>
      <Text style={styles.discoveryHint}>{title.completedAt.slice(0,7)}</Text>
    </Pressable>)}
-  </View>:null}
-  {profile&&privacy?.canViewContent&&activity?<View style={styles.discovery}>
-   <Text style={styles.discoveryTitle}>{t('Histórico desportivo')}</Text>
-   <Text style={styles.discoveryHint}>{t('Estatísticas calculadas pela Jynlo.')}</Text>
-   <View style={styles.activityGrid}>
-    {([
-     ...(attendance&&attendance.games>=3?[[Math.round(attendance.rate)+'%',t('Presença nos jogos')] as const]:[]),
-     [activity.activitiesCompleted,t('Atividades')],
-     [activity.peoplePlayedWith,t('Pessoas com quem jogou')],
-     [activity.sportsPractised,t('Modalidades')],
-     [activity.eventsCreated,t('Eventos organizados')],
-     [activity.participantsMobilized,t('Participantes mobilizados')],
-     [activity.communitiesJoined,t('Comunidades')]
-    ] as const).map(([count,label])=><View key={label} style={styles.activityCard}>
-     <Text style={styles.activityNumber}>{typeof count==='string'?count:Math.max(0,Number(count)||0)}</Text>
-     <Text style={styles.activityLabel}>{label}</Text>
-    </View>)}
-   </View>
   </View>:null}
   {profile&&affiliations&&(affiliations.teams.length>0||affiliations.communities.length>0)?
    <View style={styles.discovery}>
