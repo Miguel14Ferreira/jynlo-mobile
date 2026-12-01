@@ -29,6 +29,6 @@ test('group chats have call buttons that open the call screen in group mode',()=
 });
 
 test('group chats show who is in them under the name',()=>{
- for(const f of ['src/components/CommunityChatPanel.tsx','src/components/SessionChatPanel.tsx','app/groups/[id].tsx'])assert.match(read(f),/<ConversationMembersLine kind="/);
+ for(const f of ['src/components/CommunityChatPanel.tsx','src/components/SessionChatPanel.tsx','app/groups/[id].tsx','app/teams/[id].tsx'])assert.match(read(f),/<ConversationMembersLine kind="/);
  assert.match(read('src/lib/direct-call-api.ts'),/export function membersLine/);
 });
