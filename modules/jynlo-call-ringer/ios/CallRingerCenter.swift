@@ -33,6 +33,9 @@ final class CallRingerCenter: NSObject, PKPushRegistryDelegate, CXProviderDelega
 
   func start() {
     if registry != nil { return }
+    // VoIP pushes only work when the app declares the "voip" background mode (off since App Review 2.5.4).
+    let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] ?? []
+    guard modes.contains("voip") else { return }
     let pushRegistry = PKPushRegistry(queue: DispatchQueue.main)
     pushRegistry.delegate = self
     pushRegistry.desiredPushTypes = [.voIP]

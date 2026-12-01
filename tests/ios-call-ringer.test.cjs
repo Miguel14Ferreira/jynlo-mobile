@@ -11,8 +11,10 @@ test('an iPhone call rings on the native call screen from a VoIP push',()=>{
  assert.match(center,/reportNewIncomingCall\(with: uuid, update: update\)/);
  assert.match(center,/perform action: CXAnswerCallAction/);
  assert.match(read('modules/jynlo-call-ringer/expo-module.config.json'),/JynloCallRingerAppDelegate/);
- assert.match(read('app.json'),/"UIBackgroundModes": \["audio", "voip", "remote-notification"\]/);
- assert.match(read('src/lib/mobile-push.ts'),/voipToken:Platform\.OS==='ios'\?await waitForVoipToken\(\):null/);
+ // App Review 2.5.4: no "audio"/"voip" background modes, so no VoIP token is sent and PushKit stays off.
+ assert.match(read('app.json'),/"UIBackgroundModes": \["remote-notification"\]/);
+ assert.match(center,/guard modes\.contains\("voip"\) else \{ return \}/);
+ assert.match(read('src/lib/mobile-push.ts'),/voipToken:null/);
  const watcher=read('src/components/IncomingCallWatcher.tsx');
  assert.match(watcher,/action\.type==='answer'/);
  assert.match(watcher,/!\(nativeCallScreen&&nativeCallRinging\(\)\)/);

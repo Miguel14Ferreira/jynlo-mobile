@@ -18,7 +18,7 @@
         "NSPhotoLibraryUsageDescription": "A Jynlo precisa de acesso às fotos que escolheres para partilhares Stories, publicações e a foto de perfil.",
         "NSPhotoLibraryAddUsageDescription": "A Jynlo guarda na tua galeria as fotos que decidires descarregar.",
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["audio", "voip", "remote-notification"],
+        "UIBackgroundModes": ["remote-notification"],
         "CFBundleDevelopmentRegion": "pt-PT",
         "CFBundleLocalizations": [
           "pt-PT",
