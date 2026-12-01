@@ -47,6 +47,22 @@ class JynloCallRingerModule : Module() {
       val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       manager.canUseFullScreenIntent()
     }
+
+    /** Android 14+: opens the switch that lets calls ring over the lock screen. Falls back to the app's settings. */
+    Function("openFullScreenSettings") {
+      val context = appContext.reactContext ?: return@Function false
+      val pkg = Uri.parse("package:" + context.packageName)
+      val intent = if (Build.VERSION.SDK_INT >= 34)
+        Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg)
+      else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      try { context.startActivity(intent); true } catch (e: Exception) {
+        try {
+          context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+        } catch (e2: Exception) { false }
+      }
+    }
   }
 
   companion object {

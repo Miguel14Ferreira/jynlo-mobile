@@ -5245,5 +5245,8 @@ const EN={
   "Abrir menu de criação": "Open create menu",
   "Ainda não há mensagens": "No messages yet",
   "Diz olá ao grupo, combina o próximo jogo ou partilha uma foto. A primeira mensagem pode ser tua!": "Say hi to the group, plan the next game or share a photo. The first message could be yours!",
+  "As chamadas não tocam com o ecrã bloqueado": "Calls don't ring when the phone is locked",
+  "Para atenderes chamadas da Jynlo como uma chamada normal, autoriza as notificações em ecrã inteiro.": "To answer Jynlo calls like a normal phone call, allow full-screen notifications.",
+  "Autorizar": "Allow",
 };
 module.exports={EN};

@@ -7,6 +7,7 @@ type CallRinger={
  cancel():void;
  release():void;
  canUseFullScreen():boolean;
+ openFullScreenSettings?():boolean;
  // iPhone only (CallKit + PushKit)
  voipToken?():string|null;
  takePendingActions?():CallRingerAction[];
@@ -25,6 +26,8 @@ export function stopRinging():void{try{native?.cancel();}catch{/* nothing to sto
 /** Android: leave the over-the-lock-screen mode. iPhone: end the call shown on the native call screen. */
 export function releaseLockScreen():void{try{native?.release();}catch{/* nothing shown */}}
 export function canRingFullScreen():boolean{try{return native?native.canUseFullScreen():false;}catch{return false;}}
+/** Android 14+: settings page to let calls ring over the lock screen. */
+export function openFullScreenSettings():boolean{try{return !!native?.openFullScreenSettings?.();}catch{return false;}}
 export function voipToken():string|null{try{return native?.voipToken?.()??null;}catch{return null;}}
 export function nativeCallRinging():boolean{try{return !!native?.isRinging?.();}catch{return false;}}
 export function takeCallActions():CallRingerAction[]{try{return native?.takePendingActions?.()??[];}catch{return [];}}

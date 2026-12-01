@@ -28,6 +28,7 @@ import {readHiddenFeedEntries,writeHiddenFeedEntries} from '../../src/lib/feed-v
 import {groupStories,validateMedia} from '../../src/lib/social-feed-core.cjs';
 import {HomeUpNext} from '../../src/features/home-up-next';
 import {PushOffBanner} from '../../src/components/PushOffBanner';
+import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
 import {uncertainPostOutcome} from '../../src/lib/post-publish-uncertainty.cjs';
 import {sharedPostLink} from '../../src/lib/shared-post-link.cjs';
@@ -1578,6 +1579,7 @@ export default function JynloFeedHome(){
       <Pressable onPress={()=>router.push(auth.token?'/(tabs)/profile':'/login')} style={styles.headerUser} accessibilityLabel={auth.token?t('Perfil e conta ativa'):t('Iniciar sessão')}><CircleAvatar name={auth.username||t('Visitante')} image={myProfilePhoto} size={32}/><Text maxFontSizeMultiplier={1.2} style={styles.headerName} numberOfLines={1}>{auth.username||t('Entrar')}</Text></Pressable></View></View>
     {DEMO_MODE?<View style={styles.demoRibbon}><Text style={styles.demoRibbonText}>{t('◉ PRÉVIA LOCAL  ·  DADOS DE DEMONSTRAÇÃO')}</Text></View>:null}
     <PushOffBanner/>
+    <CallRingBanner/>
     <HomeUpNext/>
     <View style={styles.storiesCard}>
       <SectionHeader eyebrow={t('MOMENTOS DESPORTIVOS')} title={t('Stories')}/>
