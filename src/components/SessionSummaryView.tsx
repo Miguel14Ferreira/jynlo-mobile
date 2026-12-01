@@ -11,6 +11,8 @@ import type {SessionDetail,SessionParticipant} from '../lib/types';
 import {Button,LinkRow} from './UI';
 import SessionChatPanel from './SessionChatPanel';
 import SessionPaymentsPanel from './SessionPaymentsPanel';
+import * as Clipboard from 'expo-clipboard';
+import {claimPayment,phoneLabel,sessionPayments,type SessionPayments} from '../lib/session-payments-api';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
 import {gameResultFormat} from '../lib/session-competition-result.cjs';
 
@@ -49,6 +51,18 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const [chat,setChat]=useState(false);
  const [payments,setPayments]=useState(false);
  const [resultOpen,setResultOpen]=useState(false);
+ // Same as the website: the MB WAY number to send the money to, right under the price.
+ const [pay,setPay]=useState<SessionPayments|null>(null),[copied,setCopied]=useState(false),[payBusy,setPayBusy]=useState(false);
+ useEffect(()=>{
+  let alive=true;setPay(null);
+  if(!token||!(s.priceAmount>0)||!(s.joined||owner)||s.status==='CANCELLED')return;
+  sessionPayments(s.id,token).then(r=>{if(alive)setPay(r);}).catch(()=>{});
+  return()=>{alive=false;};
+ },[s.id,s.priceAmount,s.joined,s.status,owner,token,payments]);
+ async function markPaid(paid:boolean){
+  if(!token||payBusy)return;setPayBusy(true);
+  try{setPay(await claimPayment(s.id,paid,token));}catch{/* the payments panel shows details */}finally{setPayBusy(false);}
+ }
  useEffect(()=>{
   let alive=true;
   if(!token)return;
@@ -108,7 +122,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <View style={[styles.fact,styles.factHalf]}>
     <Text style={styles.label}>{t('Preço')}</Text>
     <Text style={styles.value}>{s.priceAmount>0?s.priceAmount.toFixed(2)+' €':t('Grátis')}</Text>
-    {s.priceAmount>0&&s.paymentMethod?<Text style={styles.hint}>{s.paymentMethod==='MBWAY'?t('MB WAY'):t('Em mão, no dia')}</Text>:null}
+    {s.priceAmount>0&&(pay?.method||s.paymentMethod)?<Text style={styles.hint}>{(pay?.method||s.paymentMethod)==='MBWAY'?t('MB WAY'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Pagamento na app'):t('Em mão, no dia')}</Text>:null}
+    {pay?.method==='MBWAY'&&pay.mbwayPhone?<View style={{gap:4,marginTop:4}}>
+     <Text style={styles.hint}>{t('Enviar para')} <Text style={styles.value}>{phoneLabel(pay.mbwayPhone)}</Text></Text>
+     <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!.replace(/\s+/g,'')).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});}}>
+      <Text style={styles.link}>{copied?t('Copiado ✓'):t('Copiar número')}</Text></Pressable>
+     {!pay.organiser&&pay.me?(pay.me.confirmedAt?<Text style={styles.hint}>✓ {t('Pagamento confirmado')}</Text>
+      :pay.me.claimedAt?<Pressable accessibilityRole="button" disabled={payBusy} onPress={()=>{void markPaid(false);}}><Text style={styles.hint}>⏳ {t('Marcaste como pago')} · <Text style={styles.link}>{t('Desfazer')}</Text></Text></Pressable>
+      :<Pressable accessibilityRole="button" disabled={payBusy} onPress={()=>{void markPaid(true);}}><Text style={styles.link}>{t('Já paguei')}</Text></Pressable>):null}
+    </View>:pay?.organiser&&pay.method==='MBWAY'&&!pay.mbwayPhone?<Pressable accessibilityRole="button" onPress={()=>setPayments(true)}>
+     <Text style={styles.link}>{t('Falta o número MB WAY · Adicionar')}</Text></Pressable>:null}
    </View>
   </View>
   <View style={styles.fact}>

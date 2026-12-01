@@ -431,11 +431,15 @@ export default function CreateSessionScreen(){
   let name:string,settings:ReturnType<typeof presetFromForm>;
   try{name=validatePresetName(presetName);settings=presetFromForm(form,{hasExistingPlayers,locationMode,verifiedMapsLink});}
   catch(e){setPresetError(e instanceof Error?e.message:t('Confirma os dados do perfil.'));return;}
+  // Saving a "new" profile with a name that already exists updates that profile instead of creating a twin.
+  const same=!update?presets.find(p=>p.name.trim().toLocaleLowerCase('pt-PT')===name.trim().toLocaleLowerCase('pt-PT')):undefined;
+  if(same){setPresetId(same.id);update=true;}
+  const targetId=same?same.id:presetId;
   if(!update&&presets.length>=MAX_PRESETS){setPresetError(t('Já tens 20 perfis. Elimina um antes de criares outro.'));return;}
-  if(update&&presetId===null)return;
+  if(update&&targetId===null)return;
   setPresetBusy(true);
   try{
-   const saved=update?await updatePreset(presetId!,name,settings,auth.token):await createPreset(name,settings,auth.token);
+   const saved=update?await updatePreset(targetId!,name,settings,auth.token):await createPreset(name,settings,auth.token);
    setPresets(prev=>[saved,...prev.filter(p=>p.id!==saved.id)]);setPresetId(saved.id);setPresetName(saved.name);
    setPresetMessage(update?t('Perfil atualizado.'):t('Perfil guardado na tua conta.'));
   }catch(e){setPresetError((e instanceof Error?e.message:t('Não foi possível guardar o perfil.'))+' '+t('Confirma a lista de perfis antes de tentar de novo.'));}

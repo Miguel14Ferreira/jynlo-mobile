@@ -5253,5 +5253,11 @@ const EN={
   "Copia o jogo e convida os mesmos": "Copies the game and invites the same people",
   "Convidar amigos": "Invite friends",
   "Combina a hora, quem leva a bola e partilha fotos com quem vai.": "Agree on the time, who brings the ball, and share photos with the players.",
+  "Enviar para": "Send to",
+  "Copiado ✓": "Copied ✓",
+  "Copiar número": "Copy number",
+  "Pagamento confirmado": "Payment confirmed",
+  "Marcaste como pago": "You marked it as paid",
+  "Falta o número MB WAY · Adicionar": "MB WAY number missing · Add",
 };
 module.exports={EN};
