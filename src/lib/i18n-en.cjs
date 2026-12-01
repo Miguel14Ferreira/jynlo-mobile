@@ -5274,5 +5274,9 @@ const EN={
   "«Só por convite» não está disponível porque partilhas o jogo com várias comunidades: os membros delas têm de o ver. Para ser só por convite, escolhe uma comunidade só.": "«Invite only» isn't available because you share the game with several communities: their members must see it. To make it invite only, pick a single community.",
   "Todos os membros da comunidade veem o jogo e podem inscrever-se.": "All community members see the game and can join.",
   "Qualquer pessoa na Jynlo encontra o jogo no Explorar.": "Anyone on Jynlo finds the game in Explore.",
+  "Não foi possível guardar a edição. Tenta outra vez.": "Couldn't save the edit. Try again.",
+  "Editar foto": "Edit photo",
+  "Usa dois dedos para ampliar e arrasta para enquadrar.": "Use two fingers to zoom and drag to frame.",
+  "Editar fotografia {n}": "Edit photo {n}",
 };
 module.exports={EN};

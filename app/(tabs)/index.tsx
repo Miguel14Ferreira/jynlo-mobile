@@ -4,6 +4,7 @@ import {activePersonalLives,type PersonalLiveEvent} from '../../src/lib/personal
 import {StoryStickersLayer,parseStickers,type StorySticker} from '../../src/components/StoryStickers';
 import {StoryStickerPicker} from '../../src/components/StoryStickerPicker';
 import StoryPhotoEditor,{type StoryPhotoEditorHandle} from '../../src/components/StoryPhotoEditor';
+import {PostPhotoEditModal} from '../../src/components/PostPhotoEditModal';
 import React,{Suspense,lazy,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {currentLocale,t} from '../../src/lib/i18n';
@@ -515,6 +516,8 @@ export default function JynloFeedHome(){
   const [storySearchedProfiles,setStorySearchedProfiles]=useState<StoryFriend[]>([]),[storyProfileSearchBusy,setStoryProfileSearchBusy]=useState(false);
   const storyLocationRef=useRef(''),storyTagsRef=useRef('');
   const storyPhotoEditor=useRef<StoryPhotoEditorHandle>(null);
+  // Photo being edited in the post composer (zoom, frame, mirror, filters, drawing).
+  const [editingPostPhoto,setEditingPostPhoto]=useState<string|null>(null);
   const [storyEditing,setStoryEditing]=useState(false);
   const [showStoryTime,setShowStoryTime]=useState(false);
   const [storyAltText,setStoryAltText]=useState('');
@@ -1789,6 +1792,9 @@ export default function JynloFeedHome(){
             <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={composerMedia.length===1?undefined:Math.max(200,screenWidth-92)+10} decelerationRate="fast" contentContainerStyle={{gap:10}}>
               {composerMedia.map((media,i)=><View key={media.uri} style={[styles.composerMediaItem,{width:composerMedia.length===1?screenWidth-36:Math.max(200,screenWidth-92)}]}>
                 {media.type==='image'?<Image source={{uri:media.uri}} resizeMode="contain" style={styles.postMediaPreviewImage}/>:<MediaVideo key={media.uri} uri={media.uri}/>}
+                {media.type==='image'?<Pressable accessibilityRole="button" accessibilityLabel={t('Editar fotografia {n}',{n:i+1})} disabled={publishing}
+                  onPress={()=>setEditingPostPhoto(media.uri)} style={styles.composerEditPhoto}>
+                  <JynloIcon name="edit" size={15} color="#FFFFFF"/><Text style={styles.composerEditPhotoText}>{t('Editar')}</Text></Pressable>:null}
                 <View style={styles.composerMediaBadge}><Text style={styles.postMediaPosition}>{composerMedia.length>1?t('{n} de {total}',{n:i+1,total:composerMedia.length})+(i===0?' · '+t('Capa'):''):(media.type==='video'?t('Vídeo'):t('Fotografia'))}</Text></View>
                 <Pressable accessibilityRole="button" accessibilityLabel={t('Remover ficheiro {n}',{n:i+1})} disabled={publishing} onPress={()=>changeComposerMedia(prev=>prev.filter(x=>x.uri!==media.uri))} style={styles.composerMediaRemove} hitSlop={6}><JynloIcon name="close" color={WHITE} size={18}/></Pressable>
                 {composerMedia.length>1?<View style={styles.composerMediaMove}>
@@ -1797,6 +1803,9 @@ export default function JynloFeedHome(){
                 </View>:null}
               </View>)}
             </ScrollView>
+            <PostPhotoEditModal uri={editingPostPhoto} onClose={()=>setEditingPostPhoto(null)}
+              onDone={edited=>{const original=editingPostPhoto;setEditingPostPhoto(null);
+                changeComposerMedia(prev=>prev.map(m=>m.uri===original?{...m,uri:edited,mimeType:'image/jpeg',fileName:'jynlo-post-'+Date.now()+'.jpg',fileSize:0}:m));}}/>
             <View style={styles.composerMediaTools}>
               {composerMedia.length<MAX_ALBUM_ITEMS?<>
                 <Pressable accessibilityRole="button" accessibilityLabel={t('Tirar fotografia ou gravar vídeo')} disabled={publishing} onPress={()=>void pickMedia(()=>{},'camera',true)} style={styles.composerChip}><JynloIcon name="camera" size={17} color={TEAL}/><Text style={styles.removeMediaText}>{t('Câmara')}</Text></Pressable>
@@ -2115,6 +2124,8 @@ const styles=StyleSheet.create({
   composerTopBar:{flexDirection:'row',alignItems:'center',gap:8},composerTopTitle:{color:WHITE,fontSize:17,fontWeight:'900'},
   composerShare:{minHeight:40,paddingHorizontal:16,borderRadius:20,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},composerShareText:{color:'#03242A',fontSize:14,fontWeight:'900'},
   composerMediaItem:{borderRadius:16,overflow:'hidden',backgroundColor:'#020A10'},
+  composerEditPhoto:{position:'absolute',left:10,top:10,flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:12,minHeight:34,borderRadius:17,backgroundColor:'rgba(2,10,16,.78)',borderWidth:1,borderColor:'rgba(255,255,255,.3)'},
+  composerEditPhotoText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
   composerMediaBadge:{position:'absolute',left:10,bottom:10,paddingHorizontal:10,paddingVertical:5,borderRadius:12,backgroundColor:'rgba(2,10,16,.72)'},
   composerMediaRemove:{position:'absolute',top:10,right:10,width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(2,10,16,.72)'},
   composerMediaMove:{position:'absolute',right:10,bottom:10,flexDirection:'row',gap:8},
