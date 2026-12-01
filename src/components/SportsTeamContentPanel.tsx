@@ -1,4 +1,5 @@
 import {TypingBubble} from './TypingBubble';
+import {launchJynloCamera} from './JynloCamera';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useChatTyping} from '../lib/chat-typing';
 import {useChatViewing} from '../lib/chat-viewing';
@@ -416,7 +417,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
     if(!permission.granted)throw Error(t('É necessária permissão para utilizar a câmara.'));
    }
    const chosen=source==='camera'
-    ?await ImagePicker.launchCameraAsync({
+    ?await launchJynloCamera({
       mediaTypes:['images','videos'],quality:.8,exif:false,base64:false,videoMaxDuration:30
      })
     :await ImagePicker.launchImageLibraryAsync({

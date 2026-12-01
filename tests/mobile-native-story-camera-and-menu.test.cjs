@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('Story creation launches the device native camera without mounting a large CameraView',()=>{
  const src=read('src/components/StoryCameraCapture.tsx');
- assert.match(src,/ImagePicker\.launchCameraAsync\(/);
+ assert.match(src,/launchJynloCamera\(/);
  assert.match(src,/requestCameraPermissionsAsync\(\)/);
  assert.match(src,/mediaTypes:\['images','videos'\]/);
  assert.match(src,/videoMaxDuration:30/);

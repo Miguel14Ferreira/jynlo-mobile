@@ -75,7 +75,7 @@ test('Stories open the device camera and still offer a gallery without a tall bl
  assert.match(composer,/pickMedia\(setStoryMedia,'gallery'\)/);
  assert.match(composer,/accessibilityLabel="Fechar criação de Story"/);
  const camera=untranslate(fs.readFileSync(path.join(__dirname,'../src/components/StoryCameraCapture.tsx'),'utf8'));
- assert.match(camera,/ImagePicker\.launchCameraAsync/);
+ assert.match(camera,/launchJynloCamera/);
  assert.doesNotMatch(camera,/<CameraView/);
 });
 test('feed engagement actions are compact icons with their counts beside them',()=>{

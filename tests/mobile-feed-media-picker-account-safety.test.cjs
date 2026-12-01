@@ -22,7 +22,7 @@ test('gallery results and camera captures from a previous session are never appl
 });
 test('Story camera opens the device camera and offers gallery fallback after cancellation',()=>{
  const camera=source('src/components/StoryCameraCapture.tsx');
- assert.match(camera,/ImagePicker\.launchCameraAsync\(/);
+ assert.match(camera,/launchJynloCamera\(/);
  assert.match(camera,/requestCameraPermissionsAsync\(\)/);
  assert.match(camera,/mediaTypes:\['images','videos'\]/);
  assert.match(camera,/videoMaxDuration:30/);

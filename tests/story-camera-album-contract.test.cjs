@@ -9,7 +9,7 @@ const read=(p)=>untranslate(fs.readFileSync(path.join(root,p),'utf8'));
 
 test('Story editor opens the native device camera and retains media safety limits',()=>{
  const camera=read('src/components/StoryCameraCapture.tsx');
- assert.match(camera,/ImagePicker\.launchCameraAsync/);
+ assert.match(camera,/launchJynloCamera/);
  assert.match(camera,/videoMaxDuration:30/);
  assert.match(camera,/size>0\?validateMedia\(mime,size,true\):null/);
  assert.match(camera,/onCaptured\(\{uri:asset\.uri/);

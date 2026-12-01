@@ -342,7 +342,7 @@ test('team feed and chat use native camera, gallery and authenticated PDF compos
  const panel=read('src/components/SportsTeamContentPanel.tsx');
  assert.match(panel,/chooseMedia=async\(source:'gallery'\|'camera'='gallery'\)/);
  assert.match(panel,/requestCameraPermissionsAsync\(\)/);
- assert.match(panel,/launchCameraAsync\(\{/);
+ assert.match(panel,/launchJynloCamera\(\{/);
  assert.match(panel,/launchImageLibraryAsync\(\{/);
  assert.match(panel,/accessibilityLabel="Abrir câmara"/);
  assert.match(panel,/accessibilityLabel="Selecionar fotografias ou vídeos"/);

@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {launchJynloCamera} from './JynloCamera';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -58,7 +59,7 @@ export function CommunityFeedPanel({communityId,token,username,canManage}:{commu
    const ImagePicker=await import('expo-image-picker');
    if(source==='camera'){const permission=await ImagePicker.requestCameraPermissionsAsync();if(!permission.granted){Alert.alert(t('Câmara sem autorização'),t('Autoriza a câmara nas definições do telemóvel ou escolhe a galeria.'));return;}}
    const result=source==='camera'
-    ?await ImagePicker.launchCameraAsync({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false})
+    ?await launchJynloCamera({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false})
     :await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:.86,allowsMultipleSelection:true,selectionLimit:slots});
    if(result.canceled||!result.assets.length)return;
    const prepared:MobileMedia[]=[];

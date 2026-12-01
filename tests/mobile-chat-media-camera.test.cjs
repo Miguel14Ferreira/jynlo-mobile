@@ -9,7 +9,7 @@ for(const screen of ['app/messages/[peer].tsx','src/components/CommunityChatPane
   const code=source(screen);
   assert.match(code,/async function choosePhoto\(source:'gallery'\|'camera'='gallery'\)/);
   assert.match(code,/source==='camera'\?/);
-  assert.match(code,/launchCameraAsync\(\{mediaTypes:\['images','videos'\]/);
+  assert.match(code,/launchJynloCamera\(\{mediaTypes:\['images','videos'\]/);
   assert.match(code,/videoMaxDuration:30/);
   assert.match(code,/launchImageLibraryAsync\(\{mediaTypes:\['images','videos'\]/);
   assert.match(code,/allowsMultipleSelection:true,selectionLimit:remaining/);

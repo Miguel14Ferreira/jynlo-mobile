@@ -16,7 +16,7 @@ test('each chat checks camera authorization before invoking native capture',()=>
   const source=read(filename);
   assert.match(source,/import \{ensureChatCameraPermission\} from/);
   const guard=source.indexOf("if(source==='camera'&&!await ensureChatCameraPermission())return;");
-  const camera=source.indexOf("ImagePicker.launchCameraAsync(",guard);
+  const camera=source.indexOf("launchJynloCamera(",guard);
   assert.ok(guard>=0&&camera>guard,filename);
   assert.match(source,/ImagePicker\.launchImageLibraryAsync\(/);
   // Community chat releases the picker lock only for the operation that took it.

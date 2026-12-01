@@ -1,4 +1,5 @@
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
+import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {ChatSticker} from '../../src/components/ChatSticker';
 import {readSticker} from '../../src/lib/chat-stickers.cjs';
@@ -157,7 +158,7 @@ export default function GroupChatScreen(){
    const ImagePicker=await import('expo-image-picker');
    if(source==='camera'&&!await ensureChatCameraPermission())return;
    const selected=source==='camera'?
-    await ImagePicker.launchCameraAsync({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,videoMaxDuration:30}):
+    await launchJynloCamera({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,videoMaxDuration:30}):
     await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,allowsMultipleSelection:true,selectionLimit:remaining});
    if(selected.canceled||!selected.assets?.length)return;
    for(const asset of selected.assets){if(asset.type==='image')validateChatPhoto(asset);}

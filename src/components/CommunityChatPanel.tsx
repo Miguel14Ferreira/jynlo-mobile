@@ -1,4 +1,5 @@
 import {ChatLocationCard} from './ChatLocationCard';
+import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
 import {ChatSticker} from '../components/ChatSticker';
 import {readSticker} from '../lib/chat-stickers.cjs';
@@ -445,7 +446,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
    const ImagePicker=await import('expo-image-picker');
    if(source==='camera'&&!await ensureChatCameraPermission())return;
    const selected=source==='camera'?
-    await ImagePicker.launchCameraAsync({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,videoMaxDuration:30}):
+    await launchJynloCamera({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,videoMaxDuration:30}):
     await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:0.8,exif:false,base64:false,allowsMultipleSelection:true,selectionLimit:remaining});
    if(version!==generation.current||activeChat.current!==identity||auth.token!==token||selected.canceled||!selected.assets?.length)return;
    for(const asset of selected.assets){if(asset.type==='image')validateChatPhoto(asset);}

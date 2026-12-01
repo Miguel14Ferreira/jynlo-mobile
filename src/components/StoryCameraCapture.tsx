@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {launchJynloCamera} from './JynloCamera';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import type {MobileMedia} from '../lib/types';
@@ -27,7 +28,7 @@ export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
     return;
    }
    // The native camera chooses photo/video without a custom preview overlay.
-   const result=await ImagePicker.launchCameraAsync({
+   const result=await launchJynloCamera({
     mediaTypes:['images','videos'],quality:.85,videoMaxDuration:30,
     exif:false,base64:false
    });

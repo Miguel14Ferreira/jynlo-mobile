@@ -1,4 +1,5 @@
 import {SharePostSheet} from '../../src/components/SharePostSheet';
+import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {activePersonalLives,type PersonalLiveEvent} from '../../src/lib/personal-live-api';
 import {StoryStickersLayer,parseStickers,type StorySticker} from '../../src/components/StoryStickers';
 import {StoryStickerPicker} from '../../src/components/StoryStickerPicker';
@@ -1168,7 +1169,7 @@ export default function JynloFeedHome(){
         }
       }
       const result=source==='camera'
-        ?await ImagePicker.launchCameraAsync({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false})
+        ?await launchJynloCamera({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false})
         :await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:.86,...(album?{allowsMultipleSelection:true,selectionLimit:availableAlbumSlots}: {})});
       if(activeStoryAccount.current!==actorToken||result.canceled||!result.assets.length)return;
       const prepared:MobileMedia[]=[];

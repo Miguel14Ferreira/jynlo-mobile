@@ -11,7 +11,7 @@ test('Stories open native inline camera and gallery, with explicit upload errors
  const api=read('src/lib/social-feed-api.ts'),pkg=JSON.parse(read('package.json'));
  assert.match(home,/<StoryCameraCapture key=\{storyComposerRevision\.current\}/);
  assert.match(camera,/requestCameraPermissionsAsync\(\)/);
- assert.match(camera,/launchCameraAsync\(/);
+ assert.match(camera,/launchJynloCamera\(/);
  assert.match(camera,/onPickGallery/);
  assert.match(camera,/onPickGallery/);
  assert.equal(pkg.dependencies['expo-camera'],'~58.0.14');

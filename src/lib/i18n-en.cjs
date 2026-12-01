@@ -5239,5 +5239,16 @@ const EN={
   "Diz olá a @{a}": "Say hi to @{a}",
   "Combina um jogo, partilha uma foto ou a tua localização.": "Plan a game, share a photo or your location.",
   "Este contacto está bloqueado. Abre «Avisos, bloquear e denunciar» para o desbloquear.": "This contact is blocked. Open «Notifications, block and report» to unblock them.",
+  "Não foi possível tirar a fotografia. Tenta outra vez.": "Couldn't take the photo. Try again.",
+  "Para gravar vídeo com som, autoriza o microfone nas definições.": "To record video with sound, allow the microphone in settings.",
+  "Não foi possível gravar o vídeo. Tenta outra vez.": "Couldn't record the video. Try again.",
+  "A Jynlo precisa da câmara": "Jynlo needs the camera",
+  "Autoriza a câmara para tirares fotografias e gravares vídeos na app.": "Allow the camera to take photos and record videos in the app.",
+  "Autorizar câmara": "Allow camera",
+  "Não foi possível abrir a câmara.": "Couldn't open the camera.",
+  "Fechar câmara": "Close camera",
+  "Tirar fotografia": "Take photo",
+  "Parar gravação": "Stop recording",
+  "Gravar vídeo": "Record video",
 };
 module.exports={EN};
