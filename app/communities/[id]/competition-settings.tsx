@@ -7,6 +7,7 @@ import {t} from '../../../src/lib/i18n';
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import {Button,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {RacePointsPresets} from '../../../src/components/RacePointsPresets';
 import {sportName} from '../../../src/lib/sport-names.cjs';
 import {communityDetails} from '../../../src/lib/community-api';
 import {communitySports} from '../../../src/lib/community-core.cjs';
@@ -187,6 +188,7 @@ export default function CompetitionSettingsScreen(){
      <Text style={styles.ruleTitle}>{sportName(sport)}</Text>
      <TextInput value={v} onChangeText={x=>setRace(all=>({...all,[sport]:x}))} style={styles.input} accessibilityLabel={t('Pontos por posição')}
       placeholder="25, 18, 15, 12, 10" placeholderTextColor={C.muted}/>
+     <RacePointsPresets disabled={busy} onPick={x=>setRace(all=>({...all,[sport]:x}))}/>
      <Text style={styles.hint}>{t('1.º lugar primeiro, separados por vírgulas. Até 20 posições.')}</Text>
      <Button secondary title={t('Guardar pontos')} disabled={busy||seasonId==null} onPress={()=>void run(()=>updateRaceRule(id,auth.token,needSeason(),sport,racePoints(v)),
       t('Pontos de {s} guardados.',{s:sportName(sport)}))}/>

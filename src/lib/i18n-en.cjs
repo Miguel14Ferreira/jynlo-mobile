@@ -5202,5 +5202,7 @@ const EN={
  "Ver membros":"See members",
  "Ordenar por {c}":"Sort by {c}",
  "Sets":"Sets",
+ "F1 · pontuam os 10 primeiros":"F1 · top 10 score",
+ "Todos pontuam · 20 primeiros":"Everyone scores · top 20",
 };
 module.exports={EN};

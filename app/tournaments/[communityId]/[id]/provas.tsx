@@ -3,6 +3,7 @@ import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {RacePointsPresets} from '../../../../src/components/RacePointsPresets';
 import {ApiError,DEMO_MODE} from '../../../../src/lib/api';
 import {useAuth} from '../../../../src/lib/auth';
 import {communityDetails} from '../../../../src/lib/community-api';
@@ -129,6 +130,7 @@ export default function EventRankingScreen(){
     {pointsOpen?<View style={styles.form}>
      <TextInput style={styles.input} value={pointsDraft} onChangeText={setPointsDraft} editable={!busy}
       placeholder="25, 18, 15, 12, 10" placeholderTextColor={C.muted} accessibilityLabel={t('Pontos por lugar')}/>
+     <RacePointsPresets disabled={busy} onPick={setPointsDraft}/>
      <View style={styles.row}>
       <Button disabled={busy} title={t('Guardar pontos')} onPress={()=>{if(!auth.token||!auth.username)return;const tk=auth.token,u=auth.username;
        void run(()=>setEventRankingPoints(cid,tid,pointsDraft,tk,u),t('Pontos atualizados.'),()=>setPointsOpen(false));}}/>

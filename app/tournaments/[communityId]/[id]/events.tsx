@@ -3,6 +3,7 @@ import {t} from '../../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {RacePointsPresets} from '../../../../src/components/RacePointsPresets';
 import {DEMO_MODE} from '../../../../src/lib/api';
 import {useAuth} from '../../../../src/lib/auth';
 import {tournamentDetails} from '../../../../src/lib/competition-api';
@@ -122,6 +123,7 @@ export default function TournamentEventsScreen(){
      <TextInput style={styles.input} value={points} onChangeText={setPoints} maxLength={100}
       accessibilityLabel={t('Pontos por posição')} placeholder="25, 18, 15, 12, 10" placeholderTextColor={C.muted}
       editable={editable&&!busy}/>
+     {editable?<RacePointsPresets disabled={busy} onPick={setPoints}/>:null}
      <Button title={t('Guardar pontuação')} disabled={!editable||busy} onPress={confirmPoints}/>
     </View>
    </>:null}
