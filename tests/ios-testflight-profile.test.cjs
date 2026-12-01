@@ -18,10 +18,10 @@ test('TestFlight is a store-signed iOS build, separate from Android diagnostics'
  assert.equal(eas.build.diagnostic.android.buildType,'apk');
  assert.equal(eas.build.diagnostic.env.JYNLO_ANDROID_DIAGNOSTIC_NO_R8,'1');
  assert.equal(app.ios.bundleIdentifier,'com.jynlo.app');
- assert.equal(app.version,'1.3.9');
+ assert.equal(app.version,'1.4.0');
  assert.equal(app.ios.infoPlist.CFBundleDevelopmentRegion,'pt-PT','App Store must list Portuguese, not English, as the main language');
  assert.equal(app.ios.buildNumber,'5');
- assert.equal(app.android.versionCode,37,'Update 1.3.9 (36 was 1.3.8; 35 was 1.3.7; 34 was 1.3.6; 33 was 1.3.5; 32 was 1.3.4; 31 was 1.3.3; 30 was 1.3.2; 29 was 1.3.1; 28 was 1.3.0; 27 was 1.2.9; 26 was 1.2.8; 25 was 1.2.7; 24 was 1.2.6; 23 was 1.2.5; 22 was 1.2.4; 21 was 1.2.3; 20 was 1.2.2; 19 was 1.2.1; 18 was 1.2.0; 17 was 0.18.2; 14 was the first closed testing build)');
+ assert.equal(app.android.versionCode,38,'Update 1.4.0 (37 was 1.3.9; 36 was 1.3.8; 35 was 1.3.7; 34 was 1.3.6; 33 was 1.3.5; 32 was 1.3.4; 31 was 1.3.3; 30 was 1.3.2; 29 was 1.3.1; 28 was 1.3.0; 27 was 1.2.9; 26 was 1.2.8; 25 was 1.2.7; 24 was 1.2.6; 23 was 1.2.5; 22 was 1.2.4; 21 was 1.2.3; 20 was 1.2.2; 19 was 1.2.1; 18 was 1.2.0; 17 was 0.18.2; 14 was the first closed testing build)');
  assert.ok(Object.prototype.hasOwnProperty.call(eas.submit,'ios-testflight'));
 });
 
