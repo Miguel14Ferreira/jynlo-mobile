@@ -5207,5 +5207,7 @@ const EN={
  "Cancelaste este jogo":"You cancelled this game",
  "Os jogadores inscritos foram avisados.":"The players who joined were notified.",
  "Ver pagamentos":"See payments",
+ "Ainda não são amigos.":"You are not friends yet.",
+ "Pedido de amizade enviado.":"Friend request sent.",
 };
 module.exports={EN};

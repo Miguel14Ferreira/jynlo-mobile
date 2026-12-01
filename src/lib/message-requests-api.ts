@@ -13,6 +13,9 @@ export const sendMessageRequest=(username:string,text:string,token:string)=>requ
 export const incomingMessageRequests=(token:string)=>request<IncomingMessageRequest[]>(base,{token});
 export const sentMessageRequests=(token:string)=>request<IncomingMessageRequest[]>(base+'/sent',{token});
 export const messageRequestCount=(token:string)=>request<{pending:number}>(base+'/count',{token});
+export type AcceptedMessagePeer={username:string;fullName:string|null;nickname:string|null;profilePicUrl:string|null;friend:boolean};
+/** People you can chat with through an accepted message request (both directions). */
+export const acceptedMessagePeers=(token:string)=>request<AcceptedMessagePeer[]>(base+'/accepted',{token});
 export const acceptMessageRequest=(id:number,token:string)=>request<void>(base+'/'+id+'/accept',{token,method:'POST'});
 export const declineMessageRequest=(id:number,token:string)=>request<void>(base+'/'+id+'/decline',{token,method:'POST'});
 export const messagePolicy=(token:string)=>request<{policy:MessagePolicy}>(base+'/policy',{token});

@@ -7,6 +7,7 @@ import {C} from '../../src/lib/theme';
 import {Button,Loader,Message,Page} from '../../src/components/UI';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {blockUser} from '../../src/lib/user-safety-api';
+import {onUserEvents} from '../../src/lib/user-realtime';
 import {acceptMessageRequest,declineMessageRequest,incomingMessageRequests,messagePolicy,sentMessageRequests,setMessagePolicy,
  type IncomingMessageRequest,type MessagePolicy} from '../../src/lib/message-requests-api';
 
@@ -30,6 +31,8 @@ export default function MessageRequestsScreen(){
   finally{setLoading(false);}
  },[token]);
  useEffect(()=>{void load();},[load]);
+ // Live: new requests or ones answered elsewhere show without refreshing.
+ useEffect(()=>onUserEvents(token,type=>{if(type==='INBOX_INVALIDATED'||type==='NOTIFICATIONS_CHANGED')void load();}),[token,load]);
  async function act(work:()=>Promise<unknown>,after:()=>void){
   if(busy)return;setBusy(true);setError('');
   try{await work();after();}catch(e){setError(e instanceof Error?e.message:t('A ação não foi confirmada. Atualiza antes de repetir.'));}

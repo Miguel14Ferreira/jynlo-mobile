@@ -11,6 +11,7 @@ import {useFocusEffect,useRouter} from 'expo-router';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {communityInbox,directInbox,sessionInbox,privateGroupInbox,teamChatInbox} from '../../src/lib/chat-api';
+import {onUserEvents} from '../../src/lib/user-realtime';
 import {listConversationMutes,setConversationMuted,isConversationMuted,type MutedConversation} from '../../src/lib/conversation-mutes-api';
 import {pendingDirectCall,type DirectCallInvitation} from '../../src/lib/direct-call-api';
 import {myUnreadNotificationCount} from '../../src/lib/notifications-api';
@@ -113,6 +114,12 @@ export default function MessagesScreen(){
   pendingRefresh.current=false;
   void load(false,version);
   const timer=setInterval(()=>{if(AppState.currentState==='active')void load(true,version);},15000);
+  // Live: new messages, requests answered, new notifications show without pulling to refresh.
+  let liveSoon:ReturnType<typeof setTimeout>|null=null;
+  const offLive=onUserEvents(auth.token,()=>{
+   if(liveSoon)clearTimeout(liveSoon);
+   liveSoon=setTimeout(()=>{if(generation.current===version&&auth.token&&auth.username)void load(true,version);},400);
+  });
   const resume=AppState.addEventListener('change',state=>{
    if(state==='active'&&generation.current===version)void load(true,version);
   });
@@ -128,7 +135,7 @@ export default function MessagesScreen(){
    // Polling and the app-resume listener remain the fallback.
   }
   return ()=>{
-   clearInterval(timer);resume.remove();
+   clearInterval(timer);resume.remove();offLive();if(liveSoon)clearTimeout(liveSoon);
    try{received?.remove();}catch{
     // Native listener cleanup must not prevent leaving this tab.
    }

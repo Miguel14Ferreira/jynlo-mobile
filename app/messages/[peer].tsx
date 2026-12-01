@@ -32,6 +32,8 @@ import {validateChatAlbum} from '../../src/lib/chat-attachments-core.cjs';
 import {validateChatPhoto} from '../../src/lib/chat-photo-validation';
 import type {DirectChatEntry} from '../../src/lib/chat-api';
 import {C,MobileTheme} from '../../src/lib/theme';
+import {acceptedMessagePeers} from '../../src/lib/message-requests-api';
+import {sendFriendRequest} from '../../src/lib/social-relations-api';
 import {giphyImageUrl} from '../../src/lib/chat-giphy.cjs';
 import {encodeCallUp,readCallUp} from '../../src/lib/chat-callup.cjs';
 import {CallUpCard} from '../../src/components/CallUpCard';
@@ -51,6 +53,22 @@ export default function DirectConversation(){
  const params=useLocalSearchParams<{peer:string}>();
  const peer=typeof params.peer==='string'?params.peer:'';
  const auth=useAuth(),router=useRouter();
+ // A chat opened by an accepted message request is not a friendship: offer "Adicionar amigo".
+ const [notFriend,setNotFriend]=useState(false),[friendAsked,setFriendAsked]=useState(false),[friendBusy,setFriendBusy]=useState(false);
+ useEffect(()=>{
+  let on=true;setNotFriend(false);setFriendAsked(false);
+  if(!auth.token||!peer||DEMO_MODE)return;
+  acceptedMessagePeers(auth.token).then(list=>{
+   if(on)setNotFriend(!!list?.some(p=>p.username?.toLowerCase()===peer.toLowerCase()&&!p.friend));
+  }).catch(()=>{});
+  return()=>{on=false;};
+ },[auth.token,peer]);
+ async function addFriendHere(){
+  if(!auth.token||friendBusy)return;
+  setFriendBusy(true);
+  try{await sendFriendRequest(peer,auth.token);}catch{/* already asked: same outcome for the user */}
+  finally{setFriendBusy(false);setFriendAsked(true);}
+ }
  useChatViewing('direct',peer?peer.toLowerCase():null,auth.token);
  const [messages,setMessages]=useState<DirectChatEntry[]>([]);
  const [uncertainSend,setUncertainSend]=useState<{identity:string;body:string;replyId:number|null}|null>(null);
@@ -595,6 +613,11 @@ export default function DirectConversation(){
     <Text style={styles.peerTitle} numberOfLines={1}>{peer}</Text>
     {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<Pressable accessibilityRole="button" accessibilityLabel={t('Iniciar chamada com este contacto')} style={styles.headerIcon} onPress={()=>router.push({pathname:'/messages/call',params:{peer}})}><JynloIcon name="video" size={23} color={C.mint}/></Pressable>:null}
   </View>
+  {notFriend?<View style={styles.friendBanner}>
+    <Text style={styles.friendBannerText}>{friendAsked?t('Pedido de amizade enviado.'):t('Ainda não são amigos.')}</Text>
+    {!friendAsked?<Pressable accessibilityRole="button" disabled={friendBusy} onPress={()=>void addFriendHere()} style={styles.friendBannerButton}>
+     <Text style={styles.friendBannerButtonText}>{t('Adicionar amigo')}</Text></Pressable>:null}
+  </View>:null}
   <ScrollView ref={conversationScroll} style={styles.historyScroll} contentContainerStyle={styles.history} keyboardShouldPersistTaps="handled"
     onLayout={event=>{
       historyViewportHeight.current=event.nativeEvent.layout.height;
@@ -831,6 +854,10 @@ export default function DirectConversation(){
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
+ friendBanner:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,marginHorizontal:12,marginTop:6,paddingHorizontal:12,paddingVertical:8,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface2},
+ friendBannerText:{flex:1,color:C.white,fontSize:13},
+ friendBannerButton:{minHeight:36,paddingHorizontal:12,borderRadius:10,justifyContent:'center',backgroundColor:C.mint},
+ friendBannerButtonText:{color:'#062126',fontWeight:'800',fontSize:13},
  ...chatLook,
  storyRepliesSection:{padding:12,gap:8,borderRadius:15,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
  storyRepliesHeading:{fontSize:15,fontWeight:'900',color:C.white},

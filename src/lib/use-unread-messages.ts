@@ -5,6 +5,7 @@ import {listConversationMutes} from './conversation-mutes-api';
 import {badgeTotal} from './unread-badge-core.cjs';
 import {ApiError,DEMO_MODE,request} from './api';
 import {onUnreadChanged} from './unread-events';
+import {onUserEvents} from './user-realtime';
 import {getNativeNotifications} from './optional-notifications.cjs';
 
 const POLL_MS=30_000;
@@ -53,12 +54,14 @@ export function useUnreadMessages(token:string|null,username:string|null){
   // Live: a chat was read here, or a message alert arrived while the app is open.
   let soon:ReturnType<typeof setTimeout>|null=null;
   const offRead=onUnreadChanged(()=>{if(soon)clearTimeout(soon);soon=setTimeout(()=>void refresh(true),700);});
+  // Live hints: a new message or inbox change elsewhere updates the badge without waiting for the poll.
+  const offLive=onUserEvents(token,type=>{if(type==='NOTIFICATIONS_CHANGED')return;if(soon)clearTimeout(soon);soon=setTimeout(()=>void refresh(true),400);});
   let received:{remove:()=>void}|null=null;
   try{
    const Notifications=getNativeNotifications() as {addNotificationReceivedListener?:(cb:()=>void)=>{remove:()=>void}}|null;
    if(Notifications?.addNotificationReceivedListener)received=Notifications.addNotificationReceivedListener(()=>void refresh(true));
   }catch{/* optional native module */}
-  return()=>{clearInterval(timer);sub.remove();offRead();if(soon)clearTimeout(soon);try{received?.remove();}catch{/* ignore */}};
+  return()=>{clearInterval(timer);sub.remove();offRead();offLive();if(soon)clearTimeout(soon);try{received?.remove();}catch{/* ignore */}};
  // identity covers account switches
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[identity]);

@@ -16,6 +16,7 @@ import type {JynloNotification,PendingSessionInvite,CommunityInvite} from '../sr
 import {notificationDestination} from '../src/lib/notification-route.cjs';
 import {androidPushConfigured,disableMobilePush,enableMobilePush,pushRegistrationStatus} from '../src/lib/mobile-push';
 import {pushDeliveryReady} from '../src/lib/push-device-api';
+import {onUserEvents} from '../src/lib/user-realtime';
 import {sportName} from '../src/lib/sport-names.cjs';
 import {JynloIcon,type JynloIconName} from '../src/components/JynloIcon';
 import {buildSections,notificationKind,shortTime,type NotificationKind,type NotificationRow} from '../src/lib/notification-center.cjs';
@@ -115,6 +116,13 @@ export default function NotificationsScreen(){
   }
   void load(false,version);
   const timer=setInterval(()=>{void load(true,version);},20000);
+  // Live: a new notice (friend accepted, new follower…) appears without pulling to refresh.
+  let liveSoon:ReturnType<typeof setTimeout>|null=null;
+  const offLive=onUserEvents(auth.token,type=>{
+   if(type!=='NOTIFICATIONS_CHANGED'&&type!=='CONNECTED')return;
+   if(liveSoon)clearTimeout(liveSoon);
+   liveSoon=setTimeout(()=>{if(generation.current===version)void load(true,version);},300);
+  });
   const resume=AppState.addEventListener('change',state=>{
    if(state==='active'&&generation.current===version)void load(true,version);
   });
@@ -132,7 +140,7 @@ export default function NotificationsScreen(){
    // The inbox still refreshes on focus, resume and polling without native push.
   }
   return ()=>{
-   clearInterval(timer);
+   clearInterval(timer);offLive();if(liveSoon)clearTimeout(liveSoon);
    try{received?.remove();}catch{}
    resume.remove();pendingRefresh.current=false;
    generation.current++;statusRequest.current++;
