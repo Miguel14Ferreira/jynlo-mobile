@@ -113,7 +113,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>
   {s.description?<Text style={styles.description}>{s.description}</Text>:null}
 
-  {owner?<View style={styles.card}>
+  {owner&&s.status==='CANCELLED'?<View style={styles.card}>
+   <Text style={styles.cardTitle}>{t('Cancelaste este jogo')}</Text>
+   <Text style={styles.hint}>{t('Os jogadores inscritos foram avisados.')}</Text>
+   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Ver pagamentos')} onPress={()=>setPayments(v=>!v)}/>:null}
+   {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
+  </View>:owner?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('És o organizador')}</Text>
    <Text style={styles.hint}>{t('Equipas, pagamentos, convites, resultado e alterações estão em Gerir jogo.')}</Text>
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?

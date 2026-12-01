@@ -5204,5 +5204,8 @@ const EN={
  "Sets":"Sets",
  "F1 · pontuam os 10 primeiros":"F1 · top 10 score",
  "Todos pontuam · 20 primeiros":"Everyone scores · top 20",
+ "Cancelaste este jogo":"You cancelled this game",
+ "Os jogadores inscritos foram avisados.":"The players who joined were notified.",
+ "Ver pagamentos":"See payments",
 };
 module.exports={EN};
