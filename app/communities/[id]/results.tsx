@@ -1,7 +1,8 @@
 import {HistoricalArchives} from '../../../src/components/HistoricalArchives';
 import React,{useCallback,useMemo,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
-import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {resolveJynloMedia} from '../../../src/lib/social-feed-api';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
 import {closeCommunitySeason,communityResultsOverview,createCommunitySeason,setOverallStandings,type CommunityResultsOverview} from '../../../src/lib/community-results-api';
@@ -189,7 +190,9 @@ export default function CommunityResultsScreen(){
    {sortBar('tab:'+tab.key,tab.kind)}
    {sortRows('tab:'+tab.key,tab.rows).map((player,index)=><View key={(player.username||player.fullName||'')+index} style={styles.standing}>
     <Text style={styles.position}>{player.position}.</Text>
+    <PlayerBadge username={player.username} name={player.fullName} photo={(player as {profilePicUrl?:string|null}).profilePicUrl}/>
     <View style={styles.standingName}><Text style={styles.playerName} numberOfLines={1}>{player.fullName||player.username||t('Jogador')}</Text>
+     <PlayerAccount username={player.username}/>
      <Text style={styles.hint}>{tab.kind==='overall'?t('{a} jogos · {b} vitórias · {c} modalidades',{a:player.games??0,b:player.wins,c:player.sports??0})
       :tab.kind==='racket'?t('{a} jogos · {b}V {c}D · sets {d}',{a:player.matches??0,b:player.wins,c:player.losses??0,d:(player.setDifference??0)>0?'+'+player.setDifference:String(player.setDifference??0)})
       :t('{a} jogos · {b}V {c}E {d}D',{a:player.games??0,b:player.wins,c:player.draws??0,d:player.losses??0})}</Text></View>
@@ -203,7 +206,9 @@ export default function CommunityResultsScreen(){
    {results.standings.length>1?sortBar('season','points'):null}
    {sortRows('season',results.standings).map(player=><View key={player.username||player.position} style={styles.standing}>
     <Text style={styles.position}>{player.position}.</Text>
+    <PlayerBadge username={player.username} name={player.fullName} photo={player.profilePicUrl}/>
     <View style={styles.standingName}><Text style={styles.playerName} numberOfLines={1}>{player.fullName||player.username||t('Jogador')}</Text>
+     <PlayerAccount username={player.username}/>
      <Text style={styles.hint}>{t('{a} jogos · {b}V {c}E {d}D · {e} golos · {f} assist.',{a:player.games,b:player.wins,c:player.draws,d:player.losses,e:player.goals,f:player.assists})}</Text></View>
     <Text style={styles.points}>{t('{a} pts',{a:player.points})}</Text>
    </View>)}
@@ -230,7 +235,25 @@ export default function CommunityResultsScreen(){
   <Button secondary title={t('Voltar à comunidade')} onPress={()=>router.back()}/>
  </Page>;
 }
+/** Same as the website: linked rows show the account (photo and @username); imported names say they have none. */
+function PlayerBadge({username,name,photo}:{username?:string|null;name?:string|null;photo?:string|null}){
+ const [failed,setFailed]=useState(false);
+ const uri=username&&photo&&!failed?resolveJynloMedia(photo):null;
+ const letters=(name||username||'?').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('');
+ return <View style={styles.badge}>{uri?<Image source={{uri}} style={styles.badgeImg} onError={()=>setFailed(true)}/>:<Text style={styles.badgeText}>{letters}</Text>}</View>;
+}
+function PlayerAccount({username}:{username?:string|null}){
+ const router=useRouter();
+ if(!username)return <Text style={styles.unlinked} numberOfLines={1}>{t('Jogador histórico sem conta associada')}</Text>;
+ return <Pressable accessibilityRole="link" accessibilityLabel={t('Abrir perfil de @{a}',{a:username})} onPress={()=>router.push(`/social/${encodeURIComponent(username)}` as never)}>
+  <Text style={styles.account} numberOfLines={1}>@{username}</Text></Pressable>;
+}
 const styles=StyleSheet.create({
+ badge:{width:34,height:34,borderRadius:17,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ badgeImg:{width:34,height:34},
+ badgeText:{color:C.mint,fontWeight:'900',fontSize:12},
+ account:{color:C.mint,fontSize:12,fontWeight:'700'},
+ unlinked:{color:C.muted,fontSize:11,fontStyle:'italic'},
  title:{fontSize:27,color:C.white,fontWeight:'900'},hint:{color:C.muted,fontSize:12,lineHeight:18},
  section:{padding:15,gap:13,borderColor:C.border,borderWidth:1,borderRadius:18,backgroundColor:C.surface},
  sectionTitle:{fontSize:18,fontWeight:'900',color:C.white},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},

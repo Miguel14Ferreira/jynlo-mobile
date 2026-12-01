@@ -5227,5 +5227,6 @@ const EN={
   "Nenhum recinto encontrado com esse nome.": "No venue found with that name.",
   "Recinto habitual guardado.": "Usual venue saved.",
   "Ou guarda um ponto no mapa:": "Or save a point on the map:",
+  "Jogador histórico sem conta associada": "Historical player without a linked account",
 };
 module.exports={EN};
