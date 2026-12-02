@@ -40,10 +40,11 @@ export function OnlinePaymentNote({status,token,returnPath,price}:{status:Online
     <Text style={styles.text}>{t('Os jogadores pagam na app (MB WAY ou cartão) e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.')}</Text>
     <Text style={styles.fee}>💸 {t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {price} por jogador, a Stripe fica com {fee} e recebes {net} de cada um ({ten} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.',fee)}</Text>
     {status?.chargesEnabled?null:<>
+      <Text style={styles.warn}>⚠️ {t('Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.')}</Text>
       <Button title={busy?t('A abrir…'):t('Ativar pagamentos na app')+' ↗'} disabled={busy} onPress={()=>{void activate();}}/>
       <Text style={styles.text}>{t('Abre o formulário do Stripe. Só tens de o fazer uma vez; quando acabares, volta à Jynlo.')}</Text>
     </>}
     {error?<Text style={[styles.text,{color:C.danger}]}>{error}</Text>:null}
   </View>;
 }
-const styles=StyleSheet.create({box:{gap:8},fee:{color:'#ffd88a',fontSize:12,lineHeight:18,padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,196,77,0.35)',backgroundColor:'rgba(255,196,77,0.08)'},text:{color:C.muted,fontSize:12,lineHeight:18}});
+const styles=StyleSheet.create({box:{gap:8},warn:{color:'#ffc2c2',fontSize:13,lineHeight:19,fontWeight:'700',padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,120,120,0.4)',backgroundColor:'rgba(255,120,120,0.08)'},fee:{color:'#ffd88a',fontSize:12,lineHeight:18,padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,196,77,0.35)',backgroundColor:'rgba(255,196,77,0.08)'},text:{color:C.muted,fontSize:12,lineHeight:18}});
