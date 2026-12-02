@@ -30,6 +30,8 @@ type Props={
  onShare?:()=>void;
  /** Organiser: share the teams page (game and both teams, no account needed). */
  onShareTeams?:()=>void;
+ /** Organiser: remove a player ('m<participantId>' or 'g<guestId>'); the screen asks first. */
+ onRemovePlayer?:(key:string,name:string)=>void;
  /** Organiser: cancel the game (the screen asks for confirmation). */
  onCancel?:()=>void;
 };
@@ -49,7 +51,7 @@ export function gameWhen(iso:string,now=new Date()):{date:string;time:string;rel
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onCancel}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){
  const router=useRouter();
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
@@ -119,6 +121,9 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Text style={styles.handle}>@{p.username}</Text></Pressable>
     :p.guest?<Text style={styles.handle}>{t('Sem conta')}</Text>:null}
   </View>
+  {onRemovePlayer&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'&&(p.guest||(p.username&&p.username.toLowerCase()!==(s.creatorUsername||'').toLowerCase()))?
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Remover {name} do jogo',{name:p.name})} hitSlop={8}
+    onPress={()=>onRemovePlayer(p.key,p.name)} style={styles.removeBtn}><Text style={styles.removeText}>✕</Text></Pressable>:null}
  </View>;
 
  return <View style={styles.wrap}>
@@ -260,6 +265,8 @@ const styles=StyleSheet.create({
  cardIn:{borderColor:'rgba(94,230,200,0.6)'},
  cardTitle:{color:C.white,fontSize:17,fontWeight:'900'},
  box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(73,194,194,0.3)',backgroundColor:C.surface},
+ removeBtn:{width:30,height:30,borderRadius:15,borderWidth:1,borderColor:'rgba(148,163,184,0.3)',alignItems:'center',justifyContent:'center'},
+ removeText:{color:C.muted,fontSize:13,fontWeight:'800'},
  boxHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
  headLink:{color:'#7cf6df',fontWeight:'800',fontSize:13},
  boxTitle:{color:C.white,fontSize:16,fontWeight:'900'},

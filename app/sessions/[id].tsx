@@ -7,7 +7,7 @@ import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} fro
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
-import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
+import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,cancelSessionGuest,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
@@ -512,6 +512,17 @@ export default function SessionScreen(){
   const openAt=detail?.registrationOpensAt&&Number.isFinite(Date.parse(detail.registrationOpensAt))?
     formatDate(detail.registrationOpensAt):null;
 
+  /** Organiser: someone left (e.g. the WhatsApp poll); asks first, then takes them out of the game. */
+  function removePlayer(key:string,name:string){
+    if(!auth.token)return;
+    const token=auth.token,targetId=Number(key.slice(1)),guest=key.startsWith('g');
+    Alert.alert(t('Remover {name}?',{name}),t('Sai do jogo e a vaga fica livre.'),[
+      {text:t('Cancelar'),style:'cancel'},
+      {text:t('Remover'),style:'destructive',onPress:()=>{
+        void (guest?cancelSessionGuest(id,targetId,token):removeSessionParticipant(id,targetId,token))
+          .then(()=>load()).catch(e=>Alert.alert(t('Não foi possível remover'),e instanceof Error?e.message:''));
+      }}]);
+  }
   /** The teams page (game + both teams, no account needed) shared on WhatsApp or any app. */
   async function shareTeams(){
     if(!auth.token||!detail)return;
@@ -543,7 +554,7 @@ export default function SessionScreen(){
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestToken?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
-      onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onCancel={owner?cancel:undefined}/>:null}
+      onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
     {s&&!loading&&(manage||guestToken||!detail)?<>
       {detail&&!guestToken?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}

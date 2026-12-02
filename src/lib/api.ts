@@ -146,6 +146,14 @@ export async function recordSessionAttendance(
  });
 }
 
+/** Organiser: take a guest (no account) out of the game. */
+export async function cancelSessionGuest(sessionId:number,guestId:number,token:string):Promise<void>{
+ if(DEMO_MODE||!token)throw Error('Inicia sessão para gerir participantes.');
+ if(!Number.isSafeInteger(sessionId)||sessionId<=0||!Number.isSafeInteger(guestId)||guestId<=0)
+  throw Error('Identificador de jogo ou participante inválido.');
+ await request<unknown>(`/api/sessions/${sessionId}/guest-requests/${guestId}/cancel`,{token,method:'POST',body:{}});
+}
+
 export async function removeSessionParticipant(sessionId:number,participantId:number,token:string):Promise<void>{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para gerir participantes.');
  if(!Number.isSafeInteger(sessionId)||sessionId<=0||
