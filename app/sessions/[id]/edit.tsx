@@ -147,7 +147,7 @@ export default function EditSession(){
        onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
        <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}
     </View>
-    {payMethod==='ONLINE'?<OnlinePaymentNote status={online} token={auth.token} returnPath={`/menu/events/${id}`}/>:null}
+    {payMethod==='ONLINE'?<OnlinePaymentNote price={draft.priceAmount} status={online} token={auth.token} returnPath={`/menu/events/${id}`}/>:null}
     {payMethod==='MBWAY'?<View style={styles.field}>
      <Text style={styles.label}>{t('Número que recebe os pagamentos')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}

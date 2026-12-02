@@ -20,7 +20,15 @@ export function useOnlinePayments(token:string|null){
 }
 
 /** Shown under "Automático na app": what it means and, the first time, the button to connect Stripe. */
-export function OnlinePaymentNote({status,token,returnPath}:{status:OnlinePaymentStatus|null;token:string|null;returnPath:string}){
+const euros=(v:number)=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' €';
+/** Stripe's standard price in Portugal (cards and MB WAY): 1.5% + 0.25 € per payment. */
+export function stripeFeeExample(price?:number|string|null){
+  const raw=Number(String(price??'').replace(',','.'));const value=Number.isFinite(raw)&&raw>0?raw:3;
+  const fee=Math.round((value*0.015+0.25)*100)/100,net=Math.max(0,value-fee);
+  return {price:euros(value),fee:euros(fee),net:euros(net),ten:euros(net*10)};
+}
+export function OnlinePaymentNote({status,token,returnPath,price}:{status:OnlinePaymentStatus|null;token:string|null;returnPath:string;price?:number|string|null}){
+  const fee=stripeFeeExample(price);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const activate=async()=>{
     if(busy||!token)return;setBusy(true);setError('');
@@ -30,6 +38,7 @@ export function OnlinePaymentNote({status,token,returnPath}:{status:OnlinePaymen
   };
   return <View style={styles.box}>
     <Text style={styles.text}>{t('Os jogadores pagam na app (MB WAY ou cartão) e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.')}</Text>
+    <Text style={styles.fee}>💸 {t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {price} por jogador, a Stripe fica com {fee} e recebes {net} de cada um ({ten} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.',fee)}</Text>
     {status?.chargesEnabled?null:<>
       <Button title={busy?t('A abrir…'):t('Ativar pagamentos na app')+' ↗'} disabled={busy} onPress={()=>{void activate();}}/>
       <Text style={styles.text}>{t('Abre o formulário do Stripe. Só tens de o fazer uma vez; quando acabares, volta à Jynlo.')}</Text>
@@ -37,4 +46,4 @@ export function OnlinePaymentNote({status,token,returnPath}:{status:OnlinePaymen
     {error?<Text style={[styles.text,{color:C.danger}]}>{error}</Text>:null}
   </View>;
 }
-const styles=StyleSheet.create({box:{gap:8},text:{color:C.muted,fontSize:12,lineHeight:18}});
+const styles=StyleSheet.create({box:{gap:8},fee:{color:'#ffd88a',fontSize:12,lineHeight:18,padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,196,77,0.35)',backgroundColor:'rgba(255,196,77,0.08)'},text:{color:C.muted,fontSize:12,lineHeight:18}});

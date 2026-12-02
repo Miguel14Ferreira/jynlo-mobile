@@ -910,7 +910,7 @@ export default function CreateSessionScreen(){
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
     </View>
-    {payMethod==='ONLINE'?<OnlinePaymentNote status={online} token={auth.token} returnPath="/menu/createEvent"/>:null}
+    {payMethod==='ONLINE'?<OnlinePaymentNote price={form.price} status={online} token={auth.token} returnPath="/menu/createEvent"/>:null}
     {payMethod==='MBWAY'?<>
      <Text style={styles.label}>{t('Número que recebe')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
