@@ -121,7 +121,7 @@ export function IncomingCallWatcher(){
    <View style={styles.who}>
     <View style={styles.avatar}><Text maxFontSizeMultiplier={1.3} style={styles.initial}>{call.caller.charAt(0).toUpperCase()}</Text></View>
     <Text maxFontSizeMultiplier={1.3} style={styles.name}>@{call.caller}</Text>
-    <Text style={styles.kind}>{video?t('Chamada de vídeo a entrar…'):t('Chamada de voz a entrar…')}</Text>
+    <Text style={styles.kind}>{t('Chamada a entrar…')}</Text>
    </View>
    <View style={styles.actions}>
     <View style={styles.action}>
@@ -130,13 +130,13 @@ export function IncomingCallWatcher(){
      <Text style={styles.label}>{t('Recusar')}</Text>
     </View>
     {video?<View style={styles.action}>
-     <Pressable accessibilityRole="button" accessibilityLabel={t('Atender sem câmara')} disabled={busy}
-      onPress={()=>open('voice')} style={[styles.round,styles.neutral]}><JynloIcon name="video-off" size={28} color="#fff"/></Pressable>
-     <Text style={styles.label}>{t('Sem câmara')}</Text>
+     <Pressable accessibilityRole="button" accessibilityLabel={t('Atender com câmara')} disabled={busy}
+      onPress={()=>open('video')} style={[styles.round,styles.neutral]}><JynloIcon name="video" size={28} color="#fff"/></Pressable>
+     <Text style={styles.label}>{t('Com câmara')}</Text>
     </View>:null}
     <View style={styles.action}>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Atender chamada de {v}',{v:call.caller})} disabled={busy}
-      onPress={()=>open(video?'video':'voice')} style={[styles.round,styles.accept]}><JynloIcon name={video?'video':'microphone'} size={30} color="#fff"/></Pressable>
+      onPress={()=>open('voice')} style={[styles.round,styles.accept]}><JynloIcon name="microphone" size={30} color="#fff"/></Pressable>
      <Text style={styles.label}>{t('Atender')}</Text>
     </View>
    </View>

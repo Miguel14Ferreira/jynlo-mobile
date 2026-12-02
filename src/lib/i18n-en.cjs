@@ -61,7 +61,6 @@ const EN={
  'Jogo marcado como não realizado. Já não aparece nas listas.':'Game marked as not played. It no longer appears in the lists.',
  'Chamada a entrar':'Incoming call',
  '{v} está a ligar-te':'{v} is calling you',
- 'Sem câmara':'No camera',
  'Atender':'Answer',
  'Enviar um sticker':'Send a sticker',
  'Não foi possível enviar o sticker.':"Couldn't send the sticker.",
@@ -142,8 +141,6 @@ const EN={
 "Virar a câmara":"Flip camera",
 "Desligar o altifalante":"Turn off speaker",
 "Ligar o altifalante":"Turn on speaker",
-"Chamada de vídeo a entrar…":"Incoming video call…",
-"Chamada de voz a entrar…":"Incoming voice call…",
 
 "Jogaram juntos {n} vezes":"Played together {n} times",
 "Jogaram juntos a {d}":"Played together on {d}",
@@ -336,8 +333,6 @@ const EN={
   "À espera de confirmação": "Waiting for confirmation",
   "Associar outro nome": "Link another name",
   "Escolher o meu nome": "Pick my name",
-  "Atender com vídeo": "Answer with video",
-  "Atender sem câmara": "Answer with camera off",
   "Entrar com Apple, Google ou email": "Sign in with Apple, Google or email",
   "Entrar com Google ou email": "Sign in with Google or email",
   "Ainda não há jogos de {sport} em {city}": "No {sport} games in {city} yet",
@@ -787,7 +782,6 @@ const EN={
   "Aceita reservas na Jynlo. Os jogadores já veem os teus horários livres.": "Takes bookings on Jynlo. Players can already see your free times.",
   "Aceitamos Excel (.xlsx, .xls), LibreOffice (.ods), CSV e TSV. No Google Sheets ou no Numbers: Ficheiro → Transferir/Exportar → Excel ou CSV.": "We accept Excel (.xlsx, .xls), LibreOffice (.ods), CSV and TSV. In Google Sheets or Numbers: File → Download/Export → Excel or CSV.",
   "Aceitar": "Accept",
-  "Aceitar chamada": "Accept call",
   "Aceitar confirma o interesse da equipa; a inscrição é concluída pelo organizador.": "Accepting confirms the team's interest; the organiser completes the entry.",
   "Aceitar convite": "Accept invitation",
   "Aceitar pedido de {a}": "Accept {a}'s request",
@@ -5278,5 +5272,9 @@ const EN={
   "Editar foto": "Edit photo",
   "Usa dois dedos para ampliar e arrasta para enquadrar.": "Use two fingers to zoom and drag to frame.",
   "Editar fotografia {n}": "Edit photo {n}",
+  "Chamada a entrar…": "Incoming call…",
+  "Atender com câmara": "Answer with camera",
+  "Com câmara": "With camera",
+  "Atender": "Answer",
 };
 module.exports={EN};

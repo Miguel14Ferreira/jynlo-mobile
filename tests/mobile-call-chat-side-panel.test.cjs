@@ -121,7 +121,7 @@ test('in-call private history and composer are isolated before account-switch ef
 
 test('a video call can be answered with the camera off',()=>{
  const call=read('src/features/direct-call-screen.tsx');
- assert.match(call,/Atender sem câmara/);
+ assert.match(call,/Atender com câmara/);
  assert.match(call,/void answer\(true,false\);/);
  assert.match(call,/video=\{session\.media==='video'&&cameraOnJoin\}/);
  assert.match(call,/useState\(media==='voice'\|\|cameraStartsOff\)/);

@@ -104,7 +104,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
  }
  const [muted,setMuted]=useState(false),[cameraOff,setCameraOff]=useState(media==='voice'||cameraStartsOff);
  const [showChat,setShowChat]=useState(false),[chrome,setChrome]=useState(true),[swapped,setSwapped]=useState(false);
- const [speaker,setSpeaker]=useState(media==='video'),[frontCamera,setFrontCamera]=useState(true);
+ const [speaker,setSpeaker]=useState(media==='video'&&!cameraStartsOff),[frontCamera,setFrontCamera]=useState(true);
  const [corner,setCorner]=useState<Corner>('tr'),[now,setNow]=useState(Date.now());
  const [layoutChoice,setLayoutChoice]=useState<CallLayoutChoice>('auto');
  useEffect(()=>{void SecureStore.getItemAsync(LAYOUT_KEY).then(v=>{if(v==='grid'||v==='focus')setLayoutChoice(v);}).catch(()=>{});},[]);
@@ -123,7 +123,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
   return()=>{shown.remove();hidden.remove();};
  },[measureRoot]);
  // Video calls: speaker. Voice calls: earpiece, like a phone call.
- useEffect(()=>{void selectSpeaker(media==='video');},[media]);
+ useEffect(()=>{void selectSpeaker(media==='video'&&!cameraStartsOff);},[media,cameraStartsOff]);
  useEffect(()=>{
   if(!connectedAt)return;
   const timer=setInterval(()=>setNow(Date.now()),1000);
@@ -461,6 +461,16 @@ export default function DirectCallScreen(){
  },[available,busy,session]);
  // A video call can be answered with the camera off; it can be turned on during the call.
  const [cameraOnJoin,setCameraOnJoin]=useState(true);
+ // Like WhatsApp: tapping call from a chat rings straight away (no chooser). It is a call with the camera off,
+ // which either person can turn on during the call; "video" opens it with the camera already on.
+ const directAutoStarted=useRef(false);
+ useEffect(()=>{
+  if(group||autoAnswer||directAutoStarted.current||!available||busy||session||pending||loading||!validTarget)return;
+  directAutoStarted.current=true;
+  setCameraOnJoin(params.media==='video');
+  void create('video');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[available,busy,session,pending,loading]);
  useEffect(()=>{
   if(!autoAnswer||!pending||!available||busy||autoAnswered.current===pending.callId)return;
   autoAnswered.current=pending.callId;
@@ -512,13 +522,13 @@ export default function DirectCallScreen(){
  // Someone is calling: the whole screen, their photo and two round buttons.
  if(pending)return <View style={styles.fullScreen}>
   <CallingFrame name={peerInfo.name} photo={peerInfo.photo} error={error}
-   status={pending.media==='video'?t('Chamada de vídeo a entrar…'):t('Chamada de voz a entrar…')}
-   extra={pending.media==='video'?<Pressable accessibilityRole="button" disabled={busy||!available} onPress={()=>{void answer(true,false);}} style={styles.textAction}>
-    <Text maxFontSizeMultiplier={1.3} style={styles.textActionText}>{t('Atender sem câmara')}</Text></Pressable>:null}
+   status={t('Chamada a entrar…')}
+   extra={pending.media==='video'?<Pressable accessibilityRole="button" disabled={busy||!available} onPress={()=>{void answer(true,true);}} style={styles.textAction}>
+    <Text maxFontSizeMultiplier={1.3} style={styles.textActionText}>{t('Atender com câmara')}</Text></Pressable>:null}
    actions={<>
     <RoundButton icon="hangup" label={t('Recusar chamada')} danger disabled={busy} onPress={()=>{void answer(false);}}/>
-    <RoundButton icon={pending.media==='video'?'video':'microphone'} accept label={busy?t('A ligar…'):pending.media==='video'?t('Atender com vídeo'):t('Aceitar chamada')}
-     disabled={busy||!available} onPress={()=>{void answer(true,true);}}/>
+    <RoundButton icon="microphone" accept label={busy?t('A ligar…'):t('Atender')}
+     disabled={busy||!available} onPress={()=>{void answer(true,false);}}/>
    </>}/>
  </View>;
  return <Page><DemoBanner/><Eyebrow>{t('CHAMADAS PRIVADAS')}</Eyebrow>
