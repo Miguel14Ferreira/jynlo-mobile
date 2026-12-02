@@ -72,7 +72,9 @@ export default function EditSession(){
   let payload:SessionDetailsUpdate;
   try{payload=editSessionPayload({...draft,currentParticipantCount:session.participantCount,
    currentExternalConfirmedParticipants:session.externalConfirmedParticipants},SPORTS);}catch(e){setError(e instanceof Error?e.message:t('Confirma os campos.'));return;}
-  const charging=Number(String(draft.priceAmount).replace(',','.'))>0,payDigits=mbwayDigitsOf(payPhone);
+  const price=Number(String(draft.priceAmount).replace(',','.'));
+  // Asked when the price is set or changed; an unchanged price never blocks other edits.
+  const charging=price>0&&(price!==(session.priceAmount??0)||Boolean(payMethod)),payDigits=mbwayDigitsOf(payPhone);
   if(charging&&!payMethod){setError(t('Escolhe como se paga: MB WAY ou em mão.'));return;}
   if(charging&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(payDigits)){setError(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));return;}
   const phone=payMethod==='MBWAY'?payDigits:null;
