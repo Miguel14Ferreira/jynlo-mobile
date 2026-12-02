@@ -38,6 +38,10 @@ export async function updatePlayerNameSetting(communityId:number,playersCanRenam
 export async function renameTablePlayer(communityId:number,playerId:number,name:string,token:string):Promise<TableName>{
   return request<TableName>(`${names(communityId)}/${safeId(playerId)}`,{token,method:'PUT',body:{name}});
 }
+/** "O meu nome nesta comunidade": sets (or renames) the caller's own name in this community. */
+export async function setMyCommunityName(communityId:number,name:string,token:string):Promise<TableName>{
+  return request<TableName>(`${names(communityId)}/mine`,{token,method:'PUT',body:{name}});
+}
 export async function allTableNames(communityId:number,token:string):Promise<TableName[]>{
   if(DEMO_MODE)return [];
   return request<TableName[]>(`${names(communityId)}/all`,{token});
