@@ -231,7 +231,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Text style={styles.waitTitle}>⏳ {t('Lista de espera')} ({waitlist.length})</Text>
     {waitlist.map(w=><Text key={'w'+w.position} style={styles.hint}>{w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}</Text>)}
    </View>:null}
-  </View>:<Text style={styles.hint}>{t('Quem vai e o chat aparecem quando entrares no jogo.')}</Text>}
+  </View>:<View style={styles.box}>
+   <Text style={styles.boxTitle}>{t('Quem vai')} · {s.participantCount}/{s.maxParticipants}</Text>
+   {s.creatorUsername?<Text style={styles.value}>@{s.creatorUsername} <Text style={styles.hint}>· {t('Organizador')}</Text></Text>:null}
+   {s.participantCount>1?<Text style={styles.hint}>{t('+ {n} jogadores',{n:s.participantCount-1})}</Text>:null}
+   <Text style={styles.hint}>{t('Os outros jogadores e o chat aparecem quando entrares no jogo.')}</Text>
+  </View>}
 
   {insider&&!started&&s.status!=='CANCELLED'?<View style={styles.box}>
    <Pressable accessibilityRole="button" onPress={()=>router.push({pathname:'/sessions/[id]/chat',params:{id:String(s.id)}})} style={styles.chatHead}>
