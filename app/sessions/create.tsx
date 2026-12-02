@@ -9,6 +9,7 @@ import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
 import {setPaymentMethod} from '../../src/lib/session-payments-api';
+import {OnlinePaymentNote,useOnlinePayments} from '../../src/components/OnlinePaymentChoice';
 import * as SecureStore from 'expo-secure-store';
 const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
 import {createSessionPayload,isValidCustomSport,parseSessionDate,validateWeeklySlots,changeCommunityMode,formatLocalDateInput,formatLocalTimeInput,describeSessionConfirmation,chooseVenueLocation,detachVenueLocation} from '../../src/lib/session-create-core.cjs';
@@ -377,7 +378,8 @@ export default function CreateSessionScreen(){
  const [presetId,setPresetId]=useState<number|null>(null);
  const [presetName,setPresetName]=useState('');
  // "Como se paga?" is asked when the game has a price, so players see the MB WAY number straight away.
- const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|null>(null),[payPhone,setPayPhone]=useState('');
+ const online=useOnlinePayments(auth.token);
  React.useEffect(()=>{void SecureStore.getItemAsync(LAST_MBWAY_KEY).then(v=>{if(v)setPayPhone(p=>p||v);}).catch(()=>{});},[]);
  const priceValue=Number(String(form.price||'0').replace(',','.'));
  const paid=Number.isFinite(priceValue)&&priceValue>0;
@@ -543,6 +545,7 @@ export default function CreateSessionScreen(){
     if(hasExistingPlayers&&Number(form.externalConfirmedParticipants)<1)
      throw Error(t('Indica quantos jogadores já tens confirmados, sem contar contigo.'));
     if(paid&&!payMethod)throw Error(t('Escolhe como se paga: MB WAY ou em mão.'));
+    if(paid&&payMethod==='ONLINE'&&!online?.chargesEnabled)throw Error(t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'));
     if(paid&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(mbwayDigits))throw Error(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));
     createSessionPayload(form,SPORTS);
    }catch(e){setError(e instanceof Error?e.message:t('Verifica as informações do jogo.'));return;}
@@ -902,11 +905,12 @@ export default function CreateSessionScreen(){
    {paid?<View style={{gap:8}}>
     <Text style={styles.label}>{t('Como se paga?')}</Text>
     <View style={styles.levelRow}>
-     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')]] as const).map(([value,label])=>
+     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','⚡ '+t('Automático na app')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
     </View>
+    {payMethod==='ONLINE'?<OnlinePaymentNote status={online} token={auth.token} returnPath="/menu/createEvent"/>:null}
     {payMethod==='MBWAY'?<>
      <Text style={styles.label}>{t('Número que recebe')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
@@ -1028,7 +1032,7 @@ export default function CreateSessionScreen(){
    <Text style={styles.summaryTitle}>{t('Participação e regras')}</Text>
    <Text style={styles.summaryValue}>{t('Nível: {level} · Até {max} participantes · mínimo {min} · {external} já confirmados externamente (sem contar o organizador)',{level:levelLabel(form.skillLevel),max:String(form.maxParticipants??''),min:String(form.minParticipants??''),external:String(hasExistingPlayers?form.externalConfirmedParticipants??'0':'0')})}</Text>
    <Text style={styles.summaryValue}>{hasExistingPlayers?t('Vou completar um grupo existente'):t('Vou encontrar jogadores na Jynlo')}</Text>
-   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
+   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):payMethod==='ONLINE'?t('Automático na app'):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
    <Text style={styles.summaryValue}>{t('Inscrições:')} {form.registrationOpeningMode==='SCHEDULED'?t('Abertura {day} às {time}',{day:String(form.registrationDay??''),time:String(form.registrationTime??'')}):form.registrationOpeningMode==='MANUAL'?t('Abertura manual'):t('Abertura imediata')}</Text>
    <Text style={styles.summaryValue}>{form.recurrence==='NONE'?t('Jogo único'):
     t('{frequency} · {cycles} ciclos · {slots} horário(s) por ciclo',{frequency:form.recurrence==='WEEKLY'?t('Semanal'):t('Quinzenal'),cycles:String(form.recurrenceOccurrences??''),slots:(form.additionalWeeklySlots?.length||0)+1})}</Text>

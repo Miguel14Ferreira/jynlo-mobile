@@ -14,6 +14,7 @@ import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import * as SecureStore from 'expo-secure-store';
 import {sessionPayments,setPaymentMethod} from '../../../src/lib/session-payments-api';
+import {OnlinePaymentNote,useOnlinePayments} from '../../../src/components/OnlinePaymentChoice';
 
 const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
 const mbwayDigitsOf=(value:string)=>value.replace(/\D/g,'').replace(/^351/,'');
@@ -42,7 +43,8 @@ export default function EditSession(){
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),saving=useRef(false);
  // How players pay the organiser, asked as soon as the game has a price.
- const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|null>(null),[payPhone,setPayPhone]=useState('');
+ const online=useOnlinePayments(auth.token);
  const payOriginal=useRef<{method:string|null;phone:string}>({method:null,phone:''});
  const load=useCallback(async()=>{
   const version=++generation.current;setLoading(true);setError('');setSession(null);setDraft(null);
@@ -58,7 +60,7 @@ export default function EditSession(){
    const remembered=await SecureStore.getItemAsync(LAST_MBWAY_KEY).catch(()=>null);
    const current=await sessionPayments(id,auth.token).catch(()=>null);
    if(version!==generation.current)return;
-   const method=current?.method==='MBWAY'||current?.method==='IN_PERSON'?current.method:null;
+   const method=current?.method==='MBWAY'||current?.method==='IN_PERSON'||current?.method==='ONLINE'?current.method:null;
    setPayMethod(method);setPayPhone(current?.mbwayPhone||remembered||'');
    payOriginal.current={method,phone:current?.mbwayPhone||''};
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível abrir a edição.'));}
@@ -76,6 +78,7 @@ export default function EditSession(){
   // Asked when the price is set or changed; an unchanged price never blocks other edits.
   const charging=price>0&&(price!==(session.priceAmount??0)||Boolean(payMethod)),payDigits=mbwayDigitsOf(payPhone);
   if(charging&&!payMethod){setError(t('Escolhe como se paga: MB WAY ou em mão.'));return;}
+  if(charging&&payMethod==='ONLINE'&&!online?.chargesEnabled){setError(t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'));return;}
   if(charging&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(payDigits)){setError(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));return;}
   const phone=payMethod==='MBWAY'?payDigits:null;
   const payChanged=charging&&(payMethod!==payOriginal.current.method||(phone??'')!==mbwayDigitsOf(payOriginal.current.phone));
@@ -139,11 +142,12 @@ export default function EditSession(){
    {Number(String(draft.priceAmount).replace(',','.'))>0?<View style={styles.payAsk}>
     <Text style={styles.payTitle}>{t('Como queres que a malta te pague?')}</Text>
     <View style={styles.payRow}>
-     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')]] as const).map(([value,label])=>
+     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','⚡ '+t('Automático na app')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
        <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}
     </View>
+    {payMethod==='ONLINE'?<OnlinePaymentNote status={online} token={auth.token} returnPath={`/menu/events/${id}`}/>:null}
     {payMethod==='MBWAY'?<View style={styles.field}>
      <Text style={styles.label}>{t('Número que recebe os pagamentos')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}

@@ -1,11 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
-import {AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments} from '../lib/session-payments-api';
+import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -120,11 +120,17 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
      <Text style={styles.name} numberOfLines={1}>{player.guest?(player.displayName||player.username):'@'+player.username}</Text>
      <Text style={[styles.state,player.confirmedAt?styles.paid:player.claimedAt?styles.claimed:null]}>
       {player.confirmedAt?t('✅ Pago'):player.claimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
-     <Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!player.confirmedAt&&styles.smallPrimary]}
+     {player.paidOnline?<Pressable accessibilityRole="button" disabled={busy} style={styles.small}
+      accessibilityLabel={t('Devolver o pagamento de {user}',{user:player.guest?(player.displayName||player.username):player.username})}
+      onPress={()=>Alert.alert(t('Devolver pagamento?'),t('O dinheiro volta para {user} pelo Stripe e o lugar fica por pagar.',{user:player.guest?(player.displayName||player.username):'@'+player.username}),[
+       {text:t('Cancelar'),style:'cancel'},
+       {text:t('Sim, devolver'),style:'destructive',onPress:()=>{void run(async()=>{await refundOnlinePayment(sessionId,player.username,token);return sessionPayments(sessionId,token);});}}])}>
+      <Text style={styles.smallText}>{t('Devolver')}</Text>
+     </Pressable>:<Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!player.confirmedAt&&styles.smallPrimary]}
       accessibilityLabel={player.confirmedAt?t('Anular pagamento de {user}',{user:player.guest?(player.displayName||player.username):player.username}):t('Marcar como pago: {user}',{user:player.guest?(player.displayName||player.username):player.username})}
       onPress={()=>{setLastBatch([]);void run(()=>confirmPayment(sessionId,player.username,!player.confirmedAt,token));}}>
       <Text style={[styles.smallText,!player.confirmedAt&&styles.smallTextPrimary]}>{player.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
-     </Pressable>
+     </Pressable>}
     </View>)}
    {data.method&&pending>0?(reminderBlocked(data.lastReminderAt)
     ?<Text style={styles.muted}>{t('🔔 Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>

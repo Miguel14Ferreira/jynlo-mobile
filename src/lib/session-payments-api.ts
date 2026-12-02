@@ -1,7 +1,9 @@
 import {DEMO_MODE,request} from './api';
 
 export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE';
-export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean}
+export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean;
+ /** Paid inside the app (Stripe): the organiser can refund it. */
+ paidOnline?:boolean}
 export interface SessionPayments{
  priceAmount:number|null;organiser:boolean;method:PaymentMethod|null;mbwayPhone:string|null;
  me:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;
@@ -36,6 +38,12 @@ export interface OnlinePaymentStatus{available:boolean;connected:boolean;charges
 export const onlinePaymentStatus=(token:string|null)=>request<OnlinePaymentStatus>('/api/payments/online/status',{token:requireToken(token)});
 export const onlinePaymentOnboarding=(id:number,token:string|null)=>
  request<{url:string}>('/api/payments/online/onboarding',{token:requireToken(token),method:'POST',body:{returnPath:`/menu/events/${id}`}});
+/** Organiser: give back one player's in-app payment (Stripe). */
+export const refundOnlinePayment=(id:number,username:string,token:string|null)=>
+ request<{refunded:number}>(base(id)+'/refund',{token:requireToken(token),method:'POST',body:{username}});
+/** Stripe's form for the organiser's account, coming back to a given page (create or edit a game). */
+export const onlinePaymentOnboardingTo=(returnPath:string,token:string|null)=>
+ request<{url:string}>('/api/payments/online/onboarding',{token:requireToken(token),method:'POST',body:{returnPath}});
 export const startOnlinePayment=(id:number,token:string|null)=>
  request<{url:string}>(base(id)+'/checkout',{token:requireToken(token),method:'POST',body:{}});
 
