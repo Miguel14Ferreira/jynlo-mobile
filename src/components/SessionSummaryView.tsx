@@ -177,7 +177,6 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    </>:null}
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
-   {hasTeams&&onShareTeams&&s.status!=='CANCELLED'?<Button secondary title={t('Partilhar equipas no WhatsApp')} onPress={onShareTeams}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
    {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>
     <Button secondary title={t('🌍 Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
@@ -212,7 +211,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   {s.joined&&!owner&&s.priceAmount>0&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
 
   {insider?<View style={styles.box}>
-   <Text style={styles.boxTitle}>{t('Quem vai')} · {Math.max(s.participantCount,roster.length)}/{s.maxParticipants}</Text>
+   <View style={styles.boxHead}>
+    <Text style={[styles.boxTitle,{flexShrink:1}]}>{t('Quem vai')} · {Math.max(s.participantCount,roster.length)}/{s.maxParticipants}</Text>
+    {hasTeams&&onShareTeams&&s.status!=='CANCELLED'?<Pressable accessibilityRole="button" hitSlop={10} onPress={onShareTeams}>
+     <Text style={styles.headLink}>{t('Partilhar equipas')} ↗</Text>
+    </Pressable>:null}
+   </View>
    {hasTeams?(['A','B'] as const).map(code=><View key={code} style={styles.team}>
     <Text style={styles.teamTitle}>{code==='A'?t('Equipa A'):t('Equipa B')}</Text>
     {roster.filter(p=>p.team===code).map(playerRow)}
@@ -256,6 +260,8 @@ const styles=StyleSheet.create({
  cardIn:{borderColor:'rgba(94,230,200,0.6)'},
  cardTitle:{color:C.white,fontSize:17,fontWeight:'900'},
  box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(73,194,194,0.3)',backgroundColor:C.surface},
+ boxHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+ headLink:{color:'#7cf6df',fontWeight:'800',fontSize:13},
  boxTitle:{color:C.white,fontSize:16,fontWeight:'900'},
  team:{gap:6,marginTop:4},
  teamTitle:{color:C.mint,fontWeight:'800',fontSize:13},

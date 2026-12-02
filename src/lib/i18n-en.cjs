@@ -309,6 +309,7 @@ const EN={
   "Formar equipas": "Make teams",
   "As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.": "All spots are filled. Make the two teams and share them with the group.",
   "Partilhar equipas no WhatsApp": "Share teams on WhatsApp",
+  "Partilhar equipas": "Share teams",
   "Equipas para o jogo de {sport} · {when}": "Teams for the {sport} game · {when}",
   "Não foi possível partilhar as equipas": "Could not share the teams",
   "Inicia sessão para partilhar as equipas.": "Sign in to share the teams.",
