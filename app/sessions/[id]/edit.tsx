@@ -12,6 +12,11 @@ import {SPORTS} from '../../../src/lib/sports';
 import {isOrganizer} from '../../../src/lib/session-state.cjs';
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
+import * as SecureStore from 'expo-secure-store';
+import {sessionPayments,setPaymentMethod} from '../../../src/lib/session-payments-api';
+
+const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
+const mbwayDigitsOf=(value:string)=>value.replace(/\D/g,'').replace(/^351/,'');
 import type {SessionDetail} from '../../../src/lib/types';
 import {sportMatches,sportName} from '../../../src/lib/sport-names.cjs';
 
@@ -36,6 +41,9 @@ export default function EditSession(){
  const [sportPicker,setSportPicker]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),saving=useRef(false);
+ // How players pay the organiser, asked as soon as the game has a price.
+ const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|null>(null),[payPhone,setPayPhone]=useState('');
+ const payOriginal=useRef<{method:string|null;phone:string}>({method:null,phone:''});
  const load=useCallback(async()=>{
   const version=++generation.current;setLoading(true);setError('');setSession(null);setDraft(null);
   if(!auth.token||!Number.isSafeInteger(id)||id<=0){
@@ -47,6 +55,12 @@ export default function EditSession(){
    if(!isOrganizer(result,auth.username))throw Error(t('Só o organizador pode editar este jogo.'));
    if(!['OPEN','FULL'].includes(result.status))throw Error(t('Este jogo já não está disponível para edição.'));
    setSession(result);setDraft(fromSession(result));
+   const remembered=await SecureStore.getItemAsync(LAST_MBWAY_KEY).catch(()=>null);
+   const current=await sessionPayments(id,auth.token).catch(()=>null);
+   if(version!==generation.current)return;
+   const method=current?.method==='MBWAY'||current?.method==='IN_PERSON'?current.method:null;
+   setPayMethod(method);setPayPhone(current?.mbwayPhone||remembered||'');
+   payOriginal.current={method,phone:current?.mbwayPhone||''};
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível abrir a edição.'));}
   finally{if(version===generation.current)setLoading(false);}
  },[id,auth.token,auth.username]);
@@ -58,13 +72,25 @@ export default function EditSession(){
   let payload:SessionDetailsUpdate;
   try{payload=editSessionPayload({...draft,currentParticipantCount:session.participantCount,
    currentExternalConfirmedParticipants:session.externalConfirmedParticipants},SPORTS);}catch(e){setError(e instanceof Error?e.message:t('Confirma os campos.'));return;}
+  const charging=Number(String(draft.priceAmount).replace(',','.'))>0,payDigits=mbwayDigitsOf(payPhone);
+  if(charging&&!payMethod){setError(t('Escolhe como se paga: MB WAY ou em mão.'));return;}
+  if(charging&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(payDigits)){setError(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));return;}
+  const phone=payMethod==='MBWAY'?payDigits:null;
+  const payChanged=charging&&(payMethod!==payOriginal.current.method||(phone??'')!==mbwayDigitsOf(payOriginal.current.phone));
+  const method=payMethod;
   const version=generation.current,token=auth.token,sessionId=id;
   Alert.alert(t('Guardar alterações?'), t('Os participantes podem ser afetados por mudanças na data, no local ou na capacidade. Confirma antes de guardar.'),[
    {text:t('Voltar'),style:'cancel'},
    {text:t('Guardar'),onPress:()=>{
     if(saving.current||version!==generation.current)return;
     saving.current=true;setBusy(true);setError('');
-    void updateSessionDetails(sessionId,token,payload).then(()=>{
+    void updateSessionDetails(sessionId,token,payload).then(async()=>{
+     if(payChanged&&method){
+      // Saved after the price it depends on; it can still be changed in Pagamentos.
+      try{await setPaymentMethod(sessionId,method,phone,token);
+       if(phone)void SecureStore.setItemAsync(LAST_MBWAY_KEY,phone).catch(()=>{});}
+      catch{Alert.alert(t('Pagamentos'),t('O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.'));}
+     }
      if(version===generation.current)router.replace({pathname:'/sessions/[id]',params:{id:String(sessionId)}});
     }).catch(e=>{
      if(version===generation.current)setError((e instanceof Error?e.message:t('Não foi possível guardar.'))+' '+t('Confirma o estado do jogo antes de tentar novamente.'));
@@ -107,7 +133,22 @@ export default function EditSession(){
    {field(t('Morada'),'address')}
    {field(t('Máximo de jogadores'),'maxParticipants',{keyboardType:'number-pad'})}
    {field(t('Mínimo de jogadores'),'minParticipants',{keyboardType:'number-pad'})}
-   {field(t('Preço por jogador (€)'),'priceAmount',{keyboardType:'decimal-pad'})}
+   {field(t('Quanto paga cada jogador (€)'),'priceAmount',{keyboardType:'decimal-pad',placeholder:'0'})}
+   {Number(String(draft.priceAmount).replace(',','.'))>0?<View style={styles.payAsk}>
+    <Text style={styles.payTitle}>{t('Como queres que a malta te pague?')}</Text>
+    <View style={styles.payRow}>
+     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')]] as const).map(([value,label])=>
+      <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
+       onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
+       <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}
+    </View>
+    {payMethod==='MBWAY'?<View style={styles.field}>
+     <Text style={styles.label}>{t('Número que recebe os pagamentos')}</Text>
+     <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
+      keyboardType="phone-pad" autoComplete="tel" maxLength={20} editable={!busy} accessibilityLabel={t('Número MB WAY')}/>
+     <Text style={styles.help}>{t('Só os jogadores inscritos veem este número.')}</Text>
+    </View>:null}
+   </View>:null}
    {field(t('Ponto de encontro (opcional)'),'meetingPointInstructions')}
    <View style={styles.field}><Text style={styles.label}>{t('Descrição do jogo (opcional)')}</Text>
     <TextInput style={[styles.input,styles.multiline]} multiline textAlignVertical="top" maxLength={1000}
@@ -127,5 +168,10 @@ const styles=StyleSheet.create({
  input:{minHeight:51,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,borderRadius:12,color:C.white,paddingHorizontal:13,fontSize:15},
  picker:{minHeight:50,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:12,padding:14},
  pickerText:{color:C.white,fontSize:14,fontWeight:'700'},option:{padding:12,borderBottomWidth:1,borderBottomColor:C.border},
- help:{color:C.muted,fontSize:12,lineHeight:19}
+ help:{color:C.muted,fontSize:12,lineHeight:19},
+ payAsk:{gap:10,padding:14,borderRadius:14,borderWidth:1,borderColor:'rgba(124,246,223,0.35)',backgroundColor:'rgba(44,224,198,0.07)'},
+ payTitle:{color:C.white,fontWeight:'900',fontSize:15},
+ payRow:{flexDirection:'row',flexWrap:'wrap',gap:8},
+ payChip:{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ payChipOn:{backgroundColor:'#7cf6df',borderColor:'#7cf6df'}
 });
