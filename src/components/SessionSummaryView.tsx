@@ -28,6 +28,8 @@ type Props={
  /** Opens the full game page: everything that changes the game. */
  onManage:(action?:'join'|'teams')=>void;
  onShare?:()=>void;
+ /** Organiser: share the teams page (game and both teams, no account needed). */
+ onShareTeams?:()=>void;
  /** Organiser: cancel the game (the screen asks for confirmation). */
  onCancel?:()=>void;
 };
@@ -47,7 +49,7 @@ export function gameWhen(iso:string,now=new Date()):{date:string;time:string;rel
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onCancel}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onCancel}:Props){
  const router=useRouter();
  const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
@@ -175,6 +177,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    </>:null}
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
+   {hasTeams&&onShareTeams&&s.status!=='CANCELLED'?<Button secondary title={t('Partilhar equipas no WhatsApp')} onPress={onShareTeams}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
    {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>
     <Button secondary title={t('🌍 Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
