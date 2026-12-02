@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import {request} from '../lib/api';
 import {C} from '../lib/theme';
 import {guestReceiptStatusCategory} from '../lib/guest-receipt-status.cjs';
+import {GuestPaymentBox} from './GuestPaymentBox';
 
 type GuestReceipt={receipt:string;status:string;playerName?:string|null;meetingPointInstructions?:string|null};
 type Player={id:number;name:string};
@@ -113,6 +114,7 @@ export default function GuestSessionRSVP({sessionId,guestToken,onConfirmed}:{ses
   {receipt?<><Text style={styles.ok}>{receipt.status==='APPROVED'||receipt.status==='LINKED'?t('✓ Presença confirmada'):t('Pedido registado')}</Text>
    <Text style={styles.hint}>{receipt.playerName||'Convidado'}</Text>
    {receipt.meetingPointInstructions?<Text style={styles.hint}>{t('Ponto de encontro: {a}',{a:receipt.meetingPointInstructions})}</Text>:null}
+   {(receipt.status==='APPROVED'||receipt.status==='LINKED')&&validSecret(receipt.receipt)?<GuestPaymentBox sessionId={sessionId} receipt={receipt.receipt}/>:null}
    {receipt.status==='APPROVED'?<><Pressable accessibilityRole="button" disabled={busy} style={styles.secondary}
      onPress={()=>{setEditName(receipt.playerName||'');setEditPlayerId(null);setEditingIdentity(open=>!open);}}>
     <Text style={styles.buttonText}>{editingIdentity?t('Fechar correção'):t('Enganei-me no nome')}</Text>
