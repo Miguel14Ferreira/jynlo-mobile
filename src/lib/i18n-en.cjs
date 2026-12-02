@@ -5276,5 +5276,8 @@ const EN={
   "Atender com câmara": "Answer with camera",
   "Com câmara": "With camera",
   "Atender": "Answer",
+  "Publicar como equipa ›": "Post as team ›",
+  "Publicar na comunidade ›": "Post to community ›",
+  "A tua Story ›": "Your Story ›",
 };
 module.exports={EN};

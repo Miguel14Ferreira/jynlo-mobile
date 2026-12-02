@@ -45,7 +45,7 @@ test('Story composer uses responsive preview and compact layout on short screens
  const fs=require('node:fs'),path=require('node:path');
  const screen=untranslate(fs.readFileSync(path.join(__dirname,'..','app','(tabs)','index.tsx'),'utf8'));
  const placement=untranslate(fs.readFileSync(path.join(__dirname,'..','src','components','StoryTextPlacement.tsx'),'utf8'));
- assert.match(screen,/screenHeight\*0\.48/);
+ assert.match(screen,/styles\.storyPreviewFull/);
  assert.match(screen,/screenHeight<700&&styles\.storyComposerCompact/);
  assert.match(placement,/clampStickerPosition\(next,area,sticker,reservedTopPx\)/);
  assert.match(placement,/clampStickerPosition\(geometry,area,sticker,reservedTopPx\)/);

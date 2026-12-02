@@ -501,7 +501,9 @@ export default function JynloFeedHome(){
   const [stories,setStories]=useState<SocialStory[]>([]),[ownStories,setOwnStories]=useState<SocialStory[]>([]);
   const [loading,setLoading]=useState(false),[error,setError]=useState('');
   const [storyViewer,setStoryViewer]=useState<StoriesGroup|null>(null);
+  const [storySheet,setStorySheet]=useState<'text'|'stickers'|'more'|null>(null);
   const [storyComposer,setStoryComposer]=useState(false),[storyCaption,setStoryCaption]=useState('');
+  useEffect(()=>{if(!storyComposer)setStorySheet(null);},[storyComposer]);
   const [storyLocation,setStoryLocation]=useState(''),[storyTags,setStoryTags]=useState('');
   const [storyPlaceOptions,setStoryPlaceOptions]=useState<SocialPlace[]>([]),[verifiedStoryPlace,setVerifiedStoryPlace]=useState(''),[storyPlaceLoading,setStoryPlaceLoading]=useState(false);
   const [storyFriendSearch,setStoryFriendSearch]=useState('');
@@ -1875,12 +1877,16 @@ export default function JynloFeedHome(){
     <Modal visible={identityMatches&&storyComposer} animationType="slide" onRequestClose={closeStoryComposer}>
       <SafeAreaView style={[styles.storyComposerOverlay,screenHeight<700&&styles.storyComposerCompact]} edges={['top','bottom']}>
         <KeyboardFrame style={{flex:1,gap:17}}>
+        {!storyMedia?<>
         <View style={styles.storyComposerHead}><View style={{flex:1,gap:4}}><Text style={styles.storyComposerTitle}>{t('Criar Story')}</Text><Text style={styles.storiesIntro}>{t('Uma fotografia ou vídeo visível durante 24 horas.')}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={t('Fechar criação de Story')} disabled={storyPublishing} onPress={closeStoryComposer} style={styles.modalClose}><JynloIcon name="close" color={WHITE} size={25}/></Pressable></View>
         <ScrollView ref={storyComposerScrollRef} scrollEnabled={!storyEditing} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.mediaComposeBody}>
           {!storyMedia?<Suspense fallback={<View style={{height:440,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={TEAL}/></View>}>
             <StoryCameraCapture key={storyComposerRevision.current} onCaptured={media=>{if(activeStoryAccount.current===auth.token&&storyComposerRef.current&&storyComposerRevision.current===storyCaptureRevision&&!storyInFlight.current)setStoryMedia(media);}} onPickGallery={()=>void pickMedia(setStoryMedia,'gallery')}/>
           </Suspense>:null}
-          {storyMedia?<View style={[styles.storyPreview,{height:Math.min(460,Math.max(240,Math.round(screenHeight*0.48)))}]}>
+        </ScrollView></>:<View style={{flex:1}}>
+          {/* Instagram-style: the Story full screen, tools on the right, details in sheets that slide up. */}
+          <View style={styles.storyStage}>
+          {storyMedia?<View style={[styles.storyPreview,styles.storyPreviewFull]}>
             {storyMedia.type==='image'?<StoryPhotoEditor key={storyMedia.uri} ref={storyPhotoEditor} uri={storyMedia.uri} disabled={storyPublishing} onTouching={setStoryEditing}/>:<MediaVideo uri={storyMedia.uri} story paused/>}
             <StoryDetailsView locationLabel={storyLocation} taggedUsernames={storyTags.replace(/@/g,'')} showTime={showStoryTime} createdAt={storyEditorOpenedAt}/>
             {storyCaption.trim()?<StoryTextPlacement caption={storyCaption.trim()} geometry={storyTextGeometry} appearance={storyAppearance}
@@ -1890,22 +1896,27 @@ export default function JynloFeedHome(){
               onRemove={index=>Alert.alert(t('Remover autocolante?'),'',[{text:t('Cancelar'),style:'cancel'},
                 {text:t('Remover'),style:'destructive',onPress:()=>setStoryStickers(list=>list.filter((_,j)=>j!==index))}])}/>
           </View>:null}
-          {storyMedia?<StoryStickerPicker stickers={storyStickers} token={auth.token} username={auth.username} disabled={storyPublishing}
-            onAdd={sticker=>setStoryStickers(list=>[...list,sticker])}/>:null}
-          {storyMedia?<View style={styles.storyMediaActions}>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Tirar nova fotografia ou vídeo para a Story')}
-             disabled={storyPublishing} onPress={()=>void pickMedia(setStoryMedia,'camera')} style={styles.storyMediaAction}>
-             <JynloIcon name="camera" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Câmara')}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Trocar fotografia ou vídeo da Story pela galeria')}
-             disabled={storyPublishing} onPress={()=>void pickMedia(setStoryMedia,'gallery')} style={styles.storyMediaAction}>
-             <JynloIcon name="gallery" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Galeria')}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Remover fotografia ou vídeo da Story')}
-             disabled={storyPublishing} onPress={()=>setStoryMedia(null)} style={styles.storyMediaAction}>
-             <JynloIcon name="remove" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Remover')}</Text>
-            </Pressable>
-           </View>:null}
+          </View>
+          <View style={styles.storyTopBar} pointerEvents="box-none">
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar criação de Story')} disabled={storyPublishing} onPress={closeStoryComposer} style={styles.storyRailButton}>
+              <JynloIcon name="close" color={WHITE} size={24}/></Pressable>
+            <View style={styles.storyToolRail}>
+              {([['text','Aa',t('Texto')],['stickers','☺',t('Autocolantes')],['more','⋯',t('Mais opções')]] as const).map(([key,icon,label])=>
+                <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} disabled={storyPublishing}
+                  onPress={()=>setStorySheet(current=>current===key?null:key)} style={[styles.storyRailButton,storySheet===key&&styles.storyRailButtonOn]}>
+                  <Text style={styles.storyRailIcon}>{icon}</Text></Pressable>)}
+              <Pressable accessibilityRole="button" accessibilityLabel={t('Trocar fotografia ou vídeo da Story pela galeria')} disabled={storyPublishing}
+                onPress={()=>void pickMedia(setStoryMedia,'gallery')} style={styles.storyRailButton}><JynloIcon name="gallery" color={WHITE} size={20}/></Pressable>
+            </View>
+          </View>
+          {storySheet?<View style={styles.storySheet}>
+            <View style={styles.storySheetHead}>
+              <Text style={styles.storyEditorDisclosureTitle}>{storySheet==='text'?t('Texto'):storySheet==='stickers'?t('Autocolantes'):t('Mais opções')}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('Concluído')} onPress={()=>setStorySheet(null)} hitSlop={8}>
+                <Text style={styles.storySheetDone}>{t('Concluído')}</Text></Pressable>
+            </View>
+            <ScrollView ref={storyComposerScrollRef} style={{flexGrow:0}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{gap:12,paddingBottom:12}}>
+              {storySheet==='text'?<>
           {storyMedia?<View style={styles.storyCaptionBlock}>
             <Text style={styles.storyStyleLabel}>{t('Legenda da Story')}</Text>
             <TextInput onFocus={event=>scrollComposerInput('story',event.target)} value={storyCaption} onChangeText={value=>{storyCaptionRef.current=value;setStoryCaption(value);}} maxLength={180}
@@ -1953,6 +1964,24 @@ export default function JynloFeedHome(){
              <Text style={styles.storyStyleChoiceText}>{storyAppearance.font===font?'✓ ':''}{t(label)}</Text>
             </Pressable>)}</View>
           </View>:null}
+              </>:storySheet==='stickers'?<>
+          {storyMedia?<StoryStickerPicker stickers={storyStickers} token={auth.token} username={auth.username} disabled={storyPublishing}
+            onAdd={sticker=>{setStoryStickers(list=>[...list,sticker]);setStorySheet(null);}}/>:null}
+              </>:<>
+          {storyMedia?<View style={styles.storyMediaActions}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Tirar nova fotografia ou vídeo para a Story')}
+             disabled={storyPublishing} onPress={()=>void pickMedia(setStoryMedia,'camera')} style={styles.storyMediaAction}>
+             <JynloIcon name="camera" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Câmara')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Trocar fotografia ou vídeo da Story pela galeria')}
+             disabled={storyPublishing} onPress={()=>void pickMedia(setStoryMedia,'gallery')} style={styles.storyMediaAction}>
+             <JynloIcon name="gallery" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Galeria')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Remover fotografia ou vídeo da Story')}
+             disabled={storyPublishing} onPress={()=>setStoryMedia(null)} style={styles.storyMediaAction}>
+             <JynloIcon name="remove" color={TEAL} size={19}/><Text style={styles.removeMediaText}>{t('Remover')}</Text>
+            </Pressable>
+           </View>:null}
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir opções de publicação e identificação da Story')}
            accessibilityState={{expanded:storyDetailsOpen}} disabled={storyPublishing}
            onPress={()=>setStoryDetailsOpen(value=>!value)} style={styles.storyEditorDisclosure}>
@@ -2043,7 +2072,10 @@ export default function JynloFeedHome(){
            </Pressable>;
           })}
           </View>:null}
-        </ScrollView>
+              </>}
+            </ScrollView>
+          </View>:null}
+        </View>}
         {!storyMedia?<Text style={styles.storyUploadHint}>{t('Escolhe uma fotografia ou um vídeo para publicares a Story.')}</Text>:null}
         {storyPublishError?<View style={styles.errorBox} accessibilityRole="alert">
           <Text style={{color:'#FFB8B8'}}>{storyPublishError}</Text>
@@ -2054,7 +2086,7 @@ export default function JynloFeedHome(){
           </Pressable>:null}
         </View>:null}
         <Pressable accessibilityRole="button" accessibilityLabel={t('Publicar Story')} accessibilityState={{disabled:!storyMedia||storyPublishing||!storyRetryAcknowledged,busy:storyPublishing}} onPress={()=>void submitStory()} style={[styles.primaryButton,{minHeight:54,marginLeft:0},(!storyMedia||storyPublishing||!storyRetryAcknowledged)&&{opacity:.5}]} disabled={!storyMedia||storyPublishing||!storyRetryAcknowledged}>
-          <View style={styles.publishButtonContent}>{storyPublishing?<ActivityIndicator color={INDIGO} size="small"/>:null}<Text accessibilityLiveRegion="polite" style={styles.primaryButtonText}>{storyPublishing?t('A enviar Story…'):t('Publicar Story')}</Text></View>
+          <View style={styles.publishButtonContent}>{storyPublishing?<ActivityIndicator color={INDIGO} size="small"/>:null}<Text accessibilityLiveRegion="polite" style={styles.primaryButtonText}>{storyPublishing?t('A enviar Story…'):storyPublishTeamId!==null?t('Publicar como equipa ›'):storyPublishCommunityId!==null?t('Publicar na comunidade ›'):t('A tua Story ›')}</Text></View>
         </Pressable>
         {storyPublishing?<Text accessibilityLiveRegion="polite" style={styles.publishProgressHint}>{t('A enviar para a Jynlo. Não feches este ecrã até receberes a confirmação.')}</Text>:null}
         </KeyboardFrame>
@@ -2206,5 +2238,15 @@ const styles=StyleSheet.create({
  storyFriendAvatarPlaceholder:{width:38,height:38,borderRadius:19,backgroundColor:'#24545D',alignItems:'center',justifyContent:'center'},
  storyFriendName:{color:WHITE,fontWeight:'800',fontSize:13},
  storyMediaActions:{flexDirection:'row',flexWrap:'wrap',gap:8},storyMediaAction:{flexGrow:1,flexDirection:'row',gap:6,alignItems:'center',justifyContent:'center',minHeight:46,paddingHorizontal:10,borderRadius:11,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL},
+  storyStage:{flex:1,borderRadius:18,overflow:'hidden',backgroundColor:'#000'},
+  storyPreviewFull:{flex:1,height:undefined,borderRadius:18},
+  storyTopBar:{position:'absolute',top:6,left:6,right:6,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'},
+  storyToolRail:{gap:10,alignItems:'center'},
+  storyRailButton:{width:44,height:44,borderRadius:22,backgroundColor:'rgba(2,10,16,.6)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.25)'},
+  storyRailButtonOn:{backgroundColor:TEAL,borderColor:TEAL},
+  storyRailIcon:{color:'#FFFFFF',fontSize:18,fontWeight:'900'},
+  storySheet:{position:'absolute',left:0,right:0,bottom:0,maxHeight:'62%',backgroundColor:'#0B1C26',borderTopLeftRadius:20,borderTopRightRadius:20,padding:14,gap:10,borderWidth:1,borderColor:'#24485A'},
+  storySheetHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  storySheetDone:{color:TEAL,fontWeight:'800',fontSize:15},
   storyPreview:{width:'100%',height:320,backgroundColor:'#020A10',borderRadius:16,overflow:'hidden',justifyContent:'center'},storyPreviewMedia:{width:'100%',height:'100%'},storyCaptionInput:{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,color:WHITE,padding:13,borderRadius:12,minHeight:50}
 });
