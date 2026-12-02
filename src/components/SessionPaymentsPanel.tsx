@@ -136,7 +136,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     ?<Text style={styles.muted}>{t('🔔 Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
     :<Button secondary title={t('🔔 Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
   </>:<>
-   {data.me?.confirmedAt?<Text style={styles.ok}>{t('✅ O organizador confirmou o teu pagamento.')}</Text>:<>
+   {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?'✅ '+t('Pagamento recebido. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>:<>
     {data.method==='ONLINE'?<>
       <Button title={'💳 '+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>

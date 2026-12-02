@@ -190,7 +190,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
     <Text style={styles.hint}>🌍 {t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
    {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
-   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
+   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
    {started?null:<View style={styles.linkList}>
     <LinkRow title={t('Gerir jogo')} hint={t('Equipas, convites, lista de espera e regras')} onPress={()=>onManage()}/>
