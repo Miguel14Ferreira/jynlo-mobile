@@ -7,7 +7,7 @@ export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;
 export interface SessionPayments{
  priceAmount:number|null;organiser:boolean;method:PaymentMethod|null;mbwayPhone:string|null;
  me:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;
- players:SessionPaymentPlayer[];lastReminderAt:string|null;
+ players:SessionPaymentPlayer[];lastReminderAt:string|null;payOpensAt?:string|null;
  /** The organiser who receives the money (older servers omit it). */
  payee?:{username:string|null;fullName:string|null;profilePicUrl:string|null}|null;
 }
@@ -59,3 +59,6 @@ export function reminderBlocked(lastReminderAt:string|null,now=Date.now()):boole
  const last=lastReminderAt?Date.parse(lastReminderAt):NaN;
  return Number.isFinite(last)&&now-last<12*3600_000;
 }
+
+/** Paying in the app opens after the game. */
+export function payNotYet(opensAt?:string|null,now=Date.now()):boolean{const at=opensAt?Date.parse(opensAt):NaN;return Number.isFinite(at)&&now<at;}

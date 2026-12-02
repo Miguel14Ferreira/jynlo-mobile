@@ -4,8 +4,9 @@ import * as Clipboard from 'expo-clipboard';
 import {t} from '../lib/i18n';
 import {request} from '../lib/api';
 import {C} from '../lib/theme';
+import {payNotYet} from '../lib/session-payments-api';
 
-type GuestPayment={priceAmount:number;method:'MBWAY'|'IN_PERSON'|'ONLINE'|null;mbwayPhone:string|null;paid:boolean};
+type GuestPayment={priceAmount:number;method:'MBWAY'|'IN_PERSON'|'ONLINE'|null;mbwayPhone:string|null;paid:boolean;payOpensAt?:string|null};
 const amount=(v:number)=>(Number(v)||0).toFixed(2).replace('.',',').replace(',00','')+' €';
 const phoneLabel=(p:string)=>{const d=(p||'').replace(/\D/g,'').replace(/^351/,'');return d.length===9?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):p;};
 
@@ -30,6 +31,7 @@ export function GuestPaymentBox({sessionId,receipt}:{sessionId:number;receipt:st
   return <View style={styles.box}>
     <Text style={styles.title}>💶 {t('Pagamento')}</Text>
     {pay.paid?<Text style={styles.ok}>✅ {pay.method==='ONLINE'?t('Pagamento recebido. Obrigado!'):t('O organizador já marcou o teu pagamento.')}</Text>
+    :pay.method==='ONLINE'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>💳 {t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :pay.method==='ONLINE'?<>
       <Text style={styles.text}>{waiting?t('A confirmar o pagamento…'):t('Paga {amount} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.',{amount:amount(pay.priceAmount)})}</Text>
       <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{void payOnline();}} style={styles.button}>

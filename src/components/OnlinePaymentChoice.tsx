@@ -37,7 +37,7 @@ export function OnlinePaymentNote({status,token,returnPath,price}:{status:Online
     finally{setBusy(false);}
   };
   return <View style={styles.box}>
-    <Text style={styles.text}>{t('Os jogadores pagam na app (MB WAY ou cartão) e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.')}</Text>
+    <Text style={styles.text}>{t('Os jogadores pagam na app (MB WAY ou cartão) depois do jogo e ficam marcados como pagos sozinhos. O dinheiro vai direto para a tua conta Stripe; a Jynlo não fica com nada.')}</Text>
     <Text style={styles.fee}>💸 {t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {price} por jogador, a Stripe fica com {fee} e recebes {net} de cada um ({ten} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.',fee)}</Text>
     {status?.chargesEnabled?null:<>
       <Text style={styles.warn}>⚠️ {t('Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.')}</Text>

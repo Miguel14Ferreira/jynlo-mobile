@@ -5,7 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments} from '../lib/session-payments-api';
+import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -137,7 +137,8 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     :<Button secondary title={t('🔔 Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
   </>:<>
    {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?'✅ '+t('Pagamento recebido. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>:<>
-    {data.method==='ONLINE'?<>
+    {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>💳 {t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount})}</Text>
+    :data.method==='ONLINE'?<>
       <Button title={'💳 '+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>
      </>
