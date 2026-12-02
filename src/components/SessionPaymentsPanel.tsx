@@ -88,7 +88,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
   {!showBody?null:data.organiser?<>
    <Text style={styles.label}>{t('Como se paga este jogo?')}</Text>
    <View style={styles.row}>
-    <Choice label={t('📱 MB WAY')} selected={mbwayDraft} disabled={busy} onPress={()=>{setOnlineDraft(false);setMbwayDraft(true);}}/>
+    <Choice label={'📱 '+t('MB WAY (fora da app)')} selected={mbwayDraft} disabled={busy} onPress={()=>{setOnlineDraft(false);setMbwayDraft(true);}}/>
     <Choice label={t('🤝 Em mão, no dia')} selected={!mbwayDraft&&!onlineDraft&&data.method==='IN_PERSON'} disabled={busy}
      onPress={()=>{setMbwayDraft(false);setOnlineDraft(false);if(data.method!=='IN_PERSON')void run(()=>setPaymentMethod(sessionId,'IN_PERSON',null,token));}}/>
     {online?.available?<Choice label={t('💳 Na app (MB WAY ou cartão)')} selected={onlineDraft} disabled={busy}

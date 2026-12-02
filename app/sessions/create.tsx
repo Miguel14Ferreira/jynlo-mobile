@@ -905,7 +905,7 @@ export default function CreateSessionScreen(){
    {paid?<View style={{gap:8}}>
     <Text style={styles.label}>{t('Como se paga?')}</Text>
     <View style={styles.levelRow}>
-     {([['MBWAY','📱 '+t('MB WAY')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','⚡ '+t('Automático na app')]] as const:[])] as const).map(([value,label])=>
+     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
@@ -1032,7 +1032,7 @@ export default function CreateSessionScreen(){
    <Text style={styles.summaryTitle}>{t('Participação e regras')}</Text>
    <Text style={styles.summaryValue}>{t('Nível: {level} · Até {max} participantes · mínimo {min} · {external} já confirmados externamente (sem contar o organizador)',{level:levelLabel(form.skillLevel),max:String(form.maxParticipants??''),min:String(form.minParticipants??''),external:String(hasExistingPlayers?form.externalConfirmedParticipants??'0':'0')})}</Text>
    <Text style={styles.summaryValue}>{hasExistingPlayers?t('Vou completar um grupo existente'):t('Vou encontrar jogadores na Jynlo')}</Text>
-   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):payMethod==='ONLINE'?t('Automático na app'):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
+   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):payMethod==='ONLINE'?t('Na app (MB WAY ou cartão)'):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
    <Text style={styles.summaryValue}>{t('Inscrições:')} {form.registrationOpeningMode==='SCHEDULED'?t('Abertura {day} às {time}',{day:String(form.registrationDay??''),time:String(form.registrationTime??'')}):form.registrationOpeningMode==='MANUAL'?t('Abertura manual'):t('Abertura imediata')}</Text>
    <Text style={styles.summaryValue}>{form.recurrence==='NONE'?t('Jogo único'):
     t('{frequency} · {cycles} ciclos · {slots} horário(s) por ciclo',{frequency:form.recurrence==='WEEKLY'?t('Semanal'):t('Quinzenal'),cycles:String(form.recurrenceOccurrences??''),slots:(form.additionalWeeklySlots?.length||0)+1})}</Text>
