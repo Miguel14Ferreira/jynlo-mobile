@@ -123,6 +123,8 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   <Text style={[styles.status,!open&&styles.statusClosed]}>{status}</Text>
   <Text style={styles.eyebrow}>{kind.toUpperCase()}{communities?' · '+communities:''}</Text>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{sportName(s.sport)}</Text>
+  {s.creatorUsername?<Pressable accessibilityRole="link" onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>
+   <Text style={styles.hint}>{t('Publicado por')} <Text style={styles.link}>@{s.creatorUsername}</Text></Text></Pressable>:null}
   {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>🏆 {t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
 
   <View style={styles.fact}>

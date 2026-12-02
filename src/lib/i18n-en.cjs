@@ -5279,5 +5279,6 @@ const EN={
   "Publicar como equipa ›": "Post as team ›",
   "Publicar na comunidade ›": "Post to community ›",
   "A tua Story ›": "Your Story ›",
+  "Publicado por": "Posted by",
 };
 module.exports={EN};
