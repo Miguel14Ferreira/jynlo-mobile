@@ -316,6 +316,8 @@ const EN={
   "Não foi possível remover": "Could not remove",
   "Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.": "To use payments in the app you need a (free) Stripe account, where the money goes. Create it here in a few minutes; until then, choose MB WAY (outside the app) or in person.",
   "Pagamento recebido. Obrigado!": "Payment received. Thank you!",
+  "Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.": "You pay {amount} by MB WAY after the game. The number to pay appears when the game ends.",
+  "Paga-se depois do jogo": "Paid after the game",
   "MB WAY (fora da app)": "MB WAY (outside the app)",
   "Na app (MB WAY ou cartão)": "In the app (MB WAY or card)",
   "A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: a {price} por jogador, a Stripe fica com {fee} e recebes {net} de cada um ({ten} com 10 jogadores). Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.": "Stripe charges 1.5% + €0.25 per payment. Example: at {price} per player, Stripe keeps {fee} and you receive {net} from each ({ten} with 10 players). If you refund a payment, the fee is not returned. Jynlo charges nothing.",

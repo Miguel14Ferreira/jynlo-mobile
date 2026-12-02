@@ -38,6 +38,7 @@ export function GuestPaymentBox({sessionId,receipt}:{sessionId:number;receipt:st
         <Text style={styles.buttonText}>{busy?t('A abrir…'):t('Pagar {amount}',{amount:amount(pay.priceAmount)})}</Text></Pressable>
       {error?<Text style={styles.error}>{error}</Text>:null}
     </>
+    :pay.method==='MBWAY'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>📱 {t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :pay.method==='MBWAY'&&pay.mbwayPhone?<>
       <Text style={styles.text}>{t('Paga {amount} por MB WAY para:',{amount:amount(pay.priceAmount)})}</Text>
       <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!).catch(()=>{});}}>

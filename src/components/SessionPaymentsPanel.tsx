@@ -142,6 +142,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
       <Button title={'💳 '+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>
      </>
+     :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>📱 {t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount})}</Text>
      :data.method==='IN_PERSON'?<Text style={styles.text}>{t('Paga {a} ao organizador no dia do jogo.',{a:amount})}</Text>
      :data.mbwayPhone?<>
       <Text style={styles.text}>{t('Paga {a} por MB WAY para este número:',{a:amount})}</Text>
@@ -149,7 +150,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
       <Button title={t('Copiar número e abrir o MB WAY')} disabled={busy} onPress={()=>void payByMbway(data.mbwayPhone!)}/>
       <Text style={styles.muted}>{t('No MB WAY: Enviar dinheiro, colar o número e pôr {a}.',{a:amount})}</Text>
      </>:<Text style={styles.muted}>{t('O organizador ainda não indicou como pagar.')}</Text>}
-    {data.method==='ONLINE'?null:askPaid&&!data.me?.claimedAt?<View style={styles.ask}>
+    {data.method==='ONLINE'||payNotYet(data.payOpensAt)?null:askPaid&&!data.me?.claimedAt?<View style={styles.ask}>
      <Text style={styles.label}>{t('Já pagaste {a} no MB WAY?',{a:amount})}</Text>
      <View style={styles.row}>
       <Button title={t('Sim, já paguei')} disabled={busy} onPress={()=>{setAskPaid(false);void run(()=>claimPayment(sessionId,true,token));}}/>

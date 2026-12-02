@@ -14,7 +14,7 @@ import SessionPaymentsPanel from './SessionPaymentsPanel';
 import * as Clipboard from 'expo-clipboard';
 import {Alert} from 'react-native';
 import {setCommunitySessionAudience} from '../lib/community-api';
-import {claimPayment,phoneLabel,sessionPayments,type SessionPayments} from '../lib/session-payments-api';
+import {claimPayment,phoneLabel,sessionPayments,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
 import {gameResultFormat} from '../lib/session-competition-result.cjs';
 
@@ -151,6 +151,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Text style={styles.label}>{t('Preço')}</Text>
     <Text style={styles.value}>{s.priceAmount>0?s.priceAmount.toFixed(2)+' €':t('Grátis')}</Text>
     {s.priceAmount>0&&(pay?.method||s.paymentMethod)?<Text style={styles.hint}>{(pay?.method||s.paymentMethod)==='MBWAY'?t('MB WAY'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Pagamento na app'):t('Em mão, no dia')}</Text>:null}
+    {s.priceAmount>0&&pay&&!pay.organiser&&pay.method&&pay.method!=='IN_PERSON'&&payNotYet(pay.payOpensAt)?<Text style={styles.hint}>{t('Paga-se depois do jogo')}</Text>:null}
     {pay?.method==='MBWAY'&&pay.mbwayPhone?<View style={{gap:4,marginTop:4}}>
      <Text style={styles.hint}>{t('Enviar para')} <Text style={styles.value}>{phoneLabel(pay.mbwayPhone)}</Text></Text>
      <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!.replace(/\s+/g,'')).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});}}>
