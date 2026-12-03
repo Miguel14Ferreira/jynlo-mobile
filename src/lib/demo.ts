@@ -18,15 +18,18 @@ const SEED: SessionSummary[] = [
     privateGame: false, status: 'OPEN' }
 ];
 const joined = new Map<number, Set<string>>();
+// Store screenshots: the demo player is already in the first game, as a real player would be.
+if (process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS === '1') joined.set(900001, new Set(['Tiago','Pedro','André','João']));
 const waitlisted = new Map<number, string[]>();
 const invites: (PendingSessionInvite & {username:string})[] = [];
 const cancelled = new Set<number>();
 let nextInviteId = 990001;
 function demoNames(id: number): string[] {
+  // Fictitious first names: demo builds never show or contact real people.
   const base = id === 900005 ? ['Tiago'] : [
-    'jogador01','jogador02','jogador03','jogador04','jogador05',
-    ...(id === 900002 ? ['jogador06','jogador07','jogador08'] : []),
-    ...(id === 900003 ? ['jogador06','jogador07'] : [])
+    'Marco','Rui','Bruno','Diogo','Hugo',
+    ...(id === 900002 ? ['Nuno','Filipe','Ricardo'] : []),
+    ...(id === 900003 ? ['Nuno','Filipe'] : [])
   ];
   return [...base, ...(joined.get(id) ? Array.from(joined.get(id)!) : [])];
 }
@@ -51,11 +54,11 @@ export const demoPreview = (id:number): PublicSessionPreview => {
     priceAmount:s.priceAmount,status:s.status,gamePhoto:null,venueName:null,address:null};
 };
 export const demoDetail = (id:number,username:string):SessionDetail => {
-  const s=current(id,username);return {...s, creatorUsername:id===900005?'Tiago':'organizador_demo',
+  const s=current(id,username);return {...s, creatorUsername:id===900005?'Tiago':'Marco',
     joined:Boolean(s.joinedByViewer),waitlisted:Boolean(s.waitlistedByViewer),
     waitlistPosition:username&&waitlisted.get(id)?.includes(username)?waitlisted.get(id)!.indexOf(username)+1:null,
-    address:'Morada fictícia apenas para demonstração',
-    meetingPointInstructions:'Entrada do recinto (demonstração)',
+    address:'Pavilhão do Bairro, Lisboa',
+    meetingPointInstructions:'Entrada principal, 10 minutos antes',
     canSeeExactAddress:Boolean(s.joinedByViewer),gamePhoto:null,minParticipants:6};
 };
 export const demoParticipants = (id:number):SessionParticipant[] => demoNames(id).map((name,index)=>({

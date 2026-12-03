@@ -4,7 +4,7 @@ import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Platform,Pre
 import type {HostInstance,ScrollViewInstance} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation,usePathname} from 'expo-router';
-import {DEMO_MODE} from '../lib/api';
+import {DEMO_MODE,STORE_SHOTS} from '../lib/api';
 import {C,MobileTheme} from '../lib/theme';
 import {JynloIcon} from './JynloIcon';
 import {FriendsGoing} from './FriendsGoing';
@@ -59,7 +59,7 @@ export function Brand({subtitle}:{subtitle?:string}){
     <View style={{flexShrink:1}}><Text maxFontSizeMultiplier={1.2} style={styles.brandTitle}>JYNLO</Text>{subtitle?<Text maxFontSizeMultiplier={1.3} numberOfLines={2} style={styles.brandSubtitle}>{subtitle}</Text>:null}</View>
   </View>;
 }
-export function DemoBanner(){return DEMO_MODE?<View style={styles.demoBanner}>
+export function DemoBanner(){return DEMO_MODE&&!STORE_SHOTS?<View style={styles.demoBanner}>
   <Text style={styles.demoText}>{t('● MODO DEMONSTRAÇÃO')}</Text>
   <Text style={styles.demoSub}>{t('Jogos e perfis fictícios. Nada é enviado para a Jynlo real.')}</Text>
 </View>:null;}
