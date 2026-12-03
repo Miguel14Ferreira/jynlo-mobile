@@ -4,7 +4,7 @@ import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View}
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Message,Page} from '../../src/components/UI';
 import SessionDraftLocationMap from '../../src/components/SessionDraftLocationMap';
-import {DEMO_MODE,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
+import {DEMO_MODE,STORE_SHOTS,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
 import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-core.cjs';
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
@@ -661,7 +661,7 @@ export default function CreateSessionScreen(){
   </Pressable>)}</View>
   <Text style={styles.note}>{t('Etapa {step} de 4',{step:step+1})} · {stepLabels[step]}</Text>
   {!auth.token?<Button title={t('Entrar para criar')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/sessions/create'}})}/>:null}
-  {DEMO_MODE?<Message>{t('Na demonstração não são criadas jogos reais.')}</Message>:null}
+  {DEMO_MODE&&!STORE_SHOTS?<Message>{t('Na demonstração não são criados jogos reais.')}</Message>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {createdId&&confirmedCreation.current?.identity===communityLoadIdentity.current?
    <View style={{gap:9}}>

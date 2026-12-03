@@ -2838,7 +2838,7 @@ const EN={
   "Na chamada": "In the call",
   "Na demo, só podes convidar o Tiago ou o André.": "In the demo, you can only invite Tiago or André.",
   "Na demonstração as mensagens não são enviadas.": "In the demo, messages aren't sent.",
-  "Na demonstração não são criadas jogos reais.": "No real games are created in the demo.",
+  "Na demonstração não são criados jogos reais.": "No real games are created in the demo.",
   "Na demonstração, os convites funcionam entre Tiago e André, sem links para comunidades fictícias.": "In the demo, invitations work between Tiago and André, with no links to fictional communities.",
   "Nada encontrado para «{query}».": "Nothing found for \"{query}\".",
   "Navegadores onde a tua conta tem sessão iniciada. Se não reconheces algum, termina-o e muda a palavra-passe.": "Browsers where your account is signed in. If you don't recognise one, end it and change your password.",
