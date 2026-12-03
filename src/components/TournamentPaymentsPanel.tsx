@@ -4,14 +4,14 @@ import {t,useLanguage} from '../lib/i18n';
 import {Button} from './UI';
 import {C} from '../lib/theme';
 import {phoneLabel,type PaymentMethod} from '../lib/session-payments-api';
-import {claimTournamentPayment,confirmTournamentPayment,refundTournamentPayment,setTournamentPayment,tournamentCheckout,tournamentPayments,type TournamentPayments} from '../lib/tournament-payments-api';
+import {claimTournamentPayment,confirmTournamentPayment,refundTournamentPayment,refundTournamentTeam,setTournamentPayment,tournamentCheckout,tournamentPayments,type TournamentPayments} from '../lib/tournament-payments-api';
 import {stripeFeeExample,useOnlinePayments} from './OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../lib/session-payments-api';
 import {formatPrice,parsePrice,priceField} from '../lib/venue-jynlo-booking.cjs';
 import {bookingError} from './VenueJynloBooking';
 
 /** Tournament entry fee: organisers choose MB WAY to their number or in person; players mark it paid. */
-export default function TournamentPaymentsPanel({communityId,tournamentId,token}:{communityId:number;tournamentId:number;token:string}){
+export default function TournamentPaymentsPanel({communityId,tournamentId,token,entryType}:{communityId:number;tournamentId:number;token:string;entryType?:string|null}){
  const {language}=useLanguage();
  const [data,setData]=useState<TournamentPayments|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -36,6 +36,11 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
   try{const link=await action();if(link?.url?.startsWith('https://')){awaitingReturn.current=true;await Linking.openURL(link.url);}}
   catch(e){setError(bookingError(e,t('Não foi possível abrir o pagamento. Tenta outra vez.')));}
   finally{setBusy(false);}
+ }
+ function askRefundTeam(teamId:number,name:string){
+  Alert.alert(t('Devolver pagamento'),t('O valor volta para a equipa {team}. A comissão da Stripe não é devolvida.',{team:name}),[
+   {text:t('Voltar'),style:'cancel'},
+   {text:t('Devolver'),style:'destructive',onPress:()=>void run(()=>refundTournamentTeam(communityId,tournamentId,token,teamId))}]);
  }
  function askRefund(username:string){
   Alert.alert(t('Devolver pagamento'),t('O valor volta para {user}. A comissão da Stripe não é devolvida.',{user:username}),[
@@ -67,6 +72,7 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
   void run(()=>setTournamentPayment(communityId,tournamentId,token,cents,method,method==='MBWAY'?phone.trim():null));
  }
  if(!data||(!data.organiser&&!data.method))return null;
+ const teamEntry=!!data.perTeam||entryType==='TEAM';
  const price=formatPrice(data.entryFeeCents,language);
  return <View style={styles.panel} accessibilityLabel={t('Inscrição')}>
   <View style={styles.head}>
@@ -74,7 +80,7 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
    {data.method&&data.playerCount?<Text style={styles.count}>{t('{a} de {b} pagos',{a:data.confirmedCount,b:data.playerCount})}</Text>:null}
   </View>
   {data.organiser?<>
-   <Text style={styles.label}>{t('Valor da inscrição por jogador (€)')}</Text>
+   <Text style={styles.label}>{teamEntry?t('Valor da inscrição por equipa (€)'):t('Valor da inscrição por jogador (€)')}</Text>
    <TextInput value={fee} onChangeText={setFee} placeholder="10" placeholderTextColor={C.muted} keyboardType="decimal-pad"
     maxLength={8} editable={!busy} style={styles.input} accessibilityLabel={t('Valor da inscrição por jogador (€)')}/>
    <Text style={styles.label}>{t('Como se paga a inscrição?')}</Text>
@@ -84,7 +90,9 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
     <Choice label={'💳 '+t('Na app (MB WAY ou cartão)')} selected={method==='ONLINE'} disabled={busy} onPress={()=>setMethod('ONLINE')}/>
    </View>
    {method==='ONLINE'?<>
-    <Text style={styles.muted}>{t('Cada jogador paga ao inscrever-se e fica marcado como pago sozinho. O dinheiro vai direto para a tua conta Stripe.')}</Text>
+    <Text style={styles.muted}>{teamEntry
+     ?t('O capitão de cada equipa paga a inscrição da equipa. A equipa só fica inscrita depois de pagar, e o calendário só se gera com todas as equipas pagas. O dinheiro vai direto para a tua conta Stripe.')
+     :t('Cada jogador paga ao inscrever-se e a inscrição só fica confirmada depois de pagar. O dinheiro vai direto para a tua conta Stripe.')}</Text>
     <Text style={styles.fee}>💸 {t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {price}, a Stripe fica com {fee} e recebes {net}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.',stripeFeeExample(fee||10))}</Text>
     {online&&!online.chargesEnabled?<>
      <Text style={styles.warn}>⚠️ {t('Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.')}</Text>
@@ -100,7 +108,14 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
    <Button title={t('Guardar')} disabled={busy||!method} onPress={save}/>
    {data.method?<Button secondary title={t('Sem inscrição paga')} disabled={busy}
      onPress={()=>{setMethod(null);void run(()=>setTournamentPayment(communityId,tournamentId,token,null,null,null));}}/>:null}
-   {data.method?(data.players.length===0?<Text style={styles.muted}>{t('Ainda não há jogadores inscritos.')}</Text>:
+   {data.perTeam?((data.teams||[]).length===0?<Text style={styles.muted}>{t('Ainda não há equipas inscritas.')}</Text>:
+    (data.teams||[]).map(team=><View key={team.id} style={styles.player}>
+     <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
+     <Text style={[styles.state,team.paidAt?styles.paid:null]}>{team.paidAt?t('✅ Inscrita · paga'):t('Por pagar')}</Text>
+     {team.paidOnline?<Pressable accessibilityRole="button" disabled={busy} style={styles.small} onPress={()=>askRefundTeam(team.id,team.name)}>
+      <Text style={styles.smallText}>{t('Devolver')}</Text></Pressable>:null}
+    </View>))
+   :data.method?(data.players.length===0?<Text style={styles.muted}>{t('Ainda não há jogadores inscritos.')}</Text>:
     data.players.map(p=><View key={p.username} style={styles.player}>
      <Text style={styles.name} numberOfLines={1}>{p.fullName||p.username}</Text>
      <Text style={[styles.state,p.confirmedAt?styles.paid:p.claimedAt?styles.claimed:null]}>
@@ -114,10 +129,16 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
       <Text style={[styles.smallText,!p.confirmedAt&&styles.smallTextPrimary]}>{p.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
      </Pressable>}
     </View>)):null}
-  </>:data.participant?<>
-   {data.mine?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?t('✅ Inscrição paga. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>
+  </>:(data.participant||data.myTeam)?<>
+   {data.perTeam?(data.myTeam?.paidAt?<Text style={styles.ok}>{t('✅ A tua equipa está inscrita e paga.')}</Text>
+    :data.myTeam?<>
+     <Text style={styles.text}>{t('Como capitão, pagas a inscrição da equipa. A equipa só fica inscrita depois de pagar.')}</Text>
+     {data.onlineReady?<Button title={'💳 '+t('Pagar inscrição da equipa')+(price?' · '+price:'')} disabled={busy} onPress={()=>void openStripe(()=>tournamentCheckout(communityId,tournamentId,token))}/>
+      :<Text style={styles.muted}>{t('O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.')}</Text>}
+    </>:<Text style={styles.muted}>{t('A inscrição da equipa é paga pelo capitão.')}</Text>)
+   :data.mine?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?t('✅ Inscrição paga. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>
    :data.method==='ONLINE'?(data.onlineReady?<>
-     <Text style={styles.text}>{t('Paga a inscrição aqui na app, por MB WAY ou cartão. Fica confirmada logo.')}</Text>
+     <Text style={styles.text}>{t('A tua inscrição só fica confirmada depois de pagares. Paga aqui na app, por MB WAY ou cartão.')}</Text>
      <Button title={'💳 '+t('Pagar inscrição')+(price?' · '+price:'')} disabled={busy} onPress={()=>void openStripe(()=>tournamentCheckout(communityId,tournamentId,token))}/>
     </>:<Text style={styles.muted}>{t('O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.')}</Text>)
    :<>

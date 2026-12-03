@@ -6,6 +6,8 @@ export interface TournamentPayments{
  entryFeeCents:number|null;method:PaymentMethod|null;mbwayPhone:string|null;organiser:boolean;participant:boolean;
  mine:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;players:TournamentPaymentPlayer[];
  onlineReady?:boolean;onlineAccountUsername?:string|null;
+ perTeam?:boolean;teams?:{id:number;name:string;captain:string|null;paidAt:string|null;paidOnline:boolean}[];
+ myTeam?:{id:number;name:string;paidAt:string|null}|null;
 }
 const base=(communityId:number,tournamentId:number)=>`/api/communities/${communityId}/tournaments/${tournamentId}/payments`;
 export const tournamentPayments=(c:number,id:number,token:string)=>request<TournamentPayments>(base(c,id),{token});
@@ -19,3 +21,5 @@ export const tournamentCheckout=(c:number,id:number,token:string)=>
  request<{url:string}>(base(c,id)+'/checkout',{token,method:'POST',body:{}});
 export const refundTournamentPayment=(c:number,id:number,token:string,username:string)=>
  request<TournamentPayments>(base(c,id)+'/refund',{token,method:'POST',body:{username}});
+export const refundTournamentTeam=(c:number,id:number,token:string,teamId:number)=>
+ request<TournamentPayments>(base(c,id)+'/refund-team',{token,method:'POST',body:{teamId}});
