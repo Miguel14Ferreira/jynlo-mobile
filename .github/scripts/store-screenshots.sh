@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Store screenshots from the isolated demo build (fictitious data only).
+set -euo pipefail
+adb shell wm size 1080x1920
+adb shell wm density 420
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+mkdir -p play-store-screenshots
+adb shell monkey -p com.jynlo.app 1
+sleep 20
+tap_text() {
+  for attempt in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+    xy=$(python3 -c "import re,sys;x=open('/tmp/ui.xml',encoding='utf-8').read();m=[n for n in re.findall(r'<node[^>]*>',x) if sys.argv[1] in n];b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',m[0]) if m else None;print('' if not b else '%d %d'%((int(b[1])+int(b[3]))//2,(int(b[2])+int(b[4]))//2))" "$1" 2>/dev/null || true)
+    if [ -n "$xy" ]; then adb shell input tap $xy; return 0; fi
+    sleep 3
+  done
+  echo "::warning::Could not find '$1' on screen"; return 0
+}
+shot() { sleep "${2:-7}"; adb exec-out screencap -p > "play-store-screenshots/$1.png"; }
+open_link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" -p com.jynlo.app >/dev/null; }
+open_link 'jynlo://welcome'; shot 01-welcome 8
+open_link 'jynlo://login'; sleep 6; tap_text 'Continuar como Tiago'; sleep 6
+open_link 'jynlo://explore'; shot 02-explore
+open_link 'jynlo://sessions/900001'; shot 03-game
+adb shell input swipe 540 1500 540 500 600; shot 04-who-is-going 3
+open_link 'jynlo://my-sessions'; shot 05-my-games
+open_link 'jynlo://communities/930001'; shot 06-community
+python3 - <<'PY'
+from pathlib import Path
+import struct
+images=sorted(Path('play-store-screenshots').glob('*.png'))
+assert len(images)>=5, f'Expected at least 5 images, got {len(images)}'
+for p in images:
+    data=p.read_bytes()
+    assert len(data)>15000 and data[:8]==bytes.fromhex('89504e470d0a1a0a'),p
+    assert struct.unpack('>II',data[16:24])==(1080,1920),p
+    print(p,len(data))
+PY
