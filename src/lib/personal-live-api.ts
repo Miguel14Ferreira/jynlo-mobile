@@ -25,7 +25,9 @@ const authenticated=(token:string)=>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão na Jynlo para aceder aos diretos.');
  return token;
 };
-export const activePersonalLives=(token:string)=>request<PersonalLiveEvent[]>('/api/live',{token:authenticated(token)});
+// The demo has no live broadcasts: an empty list, never an error that breaks the home screen.
+export const activePersonalLives=(token:string):Promise<PersonalLiveEvent[]>=>DEMO_MODE?Promise.resolve([]):
+ request<PersonalLiveEvent[]>('/api/live',{token:authenticated(token)});
 export const startPersonalLive=(token:string,title:string)=>{
  const trimmed=title.trim();
  if(trimmed.length<1||trimmed.length>120)throw Error('Indica um título entre 1 e 120 caracteres.');
