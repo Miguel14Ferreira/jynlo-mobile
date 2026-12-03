@@ -9,6 +9,8 @@ import {stripeFeeExample,useOnlinePayments} from './OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../lib/session-payments-api';
 import {formatPrice,parsePrice,priceField} from '../lib/venue-jynlo-booking.cjs';
 import {bookingError} from './VenueJynloBooking';
+import IbanDetails from './IbanDetails';
+import {groupIban,normaliseIban,validIban} from '../lib/iban';
 
 /** Tournament entry fee: organisers choose MB WAY to their number or in person; players mark it paid. */
 export default function TournamentPaymentsPanel({communityId,tournamentId,token,entryType}:{communityId:number;tournamentId:number;token:string;entryType?:string|null}){
@@ -16,6 +18,7 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
  const [data,setData]=useState<TournamentPayments|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const [fee,setFee]=useState(''),[phone,setPhone]=useState(''),[method,setMethod]=useState<PaymentMethod|null>(null);
+ const [iban,setIban]=useState(''),[ibanHolder,setIbanHolder]=useState('');
  const identity=useRef('');
  const awaitingReturn=useRef(false);
  const online=useOnlinePayments(data?.organiser?token:null);
@@ -56,6 +59,8 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
   if(r.organiser){
    if(r.method)setMethod(r.method);
    if(r.mbwayPhone)setPhone(phoneLabel(r.mbwayPhone));
+   if(r.iban)setIban(groupIban(r.iban));
+   if(r.ibanHolder)setIbanHolder(r.ibanHolder);
    if(r.entryFeeCents!==null)setFee(priceField(r.entryFeeCents));
   }
  }
@@ -69,7 +74,10 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
  function save(){
   const cents=parsePrice(fee);
   if(cents===undefined){setError(t('Indica o preço em euros, por exemplo 24 ou 24,50.'));return;}
-  void run(()=>setTournamentPayment(communityId,tournamentId,token,cents,method,method==='MBWAY'?phone.trim():null));
+  if(method==='TRANSFER'&&!validIban(iban)){setError(t('IBAN inválido. Confirma se o copiaste bem.'));return;}
+  if(method==='TRANSFER'&&ibanHolder.trim().length<2){setError(t('Indica o nome do titular da conta.'));return;}
+  void run(()=>setTournamentPayment(communityId,tournamentId,token,cents,method,method==='MBWAY'?phone.trim():null,
+   method==='TRANSFER'?normaliseIban(iban):null,method==='TRANSFER'?ibanHolder.trim():null));
  }
  if(!data||(!data.organiser&&!data.method))return null;
  const teamEntry=!!data.perTeam||entryType==='TEAM';
@@ -87,6 +95,7 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
    <View style={styles.row}>
     <Choice label={t('📱 MB WAY')} selected={method==='MBWAY'} disabled={busy} onPress={()=>setMethod('MBWAY')}/>
     <Choice label={'🤝 '+t('No local')} selected={method==='IN_PERSON'} disabled={busy} onPress={()=>setMethod('IN_PERSON')}/>
+    <Choice label={'🏦 '+t('Transferência (fora da app)')} selected={method==='TRANSFER'} disabled={busy} onPress={()=>setMethod('TRANSFER')}/>
     <Choice label={'💳 '+t('Na app (MB WAY ou cartão)')} selected={method==='ONLINE'} disabled={busy} onPress={()=>setMethod('ONLINE')}/>
    </View>
    {method==='ONLINE'?<>
@@ -98,6 +107,14 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
      <Text style={styles.warn}>⚠️ {t('Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.')}</Text>
      <Button title={t('Ativar pagamentos na app')+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>onlinePaymentOnboardingTo('/menu/edit-profile',token))}/>
     </>:null}
+   </>:null}
+   {method==='TRANSFER'?<>
+    <Text style={styles.label}>{t('IBAN que recebe')}</Text>
+    <TextInput value={iban} onChangeText={setIban} placeholder="PT50 0000 0000 0000 0000 0000 0" placeholderTextColor={C.muted}
+     autoCapitalize="characters" autoCorrect={false} maxLength={42} editable={!busy} style={styles.input} accessibilityLabel={t('IBAN que recebe')}/>
+    <Text style={styles.label}>{t('Nome do titular da conta')}</Text>
+    <TextInput value={ibanHolder} onChangeText={setIbanHolder} autoComplete="name" maxLength={70} editable={!busy} style={styles.input} accessibilityLabel={t('Nome do titular da conta')}/>
+    <Text style={styles.muted}>{t('Só os jogadores inscritos no torneio veem o IBAN.')}</Text>
    </>:null}
    {method==='MBWAY'?<>
     <Text style={styles.label}>{t('Número MB WAY que recebe os pagamentos')}</Text>
@@ -142,7 +159,8 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
      <Button title={'💳 '+t('Pagar inscrição')+(price?' · '+price:'')} disabled={busy} onPress={()=>void openStripe(()=>tournamentCheckout(communityId,tournamentId,token))}/>
     </>:<Text style={styles.muted}>{t('O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.')}</Text>)
    :<>
-    {data.method==='MBWAY'&&data.mbwayPhone?<>
+    {data.method==='TRANSFER'&&data.iban?<IbanDetails iban={data.iban} holder={data.ibanHolder} amount={price} reference={'Jynlo torneio '+tournamentId}/>
+    :data.method==='MBWAY'&&data.mbwayPhone?<>
      <Text style={styles.text}>{t('Paga a inscrição por MB WAY ao organizador:')}</Text>
      <View style={styles.row}>
       <Text selectable style={styles.phone}>{phoneLabel(data.mbwayPhone)}</Text>
@@ -155,7 +173,7 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token,
      <Button secondary title={t('Afinal ainda não paguei')} disabled={busy} onPress={()=>void run(()=>claimTournamentPayment(communityId,tournamentId,token,false))}/>
     </>:<Button title={t('Já paguei')} disabled={busy} onPress={()=>void run(()=>claimTournamentPayment(communityId,tournamentId,token,true))}/>}
    </>}
-  </>:<Text style={styles.muted}>{data.method==='ONLINE'?t('Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.'):data.method==='MBWAY'?t('Paga-se por MB WAY ao organizador depois de te inscreveres.'):t('Paga-se ao organizador, no local.')}</Text>}
+  </>:<Text style={styles.muted}>{data.method==='ONLINE'?t('Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.'):data.method==='TRANSFER'?t('Paga-se por transferência ao organizador depois de te inscreveres.'):data.method==='MBWAY'?t('Paga-se por MB WAY ao organizador depois de te inscreveres.'):t('Paga-se ao organizador, no local.')}</Text>}
   {error?<Text style={styles.error} accessibilityRole="alert">{error}</Text>:null}
   <Text style={styles.muted}>{data.method==='ONLINE'?t('O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.'):t('O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.')}</Text>
  </View>;

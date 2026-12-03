@@ -1,11 +1,13 @@
 import {DEMO_MODE,request} from './api';
 
-export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE';
+export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER';
 export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean;
  /** Paid inside the app (Stripe): the organiser can refund it. */
  paidOnline?:boolean}
 export interface SessionPayments{
  priceAmount:number|null;organiser:boolean;method:PaymentMethod|null;mbwayPhone:string|null;
+ /** TRANSFER: bank transfer outside the app (shown when the MB WAY number would be). */
+ iban?:string|null;ibanHolder?:string|null;
  me:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;
  players:SessionPaymentPlayer[];lastReminderAt:string|null;payOpensAt?:string|null;
  /** The organiser who receives the money (older servers omit it). */
@@ -26,8 +28,9 @@ const demoPayments=(id:number):SessionPayments=>({priceAmount:3,organiser:false,
  payOpensAt:new Date(Date.now()+3*86400000).toISOString(),payee:{username:'Marco',fullName:'Marco',profilePicUrl:null}});
 export const sessionPayments=async(id:number,token:string|null):Promise<SessionPayments>=>DEMO_MODE?demoPayments(base(id)?id:id):
  request<SessionPayments>(base(id),{token:requireToken(token)});
-export const setPaymentMethod=async(id:number,method:PaymentMethod|null,phone:string|null,token:string|null)=>
- request<SessionPayments>(base(id)+'/method',{token:requireToken(token),method:'PUT',body:{method,phone}});
+export const setPaymentMethod=async(id:number,method:PaymentMethod|null,phone:string|null,token:string|null,
+ iban:string|null=null,ibanHolder:string|null=null)=>
+ request<SessionPayments>(base(id)+'/method',{token:requireToken(token),method:'PUT',body:{method,phone,iban,ibanHolder}});
 export const claimPayment=async(id:number,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/me',{token:requireToken(token),method:'PUT',body:{paid}});
 export const confirmPayment=async(id:number,username:string,paid:boolean,token:string|null)=>

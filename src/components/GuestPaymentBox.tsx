@@ -1,12 +1,13 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {AppState,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import IbanDetails from './IbanDetails';
 import {t} from '../lib/i18n';
 import {request} from '../lib/api';
 import {C} from '../lib/theme';
 import {payNotYet} from '../lib/session-payments-api';
 
-type GuestPayment={priceAmount:number;method:'MBWAY'|'IN_PERSON'|'ONLINE'|null;mbwayPhone:string|null;paid:boolean;payOpensAt?:string|null};
+type GuestPayment={priceAmount:number;method:'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null;mbwayPhone:string|null;paid:boolean;payOpensAt?:string|null;iban?:string|null;ibanHolder?:string|null};
 const amount=(v:number)=>(Number(v)||0).toFixed(2).replace('.',',').replace(',00','')+' €';
 const phoneLabel=(p:string)=>{const d=(p||'').replace(/\D/g,'').replace(/^351/,'');return d.length===9?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):p;};
 
@@ -44,6 +45,8 @@ export function GuestPaymentBox({sessionId,receipt}:{sessionId:number;receipt:st
       <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!).catch(()=>{});}}>
         <Text style={styles.phone}>{phoneLabel(pay.mbwayPhone)}  ⧉</Text></Pressable>
     </>
+    :pay.method==='TRANSFER'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>🏦 {t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
+    :pay.method==='TRANSFER'&&pay.iban?<IbanDetails iban={pay.iban} holder={pay.ibanHolder} amount={amount(pay.priceAmount)}/>
     :pay.method==='IN_PERSON'?<Text style={styles.text}>{t('Paga {amount} em mão, no dia do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :<Text style={styles.text}>{t('Custa {amount}. O organizador ainda não indicou como se paga.',{amount:amount(pay.priceAmount)})}</Text>}
   </View>;

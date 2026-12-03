@@ -9,6 +9,7 @@ import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
 import {setPaymentMethod} from '../../src/lib/session-payments-api';
+import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} from '../../src/lib/iban';
 import {OnlinePaymentNote,useOnlinePayments} from '../../src/components/OnlinePaymentChoice';
 import * as SecureStore from 'expo-secure-store';
 const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
@@ -378,7 +379,10 @@ export default function CreateSessionScreen(){
  const [presetId,setPresetId]=useState<number|null>(null);
  const [presetName,setPresetName]=useState('');
  // "Como se paga?" is asked when the game has a price, so players see the MB WAY number straight away.
- const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payIban,setPayIban]=useState(''),[payIbanHolder,setPayIbanHolder]=useState('');
+ React.useEffect(()=>{void SecureStore.getItemAsync(LAST_IBAN_KEY).then(v=>{if(v)setPayIban(p=>p||groupIban(v));}).catch(()=>{});
+  void SecureStore.getItemAsync(LAST_IBAN_HOLDER_KEY).then(v=>{if(v)setPayIbanHolder(p=>p||v);}).catch(()=>{});},[]);
  const online=useOnlinePayments(auth.token);
  React.useEffect(()=>{void SecureStore.getItemAsync(LAST_MBWAY_KEY).then(v=>{if(v)setPayPhone(p=>p||v);}).catch(()=>{});},[]);
  const priceValue=Number(String(form.price||'0').replace(',','.'));
@@ -547,6 +551,8 @@ export default function CreateSessionScreen(){
     if(paid&&!payMethod)throw Error(t('Escolhe como se paga: MB WAY ou em mão.'));
     if(paid&&payMethod==='ONLINE'&&!online?.chargesEnabled)throw Error(t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'));
     if(paid&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(mbwayDigits))throw Error(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));
+    if(paid&&payMethod==='TRANSFER'&&!validIban(payIban))throw Error(t('IBAN inválido. Confirma se o copiaste bem.'));
+    if(paid&&payMethod==='TRANSFER'&&payIbanHolder.trim().length<2)throw Error(t('Indica o nome do titular da conta.'));
     createSessionPayload(form,SPORTS);
    }catch(e){setError(e instanceof Error?e.message:t('Verifica as informações do jogo.'));return;}
   }
@@ -598,7 +604,9 @@ export default function CreateSessionScreen(){
      setCreatedId(result.id);
      if(paid&&payMethod&&actorToken){
       // A failure here never blocks the game: the organizer can still set it in "Registar pagamentos".
-      try{await setPaymentMethod(result.id,payMethod,payMethod==='MBWAY'?mbwayDigits:null,actorToken);
+      try{await setPaymentMethod(result.id,payMethod,payMethod==='MBWAY'?mbwayDigits:null,actorToken,
+        payMethod==='TRANSFER'?normaliseIban(payIban):null,payMethod==='TRANSFER'?payIbanHolder.trim():null);
+       if(payMethod==='TRANSFER'){void SecureStore.setItemAsync(LAST_IBAN_KEY,normaliseIban(payIban)).catch(()=>{});void SecureStore.setItemAsync(LAST_IBAN_HOLDER_KEY,payIbanHolder.trim()).catch(()=>{});}
        if(payMethod==='MBWAY')void SecureStore.setItemAsync(LAST_MBWAY_KEY,mbwayDigits).catch(()=>{});}catch{/* set later */}
      }
      if(repeatFrom&&actorToken){
@@ -905,12 +913,20 @@ export default function CreateSessionScreen(){
    {paid?<View style={{gap:8}}>
     <Text style={styles.label}>{t('Como se paga?')}</Text>
     <View style={styles.levelRow}>
-     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
+     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],['TRANSFER','🏦 '+t('Transferência (fora da app)')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
     </View>
     {payMethod==='ONLINE'?<OnlinePaymentNote price={form.price} status={online} token={auth.token} returnPath="/menu/createEvent"/>:null}
+    {payMethod==='TRANSFER'?<>
+     <Text style={styles.label}>{t('IBAN que recebe')}</Text>
+     <TextInput style={styles.input} value={payIban} onChangeText={setPayIban} placeholder="PT50 0000 0000 0000 0000 0000 0" placeholderTextColor={C.muted}
+      autoCapitalize="characters" autoCorrect={false} maxLength={42} editable={!busy} accessibilityLabel={t('IBAN que recebe')}/>
+     <Text style={styles.label}>{t('Nome do titular da conta')}</Text>
+     <TextInput style={styles.input} value={payIbanHolder} onChangeText={setPayIbanHolder} autoComplete="name" maxLength={70} editable={!busy} accessibilityLabel={t('Nome do titular da conta')}/>
+     <Text style={styles.note}>{t('Só os jogadores inscritos veem o IBAN, depois do jogo.')}</Text>
+    </>:null}
     {payMethod==='MBWAY'?<>
      <Text style={styles.label}>{t('Número que recebe')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
@@ -1040,7 +1056,7 @@ export default function CreateSessionScreen(){
    <Text style={styles.summaryTitle}>{t('Participação e regras')}</Text>
    <Text style={styles.summaryValue}>{t('Nível: {level} · Até {max} participantes · mínimo {min} · {external} já confirmados externamente (sem contar o organizador)',{level:levelLabel(form.skillLevel),max:String(form.maxParticipants??''),min:String(form.minParticipants??''),external:String(hasExistingPlayers?form.externalConfirmedParticipants??'0':'0')})}</Text>
    <Text style={styles.summaryValue}>{hasExistingPlayers?t('Vou completar um grupo existente'):t('Vou encontrar jogadores na Jynlo')}</Text>
-   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):payMethod==='ONLINE'?t('Na app (MB WAY ou cartão)'):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
+   <Text style={styles.summaryValue}>{t('Preço: {price} €',{price:form.price||'0'})}{paid&&payMethod?' · '+(payMethod==='MBWAY'?t('MB WAY para {n}',{n:mbwayDigits.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}):payMethod==='ONLINE'?t('Na app (MB WAY ou cartão)'):payMethod==='TRANSFER'?t('Transferência bancária'):t('Em mão, no dia')):''} · {sharedIds.length?t('Apenas membros das comunidades'):form.privateGame?t('Só por convite'):selectedCommunity?t('Apenas membros da comunidade'):t('Pública')}</Text>
    <Text style={styles.summaryValue}>{t('Inscrições:')} {form.registrationOpeningMode==='SCHEDULED'?t('Abertura {day} às {time}',{day:String(form.registrationDay??''),time:String(form.registrationTime??'')}):form.registrationOpeningMode==='MANUAL'?t('Abertura manual'):t('Abertura imediata')}</Text>
    <Text style={styles.summaryValue}>{form.recurrence==='NONE'?t('Jogo único'):
     t('{frequency} · {cycles} ciclos · {slots} horário(s) por ciclo',{frequency:form.recurrence==='WEEKLY'?t('Semanal'):t('Quinzenal'),cycles:String(form.recurrenceOccurrences??''),slots:(form.additionalWeeklySlots?.length||0)+1})}</Text>

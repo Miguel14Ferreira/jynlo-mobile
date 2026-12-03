@@ -47,7 +47,7 @@ export interface SessionDetail extends SessionSummary {
   address: string | null;
   canSeeExactAddress: boolean;
   /** How the organiser is paid, never the number: shown before joining. */
-  paymentMethod?: 'MBWAY' | 'IN_PERSON' | null;
+  paymentMethod?: 'MBWAY' | 'IN_PERSON' | 'ONLINE' | 'TRANSFER' | null;
   joined: boolean;
   /** Public sharing permission comes from the server; never infer from absence of a password. */
   canSharePublicly?: boolean;

@@ -14,6 +14,7 @@ import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
 import * as SecureStore from 'expo-secure-store';
 import {sessionPayments,setPaymentMethod} from '../../../src/lib/session-payments-api';
+import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} from '../../../src/lib/iban';
 import {OnlinePaymentNote,useOnlinePayments} from '../../../src/components/OnlinePaymentChoice';
 
 const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
@@ -43,9 +44,10 @@ export default function EditSession(){
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),saving=useRef(false);
  // How players pay the organiser, asked as soon as the game has a price.
- const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null>(null),[payPhone,setPayPhone]=useState('');
+ const [payIban,setPayIban]=useState(''),[payIbanHolder,setPayIbanHolder]=useState('');
  const online=useOnlinePayments(auth.token);
- const payOriginal=useRef<{method:string|null;phone:string}>({method:null,phone:''});
+ const payOriginal=useRef<{method:string|null;phone:string;iban:string;holder:string}>({method:null,phone:'',iban:'',holder:''});
  const load=useCallback(async()=>{
   const version=++generation.current;setLoading(true);setError('');setSession(null);setDraft(null);
   if(!auth.token||!Number.isSafeInteger(id)||id<=0){
@@ -60,9 +62,12 @@ export default function EditSession(){
    const remembered=await SecureStore.getItemAsync(LAST_MBWAY_KEY).catch(()=>null);
    const current=await sessionPayments(id,auth.token).catch(()=>null);
    if(version!==generation.current)return;
-   const method=current?.method==='MBWAY'||current?.method==='IN_PERSON'||current?.method==='ONLINE'?current.method:null;
+   const method=current?.method==='MBWAY'||current?.method==='IN_PERSON'||current?.method==='ONLINE'||current?.method==='TRANSFER'?current.method:null;
    setPayMethod(method);setPayPhone(current?.mbwayPhone||remembered||'');
-   payOriginal.current={method,phone:current?.mbwayPhone||''};
+   const rememberedIban=await SecureStore.getItemAsync(LAST_IBAN_KEY).catch(()=>null);
+   const rememberedHolder=await SecureStore.getItemAsync(LAST_IBAN_HOLDER_KEY).catch(()=>null);
+   setPayIban(groupIban(current?.iban||rememberedIban||''));setPayIbanHolder(current?.ibanHolder||rememberedHolder||'');
+   payOriginal.current={method,phone:current?.mbwayPhone||'',iban:current?.iban||'',holder:current?.ibanHolder||''};
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível abrir a edição.'));}
   finally{if(version===generation.current)setLoading(false);}
  },[id,auth.token,auth.username]);
@@ -80,8 +85,12 @@ export default function EditSession(){
   if(charging&&!payMethod){setError(t('Escolhe como se paga: MB WAY ou em mão.'));return;}
   if(charging&&payMethod==='ONLINE'&&!online?.chargesEnabled){setError(t('Ativa primeiro os pagamentos na app (conta Stripe) ou escolhe outra forma.'));return;}
   if(charging&&payMethod==='MBWAY'&&!/^9\d{8}$/.test(payDigits)){setError(t('Escreve o número MB WAY com 9 dígitos (ex.: 912 345 678).'));return;}
+  if(charging&&payMethod==='TRANSFER'&&!validIban(payIban)){setError(t('IBAN inválido. Confirma se o copiaste bem.'));return;}
+  if(charging&&payMethod==='TRANSFER'&&payIbanHolder.trim().length<2){setError(t('Indica o nome do titular da conta.'));return;}
   const phone=payMethod==='MBWAY'?payDigits:null;
-  const payChanged=charging&&(payMethod!==payOriginal.current.method||(phone??'')!==mbwayDigitsOf(payOriginal.current.phone));
+  const iban=payMethod==='TRANSFER'?normaliseIban(payIban):null,holder=payMethod==='TRANSFER'?payIbanHolder.trim():null;
+  const payChanged=charging&&(payMethod!==payOriginal.current.method||(phone??'')!==mbwayDigitsOf(payOriginal.current.phone)
+   ||(iban??'')!==payOriginal.current.iban||(holder??'')!==payOriginal.current.holder);
   const method=payMethod;
   const version=generation.current,token=auth.token,sessionId=id;
   Alert.alert(t('Guardar alterações?'), t('Os participantes podem ser afetados por mudanças na data, no local ou na capacidade. Confirma antes de guardar.'),[
@@ -92,8 +101,9 @@ export default function EditSession(){
     void updateSessionDetails(sessionId,token,payload).then(async()=>{
      if(payChanged&&method){
       // Saved after the price it depends on; it can still be changed in Pagamentos.
-      try{await setPaymentMethod(sessionId,method,phone,token);
-       if(phone)void SecureStore.setItemAsync(LAST_MBWAY_KEY,phone).catch(()=>{});}
+      try{await setPaymentMethod(sessionId,method,phone,token,iban,holder);
+       if(phone)void SecureStore.setItemAsync(LAST_MBWAY_KEY,phone).catch(()=>{});
+       if(iban){void SecureStore.setItemAsync(LAST_IBAN_KEY,iban).catch(()=>{});void SecureStore.setItemAsync(LAST_IBAN_HOLDER_KEY,holder||'').catch(()=>{});}}
       catch{Alert.alert(t('Pagamentos'),t('O jogo foi guardado, mas não foi possível guardar como se paga. Tenta em Pagamentos.'));}
      }
      if(version===generation.current)router.replace({pathname:'/sessions/[id]',params:{id:String(sessionId)}});
@@ -142,12 +152,20 @@ export default function EditSession(){
    {Number(String(draft.priceAmount).replace(',','.'))>0?<View style={styles.payAsk}>
     <Text style={styles.payTitle}>{t('Como queres que a malta te pague?')}</Text>
     <View style={styles.payRow}>
-     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
+     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],['TRANSFER','🏦 '+t('Transferência (fora da app)')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
        <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}
     </View>
     {payMethod==='ONLINE'?<OnlinePaymentNote price={draft.priceAmount} status={online} token={auth.token} returnPath={`/menu/events/${id}`}/>:null}
+    {payMethod==='TRANSFER'?<>
+     <Text style={styles.label}>{t('IBAN que recebe')}</Text>
+     <TextInput style={styles.input} value={payIban} onChangeText={setPayIban} placeholder="PT50 0000 0000 0000 0000 0000 0" placeholderTextColor={C.muted}
+      autoCapitalize="characters" autoCorrect={false} maxLength={42} editable={!busy} accessibilityLabel={t('IBAN que recebe')}/>
+     <Text style={styles.label}>{t('Nome do titular da conta')}</Text>
+     <TextInput style={styles.input} value={payIbanHolder} onChangeText={setPayIbanHolder} autoComplete="name" maxLength={70} editable={!busy} accessibilityLabel={t('Nome do titular da conta')}/>
+     <Text style={styles.help}>{t('Só os jogadores inscritos veem o IBAN, depois do jogo.')}</Text>
+    </>:null}
     {payMethod==='MBWAY'?<View style={styles.field}>
      <Text style={styles.label}>{t('Número que recebe os pagamentos')}</Text>
      <TextInput style={styles.input} value={payPhone} onChangeText={setPayPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
