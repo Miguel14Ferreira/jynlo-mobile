@@ -224,6 +224,7 @@ export default function ProfileScreen(){
     {isAdmin?<Button title={t('Administração · moderação rápida')} onPress={()=>router.push('/admin')}/>:null}
     <Button title={t('Alterar palavra-passe')} secondary onPress={()=>router.push('/change-password')}/>
     <Button title={t('Mudar email')} secondary onPress={()=>router.push('/change-email')}/>
+    <Button title={t('Pagamentos na app')} secondary onPress={()=>router.push('/online-payments')}/>
     <Button title={t('Pessoas bloqueadas')} secondary onPress={()=>router.push('/blocked-people')}/>
     <Button title={t('Verificação em dois passos')} secondary onPress={()=>router.push('/security-mfa')}/>
     <Button title={t('Sessões iniciadas no site')} secondary onPress={()=>router.push('/device-sessions')}/>

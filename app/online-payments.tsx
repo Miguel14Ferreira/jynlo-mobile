@@ -1,0 +1,42 @@
+import React,{useState} from 'react';
+import {t} from '../src/lib/i18n';
+import {Linking,StyleSheet,Text} from 'react-native';
+import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {useAuth} from '../src/lib/auth';
+import {useOnlinePayments} from '../src/components/OnlinePaymentChoice';
+import {onlinePaymentOnboardingTo} from '../src/lib/session-payments-api';
+import {C} from '../src/lib/theme';
+
+/** "Pagamentos na app": whether the organiser can receive payments in the app, and where to manage them (Stripe). */
+export default function OnlinePaymentsScreen(){
+ const auth=useAuth();
+ const status=useOnlinePayments(auth.token);
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function activate(){
+  if(busy||!auth.token)return;
+  setBusy(true);setError('');
+  try{const link=await onlinePaymentOnboardingTo('/menu/edit-profile',auth.token);if(link?.url?.startsWith('https://'))await Linking.openURL(link.url);}
+  catch{setError(t('Não foi possível abrir a Stripe. Tenta outra vez.'));}
+  finally{setBusy(false);}
+ }
+ return <Page>
+  <Eyebrow>{t('ORGANIZAR JOGOS')}</Eyebrow>
+  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pagamentos na app')}</Text>
+  {status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
+  :status.chargesEnabled?<>
+   <Text style={styles.ok}>✅ {t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>
+   <Text style={styles.hint}>{t('Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.')}</Text>
+   <Button title={t('Gerir na Stripe')+' ↗'} secondary onPress={()=>{void Linking.openURL('https://dashboard.stripe.com');}}/>
+  </>:<>
+   <Text style={styles.hint}>{status.connected?t('Começaste a ativar mas falta terminar o registo na Stripe.'):t('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.')}</Text>
+   <Text style={styles.hint}>{t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.')}</Text>
+   <Button title={busy?t('A abrir…'):(status.connected?t('Terminar registo na Stripe'):t('Ativar pagamentos na app'))+' ↗'} disabled={busy} onPress={()=>{void activate();}}/>
+  </>}
+  {error?<Message tone="error">{error}</Message>:null}
+ </Page>;
+}
+const styles=StyleSheet.create({
+ title:{color:C.white,fontSize:28,fontWeight:'900'},
+ hint:{color:C.muted,fontSize:14,lineHeight:20},
+ ok:{color:'#7cf6df',fontSize:15,fontWeight:'800',lineHeight:21}
+});

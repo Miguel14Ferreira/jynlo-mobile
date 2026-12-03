@@ -225,6 +225,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="messages/requests" options={{title:t('Pedidos de mensagem')}}/>
     <Stack.Screen name="messages/request/[peer]" options={{title:t('Nova mensagem')}}/>
     <Stack.Screen name="blocked-people" options={{title:t('Pessoas bloqueadas')}}/>
+    <Stack.Screen name="online-payments" options={{title:t('Pagamentos na app')}}/>
     <Stack.Screen name="security-mfa" options={{title:t('Verificação em dois passos')}}/>
     <Stack.Screen name="device-sessions" options={{title:t('Sessões no site')}}/>
     <Stack.Screen name="edit-profile" options={{title:t('Editar perfil')}}/>
