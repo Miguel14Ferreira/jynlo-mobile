@@ -1,7 +1,7 @@
 import React, {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {AppState} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import {DEMO_MODE,confirmMfa,resendMfa as apiResendMfa,signIn as apiSignIn,logoutServer} from './api';
+import {DEMO_MODE,STORE_SHOTS,confirmMfa,resendMfa as apiResendMfa,signIn as apiSignIn,logoutServer} from './api';
 import {assertCanStartLogin} from './account-session.cjs';
 import {googleLoginWithIdToken,googleRegisterWithIdToken} from './google-auth-api';
 import {appleLoginWithIdToken,appleRegisterWithIdToken} from './apple-auth';
@@ -34,8 +34,9 @@ const TOKEN_KEY='jynlo.mobile.accessToken';
 const USER_KEY='jynlo.mobile.username';
 export function AuthProvider({children}:{children:React.ReactNode}){
   const [ready,setReady]=useState(false);
-  const [username,setUsername]=useState<string|null>(null);
-  const [token,setToken]=useState<string|null>(null);
+  // Store-screenshot builds start already signed in as the fictitious demo player.
+  const [username,setUsername]=useState<string|null>(STORE_SHOTS?'Tiago':null);
+  const [token,setToken]=useState<string|null>(STORE_SHOTS?'LOCAL_DEMO_NOT_A_REAL_TOKEN':null);
   const [challengeId,setChallengeId]=useState<string|null>(null);
   const [pendingUsername,setPendingUsername]=useState<string|null>(null);
   const [googlePending,setGooglePending]=useState<{credential:string;email:string;provider?:'google'|'apple'|'facebook';fullName?:string|null}|null>(null);

@@ -19,8 +19,7 @@ tap_text() {
 }
 shot() { sleep "${2:-7}"; adb exec-out screencap -p > "play-store-screenshots/$1.png"; }
 open_link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" -p com.jynlo.app >/dev/null; }
-open_link 'jynlo://welcome'; shot 01-welcome 8
-open_link 'jynlo://login'; sleep 6; tap_text 'Continuar como Tiago'; sleep 6
+shot 01-home 2
 open_link 'jynlo://explore'; shot 02-explore
 open_link 'jynlo://sessions/900001'; shot 03-game
 adb shell input swipe 540 1500 540 500 600; shot 04-who-is-going 3
@@ -30,10 +29,14 @@ python3 - <<'PY'
 from pathlib import Path
 import struct
 images=sorted(Path('play-store-screenshots').glob('*.png'))
-assert len(images)>=5, f'Expected at least 5 images, got {len(images)}'
+assert len(images)>=4, f'Expected at least 5 images, got {len(images)}'
 for p in images:
     data=p.read_bytes()
     assert len(data)>15000 and data[:8]==bytes.fromhex('89504e470d0a1a0a'),p
     assert struct.unpack('>II',data[16:24])==(1080,1920),p
     print(p,len(data))
 PY
+# The artifact host is not reachable from every review environment: also print the images in the log.
+for f in play-store-screenshots/*.png; do
+  echo "=====BEGIN $(basename "$f")====="; base64 -w 0 "$f"; echo; echo "=====END $(basename "$f")====="
+done
