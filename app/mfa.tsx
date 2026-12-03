@@ -27,21 +27,21 @@ export default function MfaScreen(){
    finally{requestInFlight.current=false;setBusy(false);}}
  async function requestNewCode(){
    if(requestInFlight.current||secondsUntilResend>0)return;requestInFlight.current=true;setBusy(true);setError('');setNotice('');
-   try{await auth.resendMfa();setCode('');setResendAfter(Date.now()+60000);setNow(Date.now());setNotice(t('Novo código enviado.'));}
-   catch(e){setError(e instanceof Error?e.message:t('Não foi possível reenviar o código. Aguarda um minuto antes de tentar novamente.'));}
+   try{await auth.resendMfa();setCode('');setResendAfter(Date.now()+60000);setNow(Date.now());setNotice(t('Pedido renovado. Introduz o código que aparece agora na app.'));}
+   catch(e){setError(e instanceof Error?e.message:t('Não foi possível renovar o pedido. Aguarda um minuto antes de tentar novamente.'));}
    finally{requestInFlight.current=false;setBusy(false);}
  }
  return <Page>
    <Eyebrow>{t('SEGURANÇA DA CONTA')}</Eyebrow>
    <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Verificação em dois passos')}</Text>
-   <Text style={styles.sub}>{t('Introduz o código de verificação associado à tua conta Jynlo.')}</Text>
+   <Text style={styles.sub}>{t('Abre o Google Authenticator (ou outra app de autenticação) e introduz o código de 6 dígitos da Jynlo.')}</Text>
    {error?<Message tone="error">{error}</Message>:null}
    {notice?<Message>{notice}</Message>:null}
    <TextInput style={styles.input} value={code} onChangeText={setCode} keyboardType="number-pad"
-     autoComplete="one-time-code" placeholder={t('Código MFA')} placeholderTextColor={C.muted}/>
+     autoComplete="one-time-code" placeholder={t('Código de 6 dígitos')} placeholderTextColor={C.muted}/>
    <Button title={busy?t('A verificar…'):t('Confirmar código')} disabled={busy||!code.trim()||!auth.challengeId} onPress={()=>{void submit();}}/>
-   <Button title={secondsUntilResend>0?t('Reenviar código ({a}s)',{a:secondsUntilResend}):t('Reenviar código')} secondary disabled={busy||!auth.challengeId||secondsUntilResend>0} onPress={()=>{void requestNewCode();}}/>
-   {!auth.challengeId?<Message>{t('Para receberes um código, volta ao ecrã de login.')}</Message>:null}
+   <Button title={secondsUntilResend>0?t('Renovar pedido ({a}s)',{a:secondsUntilResend}):t('Renovar pedido')} secondary disabled={busy||!auth.challengeId||secondsUntilResend>0} onPress={()=>{void requestNewCode();}}/>
+   {!auth.challengeId?<Message>{t('Para confirmares o código, volta ao ecrã de login.')}</Message>:null}
  </Page>;
 }
 const styles=StyleSheet.create({
