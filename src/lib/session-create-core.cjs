@@ -207,6 +207,8 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
   meetingPointInstructions:meetingPointInstructions||null,minParticipants,
   // Season game "aberto a outros jogadores": anyone can join, it still counts for the season.
   ...(seasonGame&&input.seasonOpenToEveryone===true?{openToEveryone:true}:{}),
+  // Community call-ups: the organiser may launch it without taking a place.
+  ...((communityId||shareIds.length)&&input.organiserPlays===false?{organiserPlays:false}:{}),
   // Only sent when chosen, so "all levels" keeps the previous payload shape.
   ...(['BEGINNER','INTERMEDIATE','ADVANCED'].includes(input.skillLevel)?{skillLevel:input.skillLevel}:{})
  };

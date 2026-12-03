@@ -5323,5 +5323,12 @@ const EN={
   "Publicar na comunidade ›": "Post to community ›",
   "A tua Story ›": "Your Story ›",
   "Publicado por": "Posted by",
+  "Eu também jogo": "I'm playing too",
+  "Eu também jogo ✓": "I'm playing too ✓",
+  "Ficas já na lista e ocupas um lugar.": "You're on the list straight away and take a spot.",
+  "Lanças a convocatória sem ocupar lugar. Se depois quiseres jogar, carregas em \"Vou\" como os outros.": "You send the call-up without taking a spot. If you want to play later, tap \"I'm in\" like everyone else.",
+  "Organizas e jogas. Se afinal não puderes jogar, sais da lista e o jogo continua.": "You organise and play. If you can't make it after all, leave the list and the game goes on.",
+  "Organizas sem ocupar lugar. Se quiseres jogar, entra na lista.": "You organise without taking a spot. If you want to play, join the list.",
+  "Sair da lista": "Leave the list",
 };
 module.exports={EN};

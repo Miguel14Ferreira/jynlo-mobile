@@ -32,7 +32,7 @@ import {sportMatches,sportName} from '../../src/lib/sport-names.cjs';
 
 function emptySessionForm():CreateSessionForm{
  return {sport:'',day:'',time:'',city:'',address:'',latitude:null,longitude:null,locationConfirmed:false,
-  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'2',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,seasonOpenToEveryone:false,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
+  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'2',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,seasonOpenToEveryone:false,organiserPlays:true,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
 }
 
 type CalendarProps={value:string;onSelect:(value:string)=>void;disabled?:boolean};
@@ -997,6 +997,14 @@ export default function CreateSessionScreen(){
     {field(t('Hora de abertura'),'registrationTime',t('HH:mm (24h)'),'numeric')}
    </>:null}
    {form.registrationOpeningMode==='MANUAL'?<Text style={styles.note}>{t('As inscrições só abrem quando o organizador as ativar no jogo.')}</Text>:null}
+   {hasCommunity?<>
+    <Button title={form.organiserPlays!==false?t('Eu também jogo ✓'):t('Eu também jogo')}
+     secondary={form.organiserPlays===false} disabled={busy}
+     onPress={()=>setForm(prev=>({...prev,organiserPlays:prev.organiserPlays===false}))}/>
+    <Text style={styles.note}>{form.organiserPlays!==false
+     ?t('Ficas já na lista e ocupas um lugar.')
+     :t('Lanças a convocatória sem ocupar lugar. Se depois quiseres jogar, carregas em "Vou" como os outros.')}</Text>
+   </>:null}
    <Text style={styles.label}>{t('Visibilidade')}</Text>
    <View style={styles.inline}><Button secondary={form.privateGame} title={hasCommunity?t('Toda a comunidade'):t('Pública')} disabled={busy} onPress={()=>patch('privateGame',false)}/>
     <Button secondary={!form.privateGame} title={t('Só por convite')} disabled={busy||sharedIds.length>0} onPress={()=>patch('privateGame',true)}/></View>

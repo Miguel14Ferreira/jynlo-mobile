@@ -100,6 +100,8 @@ export default function SessionScreen(){
   const teamsInFlight=useRef(false),teamsOperation=useRef(0);
   const [teamsMessage,setTeamsMessage]=useState('');
   const owner=isOrganizer(detail,auth.username);
+  // Community call-ups: the organiser may organise without taking a place, and join or leave later.
+  const communityGame=!!detail&&(detail.communityId!=null||detail.audience==='COMMUNITY_ONLY');
   // A verified cancelled session always offers a reusable public-only notice.
   // Private meeting details, access codes and exact coordinates are excluded.
   const cancelledShareText=owner&&detail?.status==='CANCELLED'&&detail.id===id?
@@ -650,7 +652,10 @@ export default function SessionScreen(){
       </View>:null}
       {auth.token&&detail&&action.kind==='SCHEDULED'?<Message>{openAt?t('Inscrições programadas para {when}.',{when:openAt}):t('Inscrições programadas.')}</Message>:null}
       {auth.token&&detail&&action.kind==='CLOSED'&&!owner?<Message>{t('Não é possível participar neste momento.')}</Message>:null}
-      {auth.token&&detail&&canLeave(detail)?<Button danger title={t('Cancelar a minha presença')} disabled={busy} onPress={leave}/>:null}
+      {auth.token&&owner&&communityGame&&detail&&['OPEN','FULL'].includes(detail.status||'')&&Date.parse(detail.gameDate||'')>Date.now()
+       ?<Message>{detail.joined?t('Organizas e jogas. Se afinal não puderes jogar, sais da lista e o jogo continua.')
+         :t('Organizas sem ocupar lugar. Se quiseres jogar, entra na lista.')}</Message>:null}
+      {auth.token&&detail&&canLeave(detail)&&(!owner||communityGame)?<Button danger title={owner?t('Sair da lista'):t('Cancelar a minha presença')} disabled={busy} onPress={leave}/>:null}
       {auth.token&&owner&&detail?.problemType?<Message>{t('Problema já reportado:')} {t(PROBLEM_LABELS[detail.problemType])}{detail.problemDetails?' · '+detail.problemDetails:''}</Message>:null}
       {auth.token&&owner&&detail&&!detail.problemType&&(detail.status==='OPEN'||detail.status==='FULL')
         &&Number.isFinite(Date.parse(detail.gameDate))&&Date.parse(detail.gameDate)<=Date.now()?<View style={styles.panel}>
