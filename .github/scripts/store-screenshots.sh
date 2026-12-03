@@ -3,6 +3,10 @@
 set -euo pipefail
 adb shell wm size 1080x1920
 adb shell wm density 420
+# Let the emulator settle and never show system 'isn't responding' dialogs in the captures.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
+sleep 45
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 mkdir -p play-store-screenshots
 adb shell monkey -p com.jynlo.app 1
@@ -20,7 +24,7 @@ tap_text() {
   done
   echo "::warning::Could not find '$1' on screen"; return 0
 }
-shot() { sleep "${2:-7}"; adb exec-out screencap -p > "play-store-screenshots/$1.png"; }
+shot() { sleep "${2:-7}"; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; sleep 1; adb exec-out screencap -p > "play-store-screenshots/$1.png"; }
 open_link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" -p com.jynlo.app >/dev/null; }
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | head -40 || true
 shot 01-home 2
