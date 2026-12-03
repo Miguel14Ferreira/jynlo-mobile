@@ -20,35 +20,35 @@ function requireToken(token:string|null):string{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para ver os pagamentos.');
  return token;
 }
-export const sessionPayments=(id:number,token:string|null)=>request<SessionPayments>(base(id),{token:requireToken(token)});
-export const setPaymentMethod=(id:number,method:PaymentMethod|null,phone:string|null,token:string|null)=>
+export const sessionPayments=async(id:number,token:string|null)=>request<SessionPayments>(base(id),{token:requireToken(token)});
+export const setPaymentMethod=async(id:number,method:PaymentMethod|null,phone:string|null,token:string|null)=>
  request<SessionPayments>(base(id)+'/method',{token:requireToken(token),method:'PUT',body:{method,phone}});
-export const claimPayment=(id:number,paid:boolean,token:string|null)=>
+export const claimPayment=async(id:number,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/me',{token:requireToken(token),method:'PUT',body:{paid}});
-export const confirmPayment=(id:number,username:string,paid:boolean,token:string|null)=>
+export const confirmPayment=async(id:number,username:string,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/'+encodeURIComponent(username),{token:requireToken(token),method:'PUT',body:{paid}});
 /** Marks every unpaid player (or only the usernames given, e.g. to undo) in one request. */
-export const confirmManyPayments=(id:number,usernames:string[]|null,paid:boolean,token:string|null)=>
+export const confirmManyPayments=async(id:number,usernames:string[]|null,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/batch',{token:requireToken(token),method:'POST',body:{usernames,paid}});
-export const remindUnpaid=(id:number,token:string|null)=>
+export const remindUnpaid=async(id:number,token:string|null)=>
  request<SessionPayments>(base(id)+'/remind',{token:requireToken(token),method:'POST',body:{}});
 
 /** In-app payments: MB WAY or card through the organiser's own Stripe account, marked paid on their own. */
 export interface OnlinePaymentStatus{available:boolean;connected:boolean;chargesEnabled:boolean}
-export const onlinePaymentStatus=(token:string|null)=>request<OnlinePaymentStatus>('/api/payments/online/status',{token:requireToken(token)});
-export const onlinePaymentOnboarding=(id:number,token:string|null)=>
+export const onlinePaymentStatus=async(token:string|null)=>request<OnlinePaymentStatus>('/api/payments/online/status',{token:requireToken(token)});
+export const onlinePaymentOnboarding=async(id:number,token:string|null)=>
  request<{url:string}>('/api/payments/online/onboarding',{token:requireToken(token),method:'POST',body:{returnPath:`/menu/events/${id}`}});
 /** Organiser: give back one player's in-app payment (Stripe). */
-export const refundOnlinePayment=(id:number,username:string,token:string|null)=>
+export const refundOnlinePayment=async(id:number,username:string,token:string|null)=>
  request<{refunded:number}>(base(id)+'/refund',{token:requireToken(token),method:'POST',body:{username}});
 /** Stripe's form for the organiser's account, coming back to a given page (create or edit a game). */
-export const onlinePaymentOnboardingTo=(returnPath:string,token:string|null)=>
+export const onlinePaymentOnboardingTo=async(returnPath:string,token:string|null)=>
  request<{url:string}>('/api/payments/online/onboarding',{token:requireToken(token),method:'POST',body:{returnPath}});
-export const startOnlinePayment=(id:number,token:string|null)=>
+export const startOnlinePayment=async(id:number,token:string|null)=>
  request<{url:string}>(base(id)+'/checkout',{token:requireToken(token),method:'POST',body:{}});
 
 export interface PreviousUnpaid{sessionId:number|null;gameDate:string|null;sport:string|null;unpaid:string[]}
-export const previousUnpaid=(id:number,token:string|null)=>
+export const previousUnpaid=async(id:number,token:string|null)=>
  request<PreviousUnpaid>(base(id)+'/previous-unpaid',{token:requireToken(token)});
 
 /** 912345678 → "912 345 678". */

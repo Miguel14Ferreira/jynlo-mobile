@@ -28,7 +28,7 @@ const Ctx=createContext<LanguageState|null>(null);
 
 /** Wrap the navigation: a language change re-creates the screens so every t() call is fresh. */
 export function LanguageProvider({children}:{children:React.ReactNode}){
- const [language,setState]=useState<AppLanguage>(()=>{current=pickLanguage(savedLanguage(),deviceLocale());setCurrentLanguage(current);return current;});
+ const [language,setState]=useState<AppLanguage>(()=>{current=process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS==='1'?'pt':pickLanguage(savedLanguage(),deviceLocale());setCurrentLanguage(current);return current;});
  const setLanguage=useCallback((next:AppLanguage)=>{
   current=next;setCurrentLanguage(next);setState(next);
   try{void Promise.resolve(languageFile()?.write(next)).catch(()=>{});}catch{/* the choice still applies until the app closes */}
