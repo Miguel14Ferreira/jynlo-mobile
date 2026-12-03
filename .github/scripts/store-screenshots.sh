@@ -28,7 +28,7 @@ open_link 'jynlo://explore'; shot 02-explore
 open_link 'jynlo://sessions/900001'; shot 03-game
 adb shell input swipe 540 1500 540 500 600; shot 04-who-is-going 3
 open_link 'jynlo://my-sessions'; shot 05-my-games
-open_link 'jynlo://communities/930001'; shot 06-community
+open_link 'jynlo://sessions/create'; shot 06-create
 python3 - <<'PY'
 from pathlib import Path
 import struct

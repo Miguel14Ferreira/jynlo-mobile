@@ -20,7 +20,12 @@ function requireToken(token:string|null):string{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para ver os pagamentos.');
  return token;
 }
-export const sessionPayments=async(id:number,token:string|null)=>request<SessionPayments>(base(id),{token:requireToken(token)});
+/** Demo: the player pays by MB WAY after the game (fictitious organiser, no number shown yet). */
+const demoPayments=(id:number):SessionPayments=>({priceAmount:3,organiser:false,method:'MBWAY',mbwayPhone:null,
+ me:{claimedAt:null,confirmedAt:null},confirmedCount:0,playerCount:9,players:[],lastReminderAt:null,
+ payOpensAt:new Date(Date.now()+3*86400000).toISOString(),payee:{username:'Marco',fullName:'Marco',profilePicUrl:null}});
+export const sessionPayments=async(id:number,token:string|null):Promise<SessionPayments>=>DEMO_MODE?demoPayments(base(id)?id:id):
+ request<SessionPayments>(base(id),{token:requireToken(token)});
 export const setPaymentMethod=async(id:number,method:PaymentMethod|null,phone:string|null,token:string|null)=>
  request<SessionPayments>(base(id)+'/method',{token:requireToken(token),method:'PUT',body:{method,phone}});
 export const claimPayment=async(id:number,paid:boolean,token:string|null)=>
