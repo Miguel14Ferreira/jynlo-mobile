@@ -7,6 +7,9 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 mkdir -p play-store-screenshots
 adb shell monkey -p com.jynlo.app 1
 sleep 20
+echo '=====LOGCAT====='
+adb logcat -d | grep -E 'FATAL|AndroidRuntime|ReactNativeJS|Error:|TypeError|Invariant' | head -120 || true
+echo '=====END LOGCAT====='
 tap_text() {
   for attempt in 1 2 3 4 5; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
