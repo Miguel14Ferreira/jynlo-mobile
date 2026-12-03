@@ -2626,6 +2626,7 @@ const EN={
   "Legenda para as fotografias ou vídeos (opcional)": "Caption for the photos or videos (optional)",
   "Lembretes antes dos jogos": "Reminders before games",
   "Lembretes de pagamento dos jogos": "Game payment reminders",
+  "Quando todos pagaram (organizador)": "When everyone has paid (organiser)",
   "Lembretes para responder à disponibilidade": "Reminders to answer availability",
   "Ler Política de Privacidade": "Read the Privacy Policy",
   "Ler Termos de Utilização": "Read the Terms of Use",
