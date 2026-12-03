@@ -1,7 +1,8 @@
 'use strict';
 // Pure LiveKit camera selection. Do not reorder the track array owned by the SDK.
+// A camera that was switched off stays published but muted: leave it out, or its last frame stays frozen on screen.
 function chooseVideoStageTracks(tracks,maxPreviews=1){
- const selected=Array.isArray(tracks)?tracks.filter(track=>track&&track.participant&&typeof track.participant.isLocal==='boolean'):[];
+ const selected=Array.isArray(tracks)?tracks.filter(track=>track&&track.participant&&typeof track.participant.isLocal==='boolean'&&!(track.publication&&track.publication.isMuted)):[];
  const ordered=[...selected].sort((a,b)=>Number(a.participant.isLocal)-Number(b.participant.isLocal));
  const limit=Number.isSafeInteger(maxPreviews)?Math.max(0,Math.min(maxPreviews,4)):1;
  return {dominant:ordered[0]||null,previews:ordered.slice(1,limit+1),remaining:Math.max(0,ordered.length-1-limit)};

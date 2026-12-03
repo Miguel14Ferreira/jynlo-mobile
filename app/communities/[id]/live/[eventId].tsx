@@ -12,7 +12,7 @@ import {joinCommunityLive,heartbeatCommunityLive,endCommunityLive,communityLiveE
 
 let webrtcRegistered=false;
 function CameraStage(){
- const tracks=useTracks([Track.Source.Camera]).filter(isTrackReference);
+ const tracks=useTracks([Track.Source.Camera]).filter(isTrackReference).filter(track=>!track.publication.isMuted);
  return <View style={styles.stage}>
   {tracks.length?tracks.map(track=><View key={track.participant.identity+'|'+track.source} style={styles.tile}>
    <VideoTrack trackRef={track} style={styles.video}/>

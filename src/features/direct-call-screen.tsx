@@ -18,6 +18,7 @@ import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
 import {C} from '../lib/theme';
 import {chooseVideoStageTracks} from '../lib/video-stage-layout.cjs';
+import {switchLocalCamera} from '../lib/camera-flip';
 import {
  directCallAvailability,pendingDirectCall,startDirectCall,acceptDirectCall,declineDirectCall,endDirectCall,directCallMembers,inviteDirectCallMember,
  joinGroupCall,groupCallHeartbeat,leaveGroupCall,type GroupCallKind,
@@ -155,13 +156,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
   if(changing||cameraOff)return;
   setChanging(true);setError('');
   try{
-   const track=room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack as unknown as
-    {mediaStreamTrack?:{applyConstraints?:(c:Record<string,unknown>)=>Promise<void>};restartTrack?:(o:{facingMode:string})=>Promise<void>}|undefined;
-   // Ask for the other camera explicitly: the old _switchCamera() guessed from the track's settings, which often
-   // carry no facingMode on Android, so it kept asking for the front camera and nothing changed.
-   const facingMode=frontCamera?'environment':'user';
-   if(track?.mediaStreamTrack?.applyConstraints)await track.mediaStreamTrack.applyConstraints({facingMode});
-   else await track?.restartTrack?.({facingMode});
+   await switchLocalCamera(room,frontCamera?'environment':'user');
    setFrontCamera(!frontCamera);
   }catch{setError(t('Não foi possível trocar de câmara.'));}
   finally{setChanging(false);}
