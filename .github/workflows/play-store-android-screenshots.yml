@@ -55,7 +55,7 @@ jobs:
               raise SystemExit(f'Expected one generated minifyEnabled line, found {edited}')
           p.write_text(''.join(lines))
           PY
-          (cd android && EXPO_PUBLIC_JYNLO_STORE_SHOTS=1 ./gradlew :app:assembleRelease --no-daemon --max-workers=2)
+          (cd android && EXPO_PUBLIC_JYNLO_STORE_SHOTS=1 ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2)
           test -s android/app/build/outputs/apk/release/app-release.apk
           unzip -Z1 android/app/build/outputs/apk/release/app-release.apk | grep -Fx 'assets/index.android.bundle'
       - name: Reclaim build space before emulator installation
