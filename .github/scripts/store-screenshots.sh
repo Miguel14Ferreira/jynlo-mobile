@@ -19,6 +19,7 @@ tap_text() {
 }
 shot() { sleep "${2:-7}"; adb exec-out screencap -p > "play-store-screenshots/$1.png"; }
 open_link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" -p com.jynlo.app >/dev/null; }
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | head -40 || true
 shot 01-home 2
 open_link 'jynlo://explore'; shot 02-explore
 open_link 'jynlo://sessions/900001'; shot 03-game
@@ -38,5 +39,5 @@ for p in images:
 PY
 # The artifact host is not reachable from every review environment: also print the images in the log.
 for f in play-store-screenshots/*.png; do
-  echo "=====BEGIN $(basename "$f")====="; base64 -w 0 "$f"; echo; echo "=====END $(basename "$f")====="
+  echo "=====BEGIN $(basename "$f")====="; base64 -w 76 "$f"; echo "=====END $(basename "$f")====="
 done
