@@ -1,10 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,AppState,Linking,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t,useLanguage} from '../lib/i18n';
 import {Button} from './UI';
 import {C} from '../lib/theme';
 import {phoneLabel,type PaymentMethod} from '../lib/session-payments-api';
-import {claimTournamentPayment,confirmTournamentPayment,setTournamentPayment,tournamentPayments,type TournamentPayments} from '../lib/tournament-payments-api';
+import {claimTournamentPayment,confirmTournamentPayment,refundTournamentPayment,setTournamentPayment,tournamentCheckout,tournamentPayments,type TournamentPayments} from '../lib/tournament-payments-api';
+import {stripeFeeExample,useOnlinePayments} from './OnlinePaymentChoice';
+import {onlinePaymentOnboardingTo} from '../lib/session-payments-api';
 import {formatPrice,parsePrice,priceField} from '../lib/venue-jynlo-booking.cjs';
 import {bookingError} from './VenueJynloBooking';
 
@@ -15,6 +17,31 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const [fee,setFee]=useState(''),[phone,setPhone]=useState(''),[method,setMethod]=useState<PaymentMethod|null>(null);
  const identity=useRef('');
+ const awaitingReturn=useRef(false);
+ const online=useOnlinePayments(data?.organiser?token:null);
+ // Back from Stripe: the webhook usually lands within seconds, so read it again.
+ useEffect(()=>{
+  const sub=AppState.addEventListener('change',state=>{
+   if(state!=='active'||!awaitingReturn.current)return;
+   awaitingReturn.current=false;
+   const key=identity.current;
+   const refresh=()=>tournamentPayments(communityId,tournamentId,token).then(r=>{if(identity.current===key)apply(r);}).catch(()=>{});
+   void refresh();setTimeout(()=>void refresh(),4000);setTimeout(()=>void refresh(),10000);
+  });
+  return()=>sub.remove();
+ },[communityId,tournamentId,token]);
+ async function openStripe(action:()=>Promise<{url:string}>){
+  if(busy)return;
+  setBusy(true);setError('');
+  try{const link=await action();if(link?.url?.startsWith('https://')){awaitingReturn.current=true;await Linking.openURL(link.url);}}
+  catch(e){setError(bookingError(e,t('Não foi possível abrir o pagamento. Tenta outra vez.')));}
+  finally{setBusy(false);}
+ }
+ function askRefund(username:string){
+  Alert.alert(t('Devolver pagamento'),t('O valor volta para {user}. A comissão da Stripe não é devolvida.',{user:username}),[
+   {text:t('Voltar'),style:'cancel'},
+   {text:t('Devolver'),style:'destructive',onPress:()=>void run(()=>refundTournamentPayment(communityId,tournamentId,token,username))}]);
+ }
  useEffect(()=>{
   const key=communityId+'|'+tournamentId+'|'+token;identity.current=key;setData(null);setError('');
   tournamentPayments(communityId,tournamentId,token).then(r=>{if(identity.current===key)apply(r);}).catch(()=>{/* optional panel */});
@@ -54,7 +81,16 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
    <View style={styles.row}>
     <Choice label={t('📱 MB WAY')} selected={method==='MBWAY'} disabled={busy} onPress={()=>setMethod('MBWAY')}/>
     <Choice label={'🤝 '+t('No local')} selected={method==='IN_PERSON'} disabled={busy} onPress={()=>setMethod('IN_PERSON')}/>
+    <Choice label={'💳 '+t('Na app (MB WAY ou cartão)')} selected={method==='ONLINE'} disabled={busy} onPress={()=>setMethod('ONLINE')}/>
    </View>
+   {method==='ONLINE'?<>
+    <Text style={styles.muted}>{t('Cada jogador paga ao inscrever-se e fica marcado como pago sozinho. O dinheiro vai direto para a tua conta Stripe.')}</Text>
+    <Text style={styles.fee}>💸 {t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {price}, a Stripe fica com {fee} e recebes {net}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.',stripeFeeExample(fee||10))}</Text>
+    {online&&!online.chargesEnabled?<>
+     <Text style={styles.warn}>⚠️ {t('Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.')}</Text>
+     <Button title={t('Ativar pagamentos na app')+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>onlinePaymentOnboardingTo('/menu/edit-profile',token))}/>
+    </>:null}
+   </>:null}
    {method==='MBWAY'?<>
     <Text style={styles.label}>{t('Número MB WAY que recebe os pagamentos')}</Text>
     <TextInput value={phone} onChangeText={setPhone} placeholder="912 345 678" placeholderTextColor={C.muted}
@@ -68,15 +104,23 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
     data.players.map(p=><View key={p.username} style={styles.player}>
      <Text style={styles.name} numberOfLines={1}>{p.fullName||p.username}</Text>
      <Text style={[styles.state,p.confirmedAt?styles.paid:p.claimedAt?styles.claimed:null]}>
-      {p.confirmedAt?t('✅ Pago'):p.claimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
-     <Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!p.confirmedAt&&styles.smallPrimary]}
+      {p.paidOnline?t('✅ Pago na app'):p.confirmedAt?t('✅ Pago'):p.claimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
+     {p.paidOnline?<Pressable accessibilityRole="button" disabled={busy} style={styles.small}
+      accessibilityLabel={t('Devolver pagamento de {user}',{user:p.username})} onPress={()=>askRefund(p.username)}>
+      <Text style={styles.smallText}>{t('Devolver')}</Text></Pressable>
+     :data.method==='ONLINE'?null:<Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!p.confirmedAt&&styles.smallPrimary]}
       accessibilityLabel={p.confirmedAt?t('Anular pagamento de {user}',{user:p.username}):t('Marcar como pago: {user}',{user:p.username})}
       onPress={()=>void run(()=>confirmTournamentPayment(communityId,tournamentId,token,p.username,!p.confirmedAt))}>
       <Text style={[styles.smallText,!p.confirmedAt&&styles.smallTextPrimary]}>{p.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
-     </Pressable>
+     </Pressable>}
     </View>)):null}
   </>:data.participant?<>
-   {data.mine?.confirmedAt?<Text style={styles.ok}>{t('✅ O organizador confirmou o teu pagamento.')}</Text>:<>
+   {data.mine?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?t('✅ Inscrição paga. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>
+   :data.method==='ONLINE'?(data.onlineReady?<>
+     <Text style={styles.text}>{t('Paga a inscrição aqui na app, por MB WAY ou cartão. Fica confirmada logo.')}</Text>
+     <Button title={'💳 '+t('Pagar inscrição')+(price?' · '+price:'')} disabled={busy} onPress={()=>void openStripe(()=>tournamentCheckout(communityId,tournamentId,token))}/>
+    </>:<Text style={styles.muted}>{t('O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.')}</Text>)
+   :<>
     {data.method==='MBWAY'&&data.mbwayPhone?<>
      <Text style={styles.text}>{t('Paga a inscrição por MB WAY ao organizador:')}</Text>
      <View style={styles.row}>
@@ -90,9 +134,9 @@ export default function TournamentPaymentsPanel({communityId,tournamentId,token}
      <Button secondary title={t('Afinal ainda não paguei')} disabled={busy} onPress={()=>void run(()=>claimTournamentPayment(communityId,tournamentId,token,false))}/>
     </>:<Button title={t('Já paguei')} disabled={busy} onPress={()=>void run(()=>claimTournamentPayment(communityId,tournamentId,token,true))}/>}
    </>}
-  </>:<Text style={styles.muted}>{data.method==='MBWAY'?t('Paga-se por MB WAY ao organizador depois de te inscreveres.'):t('Paga-se ao organizador, no local.')}</Text>}
+  </>:<Text style={styles.muted}>{data.method==='ONLINE'?t('Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.'):data.method==='MBWAY'?t('Paga-se por MB WAY ao organizador depois de te inscreveres.'):t('Paga-se ao organizador, no local.')}</Text>}
   {error?<Text style={styles.error} accessibilityRole="alert">{error}</Text>:null}
-  <Text style={styles.muted}>{t('O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.')}</Text>
+  <Text style={styles.muted}>{data.method==='ONLINE'?t('O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.'):t('O pagamento é feito diretamente ao organizador. A Jynlo não recebe nem guarda dinheiro.')}</Text>
  </View>;
 }
 
@@ -111,6 +155,8 @@ const styles=StyleSheet.create({
  muted:{color:C.muted,fontSize:12},
  ok:{color:C.mint,fontSize:15,fontWeight:'900'},
  error:{color:'#ffb4a8',fontSize:13},
+ fee:{color:'#ffd88a',fontSize:12,lineHeight:18},
+ warn:{color:'#ffc2c2',fontSize:13,fontWeight:'700'},
  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
  phone:{color:C.white,fontSize:22,fontWeight:'900',letterSpacing:1},
  input:{minHeight:48,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background,color:C.white,fontSize:16},

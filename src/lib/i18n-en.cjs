@@ -5329,5 +5329,18 @@ const EN={
   "Renovar pedido": "Renew request",
   "Não foi possível renovar o pedido. Aguarda um minuto antes de tentar novamente.": "Could not renew the request. Wait a minute and try again.",
   "Para confirmares o código, volta ao ecrã de login.": "To confirm the code, go back to the sign-in screen.",
+  "Devolver pagamento": "Refund payment",
+  "O valor volta para {user}. A comissão da Stripe não é devolvida.": "The money goes back to {user}. Stripe's fee is not returned.",
+  "Cada jogador paga ao inscrever-se e fica marcado como pago sozinho. O dinheiro vai direto para a tua conta Stripe.": "Each player pays when signing up and is marked paid automatically. The money goes straight to your Stripe account.",
+  "A Stripe cobra 1,5% + 0,25 € por cada pagamento. Exemplo: numa inscrição de {price}, a Stripe fica com {fee} e recebes {net}. Se devolveres um pagamento, a comissão não é reembolsada. A Jynlo não cobra nada.": "Stripe charges 1.5% + €0.25 per payment. Example: on a {price} entry fee, Stripe keeps {fee} and you receive {net}. If you refund a payment, the fee is not returned. Jynlo charges nothing.",
+  "Para receberes na app precisas de uma conta Stripe (gratuita). Cria-a uma vez e depois volta aqui.": "To get paid in the app you need a (free) Stripe account. Create it once and come back here.",
+  "✅ Pago na app": "✅ Paid in the app",
+  "Devolver pagamento de {user}": "Refund {user}'s payment",
+  "✅ Inscrição paga. Obrigado!": "✅ Entry fee paid. Thank you!",
+  "Paga a inscrição aqui na app, por MB WAY ou cartão. Fica confirmada logo.": "Pay the entry fee here in the app, by MB WAY or card. It is confirmed straight away.",
+  "Pagar inscrição": "Pay entry fee",
+  "O organizador ainda está a ativar os pagamentos na app. Tenta mais tarde.": "The organiser is still setting up in-app payments. Try again later.",
+  "Paga-se aqui na app (MB WAY ou cartão) quando te inscreveres.": "Paid here in the app (MB WAY or card) when you sign up.",
+  "O pagamento vai direto para a conta Stripe do organizador. A Jynlo não recebe nem guarda dinheiro.": "The payment goes straight to the organiser's Stripe account. Jynlo never receives or holds money.",
 };
 module.exports={EN};

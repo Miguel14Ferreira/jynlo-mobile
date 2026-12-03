@@ -1,10 +1,11 @@
 import {request} from './api';
 import type {PaymentMethod} from './session-payments-api';
 
-export interface TournamentPaymentPlayer{username:string;fullName:string|null;claimedAt:string|null;confirmedAt:string|null}
+export interface TournamentPaymentPlayer{username:string;fullName:string|null;claimedAt:string|null;confirmedAt:string|null;paidOnline?:boolean}
 export interface TournamentPayments{
  entryFeeCents:number|null;method:PaymentMethod|null;mbwayPhone:string|null;organiser:boolean;participant:boolean;
  mine:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;players:TournamentPaymentPlayer[];
+ onlineReady?:boolean;onlineAccountUsername?:string|null;
 }
 const base=(communityId:number,tournamentId:number)=>`/api/communities/${communityId}/tournaments/${tournamentId}/payments`;
 export const tournamentPayments=(c:number,id:number,token:string)=>request<TournamentPayments>(base(c,id),{token});
@@ -14,3 +15,7 @@ export const claimTournamentPayment=(c:number,id:number,token:string,paid:boolea
  request<TournamentPayments>(base(c,id)+'/claim',{token,method:'POST',body:{paid}});
 export const confirmTournamentPayment=(c:number,id:number,token:string,username:string,paid:boolean)=>
  request<TournamentPayments>(base(c,id)+'/confirm',{token,method:'POST',body:{username,paid}});
+export const tournamentCheckout=(c:number,id:number,token:string)=>
+ request<{url:string}>(base(c,id)+'/checkout',{token,method:'POST',body:{}});
+export const refundTournamentPayment=(c:number,id:number,token:string,username:string)=>
+ request<TournamentPayments>(base(c,id)+'/refund',{token,method:'POST',body:{username}});
