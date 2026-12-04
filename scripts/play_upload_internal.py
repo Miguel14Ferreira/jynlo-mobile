@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the existing Jynlo AAB and optionally upload it to the INTERNAL Google Play track."""
+"""Validate the existing Jynlo AAB and optionally upload it to the INTERNAL Google Play track,
+or hand an already uploaded versionCode to the CLOSED testing track (alpha). Never production."""
 import argparse,hashlib,json,sys,zipfile
 from pathlib import Path
 
 PKG="com.jynlo.app"
 TRACK="internal"
+TRACKS={"internal":"Teste Interno","alpha":"Teste Fechado"}
 
 def validate(base,version,code,commit):
     aab=base/"android/app/build/outputs/bundle/release/app-release.aab"
@@ -35,7 +37,8 @@ def validate_plain(aab):
             raise ValueError("Manifesto Android AAB em falta")
     with aab.open("rb") as handle: return hashlib.file_digest(handle,"sha256").hexdigest()
 
-def send(aab,status,version,code,notes):
+def send(aab,status,version,code,notes,track=TRACK,promote=False):
+    if track not in TRACKS: raise ValueError("faixa não permitida: "+track)
     import google.auth
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -48,15 +51,17 @@ def send(aab,status,version,code,notes):
     google=build("androidpublisher","v3",http=client,cache_discovery=False)
     edit=google.edits().insert(packageName=PKG,body={}).execute()
     edit_id=edit["id"]
-    uploaded=google.edits().bundles().upload(packageName=PKG,editId=edit_id,
-        media_body=MediaFileUpload(str(aab),mimetype="application/octet-stream",resumable=True)).execute()
-    if int(uploaded.get("versionCode",-1))!=code: raise RuntimeError("versionCode inesperado")
-    body={"track":TRACK,"releases":[{"name":"Jynlo Beta "+version+" - Teste Interno",
+    if not promote:
+        uploaded=google.edits().bundles().upload(packageName=PKG,editId=edit_id,
+            media_body=MediaFileUpload(str(aab),mimetype="application/octet-stream",resumable=True)).execute()
+        if int(uploaded.get("versionCode",-1))!=code: raise RuntimeError("versionCode inesperado")
+    # promote: the versionCode is already on Google Play (sent to internal testing); only the track changes.
+    body={"track":track,"releases":[{"name":"Jynlo Beta "+version+" - "+TRACKS[track],
         "versionCodes":[str(code)],"status":status,
         "releaseNotes":[{"language":"pt-PT","text":notes}]}]}
-    google.edits().tracks().update(packageName=PKG,editId=edit_id,track=TRACK,body=body).execute()
+    google.edits().tracks().update(packageName=PKG,editId=edit_id,track=track,body=body).execute()
     google.edits().commit(packageName=PKG,editId=edit_id).execute()
-    print("Google Play confirmou Jynlo "+version+" ("+str(code)+") na faixa interna com estado "+status)
+    print("Google Play confirmou Jynlo "+version+" ("+str(code)+") na faixa "+track+" com estado "+status)
 
 def main():
     parser=argparse.ArgumentParser()
@@ -68,14 +73,20 @@ def main():
     parser.add_argument("--version-code",type=int,required=True)
     parser.add_argument("--commit",default="")
     parser.add_argument("--notes",default="Melhorias e correções para os testadores.")
+    parser.add_argument("--track",choices=sorted(TRACKS),default=TRACK)
+    parser.add_argument("--promote",action="store_true",help="Passa um versionCode já enviado para --track, sem novo AAB")
     args=parser.parse_args()
+    if args.promote:
+        if not args.apply: raise ValueError("--promote só faz sentido com --apply")
+        send(None,args.status,args.version,args.version_code,args.notes[:500],args.track,promote=True)
+        return
     if args.aab:
         aab,sha=args.aab,validate_plain(args.aab)
     else:
         if not args.commit: raise ValueError("--commit é obrigatório para AAB do GitHub")
         aab,sha=validate(args.artifact_dir,args.version,args.version_code,args.commit)
     print("AAB original validado: com.jynlo.app "+args.version+" / code "+str(args.version_code)+" / SHA-256 "+sha)
-    if args.apply: send(aab,args.status,args.version,args.version_code,args.notes[:500])
+    if args.apply: send(aab,args.status,args.version,args.version_code,args.notes[:500],args.track)
     else: print("MODO SEM ENVIO: Google Play não foi alterada")
 
 if __name__=="__main__":

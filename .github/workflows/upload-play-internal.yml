@@ -1,4 +1,4 @@
-name: Jynlo Mobile - Enviar AAB à Google Play (teste interno)
+name: Jynlo Mobile - Enviar AAB à Google Play (teste interno ou fechado)
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
           - verify-auth
           - verify-artifact
           - upload
+          - promote
       build_run_id:
         description: 'ID da execução do workflow que gerou o AAB assinado'
         required: true
@@ -33,8 +34,16 @@ on:
         required: false
         default: 'Melhorias e correções para os testadores.'
         type: string
+      track:
+        description: 'internal = teste interno; alpha = teste fechado (upload ou promote de um versionCode já enviado)'
+        required: true
+        type: choice
+        default: internal
+        options:
+          - internal
+          - alpha
       confirm:
-        description: 'Só para upload: escreve ENVIAR_JYNLO_TESTE_INTERNO'
+        description: 'Upload/promote: ENVIAR_JYNLO_TESTE_INTERNO (internal) ou ENVIAR_JYNLO_TESTE_FECHADO (alpha)'
         required: false
         default: ''
         type: string
@@ -59,7 +68,7 @@ concurrency:
 jobs:
   upload:
     name: Validar OIDC e opcionalmente enviar o AAB
-    if: ${{ github.ref == 'refs/heads/develop' && (inputs.action == 'verify-auth' || inputs.action == 'verify-artifact' || (inputs.action == 'upload' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_INTERNO')) }}
+    if: ${{ github.ref == 'refs/heads/develop' && (inputs.action == 'verify-auth' || inputs.action == 'verify-artifact' || ((inputs.action == 'upload' || inputs.action == 'promote') && ((inputs.track == 'internal' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_INTERNO') || (inputs.track == 'alpha' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_FECHADO')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -113,9 +122,9 @@ jobs:
         if: ${{ inputs.action == 'verify-artifact' }}
         run: echo "AAB validado localmente; nenhum envio à Google Play foi efetuado"
       - name: Instalar biblioteca da API oficial Google Play
-        if: ${{ inputs.action == 'upload' }}
+        if: ${{ inputs.action == 'upload' || inputs.action == 'promote' }}
         run: python3 -m pip install --disable-pip-version-check 'google-api-python-client>=2.160,<3' 'google-auth>=2.36,<3' 'google-auth-httplib2>=0.2,<1'
-      - name: Enviar exclusivamente para a faixa interna
+      - name: Enviar para a faixa escolhida (interna ou fechada)
         if: ${{ inputs.action == 'upload' }}
         env:
           RELEASE_STATUS: ${{ inputs.status }}
@@ -123,5 +132,16 @@ jobs:
           C: ${{ inputs.version_code }}
           G: ${{ inputs.commit }}
           N: ${{ inputs.notes }}
+          T: ${{ inputs.track }}
         shell: bash
-        run: python3 scripts/play_upload_internal.py --artifact-dir play-artifact --apply --status "$RELEASE_STATUS" --version "$V" --version-code "$C" --commit "$G" --notes "$N"
+        run: python3 scripts/play_upload_internal.py --artifact-dir play-artifact --apply --track "$T" --status "$RELEASE_STATUS" --version "$V" --version-code "$C" --commit "$G" --notes "$N"
+      - name: Passar versão já enviada para a faixa escolhida (sem novo AAB)
+        if: ${{ inputs.action == 'promote' }}
+        env:
+          RELEASE_STATUS: ${{ inputs.status }}
+          T: ${{ inputs.track }}
+          V: ${{ inputs.version }}
+          C: ${{ inputs.version_code }}
+          N: ${{ inputs.notes }}
+        shell: bash
+        run: python3 scripts/play_upload_internal.py --apply --promote --track "$T" --status "$RELEASE_STATUS" --version "$V" --version-code "$C" --notes "$N"

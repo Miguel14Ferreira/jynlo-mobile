@@ -41,3 +41,12 @@ test('O script de publicação é Python válido',()=>{
  const py=path.join(__dirname,'../scripts/play_upload_internal.py');
  cp.execFileSync('python3',['-c','import ast,sys;ast.parse(open(sys.argv[1],encoding="utf-8").read())',py],{stdio:'pipe'});
 });
+test('Teste fechado (alpha) exige confirmação própria e nunca produção; promote reaproveita o versionCode',()=>{
+ const yaml=read('.github/workflows/upload-play-internal.yml');
+ const py=read('scripts/play_upload_internal.py');
+ assert.match(yaml,/inputs.track == 'alpha' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_FECHADO'/);
+ assert.match(yaml,/- promote/);
+ assert.match(py,/TRACKS=\{"internal":"Teste Interno","alpha":"Teste Fechado"\}/);
+ assert.match(py,/if not promote:/);
+ assert.doesNotMatch(py,/"production"/);
+});
