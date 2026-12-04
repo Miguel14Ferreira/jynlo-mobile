@@ -46,7 +46,6 @@ export default function CreateChampionship(){
   finally{setSaving(false);}
  }
  return <Page><DemoBanner/>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Criar campeonato')}</Text>
   <Text style={styles.hint}>{t('Reúne várias provas da mesma modalidade numa época, com classificação geral.')}</Text>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
