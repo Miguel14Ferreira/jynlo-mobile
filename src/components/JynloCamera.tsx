@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Linking,Modal,Pressable,StyleSheet,Text,View} from 'react-native';
+import {ActivityIndicator,Linking,Modal,PanResponder,Pressable,StyleSheet,Text,View} from 'react-native';
 import {CameraView,useCameraPermissions,useMicrophonePermissions,type CameraType} from 'expo-camera';
 import type {ImagePickerAsset} from 'expo-image-picker';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -14,7 +14,9 @@ import {JynloIcon} from './JynloIcon';
  */
 /** Accepts the same options the screens already passed to the image picker camera. */
 export type JynloCameraOptions={allowVideo?:boolean;videoMaxDuration?:number;quality?:number;front?:boolean;
- mediaTypes?:string|string[];exif?:boolean;base64?:boolean;cameraType?:unknown;allowsEditing?:boolean;aspect?:[number,number]};
+ mediaTypes?:string|string[];exif?:boolean;base64?:boolean;cameraType?:unknown;allowsEditing?:boolean;aspect?:[number,number];
+ /** Stories: like Instagram, a gallery button and a swipe up open the phone's photo picker (no broad gallery permission). */
+ gallery?:boolean};
 export type JynloCameraResult={canceled:false;assets:ImagePickerAsset[]}|{canceled:true;assets:null};
 
 type Request={options:JynloCameraOptions;resolve:(r:JynloCameraResult)=>void};
@@ -65,6 +67,23 @@ function CameraScreen({options,onDone}:{options:JynloCameraOptions;onDone:(r:Jyn
   return()=>clearInterval(timer);
  },[recording]);
  const cancel=()=>{if(recording)camera.current?.stopRecording();onDone({canceled:true,assets:null});};
+ const pickingRef=useRef(false);
+ async function pickFromGallery(){
+  if(!options.gallery||recording||pickingRef.current)return;
+  pickingRef.current=true;
+  try{
+   const ImagePicker=await import('expo-image-picker');
+   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:options.allowVideo?['images','videos']:['images'],
+    quality:options.quality??0.86,exif:false,base64:false,allowsMultipleSelection:false});
+   if(!picked.canceled&&picked.assets?.length)onDone({canceled:false,assets:[picked.assets[0]!]});
+  }catch{setError(t('Não foi possível abrir a galeria.'));}
+  finally{pickingRef.current=false;}
+ }
+ // Swipe up anywhere on the camera opens the gallery (Stories).
+ const swipe=useRef(PanResponder.create({
+  onMoveShouldSetPanResponder:(_e,g)=>!!options.gallery&&g.dy<-24&&Math.abs(g.dy)>Math.abs(g.dx)*1.5,
+  onPanResponderRelease:(_e,g)=>{if(g.dy<-70)void pickFromGallery();},
+ })).current;
 
  async function shoot(){
   if(!camera.current||busy||!ready)return;
@@ -103,7 +122,7 @@ function CameraScreen({options,onDone}:{options:JynloCameraOptions;onDone:(r:Jyn
   <Pressable accessibilityRole="button" onPress={cancel}><Text style={styles.permText}>{t('Cancelar')}</Text></Pressable>
  </View>;
 
- return <View style={styles.screen}>
+ return <View style={styles.screen} {...(options.gallery?swipe.panHandlers:{})}>
   <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} mode={mode} mirror={facing==='front'}
    onCameraReady={()=>setReady(true)} onMountError={()=>setError(t('Não foi possível abrir a câmara.'))}/>
   <View style={[styles.top,{paddingTop:insets.top+10}]}>
@@ -118,8 +137,11 @@ function CameraScreen({options,onDone}:{options:JynloCameraOptions;onDone:(r:Jyn
     {(['picture','video'] as const).map(m=><Pressable key={m} accessibilityRole="button" accessibilityState={{selected:mode===m}} onPress={()=>setMode(m)} style={[styles.modeChip,mode===m&&styles.modeOn]}>
      <Text style={[styles.modeText,mode===m&&styles.modeTextOn]}>{m==='picture'?t('Fotografia'):t('Vídeo')}</Text></Pressable>)}
    </View>:null}
+   {options.gallery&&!recording?<Text style={styles.swipeHint}>{t('⌃ Desliza para cima para a galeria')}</Text>:null}
    <View style={styles.controls}>
-    <View style={{width:52}}/>
+    {options.gallery?<Pressable accessibilityRole="button" accessibilityLabel={t('Escolher da galeria')} disabled={recording}
+     onPress={()=>{void pickFromGallery();}} style={[styles.round,{width:52,height:52,borderRadius:14}]}>
+     <JynloIcon name="gallery" size={24} color={C.white}/></Pressable>:<View style={{width:52}}/>}
     <Pressable accessibilityRole="button" accessibilityLabel={mode==='picture'?t('Tirar fotografia'):recording?t('Parar gravação'):t('Gravar vídeo')}
      disabled={busy||!ready} onPress={()=>{void shoot();}} style={[styles.shutter,mode==='video'&&styles.shutterVideo,(busy||!ready)&&{opacity:.5}]}>
      {recording?<View style={styles.stopSquare}/>:null}
@@ -145,6 +167,7 @@ const styles=StyleSheet.create({
  controls:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',width:'100%',paddingHorizontal:36},
  shutter:{width:76,height:76,borderRadius:38,backgroundColor:'#fff',borderWidth:5,borderColor:'rgba(255,255,255,.45)',alignItems:'center',justifyContent:'center'},
  shutterVideo:{backgroundColor:'#E5484D'},
+ swipeHint:{color:'#fff',fontSize:12,fontWeight:'700',opacity:.85,textShadowColor:'rgba(0,0,0,.6)',textShadowRadius:4},
  stopSquare:{width:26,height:26,borderRadius:5,backgroundColor:'#fff'},
  permTitle:{color:C.white,fontSize:18,fontWeight:'900',textAlign:'center'},
  permText:{color:C.muted,fontSize:14,textAlign:'center'},

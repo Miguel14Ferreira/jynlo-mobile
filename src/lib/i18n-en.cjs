@@ -5387,5 +5387,6 @@ const EN={
   "Confirma a tabela lida ({n} linhas)": "Check the table read ({n} rows)",
   "Remover linha {n}": "Remove row {n}",
   "Usar esta tabela": "Use this table",
+  "⌃ Desliza para cima para a galeria": "⌃ Swipe up for the gallery",
 };
 module.exports={EN};

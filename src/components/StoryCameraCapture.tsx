@@ -30,7 +30,7 @@ export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
    // The native camera chooses photo/video without a custom preview overlay.
    const result=await launchJynloCamera({
     mediaTypes:['images','videos'],quality:.85,videoMaxDuration:30,
-    exif:false,base64:false
+    exif:false,base64:false,gallery:true
    });
    if(!alive.current||result.canceled||!result.assets?.length)return;
    const asset=result.assets[0];
