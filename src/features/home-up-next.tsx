@@ -12,6 +12,7 @@ import {organizeMySessions} from '../lib/my-sessions-core.cjs';
 import {formatDate} from '../lib/format.cjs';
 import {MobileTheme} from '../lib/theme';
 import {JynloIcon} from '../components/JynloIcon';
+import {sportIcon} from '../lib/tournament-discovery-core.cjs';
 import type {CommunityGroup,CommunitySummary,SessionSummary} from '../lib/types';
 import {sportName} from '../lib/sport-names.cjs';
 import {communitySummaries} from '../lib/chat-api';
@@ -83,7 +84,7 @@ export function HomeUpNext(){
   {next.length?next.map(game=><Pressable key={game.id} accessibilityRole="button"
     accessibilityLabel={t('{sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})}
     onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(game.id)}})} style={styles.game}>
-    <View style={styles.gameIcon}><JynloIcon name="session" size={22} color={colors.accent}/></View>
+    <View style={styles.gameIcon}><Text style={styles.gameEmoji}>{sportIcon(game.sport)}</Text></View>
     <View style={{flex:1,gap:2}}>
      <Text style={styles.gameTitle} numberOfLines={1}>{sportName(game.sport)} · {game.city}</Text>
      <Text style={styles.gameMeta} numberOfLines={1}>{t('{a} · {b}/{c} jogadores',{a:formatDate(game.gameDate),b:game.participantCount,c:game.maxParticipants})}</Text>
@@ -94,7 +95,7 @@ export function HomeUpNext(){
     {openGames.map(game=><Pressable key={game.id} accessibilityRole="button"
       accessibilityLabel={t('{sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})}
       onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(game.id)}})} style={styles.game}>
-      <View style={styles.gameIcon}><JynloIcon name="session" size={22} color={colors.accent}/></View>
+      <View style={styles.gameIcon}><Text style={styles.gameEmoji}>{sportIcon(game.sport)}</Text></View>
       <View style={{flex:1,gap:2}}>
        <Text style={styles.gameTitle} numberOfLines={1}>{sportName(game.sport)} · {game.city}</Text>
        <Text style={styles.news} numberOfLines={1}>{t('{a} · faltam {n}',{a:formatDate(game.gameDate),n:Math.max(0,game.maxParticipants-game.participantCount)})}</Text>
@@ -109,7 +110,7 @@ export function HomeUpNext(){
     {openGames.map(game=><Pressable key={game.id} accessibilityRole="button"
       accessibilityLabel={t('{sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})}
       onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(game.id)}})} style={styles.game}>
-      <View style={styles.gameIcon}><JynloIcon name="session" size={22} color={colors.accent}/></View>
+      <View style={styles.gameIcon}><Text style={styles.gameEmoji}>{sportIcon(game.sport)}</Text></View>
       <View style={{flex:1,gap:2}}>
        <Text style={styles.gameTitle} numberOfLines={1}>{sportName(game.sport)} · {game.city}</Text>
        <Text style={styles.news} numberOfLines={1}>{t('{a} · faltam {n}',{a:formatDate(game.gameDate),n:Math.max(0,game.maxParticipants-game.participantCount)})}</Text>
@@ -181,7 +182,7 @@ const styles=StyleSheet.create({
  link:{minHeight:MobileTheme.touchTarget,justifyContent:'center',paddingHorizontal:4},
  linkText:{color:colors.accent,fontSize:13,fontWeight:'800'},
  game:{minHeight:60,flexDirection:'row',alignItems:'center',gap:12,padding:11,borderRadius:MobileTheme.radius.md,backgroundColor:colors.raised},
- gameIcon:{width:40,height:40,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:colors.background},
+ gameIcon:{width:40,height:40,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:colors.background},gameEmoji:{fontSize:22},
  gameTitle:{color:colors.text,fontSize:15,fontWeight:'900'},
  gameMeta:{color:colors.muted,fontSize:13},
  empty:{gap:10},

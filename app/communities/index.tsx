@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
-import {useFocusEffect,useRouter} from 'expo-router';
+import {useFocusEffect,useRouter,useSegments} from 'expo-router';
 import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {CommunityCard} from '../../src/components/CommunityUI';
 import {DEMO_MODE} from '../../src/lib/api';
@@ -43,9 +43,12 @@ export default function CommunitiesScreen(){
   },[mode,debouncedTerm,sportFilter,auth.token,auth.username]);
   useFocusEffect(useCallback(()=>{void load();return()=>{requestVersion.current++;};},[load]));
   const list=mode==='mine'?mine:results;
+  // As a bottom tab there is no native title bar: show the title like Jogar and Mensagens.
+  const asTab=useSegments()[0]==='(tabs)';
   const open=(id:number)=>router.push({pathname:'/communities/[id]',params:{id:String(id)}});
   return <Page>
     <DemoBanner/>
+    {asTab?<Text maxFontSizeMultiplier={1.3} style={styles.tabTitle}>{t('Comunidades')}</Text>:null}
     <View style={styles.actions}>
       <View style={{flex:1}}><Button title={t('+ Criar comunidade')} onPress={()=>auth.token?router.push('/communities/create'):router.push({pathname:'/login',params:{redirect:'/communities/create'}})}/></View>
       <Pressable accessibilityRole="button" onPress={()=>auth.token?router.push('/communities/invites'):router.push('/login')}
@@ -90,6 +93,7 @@ export default function CommunitiesScreen(){
   </Page>;
 }
 const styles=StyleSheet.create({
+  tabTitle:{fontSize:30,fontWeight:'900',color:C.white},
   hero:{gap:12},headline:{fontSize:30,lineHeight:37,color:C.white,fontWeight:'900'},sub:{color:C.muted,fontSize:14,lineHeight:21},
   actions:{flexDirection:'row',alignItems:'stretch',gap:10},inbox:{minWidth:80,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:17,alignItems:'center',justifyContent:'center',gap:2,paddingHorizontal:11},
   inboxIcon:{fontSize:22,color:C.mint},inboxLabel:{fontSize:12,color:C.white,fontWeight:'800'},

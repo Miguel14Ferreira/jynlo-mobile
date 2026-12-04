@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {JynloIcon} from '../../src/components/JynloIcon';
-import {Alert,AppState,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,AppState,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {InboxPeopleResults} from '../../src/components/InboxPeopleResults';
 import {messageRequestCount} from '../../src/lib/message-requests-api';
@@ -209,30 +209,23 @@ export default function MessagesScreen(){
   {sameIdentity&&invites.length>0?<Pressable onPress={()=>router.push('/communities/invites')} style={styles.alert}>
     <Text style={styles.alertText}>{t('✉  Tens {a} convite(s) para comunidades',{a:invites.length})}</Text><Text style={styles.arrow}>›</Text>
   </Pressable>:null}
-  {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')}
-   onPress={()=>router.push('/stories/replies')} style={styles.storyRepliesShortcut}>
-   <View style={styles.storyRepliesSymbol}><Text maxFontSizeMultiplier={1.3} style={styles.storyRepliesEmoji}>❤️</Text></View>
-   <View style={{flex:1,gap:3}}><Text style={styles.storyRepliesTitle}>{t('Reações às tuas Stories')}</Text>
-    <Text style={styles.storyRepliesCaption}>{t('Respostas privadas, com acesso à Story e à conversa')}</Text></View>
-   <JynloIcon name="chevron-right" size={20} color={T.accent}/>
-  </Pressable>:null}
-  {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')}
-   onPress={()=>router.push('/groups')} style={styles.storyRepliesShortcut}>
-   <View style={styles.storyRepliesSymbol}><Text maxFontSizeMultiplier={1.3} style={styles.storyRepliesEmoji}>👥</Text></View>
-   <View style={{flex:1,gap:3}}><Text style={styles.storyRepliesTitle}>{t('Conversas de grupo')}</Text>
-    <Text style={styles.storyRepliesCaption}>{t('Grupos privados com os teus amigos, fora das comunidades')}</Text></View>
-   <JynloIcon name="chevron-right" size={20} color={T.accent}/>
-  </Pressable>:null}
-  {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.invitesShortcut}><JynloIcon name="community" size={17} color={T.accent}/><Text style={styles.invitesText}>{t('Convites e pedidos')}</Text><JynloIcon name="chevron-right" size={18} color={T.muted}/></Pressable>:null}
+  {/* One compact row of shortcuts, so the conversations start near the top. */}
+  {auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
+   {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')}
+    onPress={()=>router.push('/stories/replies')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('❤️ Reações às Stories')}</Text></Pressable>:null}
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')}
+    onPress={()=>router.push('/groups')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('👥 Grupos')}</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.shortcutChip}>
+    <Text style={styles.shortcutText}>{t('Pedidos de mensagem')}{requestCount>0?' · '+requestCount:''}</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.shortcutChip}>
+    <Text style={styles.shortcutText}>{t('Convites e pedidos')}</Text></Pressable>
+  </ScrollView>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
   {chatWarning?<Message>{chatWarning}</Message>:null}
+  {sameIdentity&&lastSyncedAt&&chatWarning?<Text style={styles.tiny}>{t('Última sincronização completa: {a}',{a:lastSyncedAt.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'})})}</Text>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
-  {sameIdentity&&lastSyncedAt?<Text style={styles.tiny}>{t('Última sincronização completa: {a}',{a:lastSyncedAt.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'})})}</Text>:null}
   {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas acessíveis. As mensagens privadas exigem que a amizade esteja ativa.')}</Message>:null}
   {sameIdentity&&!loading&&items.length>0&&displayed.length===0?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
-  {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.invitesShortcut}>
-   <JynloIcon name="messages" size={17} color={T.accent}/><Text style={styles.invitesText}>{t('Pedidos de mensagem')}{requestCount>0?' · '+requestCount:''}</Text>
-   <JynloIcon name="chevron-right" size={18} color={T.muted}/></Pressable>:null}
   {displayed.length>0?<View style={styles.listHeader}><Text style={styles.listTitle}>{t('Conversas recentes')}</Text><Text style={styles.listCount}>{displayed.length}</Text></View>:null}
   {displayed.map(item=><View key={`${item.kind}-${item.id}`} style={styles.conversationRow}>
    <Pressable
@@ -271,6 +264,9 @@ export default function MessagesScreen(){
 }
 const T=MobileTheme.colors;
 const styles=StyleSheet.create({
+ shortcutRow:{gap:8,paddingVertical:2},
+ shortcutChip:{paddingHorizontal:14,minHeight:40,borderRadius:20,borderWidth:1,borderColor:T.border,backgroundColor:T.surface,justifyContent:'center'},
+ shortcutText:{color:C.white,fontWeight:'800',fontSize:13},
  storyRepliesShortcut:{flexDirection:'row',alignItems:'center',gap:11,minHeight:74,padding:12,backgroundColor:T.surface,borderColor:T.border,borderWidth:1,borderRadius:MobileTheme.radius.lg},
  storyRepliesSymbol:{width:46,height:46,borderRadius:15,backgroundColor:T.raised,alignItems:'center',justifyContent:'center'},
  storyRepliesEmoji:{fontSize:23},storyRepliesTitle:{fontSize:14,fontWeight:'900',color:T.text},

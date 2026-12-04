@@ -66,6 +66,8 @@ export default function DiscoverScreen(){
   if(nextCity){setCity(nextCity);setDebouncedCity(nextCity);setMapArea(null);}
  },[linked.sport,linked.city]);
  const [availableOnly,setAvailableOnly]=useState(true);
+ // City, level and «only with places» start folded: the sports row and the results come first.
+ const [moreFilters,setMoreFilters]=useState(false);
  const [skillLevel,setSkillLevel]=useState<''|'BEGINNER'|'INTERMEDIATE'|'ADVANCED'>('');
  const [loading,setLoading]=useState(true),[error,setError]=useState('');
  const loadVersion=useRef(0);
@@ -123,7 +125,6 @@ export default function DiscoverScreen(){
        <Text style={[styles.switchLabel,display==='map'&&styles.switchLabelSelected]}>{t('Mapa')}</Text>
      </Pressable>
    </View>
-   <TextInput style={styles.search} value={city} onChangeText={updateCity} placeholder={t('Procurar por cidade…')} placeholderTextColor={C.muted} autoCorrect={false} accessibilityLabel={t('Filtrar por cidade')}/>
    {/* Full catalogue first (always visible), then the popular sports. */}
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
      <Pressable accessibilityRole="button" accessibilityState={{expanded:sportPickerVisible}}
@@ -155,6 +156,11 @@ export default function DiscoverScreen(){
        <Text style={styles.emptySport}>{t('Não encontrámos essa modalidade. Verifica o nome.')}</Text>:null}
      <Text style={styles.pickerHint}>{t('Pesquisa uma modalidade oficial ou uma sugerida pela comunidade.')}</Text>
    </View>:null}
+   <Pressable accessibilityRole="button" accessibilityState={{expanded:(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)}} onPress={()=>setMoreFilters(open=>!open)} style={styles.moreFilters}>
+     <Text style={styles.moreFiltersText}>{(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?t('Menos filtros ⌃'):t('Cidade, nível e vagas ⌄')}</Text>
+   </Pressable>
+   {(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?<>
+   <TextInput style={styles.search} value={city} onChangeText={updateCity} placeholder={t('Procurar por cidade…')} placeholderTextColor={C.muted} autoCorrect={false} accessibilityLabel={t('Filtrar por cidade')}/>
    <Pressable accessibilityRole="checkbox" accessibilityState={{checked:availableOnly}} style={styles.filter} onPress={()=>setAvailableOnly(!availableOnly)}>
      <View style={[styles.square,availableOnly&&styles.squareSelected]}><Text style={{color:C.background}}>{availableOnly?'✓':''}</Text></View>
      <Text style={{color:C.white}}>{t('Apenas jogos com vagas')}</Text>
@@ -167,6 +173,7 @@ export default function DiscoverScreen(){
        <Text style={[styles.levelChipText,skillLevel===choice.value&&{color:C.background}]}>{t(choice.label)}</Text>
      </Pressable>)}
    </View>
+   </>:null}
    {(city.trim()||sport||!availableOnly||mapArea||skillLevel)?<Pressable accessibilityRole="button" accessibilityLabel={t('Limpar filtros de pesquisa')} style={styles.resetFilters} onPress={()=>{setCity('');setDebouncedCity('');setSport('');setSportQuery('');setSportPickerVisible(false);setAvailableOnly(true);setSkillLevel('');setMapArea(null);setDisplay('list');}}>
      <Text style={styles.resetFiltersText}>{t('Limpar filtros')}</Text><Text style={styles.resetFiltersIcon}>×</Text>
    </Pressable>:null}
@@ -222,6 +229,7 @@ export default function DiscoverScreen(){
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
+ moreFilters:{alignSelf:'flex-start',paddingVertical:8,minHeight:40,justifyContent:'center'},moreFiltersText:{color:C.mint,fontWeight:'800',fontSize:13},
  searchEntry:{flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.border,borderRadius:14,backgroundColor:C.surface,paddingHorizontal:14,minHeight:50},
  searchEntryText:{color:C.muted,fontSize:14,flex:1},
  discover:{flexDirection:'row',flexWrap:'wrap',gap:8},
