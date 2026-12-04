@@ -472,13 +472,13 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const content=<>{!embedded?<DemoBanner/>:null}
   {embedded?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>:null}
   <View style={styles.headerRow}>
+   <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
    {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
    {!embedded&&auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.iconAction}
     accessibilityLabel={muteBusy?t('A guardar…'):muted?t('Ativar avisos'):t('Silenciar avisos')}>
     <JynloIcon name="notifications" size={20} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
   </View>
-  <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/> 
   {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {muteError&&!closed?<Message tone="error">{muteError}</Message>:null}
@@ -492,7 +492,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
    <Text style={styles.emptyTitle}>{t('Ainda não há mensagens')}</Text>
    <Text style={styles.emptyText}>{t('Combina a hora, quem leva a bola e partilha fotos com quem vai.')}</Text>
   </View>:null}
-  {<ScrollView ref={inlineHistoryRef} style={[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
+  {(loading||entries.length>0||closed)&&<ScrollView ref={inlineHistoryRef} style={[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
    onScrollBeginDrag={()=>{initialAutoScrollPending.current=false;}}
     onScroll={event=>{const {contentOffset,layoutMeasurement,contentSize}=event.nativeEvent;
     if(firstHistoryPositionPending.current||initialAutoScrollPending.current)return;

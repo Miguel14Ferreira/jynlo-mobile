@@ -6,7 +6,7 @@ const path=require('node:path');
 const source=untranslate(fs.readFileSync(path.join(__dirname,'../src/components/SessionChatPanel.tsx'),'utf8'));
 
 test('session chat standalone and embedded share measured scroll history',()=>{
- assert.match(source,/\{<ScrollView ref=\{inlineHistoryRef\}/);
+ assert.match(source,/\{(\(loading\|\|entries\.length>0\|\|closed\)&&)?<ScrollView ref=\{inlineHistoryRef\}/);
  assert.doesNotMatch(source,/\{embedded\?<ScrollView/);
  assert.match(source,/inlineNearBottom\.current=contentOffset\.y\+layoutMeasurement\.height>=contentSize\.height-90/);
 });

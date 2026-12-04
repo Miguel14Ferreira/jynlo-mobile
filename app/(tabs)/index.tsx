@@ -1,3 +1,4 @@
+import {sportIcon} from '../../src/lib/tournament-discovery-core.cjs';
 import {AccountMenu} from '../../src/components/AccountMenu';
 import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
@@ -1502,7 +1503,7 @@ export default function JynloFeedHome(){
       item.authorUsername.toLowerCase()===auth.username.toLowerCase());
     return <View style={{gap:9}}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('Consultar jogo associado à publicação')} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(id)}})} style={styles.postSessionCard}>
-        <View style={styles.postSessionIcon}><JynloIcon name="session" size={26} color={TEAL}/></View>
+        <View style={styles.postSessionIcon}>{item.sport?.trim()?<Text style={{fontSize:24}}>{sportIcon(item.sport.trim())}</Text>:<JynloIcon name="session" size={26} color={TEAL}/>}</View>
         <View style={{flex:1,gap:4}}>
           <Text style={styles.postSessionTitle}>{sportName(item.sport?.trim())||t('Jogo')}</Text>
           {(item.city?.trim()||when)?<Text style={styles.postSessionMeta}>{[item.city?.trim(),when].filter(Boolean).join(' · ')}</Text>:null}

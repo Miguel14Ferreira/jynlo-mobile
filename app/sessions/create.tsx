@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Message,Page} from '../../src/components/UI';
+import {Badge,Button,DemoBanner,Message,Page} from '../../src/components/UI';
 import SessionDraftLocationMap from '../../src/components/SessionDraftLocationMap';
 import {DEMO_MODE,STORE_SHOTS,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
 import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-core.cjs';
@@ -658,14 +658,13 @@ export default function CreateSessionScreen(){
      <Pressable accessibilityRole="button" accessibilityLabel={t('Percebi, fechar explicação')} onPress={()=>setShowSeasonHelp(false)} style={styles.helpClose}><Text style={styles.helpCloseText}>{t('Percebi')}</Text></Pressable>
     </View>
    </View>
-  </Modal><DemoBanner/><Eyebrow>{t('JYNLO · ORGANIZAR')}</Eyebrow>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Criar um jogo')}</Text>
+  </Modal><DemoBanner/>
   <Text style={styles.note}>{t('Configura o jogo em quatro etapas. Os dados só são enviados depois da confirmação final.')}</Text>
   {repeatNote?<Message>{repeatNote}</Message>:null}
   <View style={styles.steps}>{stepLabels.map((label,index)=><Pressable key={label}
-   accessibilityRole="button" disabled={busy||index>step} onPress={()=>{setStep(index);setError('');}}
-   style={[styles.stepChip,index===step&&styles.stepActive]}>
-   <Text style={[styles.stepText,index===step&&styles.stepTextActive]}>{index+1}. {label}</Text>
+   accessibilityRole="button" accessibilityLabel={(index+1)+'. '+label} disabled={busy||index>step} onPress={()=>{setStep(index);setError('');}}
+   style={[styles.stepChip,{flex:1,alignItems:'center'},index===step&&styles.stepActive,index<step&&styles.stepDone]}>
+   <Text style={[styles.stepText,index===step&&styles.stepTextActive]} numberOfLines={1}>{index<step?'✓':index+1}</Text>
   </Pressable>)}</View>
   <Text style={styles.note}>{t('Etapa {step} de 4',{step:step+1})} · {stepLabels[step]}</Text>
   {!auth.token?<Button title={t('Entrar para criar')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/sessions/create'}})}/>:null}
@@ -750,13 +749,13 @@ export default function CreateSessionScreen(){
   </View>
   <View style={styles.panel}><Text style={styles.heading}>{t('Tipo de jogo')}</Text>
    <View style={styles.inline}>
-    {(['INDEPENDENT','SINGLE','SHARED'] as const).map(mode=>
-     <Button key={mode} title={mode==='INDEPENDENT'?t('Independente'):mode==='SINGLE'?t('Comunidade'):t('Partilhar')}
+    {(['INDEPENDENT','SINGLE','SHARED'] as const).map(mode=><View key={mode} style={{flex:1,minWidth:0}}>
+     <Button title={mode==='INDEPENDENT'?t('Independente'):mode==='SINGLE'?t('Comunidade'):t('Partilhar')}
       secondary={communityMode!==mode} disabled={busy}
       onPress={()=>{preselectionOverridden.current=true;if(communityMode===mode)return;setCommunityMode(mode);setCommunitySearch('');
        if(mode!=='INDEPENDENT')setCustomSportMode(false);
        setForm(prev=>({...changeCommunityMode(prev,mode),
-         sport:mode==='INDEPENDENT'?prev.sport:SPORTS.includes(prev.sport)?prev.sport:''}));setError('');}}/>)}
+         sport:mode==='INDEPENDENT'?prev.sport:SPORTS.includes(prev.sport)?prev.sport:''}));setError('');}}/></View>)}
    </View>
    {communityMode==='INDEPENDENT'?<Text style={styles.note}>{t('Sessão aberta a jogadores da Jynlo, sem comunidade associada.')}</Text>:null}
    {communityMode!=='INDEPENDENT'?<>
@@ -1133,7 +1132,8 @@ const styles=StyleSheet.create({presetKicker:{color:C.mint,fontSize:12,fontWeigh
  playerChoiceTitle:{fontWeight:'900',color:C.white,fontSize:14},
  option:{gap:12,padding:12,minHeight:44,justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:12},
  chosen:{borderColor:C.mint,backgroundColor:C.surface2},optionText:{color:C.white,fontSize:14,fontWeight:'700'},
- steps:{flexDirection:'row',flexWrap:'wrap',gap:7},
+ // One row of 4 numbered steps; the current step's name is in the line below.
+ steps:{flexDirection:'row',gap:7},stepDone:{borderColor:'#2B6170'},
  stepChip:{minHeight:44,justifyContent:'center',paddingVertical:10,paddingHorizontal:11,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  stepActive:{borderColor:C.mint,backgroundColor:C.surface2},
  stepText:{color:C.muted,fontSize:13,fontWeight:'700'},

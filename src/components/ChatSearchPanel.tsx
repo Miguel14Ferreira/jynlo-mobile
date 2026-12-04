@@ -56,7 +56,7 @@ export default function ChatSearchPanel({kind,conversationId,token,enabled=true}
   }
  };
  if(!token||!enabled)return null;
- return <View style={styles.wrap}>
+ return <View style={[styles.wrap,open&&{width:'100%'}]}>
   <Pressable accessibilityRole="button" accessibilityLabel={open?t('Fechar pesquisa de mensagens'):t('Pesquisar mensagens')}
    accessibilityState={{expanded:open}} onPress={()=>{generation.current++;working.current=false;setOpen(v=>!v);setBusy(false);setError('');}}
    style={[styles.toggle,open&&styles.toggleOpen]}><JynloIcon name="search" size={20} color={C.mint}/>{open?<Text style={styles.toggleText}>{t('Fechar pesquisa')}</Text>:null}</Pressable>

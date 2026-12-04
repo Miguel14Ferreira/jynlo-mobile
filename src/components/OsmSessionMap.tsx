@@ -111,7 +111,7 @@ export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:P
     {selected.slice(0,3).map(s=><View key={s.id} style={styles.item}>
      <Text style={styles.itemTitle}>{sportName(s.sport)}</Text>
      <Text style={styles.itemMeta}>{s.city} · {new Date(s.gameDate).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</Text>
-     <Text style={styles.itemMeta}>{s.participantCount}/{s.maxParticipants} · {s.priceAmount>0?s.priceAmount.toFixed(2)+' €':t('Grátis')}</Text>
+     <Text style={styles.itemMeta}>{s.participantCount}/{s.maxParticipants} · {s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>
      <Pressable accessibilityRole="button" onPress={()=>onOpen(s.id)} style={styles.open}>
       <Text style={styles.openText}>{t('Ver detalhes')} →</Text>
      </Pressable>

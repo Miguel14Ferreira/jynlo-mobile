@@ -537,7 +537,6 @@ export default function SessionScreen(){
   }
   return <Page>
     <DemoBanner/>
-    <Eyebrow>{t('JYNLO · DETALHES DO JOGO')}</Eyebrow>
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
      {guestToken?<View style={styles.guestInvitePanel}>

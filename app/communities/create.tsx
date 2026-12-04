@@ -40,7 +40,7 @@ export default function CommunityCreateScreen(){
     }catch(e){setError(e instanceof Error?e.message:t('Não foi possível criar a comunidade. Verifica as tuas comunidades antes de repetir.'));}
     finally{setSaving(false);}
   }
-  return <Page><DemoBanner/><Eyebrow>{t('CRIAR COMUNIDADE')}</Eyebrow>
+  return <Page><DemoBanner/>
     <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Tudo começa com')} <Text style={{color:C.mint}}>{t('uma boa malta.')}</Text></Text>
     <Text style={styles.subtitle}>{thenTournament?t('Primeiro, a comunidade onde o torneio vai viver. A seguir passas logo à criação do torneio.'):t('Dá um nome ao grupo, escolhe o desporto e convida pessoas para jogar.')}</Text>
     {!auth.token?<Message>{t('Precisas de iniciar sessão para criares uma comunidade.')}</Message>:null}

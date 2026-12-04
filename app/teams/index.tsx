@@ -156,7 +156,8 @@ export default function TeamsScreen(){
     <JynloIcon name="tournament" size={19} color={C.mint}/><Text style={styles.competitionsLabel}>{t('Explorar competições')}</Text><JynloIcon name="chevron-right" color={C.mint} size={19}/>
    </Pressable>
   </View>
-  {auth.token?<Button title={createOpen?t('Fechar criação de equipa'):t('+ Criar nova equipa')} secondary onPress={()=>setCreateOpen(open=>!open)}/>
+  {/* With no teams yet, the empty card below already has «Criar equipa»: no second button. */}
+  {auth.token?(owned.length>0||loading||createOpen?<Button title={createOpen?t('Fechar criação de equipa'):t('+ Criar nova equipa')} secondary onPress={()=>setCreateOpen(open=>!open)}/>:null)
    :<Button title={t('Iniciar sessão para criar equipa')} onPress={()=>router.push('/login')}/>}
   {auth.token&&createOpen?<View style={styles.section}>
    <Text style={styles.heading}>{t('Dá identidade à tua equipa')}</Text>
