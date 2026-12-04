@@ -75,3 +75,29 @@ export const autoImportPlan=(id:number,token:string|null,asset:DocumentPickerAss
  upload<AutoImportPlan>(id,token,asset,seasonId,false,defaultYear,mapping);
 export const autoImportConfirm=(id:number,token:string|null,asset:DocumentPickerAsset,seasonId:number,defaultYear:number|null,mapping?:ImportMapping|null)=>
  upload<{createdRounds:number;skippedDuplicateRounds:number;createdEntries:number}>(id,token,asset,seasonId,true,defaultYear,mapping);
+
+/** "Ler de uma fotografia": the AI reads a ranking photo/screenshot (same as the website). Nothing is stored. */
+export interface RankingImageTable{columns:string[];rows:string[][];uncertain?:[number,number][];note?:string|null}
+export async function rankingImageAvailable(token:string|null):Promise<boolean>{
+ if(DEMO_MODE||!token)return false;
+ try{const r=await request<{available?:boolean}>('/api/communities/import/image/available',{token});return r?.available===true;}catch{return false;}
+}
+export async function extractRankingImage(id:number,token:string|null,image:{uri:string;fileName?:string|null;mimeType?:string|null;fileSize?:number|null}):Promise<RankingImageTable>{
+ const auth=need(token);
+ if(typeof image.fileSize==='number'&&image.fileSize>8*1024*1024)throw Error('A imagem tem de ter no máximo 8 MB');
+ const file=new File(image.uri);
+ if(!file.exists)throw Error('A fotografia já não está disponível.');
+ const form=new FormData();
+ const name=(image.fileName||'classificacao.jpg').replace(/[\\/\x00-\x1f\x7f]/g,'_').slice(-140);
+ form.append('file',file as unknown as Blob,name);
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),120000);
+ try{
+  const response=await expoFetch(API_BASE+base(id)+'/competition/import/image/extract',{
+   method:'POST',headers:{Authorization:'Bearer '+auth,Accept:'application/json'},credentials:'omit',redirect:'error',body:form,signal:controller.signal});
+  if(!response.ok){
+   const reason=await readErrorMessage(response);
+   throw Error(reason||'Não foi possível ler a imagem agora. Tenta outra vez daqui a pouco.');
+  }
+  return await response.json() as RankingImageTable;
+ }finally{clearTimeout(timeout);}
+}

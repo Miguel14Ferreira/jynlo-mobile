@@ -1,4 +1,7 @@
-import React,{useCallback,useMemo,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import {File as FSFile,Paths} from 'expo-file-system';
+import {tableToImportCsv} from '../../../src/lib/ranking-image-core.cjs';
+import {launchJynloCamera} from '../../../src/components/JynloCamera';
 import {Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
@@ -13,7 +16,7 @@ import {communityDetails} from '../../../src/lib/community-api';
 import {communitySports} from '../../../src/lib/community-core.cjs';
 import {communityResultsOverview,type CommunityResultsOverview} from '../../../src/lib/community-results-api';
 import {racePoints,racketRule,sportFamily,teamPoints} from '../../../src/lib/competition-settings-core.cjs';
-import {autoImportConfirm,autoImportPlan,importColumns,mappingOf,updateDefaultPoints,updateDefaultVenue,updateHabitualLocation,updateRaceRule,updateRacketRule,
+import {extractRankingImage,rankingImageAvailable,type RankingImageTable,autoImportConfirm,autoImportPlan,importColumns,mappingOf,updateDefaultPoints,updateDefaultVenue,updateHabitualLocation,updateRaceRule,updateRacketRule,
  updateSportPoints,type AutoImportPlan,type ImportColumns,type ImportField} from '../../../src/lib/competition-settings-api';
 
 const FIELD_LABELS:[ImportField,string][]=[['PLAYER','Jogador'],['DATE','Data'],['RESULT','Resultado (V/E/D)'],['WIN','Vitórias'],
@@ -42,6 +45,10 @@ export default function CompetitionSettingsScreen(){
  const [plan,setPlan]=useState<AutoImportPlan|null>(null);
  const [columns,setColumns]=useState<ImportColumns|null>(null);
  const [year,setYear]=useState(String(new Date().getFullYear()));
+ // "Ler de uma fotografia" (AI, same as the website): the table is checked here before the normal import.
+ const [imageAvailable,setImageAvailable]=useState(false);
+ const [imageTable,setImageTable]=useState<RankingImageTable|null>(null);
+ useEffect(()=>{let alive=true;void rankingImageAvailable(auth.token).then(v=>{if(alive)setImageAvailable(v);});return()=>{alive=false;};},[auth.token]);
 
  const load=useCallback(async(nextSeason:number|null)=>{
   if(!auth.token||!Number.isSafeInteger(id))return;
@@ -100,6 +107,36 @@ export default function CompetitionSettingsScreen(){
   try{await action();setNotice(done);if(reload)await load(seasonId);}
   catch(e){setError(e instanceof Error?e.message:t('Não foi possível guardar.'));}
   finally{setBusy(false);}
+ }
+ async function readPhoto(source:'camera'|'library'){
+  if(busy)return;
+  setError('');setNotice('');setPlan(null);setColumns(null);setImageTable(null);
+  const ImagePicker=await import('expo-image-picker');
+  if(source==='camera'){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setError(t('É necessária permissão para utilizar a câmara.'));return;}}
+  const picked=source==='camera'
+   ?await launchJynloCamera({mediaTypes:['images'],quality:.85,exif:false,base64:false})
+   :await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:.85,exif:false,base64:false,allowsMultipleSelection:false});
+  if(picked.canceled||!picked.assets?.[0])return;
+  const image=picked.assets[0];
+  await run(async()=>{
+   const table=await extractRankingImage(id,auth.token,{uri:image.uri,fileName:image.fileName,mimeType:image.mimeType,fileSize:image.fileSize});
+   if(!table?.columns?.length||!table.rows?.length)throw Error(table?.note||t('Não encontrei uma tabela de classificação nesta imagem.'));
+   setImageTable({...table,columns:[...table.columns],rows:table.rows.map(r=>[...r])});
+  },t('Revê a tabela: as células a amarelo são as que a IA leu com dúvidas.'),false);
+ }
+ function editCell(r:number,c:number,value:string){
+  setImageTable(tb=>tb&&{...tb,rows:tb.rows.map((row,i)=>i===r?row.map((cell,j)=>j===c?value:cell):row),
+   uncertain:(tb.uncertain||[]).filter(([ur,uc])=>!(ur===r&&uc===c))});
+ }
+ async function useImageTable(){
+  if(!imageTable)return;
+  const csv=tableToImportCsv(imageTable.columns,imageTable.rows);
+  const out=new FSFile(Paths.cache,'classificacao-da-imagem.csv');
+  try{if(out.exists)out.delete();}catch{/* overwritten below */}
+  out.create();out.write(csv);
+  const asset={uri:out.uri,name:'classificacao-da-imagem.csv',mimeType:'text/csv',size:csv.length,lastModified:Date.now()} as DocumentPicker.DocumentPickerAsset;
+  setImageTable(null);setFile(asset);
+  await run(async()=>setColumns(await importColumns(id,auth.token,asset)),t('Tabela pronta. Confirma o que é cada coluna.'),false);
  }
  function needSeason():number{if(seasonId==null)throw Error(t('Cria primeiro uma época ativa em Resultados e classificações.'));return seasonId;}
  async function useMyLocation(){
@@ -241,7 +278,33 @@ export default function CompetitionSettingsScreen(){
      <Text style={styles.link}>{t('Ainda não tens ficheiro? Descarregar modelo')}</Text></Pressable>
     <TextInput value={year} onChangeText={setYear} keyboardType="number-pad" maxLength={4} style={styles.input}
      placeholder={t('Ano (só se as datas não tiverem ano)')} placeholderTextColor={C.muted} accessibilityLabel={t('Ano')}/>
-    {!plan&&!columns?<Button secondary title={busy?t('A ler o ficheiro…'):t('Escolher ficheiro')} disabled={busy||seasonId==null} onPress={()=>void chooseFile()}/>:null}
+    {!plan&&!columns&&!imageTable?<Button secondary title={busy?t('A ler o ficheiro…'):t('Escolher ficheiro')} disabled={busy||seasonId==null} onPress={()=>void chooseFile()}/>:null}
+    {imageAvailable&&!plan&&!columns&&!imageTable?<View style={styles.rule}>
+     <Text style={styles.ruleTitle}>{t('📷 Ler de uma fotografia (IA)')}</Text>
+     <Text style={styles.hint}>{t('Tira uma foto ou escolhe um print da tabela. A IA lê-a, tu corriges o que for preciso e só depois importas. A imagem não fica guardada.')}</Text>
+     <View style={styles.row}>
+      <View style={{flex:1}}><Button title={busy?t('A ler a imagem…'):t('Tirar foto')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('camera')}/></View>
+      <View style={{flex:1}}><Button secondary title={t('Escolher da galeria')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('library')}/></View>
+     </View>
+    </View>:null}
+    {imageTable?<View style={styles.rule}>
+     <Text style={styles.ruleTitle}>{t('Confirma a tabela lida ({n} linhas)',{n:imageTable.rows.length})}</Text>
+     <ScrollView horizontal showsHorizontalScrollIndicator>
+      <View style={{gap:4}}>
+       <View style={styles.imgRow}>{imageTable.columns.map((c,ci)=><Text key={ci} style={styles.imgHead} numberOfLines={1}>{c}</Text>)}<View style={{width:34}}/></View>
+       {imageTable.rows.map((row,ri)=><View key={ri} style={styles.imgRow}>
+        {row.map((cell,ci)=><TextInput key={ci} value={cell} onChangeText={v=>editCell(ri,ci,v)}
+         style={[styles.imgCell,(imageTable.uncertain||[]).some(([ur,uc])=>ur===ri&&uc===ci)&&styles.imgCellDoubt]}
+         accessibilityLabel={(imageTable.columns[ci]||'')+' '+(ri+1)}/>)}
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Remover linha {n}',{n:ri+1})} hitSlop={6}
+         onPress={()=>setImageTable(tb=>tb&&{...tb,rows:tb.rows.filter((_,i)=>i!==ri),uncertain:(tb.uncertain||[]).filter(([ur])=>ur!==ri).map(([ur,uc])=>[ur>ri?ur-1:ur,uc] as [number,number])})}
+         style={styles.imgRemove}><Text style={styles.imgRemoveText}>×</Text></Pressable>
+       </View>)}
+      </View>
+     </ScrollView>
+     <Button title={t('Usar esta tabela')} disabled={busy} onPress={()=>void useImageTable()}/>
+     <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setImageTable(null)}/>
+    </View>:null}
     {columns&&!plan?<View style={styles.rule}>
      <Text style={styles.ruleTitle}>{t('O que é cada coluna?')}</Text>
      {columns.columns.map(c=><View key={c.columnIndex} style={styles.colRow}>
@@ -273,6 +336,11 @@ export default function CompetitionSettingsScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
+ imgRow:{flexDirection:'row',gap:4,alignItems:'center'},
+ imgHead:{width:96,color:C.muted,fontSize:11,fontWeight:'800'},
+ imgCell:{width:96,minHeight:38,color:C.white,fontSize:13,paddingHorizontal:6,borderWidth:1,borderColor:C.border,borderRadius:8},
+ imgCellDoubt:{borderColor:'#F5C542',backgroundColor:'#F5C54222'},
+ imgRemove:{width:34,height:38,alignItems:'center',justifyContent:'center'},imgRemoveText:{color:'#FF9999',fontSize:20,fontWeight:'900'},
  venueNow:{gap:6,padding:12,borderRadius:12,borderWidth:1,borderColor:C.mint},
  venueName:{color:C.white,fontWeight:'800',fontSize:15},
  venueOption:{gap:2,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},

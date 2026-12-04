@@ -5377,5 +5377,15 @@ const EN={
   "❤️ Reações às Stories": "❤️ Story reactions",
   "👥 Grupos": "👥 Groups",
   "Última sincronização completa: {a}": "Last full sync: {a}",
+  "Revê a tabela: as células a amarelo são as que a IA leu com dúvidas.": "Check the table: yellow cells are the ones the AI read with doubts.",
+  "Não encontrei uma tabela de classificação nesta imagem.": "I couldn't find a standings table in this image.",
+  "Tabela pronta. Confirma o que é cada coluna.": "Table ready. Confirm what each column is.",
+  "📷 Ler de uma fotografia (IA)": "📷 Read from a photo (AI)",
+  "Tira uma foto ou escolhe um print da tabela. A IA lê-a, tu corriges o que for preciso e só depois importas. A imagem não fica guardada.": "Take a photo or pick a screenshot of the table. The AI reads it, you fix what's needed and only then import. The image is not stored.",
+  "A ler a imagem…": "Reading the image…",
+  "Tirar foto": "Take photo",
+  "Confirma a tabela lida ({n} linhas)": "Check the table read ({n} rows)",
+  "Remover linha {n}": "Remove row {n}",
+  "Usar esta tabela": "Use this table",
 };
 module.exports={EN};
