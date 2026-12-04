@@ -4,7 +4,8 @@ const {sportName}=require('./sport-names.cjs');
 
 const num=v=>Number.isFinite(v)?v:0;
 const person=r=>({profileId:Number.isSafeInteger(r?.profileId)?r.profileId:null,
- username:typeof r?.username==='string'?r.username:null,fullName:typeof r?.fullName==='string'?r.fullName:null});
+ username:typeof r?.username==='string'?r.username:null,fullName:typeof r?.fullName==='string'?r.fullName:null,
+ profilePicUrl:typeof r?.profilePicUrl==='string'&&r.profilePicUrl?r.profilePicUrl:null});
 
 /**
  * Classification tabs for one season: "Geral" first (only when the backend
