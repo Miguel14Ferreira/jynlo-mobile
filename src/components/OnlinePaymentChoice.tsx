@@ -19,6 +19,20 @@ export function useOnlinePayments(token:string|null){
   return status;
 }
 
+/** Same as useOnlinePayments, but says when the status could not be read (no endless spinner) and can retry. */
+export function useOnlinePaymentsState(token:string|null){
+  const [status,setStatus]=useState<OnlinePaymentStatus|null>(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    if(!token)return;
+    let live=true;
+    const load=()=>{setFailed(false);onlinePaymentStatus(token).then(s=>{if(live)setStatus(s);}).catch(()=>{if(live)setFailed(true);});};
+    load();
+    const sub=AppState.addEventListener('change',state=>{if(state==='active')load();});
+    return()=>{live=false;sub.remove();};
+  },[token,attempt]);
+  return {status,failed,retry:()=>setAttempt(n=>n+1)};
+}
+
 /** Shown under "Automático na app": what it means and, the first time, the button to connect Stripe. */
 const euros=(v:number)=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' €';
 /** Stripe's standard price in Portugal (cards and MB WAY): 1.5% + 0.25 € per payment. */

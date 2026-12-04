@@ -3,14 +3,14 @@ import {t} from '../src/lib/i18n';
 import {Linking,StyleSheet,Text} from 'react-native';
 import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
-import {useOnlinePayments} from '../src/components/OnlinePaymentChoice';
+import {useOnlinePaymentsState} from '../src/components/OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../src/lib/session-payments-api';
 import {C} from '../src/lib/theme';
 
 /** "Pagamentos na app": whether the organiser can receive payments in the app, and where to manage them (Stripe). */
 export default function OnlinePaymentsScreen(){
  const auth=useAuth();
- const status=useOnlinePayments(auth.token);
+ const {status,failed,retry}=useOnlinePaymentsState(auth.token);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  async function activate(){
   if(busy||!auth.token)return;
@@ -20,7 +20,7 @@ export default function OnlinePaymentsScreen(){
   finally{setBusy(false);}
  }
  return <Page>
-  {status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
+  {status===null&&failed?<><Message tone="error">{t('Não foi possível confirmar o estado dos pagamentos.')}</Message><Button secondary title={t('Tentar novamente')} onPress={retry}/></>:status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
   :status.chargesEnabled?<>
    <Text style={styles.ok}>✅ {t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>
    <Text style={styles.hint}>{t('Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.')}</Text>
