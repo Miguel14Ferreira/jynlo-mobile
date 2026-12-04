@@ -468,18 +468,20 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
       onReply={()=>{setMenuId(null);setReply(m);}}
       onOptions={ownMessage(m)?()=>{setMenuId(null);messageOptions(m);}:undefined}/>:null}
   </Pressable>);
- const content=<>{!embedded?<><Brand subtitle={t('SESSÃO')}/><DemoBanner/><Eyebrow>{t('CHAT DA SESSÃO')}</Eyebrow></>:null}
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>
-  {auth.token&&id>0?<ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/>:null}
-  {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
+ // Full screen: one compact header (members, calls, search), then the messages. The screen title is "Chat do jogo".
+ const content=<>{!embedded?<DemoBanner/>:null}
+  {embedded?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>:null}
+  <View style={styles.headerRow}>
+   {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
+   {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
+   {!embedded&&auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.iconAction}
+    accessibilityLabel={muteBusy?t('A guardar…'):muted?t('Ativar avisos'):t('Silenciar avisos')}>
+    <JynloIcon name="notifications" size={20} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
+  </View>
   <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/> 
-  {!embedded?<Text style={styles.note}>{t('Apenas o organizador e participantes confirmados. O chat encerra quando o jogo começa.')}</Text>:null}
+  {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {muteError&&!closed?<Message tone="error">{muteError}</Message>:null}
-  {!embedded&&auth.token&&muteKnown&&!closed?<View style={styles.muteRow}>
-   <Text style={styles.note}>{muted?t('Avisos deste chat silenciados'):t('Avisos deste chat ativos')}</Text>
-   <Button title={muteBusy?t('A guardar…'):muted?t('Ativar avisos'):t('Silenciar avisos')} secondary disabled={muteBusy} onPress={toggleMute}/>
-  </View>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
   {uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Text accessibilityRole="alert" style={{color:C.muted,fontSize:12}}>{t('Envio sem confirmação. Confirma no histórico antes de repetir esta mensagem.')}</Text>:null}
   {!closed&&uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Button secondary title={t('Já confirmei no histórico · Permitir novo envio')}
@@ -624,7 +626,6 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
     </View>
   </KeyboardAvoidingView>:null}
   {syncWarning&&!closed?<Button title={t('Tentar novamente')} secondary disabled={loading||sending||uploading} onPress={()=>{void refresh();}}/>:null}
-  {!embedded?<Button title={t('Voltar ao jogo')} secondary onPress={()=>router.back()}/>:null}
  </>;
  return embedded?<View style={styles.inline}>{content}</View>:<Page>{content}</Page>;
 }
@@ -650,6 +651,7 @@ const styles=StyleSheet.create({
  quoteAuthor:{fontSize:12,color:C.mint,fontWeight:'800'},quoteBody:{fontSize:12,lineHeight:18,color:C.muted},
  time:{color:C.muted,fontSize:10,textAlign:'right'},
  photoPanel:{gap:9,padding:12,backgroundColor:C.surface,borderRadius:14},preview:{height:180,width:'100%'},
+ headerRow:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},
  muteRow:{padding:12,borderWidth:1,borderColor:C.border,borderRadius:14,backgroundColor:C.surface,gap:8},
  attachmentToggle:{alignSelf:'flex-start',paddingVertical:9,paddingHorizontal:11,minHeight:44,justifyContent:'center'},
  attachmentToggleText:{color:C.mint,fontWeight:'800',fontSize:13},attachmentOptions:{gap:8},
