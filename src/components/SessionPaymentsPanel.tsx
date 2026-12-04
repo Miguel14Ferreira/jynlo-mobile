@@ -87,7 +87,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  const pending=data.playerCount-data.confirmedCount;
  return <View style={styles.panel} accessibilityLabel={t('Pagamentos')}>
   <View style={styles.head}>
-   <Text style={styles.title}>{t('💶 Pagamentos')}</Text>
+   <Text style={styles.title}>{t('Pagamentos')}</Text>
    <Text style={styles.count} accessibilityRole="text">{t('{a} de {b} pagos',{a:data.confirmedCount,b:data.playerCount})}</Text>
    {data.organiser?<Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)}
      style={styles.toggle}><Text style={styles.toggleText}>{expanded?t('Esconder ▴'):t('Mostrar ▾')}</Text></Pressable>:null}
@@ -95,12 +95,12 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
   {!showBody?null:data.organiser?<>
    <Text style={styles.label}>{t('Como se paga este jogo?')}</Text>
    <View style={styles.row}>
-    <Choice label={'📱 '+t('MB WAY (fora da app)')} selected={mbwayDraft} disabled={busy} onPress={()=>{setOnlineDraft(false);setTransferDraft(false);setMbwayDraft(true);}}/>
-    <Choice label={t('🤝 Em mão, no dia')} selected={!mbwayDraft&&!onlineDraft&&!transferDraft&&data.method==='IN_PERSON'} disabled={busy}
+    <Choice label={''+t('MB WAY (fora da app)')} selected={mbwayDraft} disabled={busy} onPress={()=>{setOnlineDraft(false);setTransferDraft(false);setMbwayDraft(true);}}/>
+    <Choice label={t('Em mão, no dia')} selected={!mbwayDraft&&!onlineDraft&&!transferDraft&&data.method==='IN_PERSON'} disabled={busy}
      onPress={()=>{setMbwayDraft(false);setOnlineDraft(false);setTransferDraft(false);if(data.method!=='IN_PERSON')void run(()=>setPaymentMethod(sessionId,'IN_PERSON',null,token));}}/>
-    <Choice label={'🏦 '+t('Transferência (fora da app)')} selected={transferDraft} disabled={busy}
+    <Choice label={''+t('Transferência (fora da app)')} selected={transferDraft} disabled={busy}
      onPress={()=>{setMbwayDraft(false);setOnlineDraft(false);setTransferDraft(true);}}/>
-    {online?.available?<Choice label={t('💳 Na app (MB WAY ou cartão)')} selected={onlineDraft} disabled={busy}
+    {online?.available?<Choice label={t('Na app (MB WAY ou cartão)')} selected={onlineDraft} disabled={busy}
      onPress={()=>{setMbwayDraft(false);setTransferDraft(false);setOnlineDraft(true);if(online.chargesEnabled&&data.method!=='ONLINE')void run(()=>setPaymentMethod(sessionId,'ONLINE',null,token));}}/>:null}
    </View>
    {onlineDraft?(online?.chargesEnabled
@@ -141,7 +141,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     data.players.map(player=><View key={player.username} style={styles.player}>
      <Text style={styles.name} numberOfLines={1}>{player.guest?(player.displayName||player.username):'@'+player.username}</Text>
      <Text style={[styles.state,player.confirmedAt?styles.paid:player.claimedAt?styles.claimed:null]}>
-      {player.confirmedAt?t('✅ Pago'):player.claimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
+      {player.confirmedAt?t('Pago'):player.claimedAt?t('Diz que pagou'):t('Por pagar')}</Text>
      {player.paidOnline?<Pressable accessibilityRole="button" disabled={busy} style={styles.small}
       accessibilityLabel={t('Devolver o pagamento de {user}',{user:player.guest?(player.displayName||player.username):player.username})}
       onPress={()=>Alert.alert(t('Devolver pagamento?'),t('O dinheiro volta para {user} pelo Stripe e o lugar fica por pagar.',{user:player.guest?(player.displayName||player.username):'@'+player.username}),[
@@ -155,17 +155,17 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
      </Pressable>}
     </View>)}
    {data.method&&pending>0?(reminderBlocked(data.lastReminderAt)
-    ?<Text style={styles.muted}>{t('🔔 Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
-    :<Button secondary title={t('🔔 Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
+    ?<Text style={styles.muted}>{t('Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
+    :<Button secondary title={t('Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
   </>:<>
-   {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?'✅ '+t('Pagamento recebido. Obrigado!'):t('✅ O organizador confirmou o teu pagamento.')}</Text>:<>
-    {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>💳 {t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount})}</Text>
+   {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?''+t('Pagamento recebido. Obrigado!'):t('O organizador confirmou o teu pagamento.')}</Text>:<>
+    {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>{t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount})}</Text>
     :data.method==='ONLINE'?<>
-      <Button title={'💳 '+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
+      <Button title={''+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>
      </>
-     :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>📱 {t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount})}</Text>
-     :data.method==='TRANSFER'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>🏦 {t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount})}</Text>
+     :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount})}</Text>
+     :data.method==='TRANSFER'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount})}</Text>
      :data.method==='TRANSFER'&&data.iban?<IbanDetails iban={data.iban} holder={data.ibanHolder} amount={amount} reference={'Jynlo jogo '+sessionId}/>
      :data.method==='IN_PERSON'?<Text style={styles.text}>{t('Paga {a} ao organizador no dia do jogo.',{a:amount})}</Text>
      :data.mbwayPhone?<>
@@ -181,7 +181,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
       <Button secondary title={t('Ainda não')} disabled={busy} onPress={()=>setAskPaid(false)}/>
      </View>
     </View>:data.me?.claimedAt?<>
-     <Text style={styles.muted}>{t('⏳ Disseste que já pagaste. Falta o organizador confirmar.')}</Text>
+     <Text style={styles.muted}>{t('Disseste que já pagaste. Falta o organizador confirmar.')}</Text>
      <Button secondary title={t('Afinal ainda não paguei')} disabled={busy} onPress={()=>void run(()=>claimPayment(sessionId,false,token))}/>
     </>:<Button title={t('Já paguei')} disabled={busy} onPress={()=>void run(()=>claimPayment(sessionId,true,token))}/>}
    </>}

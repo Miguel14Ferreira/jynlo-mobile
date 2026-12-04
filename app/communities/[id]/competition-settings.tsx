@@ -278,7 +278,7 @@ export default function CompetitionSettingsScreen(){
      placeholder={t('Ano (só se as datas não tiverem ano)')} placeholderTextColor={C.muted} accessibilityLabel={t('Ano')}/>
     {!plan&&!columns&&!imageTable?<Button secondary title={busy?t('A ler o ficheiro…'):t('Escolher ficheiro')} disabled={busy||seasonId==null} onPress={()=>void chooseFile()}/>:null}
     {imageAvailable&&!plan&&!columns&&!imageTable?<View style={styles.rule}>
-     <Text style={styles.ruleTitle}>{t('📷 Ler de uma fotografia (IA)')}</Text>
+     <Text style={styles.ruleTitle}>{t('Ler de uma fotografia (IA)')}</Text>
      <Text style={styles.hint}>{t('Tira uma foto ou escolhe um print da tabela. A IA lê-a, tu corriges o que for preciso e só depois importas. A imagem não fica guardada.')}</Text>
      <View style={styles.row}>
       <View style={{flex:1}}><Button title={busy?t('A ler a imagem…'):t('Tirar foto')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('camera')}/></View>

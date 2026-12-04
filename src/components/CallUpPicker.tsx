@@ -26,7 +26,7 @@ export function CallUpPicker({visible,token,username,onClose,onPick}:{visible:bo
   <View style={styles.overlay}>
    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('Fechar')}/>
    <View style={styles.sheet}>
-    <Text style={styles.title}>{t('📣 Convocar para um jogo')}</Text>
+    <Text style={styles.title}>{t('Convocar para um jogo')}</Text>
     <Text style={styles.help}>{t('Escolhe uma dos teus próximos jogos. Quem estiver no chat pode responder "Vou" diretamente.')}</Text>
     {failed?<Text style={styles.help}>{t('Não foi possível carregar os teus jogos.')}</Text>
      :items===null?<ActivityIndicator color={C.mint}/>

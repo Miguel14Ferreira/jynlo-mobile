@@ -1,4 +1,5 @@
 import React,{useCallback,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -74,7 +75,7 @@ export default function CommunityInvitesScreen(){
     {error?<Button secondary title={t('Atualizar convites')} disabled={loading||busyId!==null} onPress={()=>{void reload();}}/>:null}
     {message?<Message>{message}</Message>:null}
     {!loading&&loaded&&!error&&auth.token&&invites.length===0?<View style={styles.empty}>
-      <Text style={{fontSize:40}}>✉️</Text>
+      <Glyph name="mail-open-outline" size={40} color={C.mint}/>
       <Text style={styles.emptyTitle}>{t('Sem convites pendentes')}</Text>
       <Text style={styles.sub}>{t('Quando alguém te convidar para uma comunidade, o convite aparecerá aqui.')}</Text>
     </View>:null}

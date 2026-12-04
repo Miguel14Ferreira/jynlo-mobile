@@ -31,7 +31,7 @@ export function CallRingBanner(){
  },[check]));
  if(!show)return null;
  return <View style={styles.box} accessibilityRole="alert">
-  <Text style={styles.title}>📞 {t('As chamadas não tocam com o ecrã bloqueado')}</Text>
+  <Text style={styles.title}>{t('As chamadas não tocam com o ecrã bloqueado')}</Text>
   <Text style={styles.text}>{t('Para atenderes chamadas da Jynlo como uma chamada normal, autoriza as notificações em ecrã inteiro.')}</Text>
   <View style={styles.row}>
    <Pressable accessibilityRole="button" onPress={()=>{if(!openFullScreenSettings())void Linking.openSettings();}} style={styles.primary}>

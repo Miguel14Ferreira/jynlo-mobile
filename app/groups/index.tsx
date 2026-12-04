@@ -1,4 +1,5 @@
 import React,{useCallback,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -57,7 +58,7 @@ export default function GroupsScreen(){
   {!loading&&!error&&auth.token&&!groups.length?<Message>{t('Ainda não tens grupos. Cria o primeiro!')}</Message>:null}
   {groups.map(g=><Pressable key={g.id} accessibilityRole="button" accessibilityLabel={t('Abrir grupo {v}',{v:g.title})}
    onPress={()=>router.push({pathname:'/groups/[id]',params:{id:String(g.id),title:g.title}})} style={styles.card}>
-   <View style={styles.avatar}>{g.photoUrl?<Image source={{uri:g.photoUrl}} style={styles.avatarImg}/>:<Text style={{fontSize:22}}>👥</Text>}</View>
+   <View style={styles.avatar}>{g.photoUrl?<Image source={{uri:g.photoUrl}} style={styles.avatarImg}/>:<Glyph name="people" size={22} color={C.mint}/>}</View>
    <View style={{flex:1,gap:2}}><Text style={styles.name} numberOfLines={1}>{g.title}</Text>
     <Text style={styles.sub} numberOfLines={1}>{membersLabel(g.members.length)}{g.creatorUsername.toLowerCase()===String(auth.username).toLowerCase()?' · '+t('criaste este grupo'):''}</Text></View>
    <Text maxFontSizeMultiplier={1.3} style={styles.arrow}>›</Text>

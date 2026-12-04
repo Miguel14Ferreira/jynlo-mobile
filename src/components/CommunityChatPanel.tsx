@@ -1,4 +1,5 @@
 import {ChatLocationCard} from './ChatLocationCard';
+import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
 import {ChatSticker} from '../components/ChatSticker';
@@ -623,7 +624,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     <Pressable accessibilityRole="button" accessibilityLabel={t('Convocatória: convocar para um dos teus jogos')}
      style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={22} color={C.mint}/><Text style={styles.attachLabel}>{t('Convocatória')}</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')}
-     style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setPollOpen(true);}}><Text style={{fontSize:20}}>📊</Text><Text style={styles.attachLabel}>{t('Sondagem')}</Text></Pressable>
+     style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setPollOpen(true);}}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/><Text style={styles.attachLabel}>{t('Sondagem')}</Text></Pressable>
    </View>:null;
  const footer=<View style={styles.footer}>
    {uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Text accessibilityRole="alert" style={{color:C.muted,fontSize:12}}>{t('Envio sem confirmação. Confirma no histórico antes de repetir esta mensagem.')}</Text>:null}

@@ -48,7 +48,7 @@ export function VenueSlotPicker({venueId,disabled,selected,onPick}:{venueId:numb
    onPress={onPress} style={[styles.chip,active&&styles.chipOn]}><Text style={[styles.chipText,active&&styles.chipTextOn]}>{label}</Text></Pressable>;
 
  return <View style={styles.box}>
-  <Text style={styles.title}>📅 {t('Este recinto aceita reservas na Jynlo')}</Text>
+  <Text style={styles.title}>{t('Este recinto aceita reservas na Jynlo')}</Text>
   <Text style={styles.muted}>{t('Escolhe o dia e um horário livre: o jogo fica nessa hora e o pedido de reserva segue para o recinto.')}</Text>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
    {days.map(d=>chip(dayLabel(d),d===day,()=>setDay(d),d))}
@@ -66,7 +66,7 @@ export function VenueSlotPicker({venueId,disabled,selected,onPick}:{venueId:numb
    </View>
   </View>)}
   {selected?<View style={styles.picked}>
-   <Text style={styles.pickedText}>✅ {t('Horário escolhido:')} {selected.courtName}, {lisbonTime(selected.start)}. {t('O recinto ainda tem de confirmar a reserva.')}</Text>
+   <Text style={styles.pickedText}>{t('Horário escolhido:')} {selected.courtName}, {lisbonTime(selected.start)}. {t('O recinto ainda tem de confirmar a reserva.')}</Text>
    <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>onPick(null)}><Text style={styles.link}>{t('Não reservar')}</Text></Pressable>
   </View>:null}
  </View>;

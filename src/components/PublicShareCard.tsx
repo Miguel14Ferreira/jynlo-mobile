@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {Glyph} from './Glyph';
 import {t} from '../lib/i18n';
 import {Share,StyleSheet,Switch,Text,View} from 'react-native';
 import {Button} from './UI';
@@ -36,7 +37,7 @@ export function PublicShareCard({target,name,token,canManage}:{target:PublicShar
  return <View style={styles.card}>
   <View style={styles.row}>
    <View style={{flex:1,gap:4}}>
-    <Text style={styles.title}>🔗 {isTournament?t('Página pública do torneio'):t('Classificação pública')}</Text>
+    <Text style={styles.title}><Glyph name="link-outline" size={16}/> {isTournament?t('Página pública do torneio'):t('Classificação pública')}</Text>
     <Text style={styles.meta}>{setting.enabled
      ?(isTournament?t('Qualquer pessoa com a ligação vê a classificação e os resultados, sem conta. Só aparecem alcunhas ou nomes de utilizador.'):t('Qualquer pessoa com a ligação vê a tabela da época, sem conta. Só aparecem alcunhas ou nomes de utilizador.'))
      :t('Desligada. Ativa para partilhar {v} com quem não está na Jynlo.',{v:(isTournament?t('o torneio'):t('a tabela'))})}</Text>

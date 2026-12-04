@@ -30,7 +30,7 @@ export function CommunityMonthLeaders({communityId,token,canManage}:{communityId
   finally{setBusy(false);}
  }
  if(manager&&!enabled)return <View style={[styles.card,{borderStyle:'dashed'}]}>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>🏆 {t('Destaques do mês')}</Text>
+  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Destaques do mês')}</Text>
   <Text style={styles.note}>{t('Os melhores do mês e a votação do jogador do mês. A comunidade decide se quer usar.')}</Text>
   <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{void toggle(true);}} style={styles.vote}><Text style={styles.voteText}>{t('Ativar')}</Text></Pressable>
   {note?<Text style={styles.note}>{note}</Text>:null}
@@ -43,7 +43,7 @@ export function CommunityMonthLeaders({communityId,token,canManage}:{communityId
   finally{setBusy(false);}
  }
  return <View style={styles.card}>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>🏆 {t('Destaques do mês')}</Text>
+  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Destaques do mês')}</Text>
   {leaders.map((l,i)=><Pressable key={i} disabled={!l.username} accessibilityRole={l.username?'link':undefined}
    onPress={()=>{if(l.username)router.push({pathname:'/social/[username]',params:{username:l.username}});}} style={styles.row}>
    <View style={[styles.pos,i===0&&styles.posFirst]}><Text style={[styles.posText,i===0&&styles.posTextFirst]}>{i+1}</Text></View>

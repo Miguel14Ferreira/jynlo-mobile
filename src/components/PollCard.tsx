@@ -24,7 +24,7 @@ export function PollCard({poll,kind,conversationId,messageId,token}:{poll:ChatPo
  }
  const total=result?.total??0;
  return <View style={styles.card} accessibilityLabel={t('Sondagem: {v}',{v:poll.question})}>
-  <Text style={styles.kind}>{t('📊 Sondagem')}</Text>
+  <Text style={styles.kind}>{t('Sondagem')}</Text>
   <Text style={styles.question}>{poll.question}</Text>
   {poll.options.map((option,index)=>{
    const count=result?.counts?.[index]??0,mine=result?.mine===index;

@@ -74,7 +74,7 @@ export default function CommunityCreateScreen(){
           accessibilityLabel={value==='PRIVATE'?t('Comunidade privada'):t('Comunidade pública')}
           accessibilityState={{checked:visibility===value}} onPress={()=>setVisibility(value)}
           style={[styles.choice,visibility===value&&styles.active]}>
-          <Text style={[styles.choiceText,visibility===value&&{color:C.background}]}>{value==='PRIVATE'?t('🔒 Privada'):t('🌍 Pública')}</Text>
+          <Text style={[styles.choiceText,visibility===value&&{color:C.background}]}>{value==='PRIVATE'?t('Privada'):t('Pública')}</Text>
         </Pressable>)}
       </View>
       <Text style={styles.help}>{visibility==='PRIVATE'?t('A entrada exige convite ou aprovação do organizador.'):t('Qualquer pessoa com conta poderá aderir.')}</Text>

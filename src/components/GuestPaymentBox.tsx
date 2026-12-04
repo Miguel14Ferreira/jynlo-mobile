@@ -30,22 +30,22 @@ export function GuestPaymentBox({sessionId,receipt}:{sessionId:number;receipt:st
     finally{setBusy(false);}
   };
   return <View style={styles.box}>
-    <Text style={styles.title}>💶 {t('Pagamento')}</Text>
+    <Text style={styles.title}>{t('Pagamento')}</Text>
     {pay.paid?<Text style={styles.ok}>✅ {pay.method==='ONLINE'?t('Pagamento recebido. Obrigado!'):t('O organizador já marcou o teu pagamento.')}</Text>
-    :pay.method==='ONLINE'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>💳 {t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
+    :pay.method==='ONLINE'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :pay.method==='ONLINE'?<>
       <Text style={styles.text}>{waiting?t('A confirmar o pagamento…'):t('Paga {amount} aqui, por MB WAY ou cartão. Ficas marcado como pago automaticamente.',{amount:amount(pay.priceAmount)})}</Text>
       <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{void payOnline();}} style={styles.button}>
         <Text style={styles.buttonText}>{busy?t('A abrir…'):t('Pagar {amount}',{amount:amount(pay.priceAmount)})}</Text></Pressable>
       {error?<Text style={styles.error}>{error}</Text>:null}
     </>
-    :pay.method==='MBWAY'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>📱 {t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
+    :pay.method==='MBWAY'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :pay.method==='MBWAY'&&pay.mbwayPhone?<>
       <Text style={styles.text}>{t('Paga {amount} por MB WAY para:',{amount:amount(pay.priceAmount)})}</Text>
       <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!).catch(()=>{});}}>
         <Text style={styles.phone}>{phoneLabel(pay.mbwayPhone)}  ⧉</Text></Pressable>
     </>
-    :pay.method==='TRANSFER'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>🏦 {t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
+    :pay.method==='TRANSFER'&&payNotYet(pay.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :pay.method==='TRANSFER'&&pay.iban?<IbanDetails iban={pay.iban} holder={pay.ibanHolder} amount={amount(pay.priceAmount)}/>
     :pay.method==='IN_PERSON'?<Text style={styles.text}>{t('Paga {amount} em mão, no dia do jogo.',{amount:amount(pay.priceAmount)})}</Text>
     :<Text style={styles.text}>{t('Custa {amount}. O organizador ainda não indicou como se paga.',{amount:amount(pay.priceAmount)})}</Text>}

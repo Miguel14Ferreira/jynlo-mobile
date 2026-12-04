@@ -282,7 +282,7 @@ export default function SessionCompetitionResultScreen(){
      <Pressable accessibilityRole="button" disabled={busy||roster.filter(p=>p.selected).length<2} style={styles.shuffle}
       onPress={()=>{const playing=roster.filter(p=>p.selected).map(p=>p.id);for(let i=playing.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=playing[i]!;playing[i]=playing[j]!;playing[j]=tmp;}
        playing.forEach((id,i)=>change(id,{team:i%2===0?'A':'B'}));}}>
-      <Text style={styles.teamText}>{t('🔀 Equipas aleatórias')}</Text></Pressable>
+      <Text style={styles.teamText}>{t('Equipas aleatórias')}</Text></Pressable>
      <View style={styles.cols}>
       {(['A','B'] as CompetitionTeam[]).map(team=>{const members=roster.filter(p=>p.selected&&p.team===team);return <View key={team} style={[styles.col,team==='A'?styles.colA:styles.colB]}>
        <Text style={styles.colTitle}>{t('Equipa {v}',{v:team})} · {members.length===1?t('1 jogador'):t('{n} jogadores',{n:members.length})}</Text>

@@ -123,10 +123,10 @@ export default function VenueDetailScreen(){
    {booking?.kind==='free'?<Text style={styles.free}>✓ {t('Acesso livre · não precisa de reserva')}</Text>:null}
    {booking?.kind==='link'?<Button title={t('Reservar campo')+' ↗'} onPress={()=>{void openExternal(booking.url);}}/>:null}
    {booking?.kind==='phone'?<View style={styles.bookRow}>
-    <Button title={'📞 '+t('Ligar para reservar')} onPress={()=>{void openExternal(booking.url);}}/>
+    <Button title={''+t('Ligar para reservar')} onPress={()=>{void openExternal(booking.url);}}/>
     {booking.whatsapp?<Button title={t('WhatsApp')} secondary onPress={()=>{void openExternal(booking.whatsapp!);}}/>:null}
    </View>:null}
-   {booking?.kind==='search'?<Button title={'🔎 '+t('Procurar como reservar')} secondary onPress={()=>{void openExternal(booking.url);}}/>:null}
+   {booking?.kind==='search'?<Button title={''+t('Procurar como reservar')} secondary onPress={()=>{void openExternal(booking.url);}}/>:null}
    {booking&&booking.kind!=='link'&&booking.kind!=='free'&&auth.token?<Button title={t('Sugerir link de reserva')} secondary
     onPress={()=>router.push({pathname:'/venues/[id]/suggest-edit',params:{id:String(id),field:'bookingUrl'}})}/>:null}
    {!DEMO_MODE?<VenueJynloBooking venueId={id} token={auth.token} sessionId={bookingSession}/>:null}

@@ -5,7 +5,7 @@ import {useAuth} from '../lib/auth';
 import {friendsGoingLabel,useFriendsGoing} from '../lib/friends-going';
 import {resolveJynloMedia} from '../lib/social-feed-api';
 
-/** "👥 João e mais 2 amigos vão" with their photos. Renders nothing when no friend is in the game. */
+/** "João e mais 2 amigos vão" with their photos. Renders nothing when no friend is in the game. */
 export function FriendsGoing({sessionId}:{sessionId:number}){
  const auth=useAuth();
  const data=useFriendsGoing(sessionId,auth.token??null);

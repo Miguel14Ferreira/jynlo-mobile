@@ -1,4 +1,5 @@
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
+import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
@@ -672,7 +673,7 @@ export default function DirectConversation(){
    onPress={()=>{uncertainSendRef.current=null;setUncertainSend(null);}}/>:null}
   {syncWarning?<Message tone="error">{syncWarning}</Message>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
-  {muteKnown&&muted&&!safetyOpen?<Text style={styles.note}>🔕 {t('Avisos silenciados nesta conversa')}</Text>:null}
+  {muteKnown&&muted&&!safetyOpen?<Text style={styles.note}>{t('Avisos silenciados nesta conversa')}</Text>:null}
   {muteKnown&&auth.token&&!DEMO_MODE&&safetyOpen?<View style={styles.muteRow}>
     <View style={{flex:1,gap:3}}>
       <Text style={styles.muteTitle}>{muted?t('Avisos silenciados'):t('Avisos ativos')}</Text>
@@ -825,7 +826,7 @@ export default function DirectConversation(){
      onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={23} color={C.mint}/></Pressable>:null}
   {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
      style={styles.iconAction} disabled={sending||photoBusy}
-     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Text style={{fontSize:21}}>🏷️</Text></Pressable>:null}
+     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="pricetag-outline" size={21} color="#D4F6F2"/></Pressable>:null}
   <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={id=>void sendSticker(id)}/>
   <CallUpPicker visible={callUpOpen} token={auth.token} username={auth.username} onClose={()=>setCallUpOpen(false)} onPick={id=>void sendCallUp(id)}/>
 

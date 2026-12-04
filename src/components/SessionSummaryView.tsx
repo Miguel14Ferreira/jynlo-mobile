@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {Glyph} from './Glyph';
 import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {resolveJynloMedia} from '../lib/social-feed-api';
@@ -132,7 +133,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{sportName(s.sport)}</Text>
   {s.creatorUsername?<Pressable accessibilityRole="link" onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>
    <Text style={styles.hint}>{t('Publicado por')} <Text style={styles.link}>@{s.creatorUsername}</Text></Text></Pressable>:null}
-  {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>🏆 {t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
+  {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>{t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
 
   {/* Key numbers at a glance: time, players, price. */}
   <View style={styles.stats}>
@@ -145,7 +146,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <Text style={styles.value}>{place}</Text>
    {s.canSeeExactAddress&&s.address&&s.address!==place?<Text style={styles.hint}>{s.address}</Text>:null}
    {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.link}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
-   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}>📍 {s.meetingPointInstructions}</Text>:null}
+   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
   </View>
   {s.priceAmount>0?<View style={styles.factRow}>
    <View style={[styles.fact,styles.factHalf]}>
@@ -158,7 +159,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
      <Pressable accessibilityRole="button" onPress={()=>{void Clipboard.setStringAsync(pay.mbwayPhone!.replace(/\s+/g,'')).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});}}>
       <Text style={styles.link}>{copied?t('Copiado ✓'):t('Copiar número')}</Text></Pressable>
      {!pay.organiser&&pay.me?(pay.me.confirmedAt?<Text style={styles.hint}>✓ {t('Pagamento confirmado')}</Text>
-      :pay.me.claimedAt?<Pressable accessibilityRole="button" disabled={payBusy} onPress={()=>{void markPaid(false);}}><Text style={styles.hint}>⏳ {t('Marcaste como pago')} · <Text style={styles.link}>{t('Desfazer')}</Text></Text></Pressable>
+      :pay.me.claimedAt?<Pressable accessibilityRole="button" disabled={payBusy} onPress={()=>{void markPaid(false);}}><Text style={styles.hint}>{t('Marcaste como pago')} · <Text style={styles.link}>{t('Desfazer')}</Text></Text></Pressable>
       :<Pressable accessibilityRole="button" disabled={payBusy} onPress={()=>{void markPaid(true);}}><Text style={styles.link}>{t('Já paguei')}</Text></Pressable>):null}
     </View>:pay?.organiser&&pay.method==='MBWAY'&&!pay.mbwayPhone?<Pressable accessibilityRole="button" onPress={()=>setPayments(true)}>
      <Text style={styles.link}>{t('Falta o número MB WAY · Adicionar')}</Text></Pressable>:null}
@@ -182,11 +183,11 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
    {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>
-    <Button secondary title={t('🌍 Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
+    <Button secondary title={t('Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
     <Text style={styles.hint}>{t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')}</Text>
    </View>:null}
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
-    <Text style={styles.hint}>🌍 {t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
+    <Text style={styles.hint}>{t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
    {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
    {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
@@ -202,7 +203,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {open&&onShare?<Button secondary title={t('Convidar amigos')} onPress={onShare}/>:null}
    <Button secondary title={t('Mais opções (cancelar, avaliar, reportar)')} onPress={()=>onManage()}/>
   </View>:s.waitlisted?<View style={styles.card}>
-   <Text style={styles.cardTitle}>⏳ {t('Estás na lista de espera')}</Text>
+   <Text style={styles.cardTitle}>{t('Estás na lista de espera')}</Text>
    {s.waitlistPosition?<Text style={styles.hint}>{t('Posição {n}. Se alguém sair, a vaga passa para ti automaticamente.',{n:s.waitlistPosition})}</Text>:null}
    <Button secondary title={t('Mais opções')} onPress={()=>onManage()}/>
   </View>:open?<View style={styles.card}>
@@ -225,7 +226,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <View style={styles.playerGrid}>{roster.filter(p=>p.team===code).map(playerRow)}</View>
    </View>):<View style={styles.playerGrid}>{roster.map(playerRow)}</View>}
    {waitlist.length?<View style={styles.waitlist}>
-    <Text style={styles.waitTitle}>⏳ {t('Lista de espera')} ({waitlist.length})</Text>
+    <Text style={styles.waitTitle}>{t('Lista de espera')} ({waitlist.length})</Text>
     {waitlist.map(w=><Text key={'w'+w.position} style={styles.hint}>{w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}</Text>)}
    </View>:null}
   </View>:<View style={styles.box}>

@@ -207,14 +207,14 @@ export default function MessagesScreen(){
     </View><Text style={styles.arrow}>›</Text>
    </Pressable>:null}
   {sameIdentity&&invites.length>0?<Pressable onPress={()=>router.push('/communities/invites')} style={styles.alert}>
-    <Text style={styles.alertText}>{t('✉  Tens {a} convite(s) para comunidades',{a:invites.length})}</Text><Text style={styles.arrow}>›</Text>
+    <Text style={styles.alertText}>{t('Tens {a} convite(s) para comunidades',{a:invites.length})}</Text><Text style={styles.arrow}>›</Text>
   </Pressable>:null}
   {/* One compact row of shortcuts, so the conversations start near the top. */}
   {auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
    {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')}
     onPress={()=>router.push('/stories/replies')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('❤️ Reações às Stories')}</Text></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')}
-    onPress={()=>router.push('/groups')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('👥 Grupos')}</Text></Pressable>
+    onPress={()=>router.push('/groups')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('Grupos')}</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.shortcutChip}>
     <Text style={styles.shortcutText}>{t('Pedidos de mensagem')}{requestCount>0?' · '+requestCount:''}</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.shortcutChip}>

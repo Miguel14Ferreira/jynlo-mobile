@@ -12,7 +12,7 @@ export default function IbanDetails({iban,holder,amount,reference}:{iban:string;
   try{await Clipboard.setStringAsync(text);setCopied(what);setTimeout(()=>setCopied(null),2000);}catch{ /* stays on screen */ }
  };
  return <View style={styles.box}>
-  {amount?<Text style={styles.text}>🏦 {t('Paga {amount} por transferência para:',{amount})}</Text>:null}
+  {amount?<Text style={styles.text}>{t('Paga {amount} por transferência para:',{amount})}</Text>:null}
   <Text selectable style={styles.iban}>{groupIban(iban)}</Text>
   {holder?<Text style={styles.muted}>{t('Titular: {name}',{name:holder})}</Text>:null}
   <View style={styles.row}>

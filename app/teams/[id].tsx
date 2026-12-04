@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import TeamRosterImport from '../../src/components/TeamRosterImport';
 import {t} from '../../src/lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
@@ -666,7 +667,7 @@ export default function TeamDetail(){
     </View>)}
     {team?<TeamRosterImport teamId={team.id} token={auth.token} members={members} onImported={()=>void load(false,true)}/>:null}</>:null}
    </View>:null}
-   {activeTab==='TROPHIES'?<View style={styles.panel}><Text style={styles.heading}>{t('🏆 Troféus ({a})',{a:trophiesVerified?standaloneTrophies.length+championshipHonours.length:'—'})}</Text>
+   {activeTab==='TROPHIES'?<View style={styles.panel}><Text style={styles.heading}>{t('Troféus ({a})',{a:trophiesVerified?standaloneTrophies.length+championshipHonours.length:'—'})}</Text>
     {trophiesLoading?<Text style={styles.note}>{t('A carregar conquistas oficiais…')}</Text>:null}
     {!trophiesLoading&&(historyError||honoursError)?<Button secondary title={t('Tentar novamente')} onPress={()=>void loadTrophies(true)}/>:null}
     {historyError?<Text style={styles.note}>{historyError}</Text>:null}
@@ -674,13 +675,13 @@ export default function TeamDetail(){
     {trophiesVerified&&!standaloneTrophies.length&&!championshipHonours.length?
       <Text style={styles.note}>{t('Ainda não existem troféus oficiais nesta equipa.')}</Text>:null}
     {championshipHonours.map(item=><View key={'season:'+item.championshipId+':'+(item.ownedEventId?'event:'+item.ownedEventId:'tournament:'+item.tournamentId)} style={styles.candidate}>
-      <Text style={styles.heading}>🏆 {item.competitionName}</Text>
+      <Text style={styles.heading}><Glyph name="trophy-outline" size={15} color={C.mint}/> {item.competitionName}</Text>
       <Text style={styles.note}>{item.format==='LEAGUE'?t('Liga'):item.format==='KNOCKOUT'?t('Taça'):item.format==='CHAMPIONSHIP'?t('Campeonato'):item.format} · {item.championshipName} · {item.seasonLabel}</Text>
       <Text style={styles.note}>{item.communityName} · {sportName(item.sport)}</Text>
       <Text style={styles.note}>{new Date(item.awardedAt).toLocaleDateString('pt-PT')}</Text>
     </View>)}
     {standaloneTrophies.map(item=><View key={item.tournamentId} style={styles.candidate}>
-      <Text style={styles.heading}>🏆 {item.tournamentName}</Text>
+      <Text style={styles.heading}><Glyph name="trophy-outline" size={15} color={C.mint}/> {item.tournamentName}</Text>
       <Text style={styles.note}>{item.communityName} · {sportName(item.sport)||t('Modalidade não indicada')}</Text>
       {item.completedAt?<Text style={styles.note}>{new Date(item.completedAt).toLocaleDateString('pt-PT')}</Text>:null}
     </View>)}
@@ -690,7 +691,7 @@ export default function TeamDetail(){
     {history.map(item=><Pressable key={item.tournamentId} accessibilityRole="button" style={styles.historyLink}
       onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]',params:{communityId:String(item.communityId),id:String(item.tournamentId)}})}>
       <Text style={styles.playerName}>{item.tournamentName}</Text>
-      <Text style={styles.note}>{t('{a} · {b} · Ver torneio →',{a:item.communityName,b:item.champion?t('🏆 Campeão'):item.archived?t('Concluído'):t('Em curso')})}</Text>
+      <Text style={styles.note}>{t('{a} · {b} · Ver torneio →',{a:item.communityName,b:item.champion?t('Campeão'):item.archived?t('Concluído'):t('Em curso')})}</Text>
     </Pressable>)}
    </View>:null}
    {activeTab==='OVERVIEW'?<View style={styles.panel}><Text style={styles.heading}>{t('Competições da equipa')}</Text>
@@ -748,7 +749,7 @@ export default function TeamDetail(){
     </>:null}
     {team.chatEnabled&&isMember&&auth.token?<Pressable accessibilityRole="button" disabled={chatMuteBusy} onPress={()=>{void toggleChatMute();}}
      accessibilityLabel={chatMuted?t('Ativar avisos do chat da equipa'):t('Silenciar o chat da equipa')} style={styles.muteChip}>
-     <Text style={styles.muteText}>{chatMuted?t('🔕 Ativar avisos'):t('🔔 Silenciar')}</Text></Pressable>:null}
+     <Text style={styles.muteText}>{chatMuted?t('Ativar avisos'):t('Silenciar')}</Text></Pressable>:null}
     {!team.chatEnabled?<Text style={styles.note}>{t('O chat da equipa está desativado.')}</Text>:null}
     {isOwner?<Button title={team.chatEnabled?t('Desativar chat'):t('Ativar chat')} disabled={saving} onPress={()=>void feature('chatEnabled')}/>:null}
     {team.chatEnabled&&isMember&&auth.token&&auth.username?

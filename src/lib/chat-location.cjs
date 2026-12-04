@@ -14,7 +14,7 @@ function chatLocationUrl(text){
 /** Text sent for a shared position (same as the website): label with accuracy, then the map link. */
 function chatLocationText(lat,lng,accuracy){
  const acc=typeof accuracy==='number'&&Number.isFinite(accuracy)?' (±'+Math.max(1,Math.round(accuracy))+' m)':'';
- return '📍 A minha localização'+acc+'\nhttps://www.google.com/maps?q='+Number(lat).toFixed(6)+','+Number(lng).toFixed(6);
+ return 'A minha localização'+acc+'\nhttps://www.google.com/maps?q='+Number(lat).toFixed(6)+','+Number(lng).toFixed(6);
 }
 /** The "(±N m)" accuracy written in a location message, if any. */
 function chatLocationAccuracy(text){

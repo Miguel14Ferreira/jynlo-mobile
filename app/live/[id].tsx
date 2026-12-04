@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Alert,Animated,AppState,Easing,KeyboardAvoidingView,Pressable,ScrollView,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -297,7 +298,7 @@ export default function PersonalLiveRoom(){
   {/* Top: AO VIVO, how many are watching, and leave or end. */}
   <View style={[styles.topBar,{paddingTop:insets.top+10}]}>
    <View style={styles.livePill}><Text style={styles.livePillText}>{t('AO VIVO')}</Text></View>
-   {extras?<View style={styles.viewersPill}><Text style={styles.viewersText}>👁 {extras.viewers}</Text></View>:null}
+   {extras?<View style={styles.viewersPill}><Text style={styles.viewersText}><Glyph name="eye-outline" size={13} color="#fff"/> {extras.viewers}</Text></View>:null}
    <View style={{flex:1}}/>
    {host?<Pressable accessibilityRole="button" accessibilityLabel={t('Gerir o direto')} onPress={()=>setManageOpen(v=>!v)} style={styles.topButton}>
     <JynloIcon name="settings" size={20} color={C.white}/></Pressable>:null}

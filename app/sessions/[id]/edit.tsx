@@ -151,7 +151,7 @@ export default function EditSession(){
    {Number(String(draft.priceAmount).replace(',','.'))>0?<View style={styles.payAsk}>
     <Text style={styles.payTitle}>{t('Como queres que a malta te pague?')}</Text>
     <View style={styles.payRow}>
-     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],['TRANSFER','🏦 '+t('Transferência (fora da app)')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
+     {([['MBWAY',''+t('MB WAY (fora da app)')],['IN_PERSON',''+t('Em mão, no dia')],['TRANSFER',''+t('Transferência (fora da app)')],...(online?.available?[['ONLINE',''+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
        <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}

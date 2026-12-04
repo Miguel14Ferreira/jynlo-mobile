@@ -82,7 +82,7 @@ export default function BookCourtScreen(){
    returnKeyType="search" onSubmitEditing={()=>setPlaceQuery(place.trim())} onBlur={()=>setPlaceQuery(place.trim())} maxLength={80}/>
 
   {done?<View style={[styles.card,styles.doneCard]}>
-   <Text style={styles.strong}>{t('✅ Pedido enviado!')}</Text>
+   <Text style={styles.strong}>{t('Pedido enviado!')}</Text>
    <Text style={styles.muted}>{t('O recinto vai confirmar. Avisamos-te nas notificações.')}</Text>
    <Button title={t('Criar jogo neste campo')} onPress={()=>router.push({pathname:'/sessions/create',params:createGameParams(done.booking,done.sport)})}/>
    <Button secondary title={t('As minhas reservas')} onPress={()=>router.push('/venue-bookings')}/>

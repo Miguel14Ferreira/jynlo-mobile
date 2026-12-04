@@ -178,7 +178,7 @@ export default function VenueManageScreen(){
    <View style={styles.chips}>
     {(['list','calendar'] as const).map(v=><Pressable key={v} accessibilityRole="radio" accessibilityState={{checked:view===v}}
       onPress={()=>{setView(v);if(v==='list')setSelectedId(0);}} style={[styles.chip,view===v&&styles.chipOn]}>
-     <Text style={[styles.chipText,view===v&&styles.chipTextOn]}>{v==='list'?t('Lista'):'📅 '+t('Calendário')}</Text></Pressable>)}
+     <Text style={[styles.chipText,view===v&&styles.chipTextOn]}>{v==='list'?t('Lista'):''+t('Calendário')}</Text></Pressable>)}
    </View>
    {view==='calendar'?<>
     <VenueDayCalendar bookings={requests} courts={offer.courts} hours={offer.hours} selectedId={selectedId} onSelect={setSelectedId}/>
@@ -191,7 +191,7 @@ export default function VenueManageScreen(){
     {r.playerNote?<Text style={styles.note}>“{r.playerNote}”</Text>:null}
     {r.status==='CONFIRMED'?<View style={styles.payRow}>
      <Text style={[styles.muted,r.paidConfirmedAt?{color:'#7ae5c5',fontWeight:'800'}:r.paidClaimedAt?{color:'#fcd34d'}:null]}>
-      {r.paidConfirmedAt?t('✅ Pago'):r.paidClaimedAt?t('⏳ Diz que pagou'):t('Por pagar')}</Text>
+      {r.paidConfirmedAt?t('Pago'):r.paidClaimedAt?t('Diz que pagou'):t('Por pagar')}</Text>
      <Button secondary={!!r.paidConfirmedAt} title={r.paidConfirmedAt?t('Anular'):t('Pagamento recebido')} disabled={busy}
       onPress={()=>{void paidReceived(r,!r.paidConfirmedAt);}}/>
     </View>:null}
@@ -201,7 +201,7 @@ export default function VenueManageScreen(){
      <Button title={t('Confirmar')} disabled={busy} onPress={()=>{void decide(r,true);}}/>
      <Button secondary title={t('Recusar')} disabled={busy} onPress={()=>{void decide(r,false);}}/>
     </>:null}
-    {isBlocked(r.requesterUsername)?<Text style={styles.muted}>🚫 {t('Este jogador já não pode reservar aqui.')}</Text>
+    {isBlocked(r.requesterUsername)?<Text style={styles.muted}>{t('Este jogador já não pode reservar aqui.')}</Text>
      :blocking===r.id?<View style={styles.block}>
       <Text style={styles.strong}>{t('Deixar de aceitar reservas de {u}?',{u:'@'+r.requesterUsername})}</Text>
       <Text style={styles.muted}>{t('Os pedidos pendentes dele são recusados e ele deixa de poder pedir reservas aqui. Não é avisado do motivo e podes desfazer quando quiseres.')}</Text>
@@ -262,7 +262,7 @@ export default function VenueManageScreen(){
    <View style={styles.chips}>
     {(online?.available?['MBWAY','IN_PERSON','ONLINE'] as const:['MBWAY','IN_PERSON'] as const).map(m=><Pressable key={m} accessibilityRole="radio" accessibilityState={{checked:payMethod===m}}
       onPress={()=>setPayMethod(m)} style={[styles.chip,payMethod===m&&styles.chipOn]}>
-     <Text style={[styles.chipText,payMethod===m&&styles.chipTextOn]}>{m==='MBWAY'?'📱 '+t('MB WAY'):m==='ONLINE'?'⚡ '+t('Automático'):'🤝 '+t('No local')}</Text>
+     <Text style={[styles.chipText,payMethod===m&&styles.chipTextOn]}>{m==='MBWAY'?''+t('MB WAY'):m==='ONLINE'?''+t('Automático'):''+t('No local')}</Text>
     </Pressable>)}
    </View>
    {payMethod==='MBWAY'?<>
@@ -272,7 +272,7 @@ export default function VenueManageScreen(){
    </>:null}
    {payMethod==='ONLINE'?<>
     <Text style={styles.muted}>{t('O jogador paga na app por MB WAY ou cartão e a reserva fica paga sozinha. O dinheiro vai direto para a conta Stripe do recinto. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.')}</Text>
-    {online?.chargesEnabled?<Text style={styles.ok}>✅ {t('A conta Stripe do recinto está ativa.')}</Text>
+    {online?.chargesEnabled?<Text style={styles.ok}>{t('A conta Stripe do recinto está ativa.')}</Text>
      :adminSetup?<Text style={styles.muted}>{t('Só quem gere o recinto pode ligar a conta Stripe da empresa.')}</Text>
      :<>
       <Text style={styles.muted}>{online?.connected?t('Falta acabar o registo na Stripe.'):t('Primeiro liga a conta Stripe do recinto. Os dados da empresa e o IBAN ficam na Stripe, não na Jynlo.')}</Text>

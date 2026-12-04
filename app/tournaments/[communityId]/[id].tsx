@@ -105,7 +105,7 @@ export default function TournamentDetailScreen(){
        {table.rows.length===0?<Text style={styles.meta}>{t('Ainda não existem resultados para apresentar.')}</Text>:null}
        <Text style={styles.source}>{table.source}</Text>
      </View>:kind==='EVENT_RANKING'?<View style={styles.panel}>
-       <Text style={styles.heading}>{t('🏅 Classificação por provas')}</Text>
+       <Text style={styles.heading}>{t('Classificação por provas')}</Text>
        <Text style={styles.meta}>{t('Cada prova conta: os lugares dão pontos e a soma decide o campeão.')}</Text>
        <Button title={t('Ver provas e classificação')} onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]/provas',params:{communityId:String(communityId),id:String(id),name:tournament.name}})}/>
      </View>:!tableError&&!isPerformanceKind(kind)&&tournament.format!=='KNOCKOUT'&&tournament.format!=='GROUP_KNOCKOUT'?<Message>{t('Esta modalidade tem regras próprias. Não aplicamos classificações de futebol sem confirmação das regras.')}</Message>:null}

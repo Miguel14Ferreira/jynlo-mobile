@@ -9,7 +9,7 @@ import {tournamentsForCommunity} from '../../../src/lib/competition-api';
 import {communityChampionships,type CommunityChampionship} from '../../../src/lib/championship-api';
 import {canCreateTournamentForSport,groupCommunityTournaments} from '../../../src/lib/community-competition-core.cjs';
 import {label} from '../../../src/lib/competition-core.cjs';
-import {sportIcon} from '../../../src/lib/tournament-discovery-core.cjs';
+import {SportIcon} from '../../../src/components/SportIcon';
 import {C} from '../../../src/lib/theme';
 import type {CommunityGroup,CommunitySummary,JynloTournament} from '../../../src/lib/types';
 import {sportName} from '../../../src/lib/sport-names.cjs';
@@ -77,7 +77,7 @@ export default function CommunityCompetitions(){
   {!loading&&!error&&!!role&&sections.length===0?<Message>{t('Esta comunidade ainda não tem modalidades configuradas.')}</Message>:null}
   {!loading&&!error&&!!role?sections.map(section=><View key={section.sport} style={styles.section}>
    <View style={styles.header}>
-    <Text maxFontSizeMultiplier={1.3} style={styles.icon}>{sportIcon(section.sport)}</Text>
+    <SportIcon sport={section.sport} size={26}/>
     <View style={{flex:1,gap:4}}>
      <Text style={styles.sectionTitle}>{sportName(section.sport)}</Text>
      <Text style={styles.small}>{section.tournaments.length} {section.tournaments.length===1?'torneio':'torneios'}</Text>

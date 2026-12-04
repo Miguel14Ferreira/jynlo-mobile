@@ -1,4 +1,5 @@
 import React,{useCallback,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
@@ -822,7 +823,7 @@ export default function CreateSessionScreen(){
     disabled={busy} onPress={()=>setShowDateCalendar(open=>!open)}
     style={[styles.option,{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}]}>
     <Text style={styles.optionText}>{form.day||t('Escolher data no calendário')}</Text>
-    <Text style={styles.optionText}>{showDateCalendar?t('Fechar calendário'):t('📅 Calendário')}</Text>
+    <Text style={styles.optionText}>{showDateCalendar?t('Fechar calendário'):t('Calendário')}</Text>
    </Pressable>
    {showDateCalendar?<SessionDateCalendar value={form.day} disabled={busy}
     onSelect={date=>{patch('day',date);setShowDateCalendar(false);setError('');}}/>:null}
@@ -912,7 +913,7 @@ export default function CreateSessionScreen(){
    {paid?<View style={{gap:8}}>
     <Text style={styles.label}>{t('Como se paga?')}</Text>
     <View style={styles.levelRow}>
-     {([['MBWAY','📱 '+t('MB WAY (fora da app)')],['IN_PERSON','🤝 '+t('Em mão, no dia')],['TRANSFER','🏦 '+t('Transferência (fora da app)')],...(online?.available?[['ONLINE','💳 '+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
+     {([['MBWAY',''+t('MB WAY (fora da app)')],['IN_PERSON',''+t('Em mão, no dia')],['TRANSFER',''+t('Transferência (fora da app)')],...(online?.available?[['ONLINE',''+t('Na app (MB WAY ou cartão)')]] as const:[])] as const).map(([value,label])=>
       <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:payMethod===value}} disabled={busy}
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
@@ -985,7 +986,7 @@ export default function CreateSessionScreen(){
      </View>)}
      <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir calendário do horário adicional')}
       disabled={busy} onPress={()=>setShowExtraCalendar(value=>!value)} style={styles.option}>
-      <Text style={styles.optionText}>📅 {extraDay||t('Escolher dia adicional')} {showExtraCalendar?'▴':'▾'}</Text>
+      <Text style={styles.optionText}><Glyph name="calendar-outline" size={14}/> {extraDay||t('Escolher dia adicional')} {showExtraCalendar?'▴':'▾'}</Text>
      </Pressable>
      {showExtraCalendar?<SessionDateCalendar value={extraDay} disabled={busy}
       onSelect={date=>{setExtraDay(date);setShowExtraCalendar(false);}}/>:null}
@@ -1005,7 +1006,7 @@ export default function CreateSessionScreen(){
     <Text style={styles.label}>{t('Data de abertura das inscrições')}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir calendário das inscrições')}
      disabled={busy} onPress={()=>setShowRegistrationCalendar(value=>!value)} style={styles.option}>
-     <Text style={styles.optionText}>📅 {form.registrationDay||t('Escolher data de abertura')} {showRegistrationCalendar?'▴':'▾'}</Text>
+     <Text style={styles.optionText}><Glyph name="calendar-outline" size={14}/> {form.registrationDay||t('Escolher data de abertura')} {showRegistrationCalendar?'▴':'▾'}</Text>
     </Pressable>
     {showRegistrationCalendar?<SessionDateCalendar value={form.registrationDay||''} disabled={busy}
      onSelect={date=>{patch('registrationDay',date);setShowRegistrationCalendar(false);}}/>:null}

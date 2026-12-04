@@ -1,4 +1,5 @@
 import {FriendsGoing} from '../../src/components/FriendsGoing';
+import {Glyph} from '../../src/components/Glyph';
 import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {sessionShareUrl} from '../../src/lib/share-links.cjs';
@@ -13,7 +14,7 @@ import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
 import {cancellationNotice} from '../../src/lib/session-cancellation-notice.cjs';
 import {formatDate,money} from '../../src/lib/format.cjs';
-import {sportIcon} from '../../src/lib/tournament-discovery-core.cjs';
+import {SportIcon} from '../../src/components/SportIcon';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {minimumPlayersProgress,rosterAttendanceLabel} from '../../src/lib/session-presentation.cjs';
 import {SessionOfficialResultCard} from '../../src/components/SessionOfficialResultCard';
@@ -388,7 +389,7 @@ export default function SessionScreen(){
   const share=()=>{
     if(DEMO_MODE){setFeedback(t('Não é possível partilhar um jogo fictícia da demonstração.'));return;}
     const send=(url:string)=>Share.share({
-      message:`🏟️ ${t('{sport} na Jynlo',{sport:sportName(s?.sport)||t('Jogo')})}\n${s?.gameDate?formatDate(s.gameDate)+'\n':''}${t('Consulta o jogo e confirma a presença: {url}',{url})}`,
+      message:`${t('{sport} na Jynlo',{sport:sportName(s?.sport)||t('Jogo')})}\n${s?.gameDate?formatDate(s.gameDate)+'\n':''}${t('Consulta o jogo e confirma a presença: {url}',{url})}`,
       url
     }).catch(()=>setFeedback(t('Não foi possível abrir a partilha. Tenta novamente.')));
     const publicUrl=sessionShareUrl(id);
@@ -561,11 +562,11 @@ export default function SessionScreen(){
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
       <View style={styles.hero}>
         {sessionPhoto?<><Pressable accessibilityRole="imagebutton" style={{width:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>setZoomPhoto({uris:[sessionPhoto],index:0})}><Image source={{uri:sessionPhoto}} style={styles.sessionPhoto} accessibilityLabel={t('Fotografia do jogo')}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>:null}
-        <View style={styles.top}><Text maxFontSizeMultiplier={1.3} style={styles.sportIcon}>{sportIcon(s.sport)}</Text>
+        <View style={styles.top}><SportIcon sport={s.sport} size={40}/>
           <Badge text={sessionParticipationLabel({...s,status:s.status||'UNKNOWN',joined:detail?.joined===true,waitlisted:detail?.waitlisted===true})==='Aberta'?t('{n} vagas',{n:spots}):t(sessionParticipationLabel({...s,status:s.status||'UNKNOWN',joined:detail?.joined===true,waitlisted:detail?.waitlisted===true}))}/></View>
         <Text maxFontSizeMultiplier={1.3} style={styles.title}>{sportName(s.sport)||t('Jogo')}</Text>
         <View style={{flexDirection:'row',alignItems:'center',gap:5}}><JynloIcon name="location" color={C.muted} size={16}/><Text style={styles.city}>{s.city||t('Local a confirmar')}</Text></View>
-        {detail?<Text style={styles.levelLine}>🎯 {levelLabel(detail.skillLevel)}</Text>:null}
+        {detail?<Text style={styles.levelLine}><Glyph name="speedometer-outline" size={14}/> {levelLabel(detail.skillLevel)}</Text>:null}
         {detail?.communityId&&Number.isSafeInteger(detail.communityId)&&detail.communityId>0?
           <Pressable accessibilityRole="button" onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(detail.communityId)}})}>
             <View style={{flexDirection:'row',alignItems:'center',gap:6}}><JynloIcon name="community" size={17} color={C.mint}/><Text style={styles.communityLink}>{t('Abrir comunidade associada')}</Text><JynloIcon name="chevron-right" size={16} color={C.mint}/></View>
@@ -575,9 +576,9 @@ export default function SessionScreen(){
       <View style={styles.infoGrid}>
         <View style={styles.info}><Text style={styles.label}>{t('DATA E HORA')}</Text><Text style={styles.value}>{formatDate(s.gameDate)}</Text></View>
         <View style={styles.info}><Text style={styles.label}>{t('VALOR')}</Text><Text style={styles.value}>{money(s.priceAmount)}</Text>
-         {Number(s.priceAmount)>0&&detail?.paymentMethod==='MBWAY'?<Text style={styles.hint}>{t('📱 MB WAY ao organizador')}</Text>
-          :Number(s.priceAmount)>0&&detail?.paymentMethod==='IN_PERSON'?<Text style={styles.hint}>{t('🤝 Em mão, no dia')}</Text>
-          :Number(s.priceAmount)>0&&detail?.paymentMethod==='TRANSFER'?<Text style={styles.hint}>{t('🏦 Transferência ao organizador')}</Text>:null}</View>
+         {Number(s.priceAmount)>0&&detail?.paymentMethod==='MBWAY'?<Text style={styles.hint}>{t('MB WAY ao organizador')}</Text>
+          :Number(s.priceAmount)>0&&detail?.paymentMethod==='IN_PERSON'?<Text style={styles.hint}>{t('Em mão, no dia')}</Text>
+          :Number(s.priceAmount)>0&&detail?.paymentMethod==='TRANSFER'?<Text style={styles.hint}>{t('Transferência ao organizador')}</Text>:null}</View>
         <View style={styles.info}><Text style={styles.label}>{t('PARTICIPANTES')}</Text><Text style={styles.value}>{s.participantCount??'—'}/{s.maxParticipants??'—'}</Text></View>
         <View style={styles.info}><Text style={styles.label}>{t('ESTADO')}</Text><Text style={styles.value}>{sessionParticipationLabel({status:s.status||'UNKNOWN',gameDate:s.gameDate,joined:false,waitlisted:false})}</Text></View>
       </View>
@@ -854,7 +855,7 @@ export default function SessionScreen(){
           </View>
         </View>)}
         {waitlistEntries.length>0?<View style={styles.waitlistBox}>
-          <Text style={styles.waitlistTitle}>{t('⏳ Lista de espera ({n})',{n:waitlistEntries.length})}</Text>
+          <Text style={styles.waitlistTitle}>{t('Lista de espera ({n})',{n:waitlistEntries.length})}</Text>
           <Text style={styles.hint}>{t('Se alguém sair, a vaga passa automaticamente para o primeiro da lista.')}</Text>
           {waitlistEntries.map(w=><Text key={'w-'+w.position} style={styles.memberName} numberOfLines={1}>
             {w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}

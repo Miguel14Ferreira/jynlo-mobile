@@ -17,7 +17,7 @@ test('API session contract includes leave, waitlist, invite and cancellation end
 test('Vista de jogo público respeita o estado e mostra ícones próprios por modalidade',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const view=untranslate(fs.readFileSync(path.join(__dirname,'../app/sessions/[id].tsx'),'utf8'));
- assert.ok(view.includes('sportIcon(s.sport)'));
+ assert.ok(view.includes('<SportIcon sport={s.sport}'));
  assert.ok(view.includes("['OPEN','FULL'].includes(s.status||'')"));
  assert.ok(view.includes("['CANCELLED','COMPLETED'].includes(s.status||'')"));
  assert.ok(view.includes("sessionParticipationLabel({status:s.status||'UNKNOWN'"));

@@ -116,9 +116,9 @@ export default function VenueBookingsScreen(){
     <Text style={[styles.status,b.status==='CONFIRMED'&&styles.statusOk,(b.status==='DECLINED'||b.status==='CANCELLED')&&styles.statusOff]}>
      {bookingStatusLabel(b.status,false)}</Text>
     {b.ownerNote?<Text style={styles.note}>{t('Recinto')}: “{b.ownerNote}”</Text>:null}
-    {b.status==='CONFIRMED'?(b.paidConfirmedAt?<Text style={styles.statusOk}>{t('✅ O recinto confirmou o teu pagamento.')}</Text>:<>
+    {b.status==='CONFIRMED'?(b.paidConfirmedAt?<Text style={styles.statusOk}>{t('O recinto confirmou o teu pagamento.')}</Text>:<>
      {b.paymentMethod==='ONLINE'?<>
-      <Button title={'💳 '+t('Pagar agora (MB WAY ou cartão)')+(formatPrice(b.priceCents,language)?' · '+formatPrice(b.priceCents,language):'')+' ↗'} disabled={busy} onPress={()=>{void payOnline(b);}}/>
+      <Button title={''+t('Pagar agora (MB WAY ou cartão)')+(formatPrice(b.priceCents,language)?' · '+formatPrice(b.priceCents,language):'')+' ↗'} disabled={busy} onPress={()=>{void payOnline(b);}}/>
       <Text style={styles.muted}>{t('Fica pago automaticamente, sem teres de avisar o recinto.')}</Text>
      </>:<>
       {b.paymentMethod==='MBWAY'&&b.mbwayPhone?<>

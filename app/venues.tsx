@@ -22,7 +22,7 @@ export default function VenuesScreen(){
  return <Page><DemoBanner/>
  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Encontra o teu')} <Text style={{color:C.mint}}>{t('próximo campo.')}</Text></Text>
  {accepting.length?<Pressable accessibilityRole="button" onPress={()=>router.push('/book-court' as never)} style={styles.bookBanner}>
-  <Text style={styles.bookBannerText}>📅 {t('Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.')}</Text>
+  <Text style={styles.bookBannerText}>{t('Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.')}</Text>
   <Text style={styles.bookBannerLink}>{t('Ver horários livres')} ›</Text>
  </Pressable>:null}
  <TextInput value={term} onChangeText={setTerm} placeholder={t('Nome do recinto')} placeholderTextColor={C.muted} style={styles.input}/>

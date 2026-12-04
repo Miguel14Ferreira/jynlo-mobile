@@ -44,7 +44,7 @@ export function PushOffBanner(){
   try{await SecureStore.setItemAsync(DISMISSED_KEY,String(Date.now()));}catch{ /* shows again next time */ }
  }
  return <View style={styles.box} accessibilityRole="alert">
-  <Text style={styles.title}>🔕 {t('As notificações estão desligadas')}</Text>
+  <Text style={styles.title}>{t('As notificações estão desligadas')}</Text>
   <Text style={styles.text}>{t('Com a app fechada não vais saber de mensagens, convites e jogos. Liga-as para não perderes nada.')}</Text>
   <View style={styles.row}>
    <Pressable accessibilityRole="button" onPress={()=>{void turnOn();}} disabled={busy} style={[styles.primary,busy&&{opacity:.6}]}>

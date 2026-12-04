@@ -166,7 +166,7 @@ export default function DiscoverScreen(){
      <Text style={{color:C.white}}>{t('Apenas jogos com vagas')}</Text>
    </Pressable>
    <View style={styles.levelFilter} accessibilityLabel={t('Filtrar por nível')}>
-     <Text style={styles.levelFilterLabel}>{t('🎯 Nível')}</Text>
+     <Text style={styles.levelFilterLabel}>{t('Nível')}</Text>
      {filterChoices().map(choice=><Pressable key={choice.value||'any'} accessibilityRole="button"
        accessibilityState={{selected:skillLevel===choice.value}} onPress={()=>setSkillLevel(choice.value)}
        style={[styles.levelChip,skillLevel===choice.value&&styles.selected]}>

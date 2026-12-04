@@ -1,4 +1,5 @@
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
+import {Glyph} from '../../../src/components/Glyph';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -206,7 +207,7 @@ export default function PublicSocialProfile(){
       <Text style={styles.discoveryHint}>{entry.communityName}{entry.sport?' · '+sportName(entry.sport):''}</Text>
      </View>
      <View style={styles.competitionResult}>
-      <Text style={styles.competitionStatus}>{entry.individualChampion?t('🏆 Campeão individual'):t('Participação confirmada')}</Text>
+      <Text style={styles.competitionStatus}>{entry.individualChampion?t('Campeão individual'):t('Participação confirmada')}</Text>
       {entry.wins!=null&&entry.draws!=null&&entry.losses!=null?<Text style={styles.competitionStatus}>{entry.wins}V · {entry.draws}E · {entry.losses}D</Text>:null}
       <Text style={styles.discoveryHint}>{entry.completedAt?.slice(0,7)||''}</Text>
      </View>
@@ -219,7 +220,7 @@ export default function PublicSocialProfile(){
      accessibilityRole="button" accessibilityLabel={t('Ver torneio {v}',{v:title.tournamentName})}
      style={styles.titleCard}
      onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(title.communityId)}})}>
-     <Text style={styles.titleIcon}>🏆</Text>
+     <Glyph name="trophy-outline" size={18} color={MobileTheme.colors.accent}/>
      <Text style={styles.titleName}>{title.tournamentName}</Text>
      <Text style={styles.discoveryHint}>{title.communityName}{title.sport?' · '+sportName(title.sport):''}</Text>
      <Text style={styles.discoveryHint}>{title.completedAt.slice(0,7)}</Text>

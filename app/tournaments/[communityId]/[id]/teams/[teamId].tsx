@@ -94,7 +94,7 @@ export default function TournamentTeamProfileScreen(){
  }
  async function share(){if(!team)return;
   try{const url=shareableTeamInvite(cid,tid,team.id);
-   await Share.share({message:`🏆 ${team.name} — ${tournament?.name||tr('Torneio Jynlo')}\n${tr('Para participar, entra na comunidade e aguarda a validação do servidor.')}\n${url}`});
+   await Share.share({message:`${team.name} — ${tournament?.name||tr('Torneio Jynlo')}\n${tr('Para participar, entra na comunidade e aguarda a validação do servidor.')}\n${url}`});
   }catch(e){setError(e instanceof Error?e.message:tr('Não foi possível partilhar.'));}
  }
  async function promote(){

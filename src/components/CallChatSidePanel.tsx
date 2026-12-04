@@ -1,4 +1,5 @@
 import {ChatMentionText} from './ChatMentions';
+import {Glyph} from './Glyph';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {KeyboardFrame} from './KeyboardFrame';
 import {t} from '../lib/i18n';
@@ -252,7 +253,7 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
    <Pressable accessibilityRole="button" accessibilityLabel={t('Anexar fotografia ou vídeo na chamada')}
     disabled={!sameConversation||attaching||sending||accessRevoked} onPress={()=>{void attach();}}
     style={[styles.attach,(!sameConversation||attaching||sending||accessRevoked)&&styles.disabled]}>
-    {attaching?<ActivityIndicator color={C.mint} size="small"/>:<Text style={styles.attachIcon}>📎</Text>}
+    {attaching?<ActivityIndicator color={C.mint} size="small"/>:<Glyph name="attach-outline" size={20} color="#D4F6F2"/>}
    </Pressable>
    <TextInput value={visibleDraft} onChangeText={setDraft} editable={sameConversation&&!sending&&!accessRevoked}
     placeholder={t('Mensagem para o chat…')} placeholderTextColor={C.muted}

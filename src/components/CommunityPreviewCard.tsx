@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {Glyph} from './Glyph';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {t} from '../lib/i18n';
@@ -55,7 +56,7 @@ export function CommunityPreviewCard({communityId,token}:{communityId:number;tok
   const age=previewAge(p.createdAt);
   // Private: a lock, how many members and how old it is. Nobody's name, games or place.
   if(!p.publicCommunity)return <View style={styles.card} accessibilityLabel={t('Esta comunidade é privada')}>
-    <View style={styles.lock}><Text style={styles.lockIcon}>🔒</Text>
+    <View style={styles.lock}><Glyph name="lock-closed-outline" size={18}/>
      <View style={{flex:1}}><Text style={styles.adminName}>{t('Esta comunidade é privada')}</Text>
       <Text style={styles.muted}>{t('Os jogos, os membros e o chat só ficam visíveis depois de um administrador aceitar o teu pedido.')}</Text></View></View>
     <View style={styles.facts}>

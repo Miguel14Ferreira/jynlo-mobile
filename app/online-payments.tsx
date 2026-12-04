@@ -22,7 +22,7 @@ export default function OnlinePaymentsScreen(){
  return <Page>
   {status===null&&failed?<><Message tone="error">{t('Não foi possível confirmar o estado dos pagamentos.')}</Message><Button secondary title={t('Tentar novamente')} onPress={retry}/></>:status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
   :status.chargesEnabled?<>
-   <Text style={styles.ok}>✅ {t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>
+   <Text style={styles.ok}>{t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>
    <Text style={styles.hint}>{t('Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.')}</Text>
    <Button title={t('Gerir na Stripe')+' ↗'} secondary onPress={()=>{void Linking.openURL('https://dashboard.stripe.com');}}/>
   </>:<>

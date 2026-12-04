@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter,useSegments} from 'expo-router';
@@ -52,7 +53,7 @@ export default function CommunitiesScreen(){
     <View style={styles.actions}>
       <View style={{flex:1}}><Button title={t('+ Criar comunidade')} onPress={()=>auth.token?router.push('/communities/create'):router.push({pathname:'/login',params:{redirect:'/communities/create'}})}/></View>
       <Pressable accessibilityRole="button" onPress={()=>auth.token?router.push('/communities/invites'):router.push('/login')}
-        style={styles.inbox}><Text style={styles.inboxIcon}>✉</Text><Text style={styles.inboxLabel}>{t('Convites')}</Text></Pressable>
+        style={styles.inbox}><Glyph name="mail-outline" size={16} color={C.mint}/><Text style={styles.inboxLabel}>{t('Convites')}</Text></Pressable>
     </View>
     <View style={styles.segment}>
       {(['mine','explore'] as const).map(tab=><Pressable key={tab} onPress={()=>setMode(tab)}
@@ -81,7 +82,7 @@ export default function CommunitiesScreen(){
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
     {!loading&&!error&&list.length===0?<View style={styles.empty}>
-      <Text maxFontSizeMultiplier={1.3} style={styles.emptyEmoji}>{mode==='mine'?'🤝':'⌕'}</Text>
+      <Glyph name={mode==='mine'?'people-outline':'search-outline'} size={40} color={C.mint}/>
       <Text style={styles.emptyTitle}>{mode==='mine'?t('Ainda não tens comunidades'):t('Não encontrámos comunidades')}</Text>
       <Text style={styles.sub}>{mode==='mine'?t('Cria a tua primeira comunidade ou explora as existentes.'):t('Experimenta outro nome ou pesquisa novamente.')}</Text>
       {mode==='mine'?<Button title={t('Explorar comunidades')} secondary onPress={()=>setMode('explore')}/>:<Button title={t('Limpar pesquisa')} secondary onPress={()=>{setTerm('');setDebouncedTerm('');setSportFilter('');setSportSearch('');}}/>}

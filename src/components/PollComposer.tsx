@@ -18,7 +18,7 @@ export function PollComposer({visible,onClose,onSend}:{visible:boolean;onClose:(
   <KeyboardFrame style={styles.overlay}>
    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('Fechar')}/>
    <View style={styles.sheet}>
-    <Text style={styles.title}>{t('📊 Criar sondagem')}</Text>
+    <Text style={styles.title}>{t('Criar sondagem')}</Text>
     <ScrollView style={{maxHeight:380}} contentContainerStyle={{gap:10}} keyboardShouldPersistTaps="handled">
      <View style={styles.templates}>
       {/* Quick polls friends use before a game. */}

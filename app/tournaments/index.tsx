@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {Stack,useFocusEffect,useRouter} from 'expo-router';
@@ -6,7 +7,8 @@ import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {myTournaments} from '../../src/lib/competition-api';
 import {classificationKind,label} from '../../src/lib/competition-core.cjs';
-import {STATUSES,availableSports,filterTournaments,sportIcon} from '../../src/lib/tournament-discovery-core.cjs';
+import {STATUSES,availableSports,filterTournaments} from '../../src/lib/tournament-discovery-core.cjs';
+import {SportIcon} from '../../src/components/SportIcon';
 import {C} from '../../src/lib/theme';
 import type {JynloTournament} from '../../src/lib/types';
 import {sportName} from '../../src/lib/sport-names.cjs';
@@ -66,7 +68,7 @@ export default function TournamentsScreen(){
     <Button secondary title={t('Tentar novamente')} onPress={()=>{void load();}}/>
   </View>:null}
   {!loading&&!error&&auth.token&&items.length===0?<View style={styles.empty}>
-    <Text maxFontSizeMultiplier={1.3} style={styles.emptyIcon}>🏆</Text>
+    <Glyph name="trophy-outline" size={40} color={C.mint}/>
     <Text style={styles.emptyTitle}>{t('Ainda não há torneios')}</Text>
     <Text style={styles.emptyText}>{t('Os torneios das tuas comunidades aparecem aqui. Cria um ou junta-te a uma comunidade.')}</Text>
     <View style={styles.emptyActions}>
@@ -82,7 +84,7 @@ export default function TournamentsScreen(){
     onPress={()=>router.push({pathname:'/tournaments/[communityId]/[id]',params:{communityId:String(x.communityId),id:String(x.tournament.id)}})}
     style={styles.card}>
     <View style={styles.row}>
-      <View style={styles.sportMark}><Text maxFontSizeMultiplier={1.3} style={styles.sport}>{sportIcon(x.tournament.sport)}</Text></View>
+      <View style={styles.sportMark}><SportIcon sport={x.tournament.sport} size={24}/></View>
       <View style={styles.cardCopy}><Text numberOfLines={2} style={styles.name}>{x.tournament.name}</Text>
        <Text numberOfLines={1} style={styles.sub}>{x.communityName} · {sportName(x.tournament.sport)}</Text></View>
       <Text maxFontSizeMultiplier={1.3} style={styles.arrow}>›</Text>

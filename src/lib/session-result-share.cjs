@@ -15,7 +15,7 @@ function publicSessionResultMessage(game, result, sessionId) {
       || !Number.isSafeInteger(result.scoreB) || result.scoreB < 0) return null;
   const sport = typeof game.sport === 'string' ? game.sport.trim().slice(0, 60) : '';
   const title = sport ? sport + ' · ' : '';
-  return tr('🏆 Resultado oficial Jynlo\n') + title +
+  return tr('Resultado oficial Jynlo\n') + title +
     tr('Equipa A {a} — {b} Equipa B',{a:result.scoreA,b:result.scoreB}) + '\n' +
     'https://jynlosports.com/sessions/' + sessionId;
 }

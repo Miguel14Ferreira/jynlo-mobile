@@ -14,16 +14,16 @@ const SHAPES=[
  {id:'oval',label:'Oval'},{id:'banner',label:'Estandarte'}
 ];
 const SYMBOLS=[
- {id:'star',label:'★ Estrela',glyph:'★'},{id:'bolt',label:'⚡ Raio',glyph:'⚡'},
- {id:'crown',label:'♛ Coroa',glyph:'♛'},{id:'flame',label:'🔥 Chama',glyph:'🔥'},
- {id:'heart',label:'♥ Coração',glyph:'♥'},{id:'trophy',label:'🏆 Troféu',glyph:'🏆'},
- {id:'ball',label:'⚽ Futebol',glyph:'⚽'},{id:'basketball',label:'🏀 Basquetebol',glyph:'🏀'},
- {id:'volleyball',label:'🏐 Voleibol',glyph:'🏐'},{id:'tennis',label:'🎾 Ténis',glyph:'🎾'},
- {id:'rugby',label:'🏉 Rugby',glyph:'🏉'},{id:'badminton',label:'🏸 Badminton',glyph:'🏸'},
- {id:'cricket',label:'🏏 Cricket',glyph:'🏏'},{id:'hockey',label:'🏑 Hóquei',glyph:'🏑'},
- {id:'golf',label:'⛳ Golfe',glyph:'⛳'},{id:'cycling',label:'🚴 Ciclismo',glyph:'🚴'},
- {id:'running',label:'🏃 Atletismo',glyph:'🏃'},{id:'swimming',label:'🏊 Natação',glyph:'🏊'},
- {id:'boxing',label:'🥊 Combate',glyph:'🥊'},{id:'target',label:'🎯 Precisão',glyph:'🎯'},
+ {id:'star',label:'★ Estrela',glyph:'★'},{id:'bolt',label:'Raio',glyph:'⚡'},
+ {id:'crown',label:'♛ Coroa',glyph:'♛'},{id:'flame',label:'Chama',glyph:'🔥'},
+ {id:'heart',label:'♥ Coração',glyph:'♥'},{id:'trophy',label:'Troféu',glyph:'🏆'},
+ {id:'ball',label:'Futebol',glyph:'⚽'},{id:'basketball',label:'Basquetebol',glyph:'🏀'},
+ {id:'volleyball',label:'Voleibol',glyph:'🏐'},{id:'tennis',label:'Ténis',glyph:'🎾'},
+ {id:'rugby',label:'Rugby',glyph:'🏉'},{id:'badminton',label:'Badminton',glyph:'🏸'},
+ {id:'cricket',label:'Cricket',glyph:'🏏'},{id:'hockey',label:'Hóquei',glyph:'🏑'},
+ {id:'golf',label:'Golfe',glyph:'⛳'},{id:'cycling',label:'Ciclismo',glyph:'🚴'},
+ {id:'running',label:'Atletismo',glyph:'🏃'},{id:'swimming',label:'Natação',glyph:'🏊'},
+ {id:'boxing',label:'Combate',glyph:'🥊'},{id:'target',label:'Precisão',glyph:'🎯'},
  {id:'mountain',label:'⛰ Montanha',glyph:'⛰'},{id:'wave',label:'≈ Ondas',glyph:'≈'}
 ] as const;
 const COLORS=['#0D7169','#FFFFFF','#F5FFFF','#0E3A52','#F6C94B','#EF7B2D','#EA435E',

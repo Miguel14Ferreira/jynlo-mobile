@@ -1,4 +1,5 @@
 import {TypingBubble} from './TypingBubble';
+import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useChatTyping} from '../lib/chat-typing';
@@ -776,7 +777,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
      onSent={async()=>{await refresh(true,version.current);}}/>
    </>:null}
    {kind==='chat'?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending||uploading}
-    onPress={()=>{setToolsOpen(false);setPollOpen(true);}} style={styles.attachmentButton}><Text style={{fontSize:20}}>📊</Text></Pressable>:null}
+    onPress={()=>{setToolsOpen(false);setPollOpen(true);}} style={styles.attachmentButton}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/></Pressable>:null}
   </View>:null}
   {media.length?<View style={styles.selectedMedia}>
    <Text style={styles.sub}>{t('{a} ficheiro(s) selecionado(s) · A legenda é opcional.',{a:media.length})}</Text>
@@ -913,7 +914,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
       accessibilityState={{expanded:feedReactionPickerId===item.id,disabled:reactionBusyId!==null}}
       disabled={reactionBusyId!==null}
       onPress={()=>setFeedReactionPickerId(current=>current===item.id?null:item.id)}
-      style={styles.reactionButton}><Text style={styles.reactionLabel}>{t('☺ Reagir')}</Text></Pressable>
+      style={styles.reactionButton}><Text style={styles.reactionLabel}>{t('Reagir')}</Text></Pressable>
     </>:null}
     {kind==='chat'?<>
       {emojis.filter(emoji=>(reactions[item.id]?.counts?.[emoji]||0)>0).map(emoji=><Pressable

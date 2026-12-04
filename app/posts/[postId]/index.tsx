@@ -167,7 +167,7 @@ export default function NotificationPost(){
      <Pressable accessibilityRole="button" accessibilityLabel={post.likedByMe?t('Retirar gosto'):t('Gostar')} disabled={busy} onPress={()=>{void like();}} style={styles.action}><Text style={styles.link}>{t('{a} Gostar',{a:post.likedByMe?'♥':'♡'})}</Text></Pressable>
      <Pressable accessibilityRole="button" accessibilityLabel={post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase()?"Lista de gostos privada":"Ver quem gostou"} disabled={Boolean(post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase())} onPress={()=>router.push({pathname:'/posts/[postId]/likers',params:{postId:String(id)}})} style={styles.action}><Text style={styles.link}>{post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase()?"Gostos privados":`${post.likeCount} gostos`}</Text></Pressable>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Comentar')} disabled={!auth.token} onPress={()=>commentInput.current?.focus()} style={styles.action}>
-      <Text style={styles.link}>{t('💬 Comentar')}{post.commentCount?' · '+post.commentCount:''}</Text></Pressable>
+      <Text style={styles.link}>{t('Comentar')}{post.commentCount?' · '+post.commentCount:''}</Text></Pressable>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar publicação')} onPress={()=>{void sharePost();}} style={styles.action}><Text style={styles.link}>{t('↗ Partilhar')}</Text></Pressable>
     </View>
     {auth.token&&auth.username&&post.authorUsername.toLowerCase()!==auth.username.toLowerCase()?

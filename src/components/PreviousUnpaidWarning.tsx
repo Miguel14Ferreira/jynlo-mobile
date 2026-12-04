@@ -17,7 +17,7 @@ export default function PreviousUnpaidWarning({sessionId,token}:{sessionId:numbe
  const names=data.unpaid.length<=4?data.unpaid.join(', '):data.unpaid.slice(0,4).join(', ')+' +'+(data.unpaid.length-4);
  return <Pressable accessibilityRole="link" style={styles.box}
   onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(data.sessionId)}})}>
-  <Text style={styles.text}>{data.unpaid.length===1?t('💶 Ainda falta 1 pagamento do jogo anterior: {d}.',{d:names}):t('💶 Ainda faltam {b} pagamentos do jogo anterior: {d}.',{b:data.unpaid.length,d:names})}</Text>
+  <Text style={styles.text}>{data.unpaid.length===1?t('Ainda falta 1 pagamento do jogo anterior: {d}.',{d:names}):t('Ainda faltam {b} pagamentos do jogo anterior: {d}.',{b:data.unpaid.length,d:names})}</Text>
   <Text style={styles.link}>{t('Ver jogo anterior ›')}</Text>
  </Pressable>;
 }

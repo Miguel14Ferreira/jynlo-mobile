@@ -38,7 +38,7 @@ export function CallUpCard({sessionId,token,username}:{sessionId:number;token:st
  };
  const progress=session&&session.maxParticipants?Math.min(100,Math.round(session.participantCount/session.maxParticipants*100)):0;
  return <View style={styles.card} accessibilityLabel={t('Convocatória')}>
-  <Text style={styles.kind}>{t('📣 CONVOCATÓRIA')}</Text>
+  <Text style={styles.kind}>{t('CONVOCATÓRIA')}</Text>
   {session?<>
    <Text style={styles.title}>{sportName(session.sport)} · {session.city}</Text>
    <Text style={styles.meta}>{formatDate(session.gameDate)}</Text>

@@ -10,7 +10,7 @@ function publicShareUrl(path){
 }
 function shareMessage(kind,name,url){
  return kind==='TOURNAMENT'
-  ?tr('🏆 {name} — classificação e jogos ao vivo na Jynlo:',{name:name||tr('Torneio')})+'\n'+url
-  :tr('📊 Classificação da época — {name} na Jynlo:',{name:name||tr('comunidade')})+'\n'+url;
+  ?tr('{name} — classificação e jogos ao vivo na Jynlo:',{name:name||tr('Torneio')})+'\n'+url
+  :tr('Classificação da época — {name} na Jynlo:',{name:name||tr('comunidade')})+'\n'+url;
 }
 module.exports={publicShareUrl,shareMessage};

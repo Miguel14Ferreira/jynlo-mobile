@@ -101,7 +101,7 @@ test('completed individual competitions never invent a podium or final placement
  assert.match(api,/\/api\/profile\/\$\{user\}\/completed-individual-participations/);
  assert.match(screen,/publicCompletedParticipations\(name,auth\.token\)/);
  assert.match(screen,/setParticipations\(\[\]\)/);
- assert.match(screen,/entry\.individualChampion\?'🏆 Campeão individual':'Participação confirmada'/);
+ assert.match(screen,/entry\.individualChampion\?'Campeão individual':'Participação confirmada'/);
  assert.match(screen,/participations\.length>0/);
  assert.match(screen,/Number\.isSafeInteger\(t\.tournamentId\)/);
 });
@@ -112,7 +112,7 @@ test('own profile displays only verified completed public competition participat
  assert.match(own,/setCompletedParticipations\(\[\]\)/);
  assert.match(own,/completedParticipations\.length>0/);
  assert.match(own,/Number\.isSafeInteger\(item\.tournamentId\)/);
- assert.match(own,/entry\.individualChampion\?'🏆 Campeão individual':'Participação confirmada'/);
+ assert.match(own,/entry\.individualChampion\?'Campeão individual':'Participação confirmada'/);
  assert.match(own,/pathname:'\/communities\/\[id\]'/);
 });
 

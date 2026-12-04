@@ -2,7 +2,7 @@
 const {tr}=require('./i18n-core.cjs');
 /** "Classificação por provas": client helpers. The server computes places, points and the table. */
 const KINDS=['TIME','SCORE','POSITION'];
-const KIND_LABELS={TIME:'⏱️ Tempo / pancadas (menor ganha)',SCORE:'🎯 Pontos / marca / nota (maior ganha)',POSITION:'🏁 Só posições'};
+const KIND_LABELS={TIME:'Tempo / pancadas (menor ganha)',SCORE:'Pontos / marca / nota (maior ganha)',POSITION:'Só posições'};
 const KIND_SHORT={TIME:'tempo (ganha o menor)',SCORE:'pontuação ou marca (ganha o maior)',POSITION:'posição de chegada'};
 /** "62,4", "62.4", "1:02,40" or "1:02:03" → seconds; null when empty; NaN when invalid. */
 function parseEventValue(raw,kind){

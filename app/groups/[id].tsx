@@ -1,4 +1,5 @@
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
+import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {ChatSticker} from '../../src/components/ChatSticker';
@@ -256,11 +257,11 @@ export default function GroupChatScreen(){
   <View style={styles.header}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:10}}>
-    <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Text style={{fontSize:18}}>👥</Text>}</View>
+    <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Glyph name="people" size={18} color="#5CE1D3"/>}</View>
     <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group&&auth.token&&groupId>0?<ConversationMembersLine kind="private" id={groupId} token={auth.token} me={auth.username??''}/>:group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
    </Pressable>
-   {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('🔕 Ativar notificações'):t('🔔 Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
-    <Text style={{fontSize:19}}>{muted?'🔕':'🔔'}</Text></Pressable>:null}
+   {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('Ativar notificações'):t('Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
+    <Glyph name={muted?'notifications-off-outline':'notifications-outline'} size={20} color="#D4F6F2"/></Pressable>:null}
    {group?<Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={styles.headerIcon}>
     <JynloIcon name="more" size={22} color={C.mint}/></Pressable>:null}
   </View>
@@ -314,7 +315,7 @@ export default function GroupChatScreen(){
    {messages.map(m=>{const mine=isMine(m,me);const quote=replyQuote(messages,m);const gif=!m.deleted?giphyImageUrl(m.text):null;
     const files=chatAttachmentList({...m,deletedAt:m.deleted?m.createdAt:null});
     const location=!m.deleted?chatLocationUrl(m.text):null;
-    const onlyFileName=files.length>0&&(!m.text||m.text.startsWith('📎 '));
+    const onlyFileName=files.length>0&&(!m.text||m.text.startsWith(''));
     return <Pressable key={m.id} accessibilityRole="button" delayLongPress={280}
      accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.sender})}
      accessibilityState={{expanded:menuId===m.id}}
@@ -370,7 +371,7 @@ export default function GroupChatScreen(){
     <Pressable accessibilityRole="button" accessibilityLabel={locationBusy?t('A obter localização…'):t('Partilhar localização atual')} disabled={locationBusy||sending}
      onPress={prepareLocation} style={styles.tool}><JynloIcon name="location" size={23} color={C.mint}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending}
-     onPress={()=>setPollOpen(true)} style={styles.tool}><Text style={{fontSize:20}}>📊</Text></Pressable>
+     onPress={()=>setPollOpen(true)} style={styles.tool}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/></Pressable>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>{void sendPoll(text);}}/>
    </View>
    {typing.label?<TypingBubble label={typing.label} showName/>:null}

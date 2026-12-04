@@ -158,7 +158,7 @@ export default function ProfileScreen(){
          onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(entry.communityId)}})}>
          <Text style={styles.membershipName}>{entry.tournamentName}</Text>
          <Text style={styles.historyHint}>{entry.communityName}{entry.sport?' · '+sportName(entry.sport):''}</Text>
-         <Text style={styles.competitionResult}>{entry.individualChampion?t('🏆 Campeão individual'):t('Participação confirmada')}</Text>
+         <Text style={styles.competitionResult}>{entry.individualChampion?t('Campeão individual'):t('Participação confirmada')}</Text>
          {entry.wins!=null&&entry.draws!=null&&entry.losses!=null?<Text style={styles.competitionResult}>{entry.wins}V · {entry.draws}E · {entry.losses}D</Text>:null}
          <Text style={styles.historyHint}>{entry.completedAt?.slice(0,7)||''}</Text>
        </Pressable>)}

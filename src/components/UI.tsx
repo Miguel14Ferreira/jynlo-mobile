@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {Glyph} from './Glyph';
 import {currentLocale,t} from '../lib/i18n';
 import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {HostInstance,ScrollViewInstance} from 'react-native';
@@ -11,7 +12,7 @@ import {FriendsGoing} from './FriendsGoing';
 import type {SessionSummary} from '../lib/types';
 import {formatDate,money} from '../lib/format.cjs';
 import {sessionCardStatus,participationProgress} from '../lib/session-card-core.cjs';
-import {sportIcon} from '../lib/tournament-discovery-core.cjs';
+import {SportIcon} from './SportIcon';
 import {isLevel,levelLabel} from '../lib/session-level-core.cjs';
 import {sportName} from '../lib/sport-names.cjs';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
@@ -120,11 +121,11 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
   return <Pressable accessibilityRole="button" accessibilityLabel={t('Ver jogo de {sport} em {city}',{sport:sportName(session.sport),city:session.city||t('local a confirmar')})}
     onPress={onPress} style={({pressed})=>[styles.card,pressed&&styles.cardPressed]}>
     <View style={styles.cardTop}>
-      <View style={styles.sportBox}><Text maxFontSizeMultiplier={1.3} style={styles.sportIcon}>{sportIcon(session.sport)}</Text></View>
+      <View style={styles.sportBox}><SportIcon sport={session.sport} size={26}/></View>
       <View style={styles.cardIdentity}>
         <Text style={styles.cardTitle} numberOfLines={1}>{sportName(session.sport)}</Text>
         <View style={{flexDirection:'row',alignItems:'center',gap:4}}><JynloIcon name="location" size={14} color={MobileTheme.colors.muted}/><Text style={styles.cardCity} numberOfLines={1}>{location||t('Local a confirmar')}</Text></View>
-        {isLevel(session.skillLevel)?<Text style={styles.cardLevel}>🎯 {levelLabel(session.skillLevel)}</Text>:null}
+        {isLevel(session.skillLevel)?<Text style={styles.cardLevel}><Glyph name="speedometer-outline" size={12}/> {levelLabel(session.skillLevel)}</Text>:null}
         {session.courtBooked===true?<Text style={styles.cardLevel}>{t('✓ Campo reservado')}</Text>:null}
         <FriendsGoing sessionId={session.id}/>
       </View>

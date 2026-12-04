@@ -72,7 +72,7 @@ function StickerBody({s,now}:{s:StorySticker;now:number}){
   <Text maxFontSizeMultiplier={1.3} style={[styles.cardBig,{color:'#111'}]}>{countdownLabel(s.endsAt,now)}</Text>
  </View>;
  if(s.type==='GAME')return <View style={[styles.card,{backgroundColor:C.mint}]}>
-  <Text style={[styles.cardTitle,{color:'#04211b'}]}>⚽ {t('Jogo na Jynlo')}</Text>
+  <Text style={[styles.cardTitle,{color:'#04211b'}]}>{t('Jogo na Jynlo')}</Text>
   {s.text?<Text style={[styles.cardBody,{color:'#04211b'}]} numberOfLines={2}>{s.text}</Text>:null}
   <Text style={[styles.cardAction,{color:'#04211b'}]}>{t('Ver jogo')} ›</Text>
  </View>;
