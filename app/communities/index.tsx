@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Brand,Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {CommunityCard} from '../../src/components/CommunityUI';
 import {DEMO_MODE} from '../../src/lib/api';
 import {myCommunities,searchCommunities} from '../../src/lib/community-api';
@@ -45,7 +45,7 @@ export default function CommunitiesScreen(){
   const list=mode==='mine'?mine:results;
   const open=(id:number)=>router.push({pathname:'/communities/[id]',params:{id:String(id)}});
   return <Page>
-    <Brand subtitle={t('ENCONTRA AS TUAS PESSOAS')}/><DemoBanner/>
+    <DemoBanner/>
     <View style={styles.actions}>
       <View style={{flex:1}}><Button title={t('+ Criar comunidade')} onPress={()=>auth.token?router.push('/communities/create'):router.push({pathname:'/login',params:{redirect:'/communities/create'}})}/></View>
       <Pressable accessibilityRole="button" onPress={()=>auth.token?router.push('/communities/invites'):router.push('/login')}

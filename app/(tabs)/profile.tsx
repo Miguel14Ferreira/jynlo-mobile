@@ -8,7 +8,7 @@ import {Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {hasAdminAccess} from '../../src/lib/admin-api';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Brand,Button,DemoBanner,Eyebrow,Message,Page} from '../../src/components/UI';
+import {Button,DemoBanner,Eyebrow,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {DEMO_MODE,ApiError,request} from '../../src/lib/api';
 import {C,MobileTheme} from '../../src/lib/theme';
@@ -120,7 +120,7 @@ export default function ProfileScreen(){
       })();}}
     ]);
   };
-  return <Page><Brand subtitle={t('A TUA JYNLO')}/><DemoBanner/><Eyebrow>{t('PERFIL')}</Eyebrow>
+  return <Page><DemoBanner/>
     <View style={styles.profile}>
       <View style={styles.profileTop}>
         <View style={styles.avatar}>{profile?.profilePicUrl?<><Pressable accessibilityRole="imagebutton" style={{width:'100%',height:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>{if(profile?.profilePicUrl)setZoomPhoto({uris:[resolveJynloMedia(profile.profilePicUrl)||profile.profilePicUrl],index:0});}}><Image source={{uri:resolveJynloMedia(profile.profilePicUrl)||profile.profilePicUrl}} style={styles.avatarImage}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>:

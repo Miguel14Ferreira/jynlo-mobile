@@ -8,7 +8,7 @@ import {messageRequestCount} from '../../src/lib/message-requests-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../../src/lib/optional-notifications.cjs';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {communityInbox,directInbox,sessionInbox,privateGroupInbox,teamChatInbox} from '../../src/lib/chat-api';
 import {onUserEvents} from '../../src/lib/user-realtime';
@@ -169,11 +169,9 @@ export default function MessagesScreen(){
     }}
    ]);
  }
- return <Page><Brand subtitle={t('A CONVERSA CONTINUA')}/><DemoBanner/>
+ return <Page><DemoBanner/>
   <View style={styles.headerRow}>
-   <View style={styles.headerCopy}><Eyebrow>{t('COMUNIDADE É CONVERSA')}</Eyebrow><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text>
-    <Text style={styles.sub}>{t('Conversas privadas, grupos, comunidades e jogos, num só lugar.')}</Text>
-   </View>
+   <View style={styles.headerCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text></View>
    {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={filtersOpen?t('Esconder pesquisa e filtros'):t('Pesquisar e filtrar conversas')} accessibilityState={{expanded:filtersOpen}}
     onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search||unreadOnly||conversationKind!=='all')&&{borderColor:T.accent}]}>
     <JynloIcon name="search" size={22} color={T.accent}/></Pressable>:null}
