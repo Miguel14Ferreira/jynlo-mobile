@@ -1676,7 +1676,6 @@ const EN={
   "Disponível apenas para membros confirmados.": "Only available to confirmed members.",
   "Dispositivo registado e servidor preparado para enviar. A entrega deve ser confirmada com uma notificação real.": "Device registered and server ready to send. Delivery should be confirmed with a real notification.",
   "Disseste que já pagaste. Falta o recinto confirmar.": "You said you've paid. The venue still has to confirm.",
-  "Distribuição guardada no servidor. Todos os participantes autorizados podem consultar as equipas.": "Split saved on the server. All authorised players can see the teams.",
   "Distrito": "District",
   "Distância máxima": "Maximum distance",
   "Diz-nos o que achas": "Tell us what you think",
@@ -1852,7 +1851,6 @@ const EN={
   "Equipa removida.": "Team removed.",
   "Equipa temporária arquivada": "Temporary team archived",
   "Equipa {team}": "Team {team}",
-  "Equipa {team} · {n} jogadores": "Team {team} · {n} players",
   "Equipa {v}": "Team {v}",
   "Equipa: {v}": "Team: {v}",
   "Equipamento guardado.": "Kit saved.",
@@ -5359,5 +5357,9 @@ const EN={
   "faltam {n}": "{n} left",
   "completo": "full",
   "Pagamento": "Payment",
+"A tua liga":"Your league","A TUA LIGA":"YOUR LEAGUE","{p}.º de {n} em {v}":"#{p} of {n} in {v}","Estás em 1.º lugar":"You're in 1st place",
+"Empatado com {v} em pontos":"Level on points with {v}","A 1 ponto de {v}":"1 point behind {v}","A {n} pontos de {v}":"{n} points behind {v}",
+"Ver tabela":"See table","1 jogo":"1 game","{n} jogos":"{n} games",
+"vs":"vs",
 };
 module.exports={EN};

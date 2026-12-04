@@ -780,8 +780,10 @@ export default function SessionScreen(){
           {teamsMessage?<Message>{teamsMessage}</Message>:null}
           {teamPreview?<View style={styles.editor}>
             <Text style={styles.hint}>{(teamSource==='RANDOM'||!detail.teamBalanceSupported)?t('Sorteio sem classificação. Confirma para guardar estas equipas para todos os participantes.'):t('{n} de {total} jogadores com estatísticas.',{n:teamPreview.playersWithStats,total:teamPreview.totalPlayers})}</Text>
-            {renderTeam(t('Equipa A'),teamPreview.teamA,teamPreview.teamAScore)}
-            {renderTeam(t('Equipa B'),teamPreview.teamB,teamPreview.teamBScore)}
+            <View style={styles.versus}>
+              {renderTeam(t('Equipa A'),teamPreview.teamA,teamPreview.teamAScore)}
+              {renderTeam(t('Equipa B'),teamPreview.teamB,teamPreview.teamBScore)}
+            </View>
             {(teamSource==='RANDOM'||!detail.teamBalanceSupported)?<Button secondary title={t('Sortear novamente')} disabled={teamsBusy||busy} onPress={()=>{void previewBalancedTeams();}}/>:null}
             <Button title={t('Confirmar distribuição de equipas')} disabled={teamsBusy||busy} onPress={persistBalancedTeams}/>
           </View>:null}
@@ -789,14 +791,21 @@ export default function SessionScreen(){
       </View>:null}
       {detail&&canViewRoster(detail,auth.username)&&!rosterError&&hasConfirmedTeams?<View style={styles.panel}>
         <Eyebrow>{t('EQUIPAS CONFIRMADAS')}</Eyebrow>
-        {owner&&auth.token?<Button title={t('Partilhar equipas no WhatsApp')} disabled={busy} onPress={()=>{void shareTeams();}}/>:null}
-        <Text style={styles.hint}>{t('Distribuição guardada no servidor. Todos os participantes autorizados podem consultar as equipas.')}</Text>
-        {(['A','B'] as const).map(team=><View key={team} style={styles.confirmedTeamCard}>
-          <Text style={styles.teamHeading}>{t('Equipa {team} · {n} jogadores',{team,n:confirmedTeams[team].length})}</Text>
-          {confirmedTeams[team].length?confirmedTeams[team].map(player=><View key={player.id} style={styles.confirmedTeamPlayer}>
-            <ParticipantAvatar participant={player}/><Text style={styles.confirmedTeamName}>{player.displayName&&player.displayName!==player.username?player.displayName+' (@'+player.username+')':player.username}{player.username.toLowerCase()===auth.username?.toLowerCase()?' · '+t('Tu'):''}</Text>
-          </View>):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
-        </View>)}
+        <View style={styles.versus}>
+          {(['A','B'] as const).map((team,index)=>[index===1?<View key="vs" style={styles.vsDivider}><Text style={styles.vsText}>{t('vs')}</Text></View>:null,
+          <View key={team} style={[styles.confirmedTeamCard,team==='B'&&styles.confirmedTeamCardB]}>
+            <View style={styles.teamTop}>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.teamLetter,team==='B'&&styles.teamLetterB]}>{team}</Text>
+              <Text style={styles.teamCount}>{confirmedTeams[team].length===1?t('1 jogador'):t('{n} jogadores',{n:confirmedTeams[team].length})}</Text>
+            </View>
+            {confirmedTeams[team].length?confirmedTeams[team].map(player=>{
+              const me=player.username.toLowerCase()===auth.username?.toLowerCase();
+              return <View key={player.id} accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}>
+                <ParticipantAvatar participant={player}/><Text numberOfLines={1} style={[styles.confirmedTeamName,me&&styles.confirmedTeamMe]}>{me?t('Tu'):(player.displayName||player.username)}</Text>
+              </View>;}):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
+          </View>])}
+        </View>
+        {owner&&auth.token?<Button secondary title={t('Partilhar equipas no WhatsApp')} disabled={busy} onPress={()=>{void shareTeams();}}/>:null}
         {confirmedTeams.unassigned.length>0?<Text style={styles.hint}>{t('{n} jogadores ainda sem equipa atribuída.',{n:confirmedTeams.unassigned.length})}</Text>:null}
       </View>:null}
       {detail&&canViewRoster(detail,auth.username)?<View style={styles.panel}>
@@ -900,9 +909,12 @@ const styles=StyleSheet.create({
   chatDisclosureSymbol:{fontSize:26,fontWeight:'900',color:C.mint,minWidth:30,textAlign:'center'},
   rosterDisclosure:{minHeight:54,flexDirection:'row',alignItems:'center',gap:12},
   editor:{gap:10},
-  teamPanel:{padding:12,gap:7,borderColor:C.border,borderWidth:1,borderRadius:12},
-  confirmedTeamCard:{gap:10,padding:13,borderWidth:1,borderColor:C.border,backgroundColor:C.surface2,borderRadius:14},
-  confirmedTeamPlayer:{flexDirection:'row',alignItems:'center',gap:9,minHeight:44},confirmedTeamName:{color:C.white,fontSize:13,fontWeight:'700',flex:1},
+  teamPanel:{flex:1,minWidth:0,padding:10,gap:7,backgroundColor:C.surface2,borderRadius:12},
+  confirmedTeamCard:{flex:1,minWidth:0,gap:6,padding:10,backgroundColor:C.surface2,borderRadius:14,borderTopWidth:3,borderTopColor:C.mint},
+  confirmedTeamCardB:{borderTopColor:'#FFB547'},
+  versus:{flexDirection:'row',alignItems:'stretch',gap:6},vsDivider:{justifyContent:'center'},vsText:{color:C.muted,fontSize:12,fontWeight:'900',textTransform:'uppercase'},
+  teamTop:{flexDirection:'row',alignItems:'baseline',justifyContent:'space-between',gap:6},teamLetter:{color:C.mint,fontSize:26,lineHeight:30,fontWeight:'900'},teamLetterB:{color:'#FFB547'},teamCount:{color:C.muted,fontSize:11,fontWeight:'700'},confirmedTeamMe:{color:C.mint,fontWeight:'900'},
+  confirmedTeamPlayer:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44},confirmedTeamName:{color:C.white,fontSize:13,fontWeight:'700',flex:1,minWidth:0},
   teamHeading:{fontSize:14,fontWeight:'800',color:C.white},
   panelHeading:{color:C.white,fontSize:16,fontWeight:'800',lineHeight:23},
   hint:{color:C.muted,fontSize:13,lineHeight:20},

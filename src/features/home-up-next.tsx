@@ -13,6 +13,7 @@ import {formatDate} from '../lib/format.cjs';
 import {MobileTheme} from '../lib/theme';
 import {JynloIcon} from '../components/JynloIcon';
 import {SportIcon} from '../components/SportIcon';
+import {HomeLeagueCard} from '../components/HomeLeagueCard';
 import type {CommunityGroup,CommunitySummary,SessionSummary} from '../lib/types';
 import {sportName} from '../lib/sport-names.cjs';
 import {communitySummaries} from '../lib/chat-api';
@@ -122,6 +123,7 @@ export function HomeUpNext(){
      <Text style={styles.primaryText}>{t('Encontrar um jogo')}</Text>
     </Pressable>
    </View>}
+  <HomeLeagueCard communities={communities} token={auth.token} username={auth.username}/>
   {communities.length?<View style={styles.communities}>
    <View style={styles.head}>
     <Text style={styles.subtitle}>{t('As tuas comunidades')}</Text>
