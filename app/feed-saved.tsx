@@ -32,7 +32,6 @@ export default function SavedPostsScreen(){
   finally{setRestoring(null);}
  }
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Guardados')}</Text>
   <Text style={styles.sub}>{t('Publicações que guardaste para ver mais tarde. Só tu vês esta lista.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/feed-saved'}})}/>:null}
   {notice?<Message>{notice}</Message>:null}

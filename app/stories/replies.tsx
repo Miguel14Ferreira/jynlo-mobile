@@ -43,7 +43,6 @@ export default function PrivateStoryReplies(){
   return()=>{generation.current++;};
  },[identity,load]));
  return <Page>
-  <Text style={styles.title}>{t('Reações às tuas Stories')}</Text>
   <Text style={styles.note}>{t('As reações e respostas são privadas. Continuam guardadas depois de as Stories expirarem.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {sameAccount?items.map(reply=>{

@@ -38,7 +38,6 @@ export default function GroupsScreen(){
   finally{inFlight.current=false;setBusy(false);}
  }
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Conversas de grupo')}</Text>
   <Text style={styles.sub}>{t('Conversa com os teus amigos num espaço privado, fora das comunidades.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/groups'}})}/>:null}
   {auth.token&&!creating?<Button title={t('＋ Criar grupo')} onPress={()=>{setCreating(true);setFormError('');}}/>:null}

@@ -86,7 +86,6 @@ export default function VenueBookingsScreen(){
 
  if(!auth.token)return <Page><Message>{t('Inicia sessão para veres as tuas reservas.')}</Message></Page>;
  return <Page>
-  <Text style={styles.h1}>{t('As minhas reservas')}</Text>
   <Text style={styles.muted}>{t('Pedidos feitos na Jynlo. Recintos com o selo “Aceita reservas na Jynlo” confirmam aqui.')}</Text>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

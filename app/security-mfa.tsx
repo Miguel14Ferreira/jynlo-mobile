@@ -57,7 +57,6 @@ export default function SecurityMfaScreen(){
   keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={6}
   placeholder="000000" placeholderTextColor={C.muted} style={styles.code} accessibilityLabel={t('Código de 6 dígitos')}/>;
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Verificação em dois passos')}</Text>
   <Text style={styles.sub}>{t('Além da palavra-passe, pedimos um código de 6 dígitos de uma app autenticadora (Google Authenticator, Microsoft Authenticator ou outra) ao iniciar sessão.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/security-mfa'}})}/>:null}
   {loading?<Loader/>:null}

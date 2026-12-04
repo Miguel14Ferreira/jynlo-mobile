@@ -66,7 +66,6 @@ export default function BookCourtScreen(){
    <Text style={[styles.chipText,active&&styles.chipTextOn]}>{label}</Text></Pressable>;
 
  return <Page>
-  <Text style={styles.h1}>{t('Reservar campo')}</Text>
   <Text style={styles.muted}>{t('Escolhe a modalidade, o dia e a zona. Vês os horários livres dos recintos que aceitam reservas na Jynlo.')}</Text>
 
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
