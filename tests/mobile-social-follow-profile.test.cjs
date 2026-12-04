@@ -54,14 +54,9 @@ test('public profile identity never waits for follow or privacy requests',()=>{
  assert.match(screen,/profile&&privacy\?\.canViewContent/);
 });
 
-test('public profile links to native sessions teams and communities without claiming membership',()=>{
- assert.match(screen,/accessibilityLabel="Procurar jogos"/);
- assert.match(screen,/router\.push\('\/explore'\)/);
- assert.match(screen,/accessibilityLabel="Explorar equipas"/);
- assert.match(screen,/router\.push\('\/teams'\)/);
- assert.match(screen,/accessibilityLabel="Explorar comunidades"/);
- assert.match(screen,/router\.push\('\/communities'\)/);
- assert.match(screen,/\{profile\?<View style=\{styles\.discovery\}>/);
+test('public profile no longer repeats Explore shortcuts (they live in Explorar)',()=>{
+ assert.doesNotMatch(screen,/Continuar a descobrir/);
+ assert.doesNotMatch(screen,/accessibilityLabel="Procurar jogos"/);
 });
 
 test('own mobile profile uses authenticated own-membership APIs and never shows unverified association',()=>{

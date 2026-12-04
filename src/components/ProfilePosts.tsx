@@ -47,24 +47,19 @@ export default function ProfilePosts({username,token}:{username:string;token:str
  if(!token)return null;
  return <View style={styles.section}>
   <Text style={styles.title}>{t('Publicações')}</Text>
-  <Text style={styles.description}>{t('Momentos partilhados no perfil, disponíveis até serem apagados pelo autor.')}</Text>
   <View style={styles.grid}>
    {visibleItems.map(item=><Pressable key={item.postId} accessibilityRole="button"
     accessibilityLabel={t('Ver publicação de {v}',{v:item.authorUsername})}
     onPress={()=>item.postId&&router.push({pathname:'/posts/[postId]',params:{postId:String(item.postId)}})}
     style={styles.post}>
     {(()=>{const album=postMediaItems(item),first=album[0],preview=first?resolveJynloMedia(first.url):null;
-      return <View>
-       {preview&&first?.type==='image'?<ProtectedProfileImage src={first.url} token={token} style={styles.image} resizeMode="contain"/>:
+      return <View style={{flex:1}}>
+       {preview&&first?.type==='image'?<ProtectedProfileImage src={first.url} token={token} style={styles.image} resizeMode="cover"/>:
         first?.type==='video'?<View style={styles.placeholder}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" size={23} color={T.accent}/><Text style={styles.metaText}>{t('Vídeo')}</Text></View><Text style={styles.content} numberOfLines={2}>{item.content}</Text></View>:
-        <View style={styles.placeholder}><Text style={styles.content} numberOfLines={5}>{item.content}</Text></View>}
+        <View style={styles.placeholder}><Text style={styles.content} numberOfLines={4}>{item.content}</Text></View>}
        {album.length>1?<View style={styles.albumMark}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="gallery" size={15} color="#fff"/><Text style={styles.albumMarkText}>{album.length}</Text></View></View>:null}
       </View>;
     })()}
-    <View style={styles.meta}>
-     {item.location?.trim()?<View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="location" size={14} color={T.muted}/><Text style={styles.metaText} numberOfLines={1}>{item.location.trim()}</Text></View>:null}
-     <View style={{flexDirection:"row",alignItems:"center",gap:10}}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="like" size={15} color={T.muted}/><Text style={styles.metaText}>{item.likeCount}</Text></View><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="comment" size={15} color={T.muted}/><Text style={styles.metaText}>{item.commentCount}</Text></View></View>
-    </View>
    </Pressable>)}
   </View>
   {sameProfile&&!loading&&!error&&visibleItems.length===0?<Text style={styles.empty}>{t('Ainda não existem publicações neste perfil.')}</Text>:null}
@@ -78,8 +73,8 @@ const styles=StyleSheet.create({
  albumMark:{position:'absolute',top:7,right:7,paddingHorizontal:7,paddingVertical:3,backgroundColor:'rgba(0,0,0,.76)',borderRadius:9},
  albumMarkText:{fontSize:11,fontWeight:'800',color:'#fff'},
  section:{gap:13},title:{fontSize:19,fontWeight:'900',color:C.white},description:{color:T.muted,fontSize:12,lineHeight:18},
- grid:{flexDirection:'row',flexWrap:'wrap',gap:9},post:{width:'48%',borderRadius:14,overflow:'hidden',backgroundColor:T.surface,borderWidth:1,borderColor:T.border},
- image:{width:'100%',height:155,backgroundColor:'#020A10'},placeholder:{height:155,backgroundColor:T.raised,justifyContent:'center',alignItems:'center',padding:10,gap:6},
+ grid:{flexDirection:'row',flexWrap:'wrap',gap:3},post:{width:'32.6%',aspectRatio:1,borderRadius:6,overflow:'hidden',backgroundColor:T.surface},
+ image:{width:'100%',height:'100%',backgroundColor:'#020A10'},placeholder:{height:'100%',backgroundColor:T.raised,justifyContent:'center',alignItems:'center',padding:10,gap:6},
  mediaIcon:{fontSize:27,color:T.accent},content:{color:T.text,fontSize:12,lineHeight:18,textAlign:'center'},
  meta:{paddingHorizontal:10,paddingVertical:9},metaText:{fontSize:11,color:T.muted},empty:{fontSize:13,color:T.muted,paddingVertical:14}
 });

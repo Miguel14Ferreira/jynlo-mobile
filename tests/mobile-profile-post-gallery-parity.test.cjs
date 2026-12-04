@@ -6,8 +6,9 @@ const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('profile gallery renders complete images, labels videos and preserves album counts',()=>{
  const s=read('src/components/ProfilePosts.tsx');
  assert.match(s,/postMediaItems\(item\)/);
- assert.match(s,/resizeMode="contain"/);
- assert.doesNotMatch(s,/resizeMode="cover"/);
+ // Instagram-like square thumbnails; the full image is shown in the post detail.
+ assert.match(s,/resizeMode="cover"/);
+ assert.match(s,/aspectRatio:1/);
  assert.match(s,/name="video"[\s\S]*?>Vídeo<\/Text>/);
  assert.match(s,/album.length>1\?<View style=\{styles.albumMark\}>/);
  assert.match(s,/router.push\(\{pathname:'\/posts\/\[postId\]'/);

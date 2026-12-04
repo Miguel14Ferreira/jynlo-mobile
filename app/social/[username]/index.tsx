@@ -242,24 +242,6 @@ export default function PublicSocialProfile(){
      <Text style={styles.discoveryHint}>{sportName(group.sport)||t('Comunidade desportiva')}</Text>
     </Pressable>)}
    </View>:null}
-  {profile?<View style={styles.discovery}>
-   <Text style={styles.discoveryTitle}>{t('Continuar a descobrir')}</Text>
-   <Text style={styles.discoveryHint}>{t('Encontra jogos, equipas e comunidades na Jynlo.')}</Text>
-   <View style={styles.discoveryLinks}>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Procurar jogos')}
-     style={styles.discoveryLink} onPress={()=>router.push('/explore')}>
-     <Text style={styles.discoveryLinkText}>{t('⌖  Procurar jogos')}</Text>
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Explorar equipas')}
-     style={styles.discoveryLink} onPress={()=>router.push('/teams')}>
-     <Text style={styles.discoveryLinkText}>{t('♜  Explorar equipas')}</Text>
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Explorar comunidades')}
-     style={styles.discoveryLink} onPress={()=>router.push('/communities')}>
-     <Text style={styles.discoveryLinkText}>{t('♧  Explorar comunidades')}</Text>
-    </Pressable>
-   </View>
-  </View>:null}
   {profile&&privacy?.canViewContent?<ProfilePosts username={name} token={auth.token}/>:null}
    <ReportSheet visible={reporting&&!!name} title={t('Denunciar perfil')} subject={t('Perfil de @{v}',{v:(name||'')})}
    onClose={()=>setReporting(false)}
