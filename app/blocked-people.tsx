@@ -33,7 +33,6 @@ export default function BlockedPeopleScreen(){
   finally{setBusy(null);}
  }
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pessoas bloqueadas')}</Text>
   {error?<Message tone="error">{error}</Message>:null}
   {people===null?<Loader/>:people.length===0&&!error?<Text style={styles.hint}>{t('Não bloqueaste ninguém.')}</Text>:null}
   {(people||[]).map(p=><View key={p.username} style={styles.row}>

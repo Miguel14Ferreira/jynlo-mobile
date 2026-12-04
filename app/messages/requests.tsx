@@ -40,7 +40,6 @@ export default function MessageRequestsScreen(){
  }
  if(!token)return <Page><Message tone="error">{t('Inicia sessão para continuar.')}</Message></Page>;
  return <Page>
-  <Text style={styles.title}>{t('Pedidos de mensagem')}</Text>
   <Text style={styles.note}>{t('Mensagens de quem ainda não é teu amigo. Só depois de aceitares podem continuar a escrever.')}</Text>
   {policy?<View style={styles.policyBox}>
    <Text style={styles.label}>{t('Quem te pode enviar pedidos')}</Text>

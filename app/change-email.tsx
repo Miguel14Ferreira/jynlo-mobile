@@ -29,7 +29,6 @@ export default function ChangeEmailScreen(){
  }
  const editable=!busy&&!!auth.token&&!DEMO_MODE;
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mudar email')}</Text>
   <Text style={styles.hint}>{t('Para mudar, confirmamos a tua palavra-passe e o novo endereço.')}</Text>
   {sentTo?<Message>{t('Enviámos um link para {e}. O email só muda quando o abrires.',{e:sentTo})}</Message>:null}
   {error?<Message tone="error">{error}</Message>:null}

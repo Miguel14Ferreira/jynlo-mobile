@@ -320,6 +320,8 @@ export default function CommunityDetailScreen(){
         </View>
         {communitySports(community).length>1?<View style={styles.sportList}>{communitySports(community).map(s=><View key={s} style={styles.sportPill}><Text style={styles.sportText}>{sportName(s)}</Text></View>)}</View>:null}
       </View>
+      {/* Joining is the main action; following comes after. */}
+      {!role&&auth.token&&community.visibility==='PUBLIC'?<Button title={busy?t('A confirmar…'):t('Juntar-me à comunidade')} disabled={busy} onPress={()=>{void take('join');}}/>:null}
       {community.visibility==='PUBLIC'&&auth.token&&followState?<View style={styles.section}>
         <Text style={styles.subtitle}>{followState.count} {followState.count===1?'seguidor':'seguidores'}</Text>
         <Button secondary title={followBusy?t('A atualizar…'):followState.following?t('A seguir ✓'):t('Seguir comunidade +')}
@@ -327,7 +329,6 @@ export default function CommunityDetailScreen(){
         <Text style={styles.subtitle}>{t('Seguir não dá acesso ao chat reservado aos membros.')}</Text>
       </View>:null}
       {!!followError&&community.visibility==='PUBLIC'?<Message tone="error">{followError}</Message>:null}
-      {!role&&auth.token&&community.visibility==='PUBLIC'?<Button title={busy?t('A confirmar…'):t('Juntar-me à comunidade')} disabled={busy} onPress={()=>{void take('join');}}/>:null}
       {!role&&myRequestError?<Message tone="error">{myRequestError}</Message>:null}
       {!role&&myRequestError?<Button secondary title={t('Verificar estado do pedido novamente')} disabled={busy||loading} onPress={()=>{void reload();}}/>:null}
       {!role&&auth.token&&community.visibility==='PRIVATE'&&!myRequest&&!myRequestError?<Button title={busy?t('A enviar…'):t('Pedir para entrar')} disabled={busy} onPress={()=>{void take('request');}}/>:null}

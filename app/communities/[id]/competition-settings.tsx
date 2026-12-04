@@ -186,7 +186,6 @@ export default function CompetitionSettingsScreen(){
  </View>;
 
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Definições da competição')}</Text>
   {community?<Text style={styles.hint}>{community.name}</Text>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

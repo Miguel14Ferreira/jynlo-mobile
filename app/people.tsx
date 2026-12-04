@@ -79,7 +79,6 @@ export default function DiscoverPeople(){
   const filtered=useMemo(()=>merged.filter(p=>(`${p.username} ${p.displayName} ${p.sport||''} ${p.city||''}`).toLowerCase().includes(query.trim().toLowerCase())),[merged,query]);
   const open=(username:string)=>router.push({pathname:'/social/[username]',params:{username}});
   return <Page><DemoBanner/>
-    <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pessoas para conhecer')}</Text>
     <View style={styles.tabs} accessibilityRole="tablist">
       {(['suggestions','search'] as Tab[]).map(k=><Pressable key={k} accessibilityRole="tab" accessibilityState={{selected:tab===k}}
         onPress={()=>setTab(k)} style={[styles.tab,tab===k&&styles.tabActive]}>

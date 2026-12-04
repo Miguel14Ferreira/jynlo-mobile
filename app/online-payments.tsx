@@ -20,7 +20,6 @@ export default function OnlinePaymentsScreen(){
   finally{setBusy(false);}
  }
  return <Page>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pagamentos na app')}</Text>
   {status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
   :status.chargesEnabled?<>
    <Text style={styles.ok}>✅ {t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>

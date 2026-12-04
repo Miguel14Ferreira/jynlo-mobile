@@ -171,7 +171,6 @@ export default function SessionCompetitionResultScreen(){
  if(!valid)return <Page><Message tone="error">{t('Jogo ou comunidade inválida.')}</Message></Page>;
  return <Page>
   <DemoBanner/>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Resultado do jogo')}</Text>
   <Text style={styles.hint}>{t('Registo rápido de vitória ou empate para as classificações da comunidade. O resultado é validado pelo servidor e só a administração da comunidade pode submetê-lo.')}</Text>
   <Message>{format==='none'?t('Esta atividade não tem vencedores, por isso não há resultado a registar.'):race?(timed?t('Indica a ordem de chegada de quem participou. Os pontos vêm da tabela de pontos por lugar da época.'):t('Indica a classificação final de quem participou. Os pontos vêm da tabela de pontos por lugar da época.')):football?(scoreSupported?t('Regista o marcador oficial e, se souberes, os golos e assistências dos jogadores. Não são inferidos dados em falta.'):t('Ainda não é possível registar o marcador. Podes registar vitória ou empate.')):t('Este formulário regista a vitória ou o empate. Estatísticas individuais desta modalidade não são calculadas automaticamente.')}</Message>
   {loading?<Loader/>:null}

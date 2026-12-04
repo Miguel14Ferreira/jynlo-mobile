@@ -121,7 +121,6 @@ export default function TeamCompetitionDiscovery(){
   </Pressable>
   <View style={styles.intro}>
    <Text style={styles.introLabel}>{t('COMPETIÇÕES · EQUIPAS')}</Text>
-   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Encontrar competições')}</Text>
    <Text style={styles.note}>{t('Descobre torneios e campeonatos que aceitam candidaturas. Escolhe a tua equipa antes de participar.')}</Text>
   </View>
   <View style={styles.searchPanel}>

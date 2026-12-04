@@ -45,7 +45,6 @@ export default function DeviceSessionsScreen(){
     ]);
   }
   return <Page>
-    <Text style={styles.title}>{t('Sessões no site')}</Text>
     <Text style={styles.muted}>{t('Navegadores onde a tua conta tem sessão iniciada. Se não reconheces algum, termina-o e muda a palavra-passe.')}</Text>
     {notice?<Message>{notice}</Message>:null}
     {error?<Message tone="error">{error}</Message>:null}
