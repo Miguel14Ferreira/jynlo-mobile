@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {communityDetails} from '../../../../src/lib/community-api';
 import {communityChampionships,getChampionshipTeams,createChampionshipTeam,linkChampionshipTeam,type ChampionshipTeams} from '../../../../src/lib/championship-api';
@@ -58,7 +58,7 @@ export default function ChampionshipTeamsScreen(){
    setSaving(false);
   }
  }
- return <Page><DemoBanner/><Eyebrow>{t('EQUIPAS DA ÉPOCA')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text style={styles.heading}>{t('Equipas do campeonato')}</Text>
   <Text style={styles.hint}>{t('Uma equipa pode disputar várias provas com identificadores diferentes. Associa cada equipa da prova à sua equipa do campeonato.')}</Text>
   {loading?<Loader/>:null}

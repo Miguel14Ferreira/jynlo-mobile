@@ -2,7 +2,7 @@ import React,{useCallback,useMemo,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {TournamentMatchCard} from '../../../../src/components/TournamentMatchUI';
 import {useAuth} from '../../../../src/lib/auth';
 import {tournamentDetails} from '../../../../src/lib/competition-api';
@@ -67,7 +67,7 @@ export default function TeamFixturesScreen(){
  }
  const teamPage=(teamId:number)=>router.push({pathname:'/tournaments/[communityId]/[id]/teams/[teamId]',params:{communityId:String(cid),id:String(tid),teamId:String(teamId)}});
  const renderMatches=(entries:TournamentTeamMatch[])=>entries.map(m=><TournamentMatchCard key={m.id} match={m} onTeamPress={teamPage}/>);
- return <Page><DemoBanner/><Eyebrow>{t('TORNEIO · JOGOS')}</Eyebrow>
+ return <Page><DemoBanner/>
    <View style={styles.hero}><Text style={styles.heroLabel}>{t('CALENDÁRIO · JYNLO')}</Text><Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournament?.name||t('Grupos e eliminatórias')}</Text>
     {tournament?<Text style={styles.heroInfo}>{sportName(tournament.sport)||t('Multidesporto')} · {tournament.format==='GROUP_KNOCKOUT'?t('Grupos e eliminatórias'):tournament.format==='KNOCKOUT'?t('Eliminatórias'):t('Liga')}</Text>:null}
    </View>

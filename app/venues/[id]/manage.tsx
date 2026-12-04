@@ -3,7 +3,7 @@ import {AppState,Linking,Pressable,StyleSheet,Switch,Text,TextInput,View} from '
 import {useFocusEffect,useLocalSearchParams} from 'expo-router';
 import {t,useLanguage} from '../../../src/lib/i18n';
 import {useAuth} from '../../../src/lib/auth';
-import {Button,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import {C} from '../../../src/lib/theme';
 import {bookingError,bookingStatusLabel} from '../../../src/components/VenueJynloBooking';
 import {answerBooking,confirmBookingPaid,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
@@ -164,7 +164,6 @@ export default function VenueManageScreen(){
 
  if(!auth.token)return <Page><Message>{t('Inicia sessão para gerir o recinto.')}</Message></Page>;
  return <Page>
-  <Eyebrow>{t('Gestão do recinto')}</Eyebrow>
   <Text style={styles.h1}>{name||t('Recinto')}</Text>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

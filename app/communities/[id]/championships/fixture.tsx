@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {C} from '../../../../src/lib/theme';
 import {communityDetails} from '../../../../src/lib/community-api';
@@ -140,7 +140,7 @@ export default function ChampionshipFixtureScreen(){
    });}}
   ]);
  }
- return <Page><DemoBanner/><Eyebrow>{t('CAMPEONATO · ACONTECIMENTOS')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text style={styles.heading}>{t('Detalhe do jogo')}</Text>
   {loading?<Loader/>:null}
   {!!error?<Message tone="error">{error}</Message>:null}

@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,LinkRow,Loader,Message,Page} from '../../../src/components/UI';
+import {Badge,Button,DemoBanner,LinkRow,Loader,Message,Page} from '../../../src/components/UI';
 import TournamentPaymentsPanel from '../../../src/components/TournamentPaymentsPanel';
 import {DEMO_MODE} from '../../../src/lib/api';
 import {useAuth} from '../../../src/lib/auth';
@@ -70,7 +70,7 @@ export default function TournamentDetailScreen(){
  },[load]));
  const kind=tournament?classificationKind(tournament):'UNSUPPORTED';
  const officialOutcome=officialTournamentOutcome(tournament);
- return <Page><DemoBanner/><Eyebrow>{t('COMPETIÇÃO JYNLO')}</Eyebrow>
+ return <Page><DemoBanner/>
    {!auth.token?<Button title={t('Entrar para ver torneio')} onPress={()=>router.push('/login')}/>:null}
    {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
    {tournament?<><View style={styles.hero}>

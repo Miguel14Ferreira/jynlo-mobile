@@ -2,7 +2,7 @@ import React,{useCallback,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {championshipHonours,type ChampionshipHonours} from '../../../../src/lib/championship-api';
 import {C} from '../../../../src/lib/theme';
@@ -26,7 +26,7 @@ export default function ChampionshipHonoursScreen(){
   }
   void load();return()=>{active=false;};
  },[communityId,auth.token,retry]));
- return <Page><DemoBanner/><Eyebrow>{t('HISTÓRICO DE CAMPEONATOS')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text style={styles.heading}>{t('Palmarés da comunidade')}</Text>
   <Text style={styles.hint}>{t('Só contam títulos de campeonatos oficialmente encerrados. Equipas de épocas diferentes não são associadas apenas pelo nome.')}</Text>
   {loading?<Loader/>:null}

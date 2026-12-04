@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {ActivityIndicator,Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
 import {savedFeedPosts,setPostSaved} from '../src/lib/social-feed-api';
@@ -32,7 +32,6 @@ export default function SavedPostsScreen(){
   finally{setRestoring(null);}
  }
  return <Page>
-  <Eyebrow>{t('FEED')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Guardados')}</Text>
   <Text style={styles.sub}>{t('Publicações que guardaste para ver mais tarde. Só tu vês esta lista.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/feed-saved'}})}/>:null}

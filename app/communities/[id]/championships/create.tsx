@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {communityDetails} from '../../../../src/lib/community-api';
 import {createCommunityChampionship} from '../../../../src/lib/championship-api';
@@ -45,7 +45,7 @@ export default function CreateChampionship(){
   }catch(e){setError(e instanceof Error?e.message:t('Não foi possível criar o campeonato.'));}
   finally{setSaving(false);}
  }
- return <Page><DemoBanner/><Eyebrow>{t('NOVO CAMPEONATO')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Criar campeonato')}</Text>
   <Text style={styles.hint}>{t('Reúne várias provas da mesma modalidade numa época, com classificação geral.')}</Text>
   {loading?<Loader/>:null}

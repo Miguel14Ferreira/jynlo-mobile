@@ -2,7 +2,7 @@ import React,{useCallback,useMemo,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../src/components/UI';
 import {useAuth} from '../../../src/lib/auth';
 import {communityDetails} from '../../../src/lib/community-api';
 import {tournamentsForCommunity} from '../../../src/lib/competition-api';
@@ -49,7 +49,7 @@ export default function CommunityCompetitions(){
  const sections=useMemo(()=>groupCommunityTournaments(community,tournaments),[community,tournaments]);
  const role=community&&'myRole' in community?community.myRole:null;
  const organizer=role==='OWNER'||role==='ADMIN';
- return <Page><DemoBanner/><Eyebrow>{t('COMPETIÇÕES POR MODALIDADE')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Competições da comunidade')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}

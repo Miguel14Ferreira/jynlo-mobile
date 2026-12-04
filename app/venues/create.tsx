@@ -89,7 +89,7 @@ export default function CreateVenueScreen(){
   }finally{setBusy(false);}
  }
  return <Page>
-  <DemoBanner/><Eyebrow>{t('SUGERIR NOVO RECINTO')}</Eyebrow>
+  <DemoBanner/>
   <Message>{t('O novo recinto será analisado pelos moderadores antes de aparecer publicamente na Jynlo. Não é publicado automaticamente.')}</Message>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão com uma conta real para sugerires um recinto.')}</Message>:null}
   {loading?<Loader/>:null}

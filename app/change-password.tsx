@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useRouter} from 'expo-router';
-import {Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Button,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {DEMO_MODE,request} from '../src/lib/api';
 import {C} from '../src/lib/theme';
@@ -34,7 +34,6 @@ export default function ChangePasswordScreen(){
  }
  return <Page>
   
-  <Eyebrow>{t('ALTERAR PALAVRA-PASSE')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Protege a tua conta.')}</Text>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão numa conta real para alterar a palavra-passe.')}</Message>:null}
   {saved?<Message>{t('Palavra-passe alterada com sucesso.')}</Message>:null}

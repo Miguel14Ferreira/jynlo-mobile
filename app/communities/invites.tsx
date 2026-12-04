@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {myCommunityInvites,respondCommunityInvite} from '../../src/lib/community-api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
@@ -65,7 +65,7 @@ export default function CommunityInvitesScreen(){
       {text:t('Recusar'),style:'destructive',onPress:()=>{void respond(inviteId,'reject');}}
     ]);
   }
-  return <Page><DemoBanner/><Eyebrow>{t('COMUNIDADES')}</Eyebrow>
+  return <Page><DemoBanner/>
     <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Os teus')} <Text style={{color:C.mint}}>{t('convites.')}</Text></Text>
     <Text style={styles.sub}>{t('Decide em que comunidades queres participar. Não entras automaticamente quando recebes um convite.')}</Text>
     {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/communities/invites'}})}/>:null}

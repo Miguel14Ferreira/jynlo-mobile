@@ -2,7 +2,7 @@ import React,{useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
-import {Brand,Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Brand,Button,Message,Page} from '../src/components/UI';
 import {confirmNativePasswordReset,initiateNativePasswordReset} from '../src/lib/native-registration';
 import {C} from '../src/lib/theme';
 
@@ -37,7 +37,6 @@ export default function ResetPasswordScreen(){
  }
  return <Page>
   <Brand subtitle={t('SEGURANÇA DA CONTA')}/>
-  <Eyebrow>{t('RECUPERAR ACESSO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Recupera a tua conta.')}</Text>
   {error?<Message tone="error">{error}</Message>:null}
   {message?<Message>{message}</Message>:null}

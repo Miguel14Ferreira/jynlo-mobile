@@ -127,7 +127,7 @@ export default function EditProfileScreen(){
   }catch(e){setError(t('Não foi possível guardar. Verifica os dados e tenta novamente.'));}
   finally{setBusy(false);}
  }
- return <Page><Eyebrow>{t('EDITAR DADOS')}</Eyebrow>
+ return <Page>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão numa conta real para editar o perfil.')}</Message>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

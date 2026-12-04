@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t} from '../src/lib/i18n';
-import {Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Button,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {DEMO_MODE,request} from '../src/lib/api';
 import {C} from '../src/lib/theme';
@@ -33,7 +33,6 @@ export default function FeedbackScreen(){
  }
  const kinds:{id:Kind;label:string}[]=[{id:'IDEA',label:t('Sugestão')},{id:'PROBLEM',label:t('Problema')},{id:'OTHER',label:t('Outro assunto')}];
  return <Page>
-  <Eyebrow>{t('A TUA OPINIÃO')}</Eyebrow>
   <Text style={styles.title}>{t('Diz-nos o que achas')}</Text>
   <Text style={styles.muted}>{t('Uma ideia, um erro ou algo que te confundiu: lemos todas as mensagens e respondemos por email.')}</Text>
   {sent?<Message>{t('Obrigado! Recebemos a tua mensagem.')}</Message>:null}

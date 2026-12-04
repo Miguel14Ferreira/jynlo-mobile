@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {RacePointsPresets} from '../../../../src/components/RacePointsPresets';
 import {DEMO_MODE} from '../../../../src/lib/api';
 import {useAuth} from '../../../../src/lib/auth';
@@ -102,7 +102,7 @@ export default function TournamentEventsScreen(){
   </View>;
  }
  const kind=tournament?managedKind(tournament):null;
- return <Page><DemoBanner/><Eyebrow>{t('TORNEIOS · ORGANIZAÇÃO DE PROVAS')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournament?.name||t('Gerir provas da competição')}</Text>
   {!auth.token?<Button title={t('Entrar')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}

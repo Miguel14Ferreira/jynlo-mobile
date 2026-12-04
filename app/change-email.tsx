@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useRouter} from 'expo-router';
-import {Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Button,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {ApiError,DEMO_MODE,request} from '../src/lib/api';
 import {C} from '../src/lib/theme';
@@ -29,7 +29,6 @@ export default function ChangeEmailScreen(){
  }
  const editable=!busy&&!!auth.token&&!DEMO_MODE;
  return <Page>
-  <Eyebrow>{t('EMAIL DA CONTA')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mudar email')}</Text>
   <Text style={styles.hint}>{t('Para mudar, confirmamos a tua palavra-passe e o novo endereço.')}</Text>
   {sentTo?<Message>{t('Enviámos um link para {e}. O email só muda quando o abrires.',{e:sentTo})}</Message>:null}

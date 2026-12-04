@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {RacePointsPresets} from '../../../../src/components/RacePointsPresets';
 import {ApiError,DEMO_MODE} from '../../../../src/lib/api';
 import {useAuth} from '../../../../src/lib/auth';
@@ -114,7 +114,7 @@ export default function EventRankingScreen(){
  }
  const setRow=(index:number,patch:Partial<EventRankingDraftRow>)=>setRows(current=>current.map((r,i)=>i===index?{...r,...patch}:r));
 
- return <Page><DemoBanner/><Eyebrow>{t('🏅 CLASSIFICAÇÃO POR PROVAS')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournamentName}</Text>
   {!auth.token?<Button title={t('Entrar')} onPress={()=>router.push('/login')}/>:null}
   {loading&&!data?<Loader/>:null}

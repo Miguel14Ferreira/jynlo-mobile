@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {DEMO_MODE} from '../../../../src/lib/api';
 import {communityDetails} from '../../../../src/lib/community-api';
@@ -181,7 +181,7 @@ export default function TournamentManagerScreen(){
   }catch(e){if(version===generation.current&&reading===readVersion.current)setError(e instanceof Error?e.message:t('Não foi possível carregar mais jogos.'));}
   finally{pendingWrite.current=false;if(version===generation.current&&reading===readVersion.current)setBusy(false);}
  }
- return <Page><DemoBanner/><Eyebrow>{t('TORNEIOS · ORGANIZAÇÃO')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournament?.name||t('Gestão do torneio')}</Text>
   {!auth.token?<Button title={t('Entrar')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}{syncing?<Message>{t('A sincronizar resultados e classificações oficiais…')}</Message>:null}

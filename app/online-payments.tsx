@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Linking,StyleSheet,Text} from 'react-native';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {useOnlinePayments} from '../src/components/OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../src/lib/session-payments-api';
@@ -20,7 +20,6 @@ export default function OnlinePaymentsScreen(){
   finally{setBusy(false);}
  }
  return <Page>
-  <Eyebrow>{t('ORGANIZAR JOGOS')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pagamentos na app')}</Text>
   {status===null?<Loader/>:!status.available?<Text style={styles.hint}>{t('Os pagamentos na app ainda não estão disponíveis.')}</Text>
   :status.chargesEnabled?<>

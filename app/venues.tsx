@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../src/components/UI';
 import {venues} from '../src/lib/parity-api';
 import {C} from '../src/lib/theme';
 import {DEMO_MODE} from '../src/lib/api';
@@ -19,7 +19,7 @@ export default function VenuesScreen(){
   try{const result=await venues({name:term,city});setList(result.venues);}catch(e){setError(e instanceof Error?e.message:t('Não foi possível pesquisar recintos.'));}finally{setLoading(false);}
  },[term,city]);
  useFocusEffect(useCallback(()=>{void search();},[search]));
- return <Page><DemoBanner/><Eyebrow>{t('RECINTOS DESPORTIVOS')}</Eyebrow>
+ return <Page><DemoBanner/>
  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Encontra o teu')} <Text style={{color:C.mint}}>{t('próximo campo.')}</Text></Text>
  {accepting.length?<Pressable accessibilityRole="button" onPress={()=>router.push('/book-court' as never)} style={styles.bookBanner}>
   <Text style={styles.bookBannerText}>📅 {t('Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.')}</Text>

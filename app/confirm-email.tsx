@@ -2,7 +2,7 @@ import React,{useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
-import {Brand,Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Brand,Button,Message,Page} from '../src/components/UI';
 import {confirmNativeEmail,resendRegistrationConfirmation} from '../src/lib/native-registration';
 import {C} from '../src/lib/theme';
 
@@ -32,7 +32,6 @@ export default function ConfirmEmailScreen(){
  }
  return <Page>
   <Brand subtitle={t('CONFIRMAÇÃO DE CONTA')}/>
-  <Eyebrow>{t('VALIDAÇÃO DO EMAIL')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.headline}>{t('Confirma o teu endereço.')}</Text>
   <Text style={styles.hint}>{t('Recebeste uma ligação de confirmação por email. Se a ligação não abrir a app, copia o código que vem no email e cola-o aqui.')}</Text>
   {error?<Message tone="error">{error}</Message>:null}

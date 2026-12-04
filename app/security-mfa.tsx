@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Image,Linking,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {ApiError} from '../src/lib/api';
 import {C} from '../src/lib/theme';
@@ -57,7 +57,6 @@ export default function SecurityMfaScreen(){
   keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={6}
   placeholder="000000" placeholderTextColor={C.muted} style={styles.code} accessibilityLabel={t('Código de 6 dígitos')}/>;
  return <Page>
-  <Eyebrow>{t('SEGURANÇA DA CONTA')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Verificação em dois passos')}</Text>
   <Text style={styles.sub}>{t('Além da palavra-passe, pedimos um código de 6 dígitos de uma app autenticadora (Google Authenticator, Microsoft Authenticator ou outra) ao iniciar sessão.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/security-mfa'}})}/>:null}

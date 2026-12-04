@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,Eyebrow,Message,Page} from '../src/components/UI';
+import {Button,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {safeRedirect} from '../src/lib/routes.cjs';
 import {C} from '../src/lib/theme';
@@ -40,7 +40,6 @@ export default function MfaScreen(){
    finally{requestInFlight.current=false;setBusy(false);}
  }
  return <Page>
-   <Eyebrow>{t('SEGURANÇA DA CONTA')}</Eyebrow>
    <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Verificação em dois passos')}</Text>
    <Text style={styles.sub}>{t('Abre o Google Authenticator (ou outra app de autenticação) e introduz o código de 6 dígitos da Jynlo.')}</Text>
    {auth.challengeId&&expiresAt!==null&&!expired?<Text style={styles.countdown}>{t('O código expira em {a}',{a:countdown})}</Text>:null}

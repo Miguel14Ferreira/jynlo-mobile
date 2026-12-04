@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
+import {Button,Loader,Message,Page} from '../../src/components/UI';
 import {FriendPicker} from '../../src/components/FriendPicker';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
@@ -38,7 +38,6 @@ export default function GroupsScreen(){
   finally{inFlight.current=false;setBusy(false);}
  }
  return <Page>
-  <Eyebrow>{t('CONVERSAS PRIVADAS')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Conversas de grupo')}</Text>
   <Text style={styles.sub}>{t('Conversa com os teus amigos num espaço privado, fora das comunidades.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/groups'}})}/>:null}

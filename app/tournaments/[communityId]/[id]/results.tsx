@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {performanceOverview} from '../../../../src/lib/performance-api';
 import {tournamentDetails} from '../../../../src/lib/competition-api';
@@ -59,7 +59,7 @@ export default function TournamentResultsScreen(){
   return()=>{generation.current++;};
  },[load]));
  const kind=tournament?classificationKind(tournament):'UNSUPPORTED';
- return <Page><DemoBanner/><Eyebrow>{t('RESULTADOS DA COMPETIÇÃO')}</Eyebrow>
+ return <Page><DemoBanner/>
   <View style={styles.hero}><Text style={styles.heroLabel}>{t('RESULTADOS · JYNLO')}</Text>
    <Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournament?.name||t('Resultados desportivos')}</Text>
    {tournament?<View style={styles.badges}><Badge text={sportName(tournament.sport)||t('Multidesporto')}/><Badge text={label(kind)}/></View>:null}

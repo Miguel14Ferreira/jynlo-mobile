@@ -2,7 +2,7 @@ import React,{useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
-import {Brand,Button,DemoBanner,Eyebrow,Message,Page} from '../src/components/UI';
+import {Brand,Button,DemoBanner,Message,Page} from '../src/components/UI';
 import BirthDatePicker from '../src/components/BirthDatePicker';
 import {C} from '../src/lib/theme';
 import {registerNative,validateNativeRegistration} from '../src/lib/native-registration';
@@ -41,7 +41,6 @@ export default function RegisterScreen(){
  }
  if(registered)return <Page>
   <Brand subtitle={t('CONTA CRIADA')}/>
-  <Eyebrow>{t('CONFIRMAÇÃO POR EMAIL')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Verifica a tua caixa de correio.')}</Text>
   <Message>{t('A conta foi registada. Confirma o teu email para conseguires iniciar sessão na Jynlo.')}</Message>
   <Button title={t('Confirmar email na aplicação')} onPress={()=>router.replace({pathname:'/confirm-email',params:{username}})}/>
@@ -50,7 +49,6 @@ export default function RegisterScreen(){
  return <Page>
   <Brand subtitle={t('JUNTA-TE À JYNLO')}/>
   <DemoBanner/>
-  <Eyebrow>{t('REGISTO NA APLICAÇÃO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Encontra as tuas pessoas.')}</Text>
   <Text style={styles.hint}>{t('Cria a tua conta diretamente na app. Os mesmos dados e regras são usados no website.')}</Text>
   <Button title={t('Mais rápido: criar conta com Google ou Apple')} secondary onPress={()=>router.replace({pathname:'/login',params:{intent:'signup'}})}/>

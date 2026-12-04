@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {approximatePosition,myNearbyAlerts,saveNearbyAlerts} from '../src/lib/nearby-alerts-api';
 import {PLACES,RADII_KM,MAX_SPORTS,problem,samePreference,sportSuggestions,toggleSport,type NearbyAlertPreference} from '../src/lib/nearby-alerts-core.cjs';
@@ -52,7 +52,7 @@ export default function NearbyAlertsScreen(){
   finally{saving.current=false;setBusy(false);}
  }
  const suggestions=draft?sportSuggestions(SPORTS,search,draft.sports):[];
- return <Page><DemoBanner/><Eyebrow>{t('NOTIFICAÇÕES')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Novos jogos perto de ti')}</Text>
   <Text style={styles.sub}>{t('Recebe um aviso quando alguém cria um jogo público perto do local que escolheres. No máximo 2 por dia.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}

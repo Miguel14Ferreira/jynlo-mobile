@@ -113,7 +113,7 @@ export default function VenueDetailScreen(){
  const site=safeHttps(venue?.website);
  const booking=venueBookingAction(venue);
  return <Page>
-  <DemoBanner/><Eyebrow>{t('DETALHE DO RECINTO')}</Eyebrow>
+  <DemoBanner/>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {extraError?<Message>{t('Algumas informações adicionais não estão disponíveis neste momento.')}</Message>:null}

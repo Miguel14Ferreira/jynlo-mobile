@@ -9,7 +9,7 @@ import * as Location from 'expo-location';
 import {t} from '../../../src/lib/i18n';
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
-import {Button,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import {RacePointsPresets} from '../../../src/components/RacePointsPresets';
 import {sportName} from '../../../src/lib/sport-names.cjs';
 import {communityDetails} from '../../../src/lib/community-api';
@@ -186,7 +186,6 @@ export default function CompetitionSettingsScreen(){
  </View>;
 
  return <Page>
-  <Eyebrow>{t('COMPETIÇÃO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Definições da competição')}</Text>
   {community?<Text style={styles.hint}>{community.name}</Text>:null}
   {loading?<Loader/>:null}

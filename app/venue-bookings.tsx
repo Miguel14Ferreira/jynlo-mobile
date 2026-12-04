@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {t,useLanguage} from '../src/lib/i18n';
 import {useAuth} from '../src/lib/auth';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {C} from '../src/lib/theme';
 import {bookingError,bookingStatusLabel} from '../src/components/VenueJynloBooking';
 import {bookingCheckout,cancelBooking,managedVenues,markBookingPaid,myBookings,type ManagedVenue,type VenueBooking} from '../src/lib/venue-jynlo-api';
@@ -86,7 +86,6 @@ export default function VenueBookingsScreen(){
 
  if(!auth.token)return <Page><Message>{t('Inicia sessão para veres as tuas reservas.')}</Message></Page>;
  return <Page>
-  <Eyebrow>{t('Reservas de campos')}</Eyebrow>
   <Text style={styles.h1}>{t('As minhas reservas')}</Text>
   <Text style={styles.muted}>{t('Pedidos feitos na Jynlo. Recintos com o selo “Aceita reservas na Jynlo” confirmam aqui.')}</Text>
   {loading?<Loader/>:null}

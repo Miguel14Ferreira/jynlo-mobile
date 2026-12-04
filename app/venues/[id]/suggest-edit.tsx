@@ -125,7 +125,7 @@ export default function SuggestVenueEditScreen(){
    }
   }finally{setBusy(false);}
  }
- return <Page><Eyebrow>{t('SUGERIR CORREÇÃO')}</Eyebrow>
+ return <Page>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão com uma conta real para sugerires alterações.')}</Message>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
   {completed?<Message>{t('Sugestão enviada para análise. As informações do recinto não são alteradas imediatamente.')}</Message>:null}

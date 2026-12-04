@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {ActivityIndicator,Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
 import {hiddenFeedPosts,restoreFeedPost} from '../src/lib/social-feed-api';
@@ -53,7 +53,6 @@ export default function HiddenPostsScreen(){
  }
  const activityLabel=(key:string)=>key.startsWith('attendance:')?t('Participação num jogo'):key.startsWith('created:')?t('Jogo criado'):t('Atividade');
  return <Page>
-  <Eyebrow>{t('FEED')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Publicações ocultas')}</Text>
   <Text style={styles.sub}>{t('O que ocultaste do teu feed, nesta conta. Quem publicou não é avisado.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/feed-hidden'}})}/>:null}

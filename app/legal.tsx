@@ -2,7 +2,7 @@ import React from 'react';
 import {t,useLanguage} from '../src/lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import {Eyebrow,Page} from '../src/components/UI';
+import {Page} from '../src/components/UI';
 import {legalDocument} from '../src/lib/legal-content';
 import type {LegalKind} from '../src/lib/legal-content';
 import {C} from '../src/lib/theme';
@@ -15,7 +15,6 @@ export default function LegalScreen(){
  const document=legalDocument(kind,language==='en'?'en':'pt');
  return <Page>
   
-  <Eyebrow>{t('INFORMAÇÃO LEGAL')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{document.title}</Text>
   <Text style={styles.intro}>{document.intro}</Text>
   <Text style={styles.note}>{document.updated}</Text>

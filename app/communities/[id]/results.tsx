@@ -4,7 +4,7 @@ import {t} from '../../../src/lib/i18n';
 import {Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../../src/lib/social-feed-api';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../src/components/UI';
 import {closeCommunitySeason,communityResultsOverview,createCommunitySeason,setOverallStandings,type CommunityResultsOverview} from '../../../src/lib/community-results-api';
 import {communityDetails} from '../../../src/lib/community-api';
 import {communitySports} from '../../../src/lib/community-core.cjs';
@@ -130,7 +130,7 @@ export default function CommunityResultsScreen(){
   finally{setBusy(false);}
  }
  return <Page>
-  <DemoBanner/><Eyebrow>{t('JYNLO · RESULTADOS E CLASSIFICAÇÕES')}</Eyebrow>
+  <DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Histórico da comunidade')}</Text>
   <Text style={styles.hint}>{t('Jornadas, resultados e estatísticas oficiais, diretamente das classificações da comunidade.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}

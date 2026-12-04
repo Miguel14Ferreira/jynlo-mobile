@@ -2,7 +2,7 @@ import React,{useCallback,useState} from 'react';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect} from 'expo-router';
 import {t} from '../src/lib/i18n';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
 import {endAllBrowserSessions,endDeviceSession,listDeviceSessions,type DeviceSession} from '../src/lib/device-sessions-api';
@@ -45,7 +45,6 @@ export default function DeviceSessionsScreen(){
     ]);
   }
   return <Page>
-    <Eyebrow>{t('SEGURANÇA')}</Eyebrow>
     <Text style={styles.title}>{t('Sessões no site')}</Text>
     <Text style={styles.muted}>{t('Navegadores onde a tua conta tem sessão iniciada. Se não reconheces algum, termina-o e muda a palavra-passe.')}</Text>
     {notice?<Message>{notice}</Message>:null}

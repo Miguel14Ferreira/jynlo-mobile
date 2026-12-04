@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {C} from '../../../../src/lib/theme';
 import {communityDetails} from '../../../../src/lib/community-api';
@@ -167,7 +167,7 @@ export default function ChampionshipOwnedEventsScreen(){
  const canSchedule=canManage&&detailsReady&&football&&activeEvent?.status==='DRAFT';
  const canScore=canManage&&detailsReady&&football&&activeEvent?.status==='SCHEDULED';
  const allDone=detailsReady&&fixtures.length>0&&fixtures.every(f=>f.homeScore!=null&&f.awayScore!=null);
- return <Page><DemoBanner/><Eyebrow>{t('CAMPEONATOS · PROVAS')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text style={styles.heading}>{title}</Text>
   <Text style={styles.note}>{t('Ligas e taças do campeonato. Resultados e classificações oficiais são calculados pelo servidor.')}</Text>
   {loading?<Loader/>:null}

@@ -4,7 +4,7 @@ import {useRouter} from 'expo-router';
 import {t} from '../src/lib/i18n';
 import {useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {closeReport,hasAdminAccess,moderatePlayer,openReports,recentAccounts,searchPlayers,
  type AdminPlayer,type AdminReport,type RecentAccount} from '../src/lib/admin-api';
 
@@ -68,7 +68,6 @@ export default function AdminScreen(){
  if(allowed===null)return <Page><Loader/></Page>;
  if(!allowed)return <Page><Message tone="error">{t('Esta área é só para a administração da Jynlo.')}</Message></Page>;
  return <Page>
-  <Eyebrow>{t('ADMINISTRAÇÃO')}</Eyebrow>
   <Text style={styles.title}>{t('Moderação rápida')}</Text>
   <Text style={styles.note}>{t('O resto da administração está no site, no computador.')}</Text>
   <View style={styles.tabs}>

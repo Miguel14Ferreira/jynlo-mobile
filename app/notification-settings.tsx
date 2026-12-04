@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Switch,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {myNotificationPreferences,saveNotificationPreferences} from '../src/lib/notifications-api';
 import {PREFERENCE_GROUPS,samePreferences,toggleType,type NotificationPreferences} from '../src/lib/notification-preferences-core.cjs';
@@ -40,7 +40,7 @@ export default function NotificationSettingsScreen(){
   finally{saving.current=false;setBusy(false);}
  }
  const set=(patch:Partial<NotificationPreferences>)=>{setNotice('');setDraft(current=>current?{...current,...patch}:current);};
- return <Page><DemoBanner/><Eyebrow>{t('NOTIFICAÇÕES')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Gerir notificações')}</Text>
   <Text style={styles.sub}>{t('Escolhe o que queres receber na aplicação (incluindo avisos no telemóvel) e por email.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}

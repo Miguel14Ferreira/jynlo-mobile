@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {tournamentDetails} from '../../../../src/lib/competition-api';
 import {individualTournamentMatches} from '../../../../src/lib/performance-api';
 import {classificationKind} from '../../../../src/lib/competition-core.cjs';
@@ -57,7 +57,7 @@ export default function IndividualMatchesScreen(){
   }catch(e){if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível carregar mais jogos.'));}
   finally{if(version===generation.current){paging.current=false;setBusy(false);}}
  }
- return <Page><DemoBanner/><Eyebrow>{t('TORNEIO · INDIVIDUAL')}</Eyebrow>
+ return <Page><DemoBanner/>
   <View style={styles.hero}><Text style={styles.heroLabel}>{t('CALENDÁRIO · INDIVIDUAL')}</Text><Text maxFontSizeMultiplier={1.3} style={styles.title}>{tournament?.name||t('Calendário individual')}</Text>
    {tournament?<Text style={styles.heroSubtitle}>{t('{a} · Jogos e resultados confirmados',{a:sportName(tournament.sport)||t('Multidesporto')})}</Text>:null}
   </View>

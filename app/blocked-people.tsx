@@ -2,7 +2,7 @@ import React,{useCallback,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {request} from '../src/lib/api';
 import {C} from '../src/lib/theme';
@@ -33,7 +33,6 @@ export default function BlockedPeopleScreen(){
   finally{setBusy(null);}
  }
  return <Page>
-  <Eyebrow>{t('PRIVACIDADE')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Pessoas bloqueadas')}</Text>
   {error?<Message tone="error">{error}</Message>:null}
   {people===null?<Loader/>:people.length===0&&!error?<Text style={styles.hint}>{t('Não bloqueaste ninguém.')}</Text>:null}

@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
+import {Badge,Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {DEMO_MODE} from '../../src/lib/api';
 import {myCommunities} from '../../src/lib/community-api';
@@ -151,7 +151,7 @@ export default function CreateTournamentScreen(){
    {text:t('Criar torneio'),onPress:()=>{void save(payload,version,identity,communityIdAtConfirmation);}}
   ]);
  }
- return <Page><DemoBanner/><Eyebrow>{t('TORNEIOS · ORGANIZAÇÃO')}</Eyebrow>
+ return <Page><DemoBanner/>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Criar competição')}</Text>
   <Text style={styles.sub}>{t('Escolhe uma das modalidades da comunidade. O formato e a classificação dependem da prova, nunca de uma tabela genérica de futebol.')}</Text>
   {!auth.token?<Button title={t('Entrar')} onPress={()=>router.push('/login')}/>:null}

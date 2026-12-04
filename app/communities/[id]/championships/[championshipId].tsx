@@ -2,7 +2,7 @@ import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../../../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page} from '../../../../src/components/UI';
 import {useAuth} from '../../../../src/lib/auth';
 import {communityChampionships,championshipStandings,addChampionshipCompetition,setChampionshipWinnerPoints,setChampionshipPlacementPoints,closeCommunityChampionship,type CommunityChampionship,type ChampionshipStandings} from '../../../../src/lib/championship-api';
 import {C} from '../../../../src/lib/theme';
@@ -60,7 +60,7 @@ export default function ChampionshipDetail(){
   catch(e){setManageError((e instanceof Error?e.message:t('Não foi possível guardar a alteração.'))+' '+t('Confirma o estado antes de repetir.'));}
   finally{savingRef.current=false;setSaving(false);}
  }
- return <Page><DemoBanner/><Eyebrow>{t('CAMPEONATO')}</Eyebrow>
+ return <Page><DemoBanner/>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {error?<Button secondary title={t('Tentar novamente')} onPress={()=>setRetry(value=>value+1)}/>:null}

@@ -3,7 +3,7 @@ import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
 import {useRouter} from 'expo-router';
 import {t,useLanguage} from '../src/lib/i18n';
 import {useAuth} from '../src/lib/auth';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {C} from '../src/lib/theme';
 import {bookingError} from '../src/components/VenueJynloBooking';
 import {requestBooking,searchCourts,type BookingSlot,type CourtSlots,type VenueAvailability,type VenueBooking} from '../src/lib/venue-jynlo-api';
@@ -66,7 +66,6 @@ export default function BookCourtScreen(){
    <Text style={[styles.chipText,active&&styles.chipTextOn]}>{label}</Text></Pressable>;
 
  return <Page>
-  <Eyebrow>{t('Reservas de campos')}</Eyebrow>
   <Text style={styles.h1}>{t('Reservar campo')}</Text>
   <Text style={styles.muted}>{t('Escolhe a modalidade, o dia e a zona. Vês os horários livres dos recintos que aceitam reservas na Jynlo.')}</Text>
 

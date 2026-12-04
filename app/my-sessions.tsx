@@ -3,7 +3,7 @@ import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useRefreshOnReconnect} from '../src/lib/network-status';
-import {Button,DemoBanner,Eyebrow,Loader,Message,Page,SessionCard} from '../src/components/UI';
+import {Button,DemoBanner,Loader,Message,Page,SessionCard} from '../src/components/UI';
 import {mySessions} from '../src/lib/parity-api';
 import {useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
@@ -41,7 +41,7 @@ export default function MySessionsScreen(){
  const sections=organizeMySessions(loadedIdentity===identity?data:null);
  const upcomingCount=sections.upcoming.reduce((sum,section)=>sum+section.items.length,0);
  const historyCount=sections.history.reduce((sum,section)=>sum+section.items.length,0);
- return <Page><DemoBanner/><Eyebrow>{t('MINHAS SESSÕES')}</Eyebrow>
+ return <Page><DemoBanner/>
  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Os teus próximos')} <Text style={{color:C.mint}}>{t('desafios.')}</Text></Text>
  <Button title={t('Criar jogo')} onPress={()=>auth.token?router.push('/sessions/create'):router.push({pathname:'/login',params:{redirect:'/sessions/create'}})}/>
  {!auth.token?<><Message>{t('Estás a explorar como visitante. Inicia sessão para consultares os jogos que criaste, confirmaste ou em que aguardas vaga.')}</Message>

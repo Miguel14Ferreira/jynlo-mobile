@@ -4,7 +4,7 @@ import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {t} from '../../../src/lib/i18n';
 import {useAuth} from '../../../src/lib/auth';
 import {C} from '../../../src/lib/theme';
-import {Button,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
+import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import {acceptRosterClaim,rosterClaim,type TeamRosterClaim} from '../../../src/lib/team-roster-api';
 
 /** "És o nº 7 desta equipa?" The player confirms and joins with their own account. */
@@ -37,7 +37,6 @@ export default function TeamRosterClaimScreen(){
   finally{setBusy(false);}
  }
  return <Page>
-  <Eyebrow>{t('CONVITE PARA O PLANTEL')}</Eyebrow>
   {!auth.token?<>
    <Text style={styles.text}>{t('Inicia sessão ou cria conta para entrares na equipa.')}</Text>
    <Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/teams/claim/'+claimToken}})}/>
