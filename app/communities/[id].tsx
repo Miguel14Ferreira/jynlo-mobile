@@ -11,6 +11,7 @@ import {MyCommunityNameCard} from '../../src/components/MyCommunityNameCard';
 import React,{useCallback,useRef,useState} from 'react';
 import {Alert,Image,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
+import {PersonPicker} from '../../src/components/PersonPicker';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page,SessionCard} from '../../src/components/UI';
@@ -59,7 +60,7 @@ export default function CommunityDetailScreen(){
   const [requestsError,setRequestsError]=useState('');
   const [myRequest,setMyRequest]=useState<CommunityJoinRequest|null>(null);
   const [myRequestError,setMyRequestError]=useState('');
-  const [inviteName,setInviteName]=useState('');const [busy,setBusy]=useState(false);
+  const [inviteName,setInviteName]=useState('');const [addingMember,setAddingMember]=useState(false);const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [notice,setNotice]=useState('');
   const generation=useRef(0);
   const reload=useCallback(async(version=generation.current)=>{
@@ -199,14 +200,15 @@ export default function CommunityDetailScreen(){
       if(version===generation.current)setError((e instanceof Error?e.message:t('Operação não concluída.'))+' '+t('Verifica o estado antes de repetir.'));
     }finally{if(version===generation.current)setBusy(false);}
   }
-  async function sendInvite(){
-    if(!auth.token||!auth.username||busy)return;
+  async function sendInvite(target?:string){
+    const invitee=(target??inviteName).trim();
+    if(!auth.token||!auth.username||busy||invitee.length<2)return;
     const version=generation.current;
     setBusy(true);setError('');setNotice('');
     try{
-      await inviteCommunityMember(id,inviteName,auth.token,auth.username);
+      await inviteCommunityMember(id,invitee,auth.token,auth.username);
       if(version!==generation.current)return;
-      setInviteName('');setNotice(t('Convite enviado! A pessoa poderá aceitá-lo em Comunidades → Convites.'));
+      setInviteName('');setNotice(t('Convite enviado a @{a}. A pessoa poderá aceitá-lo em Comunidades → Convites.',{a:invitee}));
     }catch(e){
       if(version===generation.current)setError(e instanceof Error?e.message:t('Não foi possível enviar o convite.'));
     }finally{if(version===generation.current)setBusy(false);}
@@ -393,10 +395,16 @@ export default function CommunityDetailScreen(){
       </View>:null}
       {role&&activeSection==='MEMBERS'?<View style={styles.section}>
         <View style={styles.header}><Text style={styles.sectionTitle}>{t('Membros')}</Text><Badge text={`${(community as CommunityGroup).memberCount}`}/></View>
+        {owner&&auth.token?<>
+          <Button secondary={!addingMember} title={addingMember?t('Fechar'):t('+ Adicionar membro')} onPress={()=>setAddingMember(open=>!open)}/>
+          {addingMember?<PersonPicker token={auth.token} busy={busy} actionLabel={t('Convidar')}
+            exclude={(community as CommunityGroup).members.map(m=>m.username)} onPick={username=>{void sendInvite(username);}}/>:null}
+          {notice&&addingMember?<Message>{notice}</Message>:null}
+        </>:null}
         {(community as CommunityGroup).members.map(m=><View key={m.profileId+':'+m.username} style={styles.member}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir perfil de @{a}',{a:m.username})}
             onPress={()=>router.push({pathname:'/social/[username]',params:{username:m.username}})}
-            style={styles.avatar}><Text style={styles.avatarText}>{m.username.charAt(0).toUpperCase()}</Text></Pressable>
+            style={styles.avatar}>{m.profilePicUrl?<Image source={{uri:resolveJynloMedia(m.profilePicUrl)||undefined}} style={styles.avatarPhoto}/>:<Text style={styles.avatarText}>{m.username.charAt(0).toUpperCase()}</Text>}</Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir perfil de @{a}',{a:m.username})}
             onPress={()=>router.push({pathname:'/social/[username]',params:{username:m.username}})} style={{flex:1}}>
             <Text style={styles.memberName}>{m.fullName||m.username}</Text>
@@ -435,11 +443,11 @@ export default function CommunityDetailScreen(){
         <Eyebrow>{t('FAZ A COMUNIDADE CRESCER')}</Eyebrow>
         <Text style={styles.sectionTitle}>{t('Convidar pessoas')}</Text>
         <Text style={styles.muted}>{t('Envia um convite a uma conta Jynlo existente. A adesão só acontece quando o destinatário aceitar.')}</Text>
-        <TextInput style={styles.input} value={inviteName} onChangeText={setInviteName} autoCapitalize="none"
-          placeholder={DEMO_MODE?t('Experimenta: André'):t('Nome de utilizador')} placeholderTextColor={C.muted}
-          accessibilityLabel={t('Nome de utilizador a convidar')}/>
-        {inviteName.trim().length===1?<Text style={styles.muted}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
-        <Button title={busy?t('A enviar…'):t('Enviar convite')} disabled={busy||inviteName.trim().length<2} onPress={()=>{void sendInvite();}}/>
+        {DEMO_MODE?<><TextInput style={styles.input} value={inviteName} onChangeText={setInviteName} autoCapitalize="none"
+          placeholder={t('Experimenta: André')} placeholderTextColor={C.muted} accessibilityLabel={t('Nome de utilizador a convidar')}/>
+        <Button title={busy?t('A enviar…'):t('Enviar convite')} disabled={busy||inviteName.trim().length<2} onPress={()=>{void sendInvite();}}/></>:
+        <PersonPicker token={auth.token} busy={busy} actionLabel={t('Convidar')}
+          exclude={(community as CommunityGroup|null)?.members?.map(m=>m.username)??[]} onPick={username=>{void sendInvite(username);}}/>}
         <Button secondary title={t('Partilhar ligação da comunidade')} onPress={()=>{void share();}}/>
       </View>:null}
       {owner&&activeSection==='MANAGE'&&requestsError?<View style={styles.section}><Message tone="error">{requestsError}</Message><Button secondary title={t('Tentar carregar pedidos novamente')} disabled={loading||busy} onPress={()=>{void reload();}}/></View>:null}
@@ -530,7 +538,7 @@ const styles=StyleSheet.create({
   quickLinkDescription:{fontSize:11,lineHeight:16,color:C.muted},
   communitySessionRow:{gap:9},
   sectionTitle:{color:C.white,fontSize:20,fontWeight:'900'},member:{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:7,borderBottomWidth:1,borderBottomColor:'#45B9AE24'},
-  avatar:{width:44,height:44,borderRadius:22,borderWidth:1,borderColor:'#49D8BF66',alignItems:'center',justifyContent:'center',backgroundColor:'#105B5B'},
+  avatar:{width:44,height:44,borderRadius:22,borderWidth:1,borderColor:'#49D8BF66',alignItems:'center',justifyContent:'center',backgroundColor:'#105B5B',overflow:'hidden'},avatarPhoto:{width:44,height:44},
   avatarText:{fontSize:18,color:C.mint,fontWeight:'800'},memberName:{fontSize:15,color:C.white,fontWeight:'800'},
   muted:{fontSize:14,color:C.muted,lineHeight:21},input:{minHeight:52,paddingHorizontal:14,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.background,color:C.white,fontSize:15},
   memberMenu:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:C.surface2},memberMenuText:{color:C.white,fontSize:20,fontWeight:'900'},

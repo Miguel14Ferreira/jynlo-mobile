@@ -26,13 +26,14 @@ export default function CommunityTeamsPanel({communityId,isOrganizer,token}:Prop
   finally{setLoading(false);}
  },[communityId,token]);
  useEffect(()=>{void load();},[load]);
- const search=async()=>{
-  if(busy||!searchText.trim())return;
-  setBusy(true);setError('');
-  try{setFound(await discoverSportsTeams(searchText,token));}
-  catch(e){setError(e instanceof Error?e.message:t('Pesquisa indisponível.'));}
-  finally{setBusy(false);}
- };
+ // Results appear as you type (2+ letters), like on the website.
+ useEffect(()=>{
+  const term=searchText.trim();
+  if(!isOrganizer||term.length<2){setFound([]);return;}
+  let alive=true;
+  const timer=setTimeout(()=>{discoverSportsTeams(term,token).then(list=>{if(alive)setFound(list);}).catch(()=>{if(alive)setFound([]);});},300);
+  return()=>{alive=false;clearTimeout(timer);};
+ },[searchText,token,isOrganizer]);
  const action=async(perform:()=>Promise<unknown>,message:string)=>{
   if(busy)return;
   setBusy(true);setError('');setNotice('');
@@ -60,13 +61,13 @@ export default function CommunityTeamsPanel({communityId,isOrganizer,token}:Prop
   {isOrganizer?<><Text style={styles.heading}>{t('Convidar equipa')}</Text>
    <TextInput style={styles.input} placeholder={t('Pesquisar equipa pelo nome')} placeholderTextColor={C.muted}
      value={searchText} onChangeText={setSearchText} maxLength={100}/>
-   <Button title={t('Pesquisar equipa')} disabled={busy||!searchText.trim()} onPress={()=>void search()}/>
+   {searchText.trim().length>=2&&!found.length?<Text style={styles.note}>{t('Nenhuma equipa com esse nome.')}</Text>:null}
    {found.map(team=><View key={team.id} style={styles.item}>
      <Text style={styles.team}>{team.name}</Text>
      <Button title={existing(team.id)?t('Pedido existente'):'Convidar'} disabled={busy||existing(team.id)}
        onPress={()=>void action(()=>inviteTeamToCommunity(communityId,team.id,token),t('Convite enviado ao responsável.'))}/>
    </View>)}
-   <Text style={styles.heading}>{t('Pedidos pendentes')}</Text>
+   {pending.length?<Text style={styles.heading}>{t('Pedidos pendentes')}</Text>:null}
    {pending.map(item=><View key={item.id} style={styles.item}>
     <Text style={styles.team}>{item.teamName}</Text>
     <Text style={styles.note}>{item.status==='PENDING_COMMUNITY'?t('Pediu entrada'):t('Convite enviado')}</Text>

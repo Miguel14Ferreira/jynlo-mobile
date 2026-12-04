@@ -1451,7 +1451,6 @@ const EN={
   "Convite enviado a @{u}. Fica associado quando aceitar.": "Invite sent to @{u}. Linked once they accept.",
   "Convite enviado ao responsável.": "Invitation sent to the person in charge.",
   "Convite enviado neste jogo": "Invitation sent in this game",
-  "Convite enviado! A pessoa poderá aceitá-lo em Comunidades → Convites.": "Invitation sent! They can accept it in Communities → Invitations.",
   "Convite enviado. A equipa só participa após confirmação da inscrição.": "Invitation sent. The team only takes part after its entry is confirmed.",
   "Convite enviado. A outra equipa terá de aceitar.": "Invitation sent. The other team will have to accept.",
   "Convite enviado. A outra pessoa tem de o aceitar.": "Invitation sent. The other person has to accept it.",
@@ -3720,7 +3719,6 @@ const EN={
   "Perto de mim": "Near me",
   "Período": "Time range",
   "Pesquisa equipas existentes na Jynlo e convida o responsável.": "Search existing teams on Jynlo and invite the person in charge.",
-  "Pesquisa indisponível.": "Search unavailable.",
   "Pesquisa num raio aproximado de {km} km": "Searching within about {km} km",
   "Pesquisa para encontrares mais modalidades.": "Search to find more sports.",
   "Pesquisa por nome ou username…": "Search by name or username…",
@@ -5375,5 +5373,10 @@ const EN={
   "Só para quem vai jogar · fecha quando o jogo começa": "Only for who is playing · closes when the game starts",
   "Esconder pesquisa e filtros": "Hide search and filters",
   "Pesquisar e filtrar conversas": "Search and filter conversations",
+  "Nome ou @utilizador": "Name or @username",
+  "Ninguém encontrado com esse nome.": "No one found with that name.",
+  "+ Adicionar membro": "+ Add member",
+  "Convite enviado a @{a}. A pessoa poderá aceitá-lo em Comunidades → Convites.": "Invitation sent to @{a}. They can accept it in Communities → Invitations.",
+  "Nenhuma equipa com esse nome.": "No team with that name.",
 };
 module.exports={EN};
