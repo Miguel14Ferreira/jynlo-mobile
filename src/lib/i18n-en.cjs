@@ -5353,5 +5353,11 @@ const EN={
   "Usar esta tabela": "Use this table",
   "⌃ Desliza para cima para a galeria": "⌃ Swipe up for the gallery",
   "Não foi possível confirmar o estado dos pagamentos.": "Couldn't check the payments status.",
+  "Próximo jogo: {sport} em {city}, {date}": "Next game: {sport} in {city}, {date}",
+  "PRÓXIMO JOGO": "NEXT GAME",
+  "falta 1": "1 left",
+  "faltam {n}": "{n} left",
+  "completo": "full",
+  "Pagamento": "Payment",
 };
 module.exports={EN};

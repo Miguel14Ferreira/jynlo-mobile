@@ -1,6 +1,6 @@
 import {FriendsGoing} from '../components/FriendsGoing';
 import React,{useCallback,useRef,useState} from 'react';
-import {t} from '../lib/i18n';
+import {t,currentLocale} from '../lib/i18n';
 import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useAuth} from '../lib/auth';
@@ -81,7 +81,7 @@ export function HomeUpNext(){
     <Text style={styles.linkText}>{games.length>MAX_GAMES?t('Ver todos ({n})',{n:games.length}):t('Os meus jogos')}</Text>
    </Pressable>
   </View>
-  {next.length?next.map(game=><Pressable key={game.id} accessibilityRole="button"
+  {next.length?[<NextGameHero key={'hero-'+next[0]!.id} game={next[0]!} onOpen={()=>router.push({pathname:'/sessions/[id]',params:{id:String(next[0]!.id)}})}/>].concat(next.slice(1).map(game=><Pressable key={game.id} accessibilityRole="button"
     accessibilityLabel={t('{sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})}
     onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(game.id)}})} style={styles.game}>
     <View style={styles.gameIcon}><Text style={styles.gameEmoji}>{sportIcon(game.sport)}</Text></View>
@@ -90,7 +90,7 @@ export function HomeUpNext(){
      <Text style={styles.gameMeta} numberOfLines={1}>{t('{a} · {b}/{c} jogadores',{a:formatDate(game.gameDate),b:game.participantCount,c:game.maxParticipants})}</Text>
     </View>
     <JynloIcon name="chevron-right" size={22} color={colors.accent}/>
-   </Pressable>).concat(openGames.length?[<View key="open" style={{gap:8}}>
+   </Pressable>)).concat(openGames.length?[<View key="open" style={{gap:8}}>
     <Text style={styles.subtitle}>{t('Jogos perto de ti com vagas')}</Text>
     {openGames.map(game=><Pressable key={game.id} accessibilityRole="button"
       accessibilityLabel={t('{sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})}
@@ -175,13 +175,51 @@ export function HomeUpNext(){
  </View>;
 }
 
+/** The next game with the time and players in big numbers (scoreboard touch on the clean look). */
+function NextGameHero({game,onOpen}:{game:SessionSummary;onOpen:()=>void}){
+ const d=new Date(game.gameDate);const ok=!isNaN(d.getTime());
+ const loc=currentLocale();
+ const dayLine=ok?d.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'short'}).replace('.',''):'';
+ const time=ok?d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'}):'';
+ const missing=Math.max(0,game.maxParticipants-game.participantCount);
+ return <Pressable accessibilityRole="button" onPress={onOpen}
+  accessibilityLabel={t('Próximo jogo: {sport} em {city}, {date}',{sport:sportName(game.sport),city:game.city,date:formatDate(game.gameDate)})} style={styles.hero}>
+  <Text style={styles.heroLabel}>{t('PRÓXIMO JOGO')}</Text>
+  <View style={styles.heroNumbers}>
+   <View style={{flex:1,minWidth:0}}>
+    <Text style={styles.heroDay} numberOfLines={1}>{dayLine}</Text>
+    <Text maxFontSizeMultiplier={1.2} style={styles.heroTime}>{time}</Text>
+   </View>
+   <View style={{alignItems:'flex-end'}}>
+    <Text maxFontSizeMultiplier={1.2} style={styles.heroCount}>{game.participantCount}<Text style={styles.heroCountMax}>/{game.maxParticipants}</Text></Text>
+    <Text style={[styles.heroMissing,missing===0&&{color:colors.accent}]}>{missing>0?(missing===1?t('falta 1'):t('faltam {n}',{n:missing})):t('completo')}</Text>
+   </View>
+  </View>
+  <View style={styles.heroFoot}>
+   <Text style={styles.heroPlace} numberOfLines={1}><Text style={styles.heroSport}>{sportName(game.sport)}</Text> · {game.city}</Text>
+   <Text style={styles.linkText}>{t('Abrir')}</Text>
+  </View>
+ </Pressable>;
+}
+
 const styles=StyleSheet.create({
- card:{gap:10,padding:15,borderRadius:MobileTheme.radius.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,marginBottom:14},
+ hero:{backgroundColor:colors.surface,borderRadius:20,padding:18,gap:12},
+ heroLabel:{color:colors.accent,fontSize:12,fontWeight:'800',letterSpacing:0.8},
+ heroNumbers:{flexDirection:'row',alignItems:'flex-end',gap:12},
+ heroDay:{color:colors.muted,fontSize:13,fontWeight:'600'},
+ heroTime:{color:colors.text,fontSize:46,lineHeight:50,fontWeight:'800',letterSpacing:-1.5,fontVariant:['tabular-nums']},
+ heroCount:{color:colors.text,fontSize:30,lineHeight:34,fontWeight:'800',letterSpacing:-0.8},
+ heroCountMax:{color:colors.muted},
+ heroMissing:{color:'#FFB547',fontSize:12,fontWeight:'700'},
+ heroFoot:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingTop:12,borderTopWidth:1,borderTopColor:colors.border},
+ heroPlace:{flex:1,color:colors.muted,fontSize:14},
+ heroSport:{color:colors.text,fontWeight:'700'},
+ card:{gap:12,marginBottom:18},
  head:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:10},
  title:{color:colors.text,fontSize:MobileTheme.typography.title,fontWeight:'900'},
  link:{minHeight:MobileTheme.touchTarget,justifyContent:'center',paddingHorizontal:4},
  linkText:{color:colors.accent,fontSize:13,fontWeight:'800'},
- game:{minHeight:60,flexDirection:'row',alignItems:'center',gap:12,padding:11,borderRadius:MobileTheme.radius.md,backgroundColor:colors.raised},
+ game:{minHeight:60,flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:16,backgroundColor:colors.surface},
  gameIcon:{width:40,height:40,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:colors.background},gameEmoji:{fontSize:22},
  gameTitle:{color:colors.text,fontSize:15,fontWeight:'900'},
  gameMeta:{color:colors.muted,fontSize:13},

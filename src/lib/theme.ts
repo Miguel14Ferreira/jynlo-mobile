@@ -1,7 +1,7 @@
 export const C = {
   background: '#061820', surface: '#102932', surface2: '#15343D',
   surface3: '#20434A', mint: '#7AE5C5', green: '#3DCDA5',
-  white: '#F4FAF9', muted: '#C5D8DA', border: '#27444B',
+  white: '#F4FAF9', muted: '#C5D8DA', border: '#1A3840',
   warning: '#EAC081', danger: '#F2A19B',
 };
 
@@ -13,7 +13,7 @@ export const MobileTheme = {
     background:'#051824',
     surface:'#082635',
     raised:'#092D3A',
-    border:'#0B5264',
+    border:'#123A45',
     accent:'#22DFCB',
     text:'#F6FCFE',
     muted:'#A6C6CD',

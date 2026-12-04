@@ -134,6 +134,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <Text style={styles.hint}>{t('Publicado por')} <Text style={styles.link}>@{s.creatorUsername}</Text></Text></Pressable>:null}
   {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>🏆 {t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
 
+  {/* Key numbers at a glance: time, players, price. */}
+  <View style={styles.stats}>
+   <View style={styles.stat}><Text style={styles.statLabel} numberOfLines={1}>{when?.date||t('Quando')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{when?.time||'—'}</Text>{when?.relative?<Text style={styles.statHint} numberOfLines={1}>{when.relative}</Text>:null}</View>
+   <View style={styles.stat}><Text style={styles.statLabel}>{t('Jogadores')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{s.participantCount}<Text style={styles.statMax}>/{s.maxParticipants}</Text></Text>{s.courtBooked?<Text style={styles.statHint} numberOfLines={1}>✓ {t('Campo reservado')}</Text>:null}</View>
+   <View style={styles.stat}><Text style={styles.statLabel}>{t('Preço')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text></View>
+  </View>
   <View style={styles.fact}>
    <Text style={styles.label}>{t('Local')}</Text>
    <Text style={styles.value}>{place}</Text>
@@ -141,14 +147,9 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.link}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
    {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}>📍 {s.meetingPointInstructions}</Text>:null}
   </View>
-  <View style={styles.factRow}>
+  {s.priceAmount>0?<View style={styles.factRow}>
    <View style={[styles.fact,styles.factHalf]}>
-    <Text style={styles.label}>{t('Quando')}</Text>
-    {when?<Text style={styles.value}>{when.date} <Text style={styles.time}>{when.time}</Text></Text>:null}
-    {when?.relative?<Text style={styles.chip}>{when.relative}</Text>:null}
-   </View>
-   <View style={[styles.fact,styles.factHalf]}>
-    <Text style={styles.label}>{t('Preço')}</Text>
+    <Text style={styles.label}>{t('Pagamento')}</Text>
     <Text style={styles.value}>{s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>
     {s.priceAmount>0&&(pay?.method||s.paymentMethod)?<Text style={styles.hint}>{(pay?.method||s.paymentMethod)==='MBWAY'?t('MB WAY'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Pagamento na app'):(pay?.method||s.paymentMethod)==='TRANSFER'?t('Transferência bancária'):t('Em mão, no dia')}</Text>:null}
     {s.priceAmount>0&&pay&&!pay.organiser&&pay.method&&pay.method!=='IN_PERSON'&&payNotYet(pay.payOpensAt)?<Text style={styles.hint}>{t('Paga-se depois do jogo')}</Text>:null}
@@ -162,11 +163,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     </View>:pay?.organiser&&pay.method==='MBWAY'&&!pay.mbwayPhone?<Pressable accessibilityRole="button" onPress={()=>setPayments(true)}>
      <Text style={styles.link}>{t('Falta o número MB WAY · Adicionar')}</Text></Pressable>:null}
    </View>
-  </View>
-  <View style={styles.fact}>
-   <Text style={styles.label}>{t('Jogadores')}</Text>
-   <Text style={styles.value}>{s.participantCount}/{s.maxParticipants}{s.courtBooked?'  ·  ✓ '+t('Campo reservado'):''}</Text>
-  </View>
+  </View>:null}
   {s.description?<Text style={styles.description}>{s.description}</Text>:null}
 
   {owner&&s.status==='CANCELLED'?<View style={styles.card}>
@@ -248,6 +245,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  </View>;
 }
 const styles=StyleSheet.create({
+ stats:{flexDirection:'row',gap:8},
+ stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:10,paddingHorizontal:12,gap:2},
+ statLabel:{color:C.muted,fontSize:11,fontWeight:'600'},
+ statValue:{color:C.white,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.6},
+ statMax:{color:C.muted},
+ statHint:{color:C.mint,fontSize:11,fontWeight:'600'},
  linkList:{borderRadius:12,borderWidth:1,borderColor:'#24485A',overflow:'hidden'},
  wrap:{gap:12},
  status:{alignSelf:'flex-start',color:'#BBF7D0',fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:'rgba(0,230,118,0.12)'},
