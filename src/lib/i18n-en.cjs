@@ -5378,5 +5378,7 @@ const EN={
   "CRIAR CONTA": "CREATE ACCOUNT",
   "Cria a tua conta em segundos.": "Create your account in seconds.",
   "Carrega em Google ou Apple: criamos a tua conta sem palavra-passe nem email de confirmação. Só escolhes o nome de utilizador e pões a data de nascimento.": "Tap Google or Apple: we create your account with no password and no confirmation email. You just pick a username and add your date of birth.",
+  "Teste da loja": "Store test",
+  "Teste da loja (robô da Google/Apple)": "Store test (Google/Apple robot)",
 };
 module.exports={EN};

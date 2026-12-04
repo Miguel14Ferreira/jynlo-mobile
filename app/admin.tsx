@@ -8,7 +8,7 @@ import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
 import {closeReport,hasAdminAccess,moderatePlayer,openReports,recentAccounts,searchPlayers,
  type AdminPlayer,type AdminReport,type RecentAccount} from '../src/lib/admin-api';
 
-const FLAG:Record<string,string>={EMAIL_PADRAO_ALEATORIO:'Email com números aleatórios',EMAIL_NAO_CONFIRMADO:'Email por confirmar',
+const FLAG:Record<string,string>={TESTE_DA_LOJA:'Teste da loja (robô da Google/Apple)',EMAIL_PADRAO_ALEATORIO:'Email com números aleatórios',EMAIL_NAO_CONFIRMADO:'Email por confirmar',
  SEM_FOTO:'Sem foto',NUNCA_ENTROU:'Nunca entrou',VARIOS_REGISTOS_SEGUIDOS:'Vários registos seguidos'};
 const STRONG=new Set(['EMAIL_PADRAO_ALEATORIO','VARIOS_REGISTOS_SEGUIDOS']);
 type Tab='reports'|'recent'|'players';
@@ -107,7 +107,7 @@ export default function AdminScreen(){
     <Button title={t('Pesquisar')} disabled={!query.trim()||loading} onPress={()=>{void search();}}/>
    </View>
    {found.map(p=><View key={p.id} style={styles.card}>
-    <Text style={styles.strong}>@{p.username}{p.moderationSuspendedAt?' · '+t('Suspensa'):''}</Text>
+    <Text style={styles.strong}>@{p.username}{p.reviewAccount?' · '+t('Teste da loja'):''}{p.moderationSuspendedAt?' · '+t('Suspensa'):''}</Text>
     <Text style={styles.note}>{p.fullName||'—'}</Text>
     {moderationBox(p.id,p.username,!!p.moderationSuspendedAt)}
    </View>)}

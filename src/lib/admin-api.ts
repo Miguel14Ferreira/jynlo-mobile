@@ -12,7 +12,7 @@ export function closeReport(id:number,status:'REVIEWED'|'DISMISSED',token:string
 export type RecentAccount={id:number;username:string;fullName:string|null;email:string|null;joinedAt:string|null;
  lastLoginAt:string|null;emailConfirmed:boolean;hasPhoto:boolean;suspendedAt:string|null;locked:boolean;flags:string[]};
 export function recentAccounts(days:number,token:string){return request<RecentAccount[]>('/api/admin/players/recent?days='+days,{token});}
-export type AdminPlayer={id:number;username:string;fullName:string|null;moderationSuspendedAt?:string|null};
+export type AdminPlayer={id:number;username:string;fullName:string|null;moderationSuspendedAt?:string|null;reviewAccount?:boolean};
 export function searchPlayers(name:string,token:string){
  return request<{players:AdminPlayer[];hasMore:boolean}>('/api/admin/players?page=0&name='+encodeURIComponent(name.trim()),{token});
 }
