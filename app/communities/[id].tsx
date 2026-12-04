@@ -298,14 +298,14 @@ export default function CommunityDetailScreen(){
     {!!notice?<Message>{notice}</Message>:null}
     {community?<>
       <View style={styles.identityCard}>
-        <Eyebrow>{t('COMUNIDADE JYNLO')}</Eyebrow>
         <View style={styles.identityHeading}>
           <View style={styles.identityMark}>{community.photoUrl&&resolveJynloMedia(community.photoUrl)
             ?<><Pressable accessibilityRole="imagebutton" style={{width:'100%',height:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>setZoomPhoto({uris:[resolveJynloMedia(community.photoUrl)!],index:0})}><Image source={{uri:resolveJynloMedia(community.photoUrl)!}} style={styles.identityPhoto} resizeMode="cover" accessibilityLabel={t('Fotografia da comunidade {v}',{v:community.name})}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>
             :<Text maxFontSizeMultiplier={1.3} style={styles.identityInitial}>{(community.name||'J').charAt(0).toUpperCase()}</Text>}</View>
           <View style={styles.identityCopy}>
             <Text style={styles.heading}>{community.name}</Text>
-            <Text style={styles.identityStatus}>{role?t('Fazes parte desta comunidade'):t('Descobre esta comunidade')}</Text>
+            <Text style={styles.identitySports} numberOfLines={1}>{describeCommunitySports(community,3)} · {community.visibility==='PRIVATE'?t('Privada'):t('Pública')}</Text>
+            {role?<Text style={styles.identityStatus}>{t('Fazes parte desta comunidade')}</Text>:null}
           </View>
           {owner?<Pressable accessibilityRole="button" accessibilityLabel={t('Gerir comunidade')} accessibilityState={{selected:activeSection==='MANAGE'}}
             onPress={()=>setActiveSection(activeSection==='MANAGE'?'OVERVIEW':'MANAGE')} hitSlop={6}
@@ -314,19 +314,22 @@ export default function CommunityDetailScreen(){
           </Pressable>:null}
         </View>
         {community.description||role?<Text style={styles.subtitle}>{community.description||t('Mais do que desporto, uma forma de encontrar pessoas.')}</Text>:null}
-        <View style={styles.header}>
-          <Text style={styles.identitySports}>{describeCommunitySports(community,3)}</Text>
-          <Badge text={community.visibility==='PRIVATE'?t('Privada'):t('Pública')}/>
+        <View style={styles.stats}>
+          {typeof (community as {memberCount?:number}).memberCount==='number'?<View style={styles.stat}>
+            <Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{(community as {memberCount:number}).memberCount}</Text><Text style={styles.statLabel}>{t('Membros')}</Text></View>:null}
+          {role&&!sessionsError?<View style={styles.stat}>
+            <Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{sessions.length}</Text><Text style={styles.statLabel}>{t('Jogos marcados')}</Text></View>:null}
+          {community.visibility==='PUBLIC'&&followState?<View style={styles.stat}>
+            <Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{followState.count}</Text><Text style={styles.statLabel}>{followState.count===1?t('Seguidor'):t('Seguidores')}</Text></View>:null}
         </View>
         {communitySports(community).length>1?<View style={styles.sportList}>{communitySports(community).map(s=><View key={s} style={styles.sportPill}><Text style={styles.sportText}>{sportName(s)}</Text></View>)}</View>:null}
       </View>
       {/* Joining is the main action; following comes after. */}
       {!role&&auth.token&&community.visibility==='PUBLIC'?<Button title={busy?t('A confirmar…'):t('Juntar-me à comunidade')} disabled={busy} onPress={()=>{void take('join');}}/>:null}
-      {community.visibility==='PUBLIC'&&auth.token&&followState?<View style={styles.section}>
-        <Text style={styles.subtitle}>{followState.count} {followState.count===1?'seguidor':'seguidores'}</Text>
+      {community.visibility==='PUBLIC'&&auth.token&&followState?<View style={{gap:6}}>
         <Button secondary title={followBusy?t('A atualizar…'):followState.following?t('A seguir ✓'):t('Seguir comunidade +')}
           disabled={followBusy} onPress={()=>{void toggleFollow();}}/>
-        <Text style={styles.subtitle}>{t('Seguir não dá acesso ao chat reservado aos membros.')}</Text>
+        {!role&&!followState.following?<Text style={styles.followHint}>{t('Seguir não dá acesso ao chat reservado aos membros.')}</Text>:null}
       </View>:null}
       {!!followError&&community.visibility==='PUBLIC'?<Message tone="error">{followError}</Message>:null}
       {!role&&myRequestError?<Message tone="error">{myRequestError}</Message>:null}
@@ -360,19 +363,17 @@ export default function CommunityDetailScreen(){
       </ScrollView>:null}
       {owner&&activeSection==='MANAGE'?<Text style={styles.manageTitle}>{t('Gerir comunidade')}</Text>:null}
       {role&&activeSection==='OVERVIEW'?<View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('O espaço da comunidade')}</Text>
-        <Text style={styles.muted}>{t('Encontra os próximos jogos, acompanha a conversa e organiza a tua comunidade.')}</Text>
         <View style={styles.quickLinks}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Ver próximos jogos da comunidade')} onPress={()=>setActiveSection('SESSIONS')} style={styles.quickLink}>
-           <Text style={styles.quickLinkIcon}>◷</Text><Text style={styles.quickLinkTitle}>{t('Jogos')}</Text>
+           <JynloIcon name="calendar" size={22} color={C.mint}/><Text style={styles.quickLinkTitle}>{t('Jogos')}</Text>
            <Text style={styles.quickLinkDescription}>{sessionsError?t('Por confirmar'):t('{n} agendadas',{n:sessions.length})}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir chat da comunidade')} onPress={openChat} style={styles.quickLink}>
-           <Text style={styles.quickLinkIcon}>◉</Text><Text style={styles.quickLinkTitle}>{t('Chat')}</Text>
+           <JynloIcon name="messages" size={22} color={C.mint}/><Text style={styles.quickLinkTitle}>{t('Chat')}</Text>
            <Text style={styles.quickLinkDescription}>{t('Conversar em tempo real')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Ver membros da comunidade')} onPress={()=>setActiveSection('MEMBERS')} style={styles.quickLink}>
-           <Text style={styles.quickLinkIcon}>♙</Text><Text style={styles.quickLinkTitle}>{t('Membros')}</Text>
+           <JynloIcon name="community" size={22} color={C.mint}/><Text style={styles.quickLinkTitle}>{t('Membros')}</Text>
            <Text style={styles.quickLinkDescription}>{t('{a} jogadores',{a:(community as CommunityGroup).memberCount})}</Text>
           </Pressable>
         </View>
@@ -510,9 +511,12 @@ export default function CommunityDetailScreen(){
 }
 const styles=StyleSheet.create({
   audienceHint:{color:C.muted,fontSize:12,lineHeight:17},
-  identityCard:{backgroundColor:'#082D3A',borderWidth:1,borderColor:'#37CBB366',borderRadius:22,padding:19,gap:14,overflow:'hidden'},
+  identityCard:{gap:14},
+  stats:{flexDirection:'row',gap:8},stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:12,paddingHorizontal:12,gap:2},
+  statValue:{color:C.white,fontSize:26,lineHeight:30,fontWeight:'800',letterSpacing:-0.6},statLabel:{color:C.muted,fontSize:12,fontWeight:'700'},
+  followHint:{color:C.muted,fontSize:12,lineHeight:17,textAlign:'center'},
   identityHeading:{flexDirection:'row',alignItems:'center',gap:14,minWidth:0},
-  identityMark:{width:69,height:69,borderRadius:19,borderWidth:1,borderColor:'#4AE4C47F',backgroundColor:'#0F615F',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  identityMark:{width:64,height:64,borderRadius:18,backgroundColor:'#0F615F',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   identityInitial:{color:'#C5FFEE',fontSize:30,fontWeight:'900'},
   identityCopy:{flex:1,minWidth:0,gap:5},
   identityStatus:{fontSize:12,fontWeight:'700',color:'#90E9D4'},
@@ -534,7 +538,7 @@ const styles=StyleSheet.create({
   sectionTabSelected:{backgroundColor:C.mint,borderColor:C.mint},
   sectionTabText:{fontSize:12,fontWeight:'800',color:'#C4E1DF'},sectionTabTextSelected:{color:'#052C30'},
   quickLinks:{flexDirection:'row',gap:9,flexWrap:'wrap'},
-  quickLink:{flexGrow:1,flexBasis:'29%',minWidth:96,minHeight:114,padding:11,borderRadius:13,borderWidth:1,borderColor:'#3CC8B366',backgroundColor:'#0A3B43',gap:5},
+  quickLink:{flexGrow:1,flexBasis:'29%',minWidth:96,minHeight:104,padding:12,borderRadius:14,backgroundColor:C.surface,gap:5},
   quickLinkIcon:{fontSize:22,color:C.mint,fontWeight:'900'},quickLinkTitle:{fontSize:13,color:C.white,fontWeight:'900'},
   quickLinkDescription:{fontSize:11,lineHeight:16,color:C.muted},
   communitySessionRow:{gap:9},

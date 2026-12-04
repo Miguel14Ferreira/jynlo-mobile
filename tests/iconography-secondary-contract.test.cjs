@@ -10,7 +10,7 @@ const read=name=>untranslate(fs.readFileSync(path.join(root,name),'utf8'));
 test('session cards and details use accessible vector navigation/location icons',()=>{
  const card=read('src/components/UI.tsx');
  const session=read('app/sessions/[id].tsx');
- for(const name of ['location','chevron-right'])assert.ok(card.includes('name="'+name+'"'),name);
+ for(const name of ['location'])assert.ok(card.includes('name="'+name+'"'),name);
  for(const name of ['location','community','chevron-right'])assert.ok(session.includes('name="'+name+'"'),name);
  assert.doesNotMatch(card,/>⌖\s/);
  assert.doesNotMatch(session,/>◎ Abrir comunidade/);

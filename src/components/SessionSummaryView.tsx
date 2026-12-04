@@ -39,17 +39,8 @@ type Props={
 type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest:boolean;photo?:string|null};
 
 /** "Segunda, 30/11", "21:00" and "Amanhã"/"Hoje" when it is close. */
-export function gameWhen(iso:string,now=new Date()):{date:string;time:string;relative:string}|null{
- const start=new Date(iso);
- if(Number.isNaN(start.getTime()))return null;
- const days=[t('Domingo'),t('Segunda'),t('Terça'),t('Quarta'),t('Quinta'),t('Sexta'),t('Sábado')];
- const pad=(n:number)=>String(n).padStart(2,'0');
- const today=new Date(now);today.setHours(0,0,0,0);
- const day=new Date(start);day.setHours(0,0,0,0);
- const diff=Math.round((day.getTime()-today.getTime())/86400000);
- const relative=diff===0?t('Hoje'):diff===1?t('Amanhã'):diff>1&&diff<7?t('Daqui a {n} dias',{n:diff}):'';
- return {date:days[start.getDay()]+', '+pad(start.getDate())+'/'+pad(start.getMonth()+1),time:pad(start.getHours())+':'+pad(start.getMinutes()),relative};
-}
+import {gameWhen} from '../lib/game-when';
+export {gameWhen};
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
 export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){

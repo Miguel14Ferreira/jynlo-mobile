@@ -13,6 +13,7 @@ import type {SessionSummary} from '../lib/types';
 import {formatDate,money} from '../lib/format.cjs';
 import {sessionCardStatus,participationProgress} from '../lib/session-card-core.cjs';
 import {SportIcon} from './SportIcon';
+import {gameWhen} from '../lib/game-when';
 import {isLevel,levelLabel} from '../lib/session-level-core.cjs';
 import {sportName} from '../lib/sport-names.cjs';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
@@ -117,6 +118,7 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
   const sportLower=String(session.sport||'').toLowerCase();
   const minimum=session.minPlayers??Math.min(Math.max(2,session.maxParticipants||2),/futebol|futsal|basquetebol|basketball/.test(sportLower)?6:/padel|pádel/.test(sportLower)?4:2);
   const missing=open&&hasCapacity?Math.max(0,minimum-count):0;
+  const when=gameWhen(session.gameDate);
   const location=[session.city,session.distanceKm!==null&&Number.isFinite(session.distanceKm)?`${session.distanceKm.toLocaleString(currentLocale())} km`:null].filter(Boolean).join(' · ');
   return <Pressable accessibilityRole="button" accessibilityLabel={t('Ver jogo de {sport} em {city}',{sport:sportName(session.sport),city:session.city||t('local a confirmar')})}
     onPress={onPress} style={({pressed})=>[styles.card,pressed&&styles.cardPressed]}>
@@ -125,30 +127,38 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
       <View style={styles.cardIdentity}>
         <Text style={styles.cardTitle} numberOfLines={1}>{sportName(session.sport)}</Text>
         <View style={{flexDirection:'row',alignItems:'center',gap:4}}><JynloIcon name="location" size={14} color={MobileTheme.colors.muted}/><Text style={styles.cardCity} numberOfLines={1}>{location||t('Local a confirmar')}</Text></View>
-        {isLevel(session.skillLevel)?<Text style={styles.cardLevel}><Glyph name="speedometer-outline" size={12}/> {levelLabel(session.skillLevel)}</Text>:null}
-        {session.courtBooked===true?<Text style={styles.cardLevel}>{t('✓ Campo reservado')}</Text>:null}
-        <FriendsGoing sessionId={session.id}/>
       </View>
-      <JynloIcon name="chevron-right" size={25} color={MobileTheme.colors.accent}/>
-    </View>
-    <View style={styles.metrics}>
-      <View style={styles.metricCell}><Text style={styles.metricKey}>{t('DATA E HORA')}</Text><Text style={styles.metricValue}>{formatDate(session.gameDate)}</Text></View>
-      <View style={styles.metricCell}><Text style={styles.metricKey}>{t('PREÇO')}</Text><Text style={styles.metricValue}>{money(session.priceAmount)}</Text></View>
+      <View style={styles.cardWhen} accessibilityLabel={formatDate(session.gameDate)}>
+        <Text style={styles.cardDay} numberOfLines={1}>{when?.relative||when?.date||''}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={styles.cardTime}>{when?.time||'—'}</Text>
+      </View>
     </View>
     <View style={styles.participationHead}>
-      <Text style={styles.participationLabel}>{hasCapacity?t('{count}/{max} jogadores',{count,max:session.maxParticipants}):t('Participantes por confirmar')}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={styles.cardCount}>{hasCapacity?<>{count}<Text style={styles.cardMax}>/{session.maxParticipants}</Text></>:'—'}</Text>
+      <Text style={styles.participationLabel}>{hasCapacity?t('jogadores'):t('Participantes por confirmar')}</Text>
+      <View style={{flex:1}}/>
       <View style={[styles.statusPill,status.tone==='available'&&styles.statusAvailable,status.tone==='joined'&&styles.statusJoined]}>
         <Text style={[styles.statusText,(status.tone==='available'||status.tone==='joined')&&styles.statusTextHighlight]}>{status.label}</Text>
       </View>
     </View>
-    {missing>0?<Text style={styles.missingPlayers}>{missing===1?t('Falta 1 para haver jogo'):t('Faltam {n} para haver jogo',{n:missing})}</Text>:null}
     {hasCapacity?<View style={styles.capacityTrack} accessibilityLabel={t('Ocupação do jogo')}><View style={[styles.capacityFill,{width:`${Math.round(progress*100)}%`}]}/></View>:null}
-    <View style={styles.sessionFooter}><Text style={styles.sessionFooterText}>{t('Ver detalhes do jogo')}</Text><JynloIcon name="chevron-right" size={19} color={MobileTheme.colors.accent}/></View>
+    {missing>0?<Text style={styles.missingPlayers}>{missing===1?t('Falta 1 para haver jogo'):t('Faltam {n} para haver jogo',{n:missing})}</Text>:null}
+    <View style={styles.cardFoot}>
+      <Text style={styles.cardPrice}>{money(session.priceAmount)}</Text>
+      {isLevel(session.skillLevel)?<Text style={styles.cardLevel}><Glyph name="speedometer-outline" size={12}/> {levelLabel(session.skillLevel)}</Text>:null}
+      {session.courtBooked===true?<Text style={styles.cardLevel}>{t('✓ Campo reservado')}</Text>:null}
+      <View style={{flex:1}}/>
+      <FriendsGoing sessionId={session.id}/>
+    </View>
   </Pressable>;
 }
 const styles=StyleSheet.create({
   missingPlayers:{color:'#FCD34D',fontSize:13,fontWeight:'800'},
-  cardLevel:{color:MobileTheme.colors.accent,fontSize:12,fontWeight:'800',marginTop:2},
+  cardLevel:{color:MobileTheme.colors.accent,fontSize:12,fontWeight:'800'},
+  cardWhen:{alignItems:'flex-end',minWidth:72},cardDay:{color:MobileTheme.colors.muted,fontSize:12,fontWeight:'700'},
+  cardTime:{color:MobileTheme.colors.text,fontSize:26,lineHeight:30,fontWeight:'800',letterSpacing:-0.8},
+  cardCount:{color:MobileTheme.colors.text,fontSize:22,lineHeight:26,fontWeight:'800',letterSpacing:-0.5},cardMax:{color:MobileTheme.colors.muted,fontSize:15,fontWeight:'700'},
+  cardFoot:{flexDirection:'row',alignItems:'center',gap:10,flexWrap:'wrap'},cardPrice:{color:MobileTheme.colors.text,fontSize:14,fontWeight:'800'},
   page:{flex:1,backgroundColor:C.background},keyboardFrame:{flex:1},content:{paddingHorizontal:16,paddingTop:16,paddingBottom:88,gap:16},
   brandRow:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:4},logo:{width:34,height:34,borderRadius:10},
   brandTitle:{fontSize:20,fontWeight:'900',letterSpacing:2.4,color:C.white},brandSubtitle:{color:C.muted,fontSize:11,letterSpacing:1},
@@ -167,7 +177,7 @@ const styles=StyleSheet.create({
   badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:'#1B473E'},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},
   message:{padding:16,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface},
   messageText:{color:C.white,fontSize:14,lineHeight:21},
-  card:{backgroundColor:MobileTheme.colors.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,borderColor:MobileTheme.colors.border,borderWidth:1,gap:15},
+  card:{backgroundColor:MobileTheme.colors.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,gap:12},
   cardPressed:{opacity:.8,transform:[{scale:.99}]},
   cardTop:{flexDirection:'row',alignItems:'center',gap:12},
   cardIdentity:{flex:1,gap:4},
@@ -180,7 +190,7 @@ const styles=StyleSheet.create({
   metricCell:{flex:1,backgroundColor:MobileTheme.colors.raised,borderRadius:MobileTheme.radius.md,padding:12,gap:6},
   metricKey:{color:MobileTheme.colors.muted,fontSize:12,letterSpacing:.4,fontWeight:'800'},
   metricValue:{color:MobileTheme.colors.text,fontWeight:'800',fontSize:13},
-  participationHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  participationHead:{flexDirection:'row',alignItems:'baseline',gap:6},
   participationLabel:{fontSize:13,color:MobileTheme.colors.muted,flexShrink:1},
   statusPill:{borderRadius:MobileTheme.radius.pill,paddingHorizontal:11,paddingVertical:7,backgroundColor:MobileTheme.colors.raised},
   statusAvailable:{backgroundColor:'#10483F'},statusJoined:{backgroundColor:'#10483F'},

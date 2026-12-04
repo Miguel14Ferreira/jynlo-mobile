@@ -212,7 +212,7 @@ export default function MessagesScreen(){
   {/* One compact row of shortcuts, so the conversations start near the top. */}
   {auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
    {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')}
-    onPress={()=>router.push('/stories/replies')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('❤️ Reações às Stories')}</Text></Pressable>:null}
+    onPress={()=>router.push('/stories/replies')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('Reações às Stories')}</Text></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')}
     onPress={()=>router.push('/groups')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('Grupos')}</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.shortcutChip}>

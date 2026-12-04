@@ -15,6 +15,7 @@ import {C,MobileTheme} from '../../src/lib/theme';
 import {parseFavoriteSports} from '../../src/lib/favorite-sports.cjs';
 import ProfilePosts from '../../src/components/ProfilePosts';
 import ProfilePrivacySettings from '../../src/components/ProfilePrivacySettings';
+import {MenuGroup,MenuItem} from '../../src/components/MenuList';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import {followStatus,publicSportsActivity,publicCompletedParticipations,type PublicCompletedParticipation,type PublicSportsActivity,type FollowStatus} from '../../src/lib/social-relations-api';
 import {joinedSportsTeams,type SportsTeam} from '../../src/lib/sports-teams-api';
@@ -128,7 +129,7 @@ export default function ProfileScreen(){
         <View style={styles.identity}>
           <Text style={styles.name} numberOfLines={2}>{displayName}</Text>
           {auth.username?<Text style={styles.handle}>@{auth.username}</Text>:null}
-          <Text style={styles.sub}>{auth.username?t('Perfil desportivo'):t('Entra para participares nas atividades')}</Text>
+          {auth.username?null:<Text style={styles.sub}>{t('Entra para participares nas atividades')}</Text>}
         </View>
       </View>
       {profileLoading?<Text style={styles.profileHint}>{t('A carregar o teu perfil…')}</Text>:null}
@@ -141,8 +142,8 @@ export default function ProfileScreen(){
         <View style={styles.sportTags}>{favoriteSports.map(sport=><View key={sport} style={styles.sportTag}><Text style={styles.sportTagText}>{sportName(sport)}</Text></View>)}</View>
       </View>:null}
       {auth.username?<View style={styles.socialNav}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Ver os meus seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:auth.username!,kind:'followers'}})} style={styles.socialAction}><Text style={styles.socialActionTitle}>{socialCounts?socialCounts.followers.toLocaleString(currentLocale()):'—'}</Text><Text style={styles.socialActionHint}>{t('Seguidores')}</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Ver quem sigo')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:auth.username!,kind:'following'}})} style={styles.socialAction}><Text style={styles.socialActionTitle}>{socialCounts?socialCounts.following.toLocaleString(currentLocale()):'—'}</Text><Text style={styles.socialActionHint}>{t('A seguir')}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Ver os meus seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:auth.username!,kind:'followers'}})} style={styles.socialAction}><Text maxFontSizeMultiplier={1.2} style={styles.socialActionTitle}>{socialCounts?socialCounts.followers.toLocaleString(currentLocale()):'—'}</Text><Text style={styles.socialActionHint}>{t('Seguidores')}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Ver quem sigo')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:auth.username!,kind:'following'}})} style={styles.socialAction}><Text maxFontSizeMultiplier={1.2} style={styles.socialActionTitle}>{socialCounts?socialCounts.following.toLocaleString(currentLocale()):'—'}</Text><Text style={styles.socialActionHint}>{t('A seguir')}</Text></Pressable>
       </View>:null}
       {auth.token&&!DEMO_MODE?<Pressable accessibilityRole="button" accessibilityLabel={t('Editar o meu perfil desportivo')} onPress={()=>router.push('/edit-profile')} style={styles.editProfileAction}>
         <Text style={styles.editProfileText}>{t('Editar perfil')}</Text><JynloIcon name="chevron-right" size={21} color={C.mint}/>
@@ -192,13 +193,13 @@ export default function ProfileScreen(){
         {membershipsError?<Text style={styles.membershipsHint}>{t('Não foi possível verificar todas as associações.')}</Text>:null}
       </>}
     </View>:null}
-    {auth.username?<><Eyebrow>{t('A MINHA ATIVIDADE')}</Eyebrow>
-    <Button title={t('Os meus jogos')} secondary onPress={()=>router.push('/my-sessions')}/>
-    {auth.token?<Button title={t('Guardados')} secondary onPress={()=>router.push('/feed-saved')}/>:null}
-    {bookingsOpen?<Button title={t('As minhas reservas')} secondary onPress={()=>router.push('/venue-bookings')}/>:null}
-    <Button title={t('Equipas e torneios')} secondary onPress={()=>router.push('/teams')}/>
-    {myVenues.length?<Button title={t('Recintos que giro')} secondary onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}
-    </>:null}
+    {auth.username?<MenuGroup title={t('A minha atividade')}>
+    <MenuItem icon="football-outline" title={t('Os meus jogos')} onPress={()=>router.push('/my-sessions')}/>
+    {auth.token?<MenuItem icon="bookmark-outline" title={t('Guardados')} onPress={()=>router.push('/feed-saved')}/>:null}
+    {bookingsOpen?<MenuItem icon="calendar-outline" title={t('As minhas reservas')} onPress={()=>router.push('/venue-bookings')}/>:null}
+    <MenuItem icon="trophy-outline" title={t('Equipas e torneios')} onPress={()=>router.push('/teams')}/>
+    {myVenues.length?<MenuItem icon="business-outline" title={t('Recintos que giro')} onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}
+    </MenuGroup>:null}
     {auth.token&&!DEMO_MODE?<ProfilePrivacySettings token={auth.token}/>:null}
     {auth.username&&auth.token?<ProfilePosts username={auth.username} token={auth.token}/>:null}
     <LanguageSwitch/>
@@ -208,10 +209,10 @@ export default function ProfileScreen(){
       <JynloIcon name={moreOptionsOpen?'chevron-up':'chevron-down'} size={21} color={C.mint}/>
     </Pressable>
     {moreOptionsOpen?<>
-    <Eyebrow>{t('MAIS')}</Eyebrow>
-    <Button title={t('Enviar opinião ou reportar problema')} secondary onPress={()=>router.push('/feedback')}/>
-    {!auth.username?<><Button title={DEMO_MODE?t('Experimentar conta de demonstração'):t('Iniciar sessão')} onPress={()=>router.push('/login')}/><Button title={t('Voltar às boas-vindas')} secondary onPress={()=>router.push('/welcome')}/></>:
-      <Button title={t('Terminar sessão')} secondary onPress={()=>{void auth.logout().then(
+    <MenuGroup title={t('Mais')}>
+    <MenuItem icon="chatbox-ellipses-outline" title={t('Enviar opinião ou reportar problema')} onPress={()=>router.push('/feedback')}/>
+    {!auth.username?<><MenuItem icon="log-in-outline" title={DEMO_MODE?t('Experimentar conta de demonstração'):t('Iniciar sessão')} onPress={()=>router.push('/login')}/><MenuItem icon="arrow-back-outline" title={t('Voltar às boas-vindas')} onPress={()=>router.push('/welcome')}/></>:
+      <MenuItem icon="log-out-outline" title={t('Terminar sessão')} onPress={()=>{void auth.logout().then(
         ()=>router.replace('/welcome'),
         error=>{
           router.replace('/welcome');
@@ -219,16 +220,18 @@ export default function ProfileScreen(){
             t('Não foi possível confirmar a remoção das credenciais. Verifica a sessão antes de partilhares o telemóvel.'));
         }
       );}}/>}
-    {auth.username&&!DEMO_MODE?<><Eyebrow>{t('GESTÃO DA CONTA')}</Eyebrow>
+    </MenuGroup>
+    {auth.username&&!DEMO_MODE?<><MenuGroup title={t('Gestão da conta')}>
 
-    {isAdmin?<Button title={t('Administração · moderação rápida')} onPress={()=>router.push('/admin')}/>:null}
-    <Button title={t('Alterar palavra-passe')} secondary onPress={()=>router.push('/change-password')}/>
-    <Button title={t('Mudar email')} secondary onPress={()=>router.push('/change-email')}/>
-    <Button title={t('Pagamentos na app')} secondary onPress={()=>router.push('/online-payments')}/>
-    <Button title={t('Pessoas bloqueadas')} secondary onPress={()=>router.push('/blocked-people')}/>
-    <Button title={t('Verificação em dois passos')} secondary onPress={()=>router.push('/security-mfa')}/>
-    <Button title={t('Sessões iniciadas no site')} secondary onPress={()=>router.push('/device-sessions')}/>
-    <Button title={showDelete?t('Ocultar eliminação de conta'):t('Eliminar a minha conta')} secondary onPress={()=>{setShowDelete(v=>!v);setConfirmUsername('');}}/>
+    {isAdmin?<MenuItem icon="shield-checkmark-outline" title={t('Administração · moderação rápida')} onPress={()=>router.push('/admin')}/>:null}
+    <MenuItem icon="key-outline" title={t('Alterar palavra-passe')} onPress={()=>router.push('/change-password')}/>
+    <MenuItem icon="mail-outline" title={t('Mudar email')} onPress={()=>router.push('/change-email')}/>
+    <MenuItem icon="card-outline" title={t('Pagamentos na app')} onPress={()=>router.push('/online-payments')}/>
+    <MenuItem icon="ban-outline" title={t('Pessoas bloqueadas')} onPress={()=>router.push('/blocked-people')}/>
+    <MenuItem icon="lock-closed-outline" title={t('Verificação em dois passos')} onPress={()=>router.push('/security-mfa')}/>
+    <MenuItem icon="desktop-outline" title={t('Sessões iniciadas no site')} onPress={()=>router.push('/device-sessions')}/>
+    <MenuItem icon="trash-outline" danger title={showDelete?t('Ocultar eliminação de conta'):t('Eliminar a minha conta')} onPress={()=>{setShowDelete(v=>!v);setConfirmUsername('');}}/>
+    </MenuGroup>
     {showDelete?<View style={styles.deleteBox}>
       <Text style={styles.deleteWarning}>{t('A eliminação é definitiva. As tuas publicações e os teus dados pessoais são apagados ou anonimizados. Se és proprietário de comunidades, transfere primeiro a propriedade.')}</Text>
       <Text style={styles.deleteHint}>{t('Para confirmar, escreve exatamente: {user}',{user:auth.username??''})}</Text>
@@ -236,10 +239,11 @@ export default function ProfileScreen(){
       <Button title={deleting?t('A eliminar conta…'):t('Eliminar definitivamente')} danger disabled={!canDelete} onPress={deleteAccount}/>
     </View>:null}
     </>:null}
-    <Eyebrow>{t('INFORMAÇÃO LEGAL')}</Eyebrow>
-    <Button title={t('Política de Privacidade')} secondary onPress={()=>router.push({pathname:'/legal',params:{document:'privacy'}})}/>
-    <Button title={t('Termos de Utilização')} secondary onPress={()=>router.push({pathname:'/legal',params:{document:'terms'}})}/>
-    <Button title={t('Como pedir a eliminação da conta')} secondary onPress={()=>router.push({pathname:'/legal',params:{document:'delete'}})}/>
+    <MenuGroup title={t('Informação legal')}>
+    <MenuItem icon="document-text-outline" title={t('Política de Privacidade')} onPress={()=>router.push({pathname:'/legal',params:{document:'privacy'}})}/>
+    <MenuItem icon="document-outline" title={t('Termos de Utilização')} onPress={()=>router.push({pathname:'/legal',params:{document:'terms'}})}/>
+    <MenuItem icon="help-circle-outline" title={t('Como pedir a eliminação da conta')} onPress={()=>router.push({pathname:'/legal',params:{document:'delete'}})}/>
+    </MenuGroup>
     {!auth.username?<Message>{t('Inicia sessão para participares nas atividades desportivas.')}</Message>:null}
     {DEMO_MODE?<Message>{t('Modo de demonstração: as contas Tiago e André são fictícias. Não há ligação à produção.')}</Message>:null}
     </>:null}
@@ -269,7 +273,7 @@ const styles=StyleSheet.create({
  moreOptionsAction:{minHeight:MobileTheme.touchTarget,paddingHorizontal:14,paddingVertical:12,borderWidth:1,borderColor:C.border,borderRadius:MobileTheme.radius.lg,backgroundColor:C.surface,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  moreOptionsLabel:{flexDirection:'row',alignItems:'center',gap:9},
  moreOptionsText:{fontSize:14,fontWeight:'800',color:C.white},
- profile:{padding:16,borderWidth:1,borderColor:MobileTheme.colors.border,backgroundColor:MobileTheme.colors.surface,borderRadius:MobileTheme.radius.xl,gap:12},
+ profile:{paddingVertical:4,gap:14},
  profileTop:{flexDirection:'row',alignItems:'center',gap:14},
  avatar:{width:80,height:80,borderRadius:40,backgroundColor:MobileTheme.colors.raised,alignItems:'center',justifyContent:'center',overflow:'hidden',borderWidth:2,borderColor:MobileTheme.colors.accent},
  avatarImage:{width:'100%',height:'100%'},
@@ -282,9 +286,9 @@ const styles=StyleSheet.create({
  location:{color:MobileTheme.colors.muted,fontSize:12},
  profileHint:{color:MobileTheme.colors.muted,fontSize:12,lineHeight:18},
  socialNav:{flexDirection:'row',gap:10},
- socialAction:{flex:1,minHeight:MobileTheme.touchTarget+5,borderRadius:MobileTheme.radius.md,backgroundColor:MobileTheme.colors.raised,alignItems:'center',justifyContent:'center',gap:4,padding:9},
- socialActionTitle:{color:MobileTheme.colors.text,fontWeight:'900',fontSize:14},
- socialActionHint:{color:MobileTheme.colors.accent,fontWeight:'700',fontSize:13},
+ socialAction:{flex:1,minHeight:MobileTheme.touchTarget+5,borderRadius:14,backgroundColor:MobileTheme.colors.surface,alignItems:'flex-start',justifyContent:'center',gap:2,paddingVertical:11,paddingHorizontal:14},
+ socialActionTitle:{color:MobileTheme.colors.text,fontWeight:'800',fontSize:24,lineHeight:28,letterSpacing:-0.5},
+ socialActionHint:{color:MobileTheme.colors.muted,fontWeight:'700',fontSize:12},
  favoriteSection:{gap:8,borderTopWidth:1,borderTopColor:MobileTheme.colors.border,paddingTop:10},
  favoriteHeading:{color:MobileTheme.colors.muted,fontSize:12,letterSpacing:1,fontWeight:'900'},
  sportTags:{flexDirection:'row',flexWrap:'wrap',gap:8},
