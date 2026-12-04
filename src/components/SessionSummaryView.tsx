@@ -181,7 +181,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Button title={resultOpen?t('Fechar resultado'):s.status==='COMPLETED'?t('Ver / corrigir resultado'):t('Apontar resultado')} onPress={()=>setResultOpen(v=>!v)}/>
     {resultOpen&&token?<SessionOfficialResultCard sessionId={s.id} token={token} game={s}/>:null}
    </>:null}
-   {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&full&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
+   {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&(s.participantCount??0)>=4&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
    {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>

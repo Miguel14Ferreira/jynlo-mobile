@@ -749,7 +749,7 @@ export default function SessionScreen(){
         </View>:null}
       {/* Teams are made right next to the list of who is playing. */}
       {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()&&
-        detail.participantCount>=detail.maxParticipants&&(detail.communityId || (
+        detail.participantCount>=4&&(detail.communityId || (
           detail.playFormat !== 'INDIVIDUAL' &&
           ['Andebol','Basebol','Basquetebol','Basquetebol 3x3','Corfebol','Cricket','Curling',
            'Flag Football','Futebol','Futebol Americano','Futsal','Hóquei','Hóquei em Campo',
@@ -761,7 +761,8 @@ export default function SessionScreen(){
           (detail.sport !== 'Voleibol de Praia' || detail.maxParticipants === 4)
         ))?<View style={styles.panel}>
         <Eyebrow>{t('EQUIPAS')}</Eyebrow>
-        {!hasConfirmedTeams?<Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>:null}
+        {!hasConfirmedTeams&&detail.participantCount>=detail.maxParticipants?<Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>:null}
+        {detail.participantCount<detail.maxParticipants?<Text style={styles.hint}>{t('Ainda faltam {a}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.',{a:detail.maxParticipants-detail.participantCount})}</Text>:null}
         {!teamsOpen?<Button secondary={hasConfirmedTeams} title={hasConfirmedTeams?t('Alterar equipas'):t('Formar equipas')} onPress={()=>setTeamsOpen(true)}/>:<View style={styles.editor}>
           <Text style={styles.hint}>{t('A Jynlo divide os jogadores com base nos resultados anteriores do grupo. Também podes sortear equipas aleatórias. Só fica guardado quando confirmares.')}</Text>
           {detail.teamBalanceSupported?

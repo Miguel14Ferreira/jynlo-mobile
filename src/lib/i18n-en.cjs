@@ -5377,5 +5377,6 @@ const EN={
   "Abrir menu da conta": "Open account menu",
   "Fechar menu da conta": "Close account menu",
   "Ver o meu perfil": "View my profile",
+  "Ainda faltam {a}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.": "{a} still missing. Anyone who joins later has no team until you make the teams again.",
 };
 module.exports={EN};
