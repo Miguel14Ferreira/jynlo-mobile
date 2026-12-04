@@ -5372,5 +5372,7 @@ const EN={
   "Transferência bancária": "Bank transfer",
   "Só os jogadores inscritos veem o IBAN, depois do jogo.": "Only signed-up players see the IBAN, after the game.",
   "🏦 Transferência ao organizador": "🏦 Bank transfer to the organiser",
+  "O código expira em {a}": "The code expires in {a}",
+  "Código expirado. Carrega em «Tentar novamente» para continuar.": "Code expired. Tap “Try again” to continue.",
 };
 module.exports={EN};

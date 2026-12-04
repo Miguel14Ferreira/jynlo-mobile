@@ -14,7 +14,7 @@ import {disableMobilePush,clearNativePushPresentation,invalidatePendingPushRegis
 type AuthOutcome = 'AUTHENTICATED'|'MFA_REQUIRED';
 type GoogleAuthOutcome = AuthOutcome|'ONBOARDING_REQUIRED';
 interface AuthContextValue {
-  ready:boolean; username:string|null; token:string|null; challengeId:string|null;
+  ready:boolean; username:string|null; token:string|null; challengeId:string|null; challengeExpiresAt:string|null;
   browsingAsGuest:boolean; browseAsGuest:()=>void;
   login:(name:string,password:string)=>Promise<AuthOutcome>;
   loginGoogle:(credential:string)=>Promise<GoogleAuthOutcome>;
@@ -38,6 +38,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
   const [username,setUsername]=useState<string|null>(STORE_SHOTS?'Tiago':null);
   const [token,setToken]=useState<string|null>(STORE_SHOTS?'LOCAL_DEMO_NOT_A_REAL_TOKEN':null);
   const [challengeId,setChallengeId]=useState<string|null>(null);
+  const [challengeExpiresAt,setChallengeExpiresAt]=useState<string|null>(null);
   const [pendingUsername,setPendingUsername]=useState<string|null>(null);
   const [googlePending,setGooglePending]=useState<{credential:string;email:string;provider?:'google'|'apple'|'facebook';fullName?:string|null}|null>(null);
   const [browsingAsGuest,setBrowsingAsGuest]=useState(false);
@@ -96,7 +97,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
       if(tokenEpoch!==authEpoch.current||isAccessTokenUsable(token))return;
       authEpoch.current++;
       invalidatePendingPushRegistration();
-      setToken(null);setUsername(null);setChallengeId(null);setPendingUsername(null);setGooglePending(null);
+      setToken(null);setUsername(null);setChallengeId(null);setChallengeExpiresAt(null);setPendingUsername(null);setGooglePending(null);
       setBrowsingAsGuest(false);
       void clearNativePushPresentation().catch(()=>{});
       // Serialize expiry cleanup after an in-flight credential write.
@@ -140,7 +141,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
       // Commit a new auth generation before publishing React state. The
       // SecureStore cold-start restore and older expiry callbacks are stale now.
       authEpoch.current++;
-      setUsername(name);setToken(accessToken);setChallengeId(null);setPendingUsername(null);setGooglePending(null);
+      setUsername(name);setToken(accessToken);setChallengeId(null);setChallengeExpiresAt(null);setPendingUsername(null);setGooglePending(null);
       setBrowsingAsGuest(false);
     });
     credentialQueue.current=work.then(()=>{},()=>{});
@@ -153,7 +154,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     const response=await apiSignIn(name,password);
     if(epoch!==authEpoch.current)throw Error('Login cancelado após mudança de sessão.');
     if(response.mfaRequired){if(!response.challengeId)throw new Error('Desafio MFA inválido.');
-      setChallengeId(response.challengeId);setPendingUsername(name);return 'MFA_REQUIRED';}
+      setChallengeId(response.challengeId);setChallengeExpiresAt(response.challengeExpiresAt??null);setPendingUsername(name);return 'MFA_REQUIRED';}
     if(!response.token)throw new Error('O servidor não enviou uma sessão válida.');
     await save(response.profile?.username?.trim()||name,response.token,epoch);return 'AUTHENTICATED';
   },[save,username]);
@@ -172,7 +173,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     setGooglePending(null);
     if(googleResponse.mfaRequired){
       if(!googleResponse.challengeId)throw Error('Desafio MFA Google inválido.');
-      setChallengeId(googleResponse.challengeId);
+      setChallengeId(googleResponse.challengeId);setChallengeExpiresAt(googleResponse.challengeExpiresAt??null);
       // Google MFA does not include a profile until the challenge is confirmed.
       setPendingUsername(null);
       return 'MFA_REQUIRED';
@@ -196,7 +197,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     setGooglePending(null);
     if(response.mfaRequired){
       if(!response.challengeId)throw Error('Desafio MFA inválido.');
-      setChallengeId(response.challengeId);setPendingUsername(null);
+      setChallengeId(response.challengeId);setChallengeExpiresAt(response.challengeExpiresAt??null);setPendingUsername(null);
       return 'MFA_REQUIRED';
     }
     if(!response.token||!response.profile?.username?.trim())
@@ -218,7 +219,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     setGooglePending(null);
     if(response.mfaRequired){
       if(!response.challengeId)throw Error('Desafio MFA inválido.');
-      setChallengeId(response.challengeId);setPendingUsername(null);
+      setChallengeId(response.challengeId);setChallengeExpiresAt(response.challengeExpiresAt??null);setPendingUsername(null);
       return 'MFA_REQUIRED';
     }
     if(!response.token||!response.profile?.username?.trim())
@@ -257,7 +258,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     const response=await apiResendMfa(challengeId);
     if(epoch!==authEpoch.current)throw Error('Pedido MFA cancelado após mudança de sessão.');
     if(!response.mfaRequired||!response.challengeId)throw new Error('Não foi possível renovar o código MFA. Inicia sessão novamente.');
-    setChallengeId(response.challengeId);
+    setChallengeId(response.challengeId);setChallengeExpiresAt(response.challengeExpiresAt??null);
   },[challengeId,pendingUsername]);
   const browseAsGuest=useCallback(()=>{if(!username&&!token)setBrowsingAsGuest(true);},[username,token]);
   const loginDemo=useCallback((name:string)=>{
@@ -273,7 +274,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     authEpoch.current++;
     // Synchronous cancellation before the first async credential or native operation.
     invalidatePendingPushRegistration();
-    setToken(null);setUsername(null);setChallengeId(null);setPendingUsername(null);setGooglePending(null);
+    setToken(null);setUsername(null);setChallengeId(null);setChallengeExpiresAt(null);setPendingUsername(null);setGooglePending(null);
     setBrowsingAsGuest(false);
     // Saved offline copies (Explorar, As minhas sessões) belong to this account.
     void import('./offline-cache').then(m=>m.clearOfflineSnapshots()).catch(()=>{});
@@ -307,10 +308,10 @@ export function AuthProvider({children}:{children:React.ReactNode}){
         'A sessão foi fechada neste ecrã, mas não foi possível confirmar a remoção das credenciais guardadas. Verifica novamente a sessão antes de partilhares o dispositivo.');
     }
   },[token,username]);
-  const value=useMemo(()=>({ready,username,token,challengeId,browsingAsGuest,browseAsGuest,login,
+  const value=useMemo(()=>({ready,username,token,challengeId,challengeExpiresAt,browsingAsGuest,browseAsGuest,login,
     loginGoogle,loginApple,loginFacebook,onboardingProvider:googlePending?(googlePending.provider||'google'):null,googleOnboardingEmail:googlePending?.email||null,completeGoogleRegistration,
     loginDemo,completeMfa,resendMfa,logout}),
-    [ready,username,token,challengeId,browsingAsGuest,browseAsGuest,login,loginGoogle,loginApple,loginFacebook,googlePending,completeGoogleRegistration,loginDemo,completeMfa,resendMfa,logout]);
+    [ready,username,token,challengeId,challengeExpiresAt,browsingAsGuest,browseAsGuest,login,loginGoogle,loginApple,loginFacebook,googlePending,completeGoogleRegistration,loginDemo,completeMfa,resendMfa,logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export function useAuth(){const c=useContext(AuthContext);if(!c)throw new Error('AuthProvider obrigatório');return c;}
