@@ -134,7 +134,7 @@ const styles=StyleSheet.create({
  toolOn:{backgroundColor:C.mint,borderColor:C.mint},
  toolText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
  toolTextOn:{color:'#04211b'},
- colors:{position:'absolute',top:8,right:8,gap:8},
+ colors:{position:'absolute',left:8,bottom:8,flexDirection:'row',gap:8,padding:6,borderRadius:19,backgroundColor:'rgba(0,0,0,.45)'},
  swatch:{width:26,height:26,borderRadius:13,borderWidth:2,borderColor:'rgba(255,255,255,.5)'},
  swatchOn:{borderColor:C.mint,borderWidth:3},
 });
