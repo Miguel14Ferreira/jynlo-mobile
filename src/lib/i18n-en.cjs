@@ -5378,5 +5378,7 @@ const EN={
   "+ Adicionar membro": "+ Add member",
   "Convite enviado a @{a}. A pessoa poderá aceitá-lo em Comunidades → Convites.": "Invitation sent to @{a}. They can accept it in Communities → Invitations.",
   "Nenhuma equipa com esse nome.": "No team with that name.",
+  "Comentar": "Comment",
+  "💬 Comentar": "💬 Comment",
 };
 module.exports={EN};

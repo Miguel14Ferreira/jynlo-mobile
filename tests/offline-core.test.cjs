@@ -7,7 +7,7 @@ const core=require('../src/lib/offline-core.cjs');
 
 test('offline only when the system says there is no connection',()=>{
  assert.equal(core.isOffline({isConnected:false}),true);
- assert.equal(core.isOffline({isConnected:true,isInternetReachable:false}),true);
+ assert.equal(core.isOffline({isConnected:true,isInternetReachable:false}),false);
  assert.equal(core.isOffline({isConnected:true,isInternetReachable:null}),false);
  assert.equal(core.isOffline(null),false);
 });

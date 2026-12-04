@@ -36,6 +36,7 @@ export default function NotificationPost(){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),writing=useRef(false);
  const keyboard=useKeyboardReveal();
+ const commentInput=useRef<React.ElementRef<typeof TextInput>|null>(null);
  const refresh=useCallback(async(version:number)=>{
   if(!valid||!auth.token)return;
   const [postResult,commentResult]=await Promise.allSettled([
@@ -165,7 +166,8 @@ export default function NotificationPost(){
     <View style={styles.actions}>
      <Pressable accessibilityRole="button" accessibilityLabel={post.likedByMe?t('Retirar gosto'):t('Gostar')} disabled={busy} onPress={()=>{void like();}} style={styles.action}><Text style={styles.link}>{t('{a} Gostar',{a:post.likedByMe?'♥':'♡'})}</Text></Pressable>
      <Pressable accessibilityRole="button" accessibilityLabel={post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase()?"Lista de gostos privada":"Ver quem gostou"} disabled={Boolean(post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase())} onPress={()=>router.push({pathname:'/posts/[postId]/likers',params:{postId:String(id)}})} style={styles.action}><Text style={styles.link}>{post.hideLikers&&post.authorUsername.toLowerCase()!==auth.username?.toLowerCase()?"Gostos privados":`${post.likeCount} gostos`}</Text></Pressable>
-     <Text style={styles.note}>{t('{a} comentários',{a:post.commentCount})}</Text>
+     <Pressable accessibilityRole="button" accessibilityLabel={t('Comentar')} disabled={!auth.token} onPress={()=>commentInput.current?.focus()} style={styles.action}>
+      <Text style={styles.link}>{t('💬 Comentar')}{post.commentCount?' · '+post.commentCount:''}</Text></Pressable>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar publicação')} onPress={()=>{void sharePost();}} style={styles.action}><Text style={styles.link}>{t('↗ Partilhar')}</Text></Pressable>
     </View>
     {auth.token&&auth.username&&post.authorUsername.toLowerCase()!==auth.username.toLowerCase()?
@@ -212,7 +214,7 @@ export default function NotificationPost(){
     </View>
    </View>):null}
    {post&&auth.token?<View style={styles.editor}>
-    <TextInput multiline maxLength={2000} placeholder={t('Escrever comentário…')} placeholderTextColor={T.muted} value={draft} onChangeText={setDraft} style={styles.input} accessibilityLabel={t('Escrever comentário')}/>
+    <TextInput ref={commentInput} multiline maxLength={2000} placeholder={t('Escrever comentário…')} placeholderTextColor={T.muted} value={draft} onChangeText={setDraft} style={styles.input} accessibilityLabel={t('Escrever comentário')}/>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar comentário')} disabled={busy||!draft.trim()} onPress={()=>{void comment();}} style={[styles.send,(busy||!draft.trim())&&styles.disabled]}>
      <Text style={styles.sendLabel}>{busy?t('A enviar…'):t('Enviar')}</Text>
     </Pressable>

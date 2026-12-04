@@ -8,9 +8,9 @@ const MAX_AGE_MS=7*24*60*60*1000;
 /** Network state from expo-network: offline only when the system says so. */
 function isOffline(state){
  if(!state||typeof state!=='object')return false;
- if(state.isConnected===false)return true;
- // isInternetReachable can be null while unknown: do not treat that as offline.
- return state.isInternetReachable===false;
+ // Only a missing connection counts. Android's "internet reachable" check is often false on
+ // working Wi-Fi or mobile data (captive checks, VPNs), which showed a false "Sem ligação" banner.
+ return state.isConnected===false;
 }
 
 /** File name for a snapshot of one screen for one account (no raw usernames on disk). */
