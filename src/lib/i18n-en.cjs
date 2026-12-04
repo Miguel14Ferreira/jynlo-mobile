@@ -5373,5 +5373,7 @@ const EN={
   "Ver o meu perfil": "View my profile",
   "Ainda faltam {a}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.": "{a} still missing. Anyone who joins later has no team until you make the teams again.",
   "Só para quem vai jogar · fecha quando o jogo começa": "Only for who is playing · closes when the game starts",
+  "Esconder pesquisa e filtros": "Hide search and filters",
+  "Pesquisar e filtrar conversas": "Search and filter conversations",
 };
 module.exports={EN};

@@ -38,6 +38,8 @@ export default function MessagesScreen(){
  const [loading,setLoading]=useState(true),[error,setError]=useState('');
  const [lastSyncedAt,setLastSyncedAt]=useState<Date|null>(null);
  const [search,setSearch]=useState(''),[unreadOnly,setUnreadOnly]=useState(false);
+ // Search and filters are hidden by default: they take half the screen and most visits only open a chat.
+ const [filtersOpen,setFiltersOpen]=useState(false);
  const [conversationKind,setConversationKind]=useState<'all'|'direct'|'private'|'team'|'community'|'session'>('all');
  const identity=useRef('');
  const sameIdentity=!!auth.token&&!!auth.username&&identity.current===auth.username+'|'+auth.token;
@@ -172,9 +174,12 @@ export default function MessagesScreen(){
    <View style={styles.headerCopy}><Eyebrow>{t('COMUNIDADE É CONVERSA')}</Eyebrow><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text>
     <Text style={styles.sub}>{t('Conversas privadas, grupos, comunidades e jogos, num só lugar.')}</Text>
    </View>
+   {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={filtersOpen?t('Esconder pesquisa e filtros'):t('Pesquisar e filtrar conversas')} accessibilityState={{expanded:filtersOpen}}
+    onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search||unreadOnly||conversationKind!=='all')&&{borderColor:T.accent}]}>
+    <JynloIcon name="search" size={22} color={T.accent}/></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir notificações')} onPress={()=>router.push('/notifications')} style={styles.notificationAction}><JynloIcon name="notifications" size={22} color={T.accent}/>{sameIdentity&&notificationUnread>0?<Text style={styles.notificationCount}>{notificationUnread>99?'99+':notificationUnread}</Text>:null}</Pressable>
   </View>
-  {auth.token?<View style={styles.searchBox}>
+  {auth.token&&(filtersOpen||!!search||unreadOnly||conversationKind!=='all')?<View style={styles.searchBox}>
    <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas…')}
     placeholderTextColor={C.muted} style={styles.searchInput} autoCapitalize="none"
     accessibilityLabel={t('Pesquisar conversas pelo contacto ou mensagem')}/>
