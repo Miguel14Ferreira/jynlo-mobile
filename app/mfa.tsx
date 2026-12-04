@@ -40,7 +40,7 @@ export default function MfaScreen(){
    <TextInput style={styles.input} value={code} onChangeText={setCode} keyboardType="number-pad"
      autoComplete="one-time-code" placeholder={t('Código de 6 dígitos')} placeholderTextColor={C.muted}/>
    <Button title={busy?t('A verificar…'):t('Confirmar código')} disabled={busy||!code.trim()||!auth.challengeId} onPress={()=>{void submit();}}/>
-   <Button title={secondsUntilResend>0?t('Renovar pedido ({a}s)',{a:secondsUntilResend}):t('Renovar pedido')} secondary disabled={busy||!auth.challengeId||secondsUntilResend>0} onPress={()=>{void requestNewCode();}}/>
+   <Button title={secondsUntilResend>0?t('Tentar novamente ({a}s)',{a:secondsUntilResend}):t('Tentar novamente')} secondary disabled={busy||!auth.challengeId||secondsUntilResend>0} onPress={()=>{void requestNewCode();}}/>
    {!auth.challengeId?<Message>{t('Para confirmares o código, volta ao ecrã de login.')}</Message>:null}
  </Page>;
 }
