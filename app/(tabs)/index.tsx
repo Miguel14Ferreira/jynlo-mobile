@@ -1,3 +1,4 @@
+import {AccountMenu} from '../../src/components/AccountMenu';
 import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {activePersonalLives,type PersonalLiveEvent} from '../../src/lib/personal-live-api';
@@ -1582,7 +1583,7 @@ export default function JynloFeedHome(){
         accessibilityRole="button" accessibilityLabel={t('Abrir diretos Jynlo')} style={styles.headerCircle}>
         <JynloIcon name="video" color={WHITE} size={22}/></Pressable>
       <Pressable onPress={()=>router.push('/notifications')} style={styles.headerCircle} accessibilityLabel={t('Notificações')}><JynloIcon name="notifications" color={WHITE} size={22}/>{unreadNotifications>0&&identityMatches?<View style={styles.pulse} accessibilityLabel={t('{n} notificações por ler',{n:unreadNotifications})}/>:null}</Pressable>
-      <Pressable onPress={()=>router.push(auth.token?'/(tabs)/profile':'/login')} style={styles.headerUser} accessibilityLabel={auth.token?t('Perfil e conta ativa'):t('Iniciar sessão')}><CircleAvatar name={auth.username||t('Visitante')} image={myProfilePhoto} size={32}/><Text maxFontSizeMultiplier={1.2} style={styles.headerName} numberOfLines={1}>{auth.username||t('Entrar')}</Text></Pressable></View></View>
+      <AccountMenu style={styles.headerUser}><CircleAvatar name={auth.username||t('Visitante')} image={myProfilePhoto} size={32}/><Text maxFontSizeMultiplier={1.2} style={styles.headerName} numberOfLines={1}>{auth.username||t('Entrar')}</Text></AccountMenu></View></View>
     {DEMO_MODE&&!STORE_SHOTS?<View style={styles.demoRibbon}><Text style={styles.demoRibbonText}>{t('◉ PRÉVIA LOCAL  ·  DADOS DE DEMONSTRAÇÃO')}</Text></View>:null}
     <PushOffBanner/>
     <CallRingBanner/>

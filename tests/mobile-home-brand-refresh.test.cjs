@@ -16,7 +16,11 @@ test('Jynlo mobile home retains the officially approved logo instead of concept-
 test('mobile home actions resolve to screens already registered in Expo Router',()=>{
  assert.match(home,/router\.push\(auth\.token\?'\/live':'\/login'\)/);
  assert.match(home,/router\.push\('\/notifications'\)/);
- assert.match(home,/router\.push\(auth\.token\?'\/\(tabs\)\/profile':'\/login'\)/);
+ assert.match(home,/<AccountMenu style=\{styles\.headerUser\}>/);
+ const menu=fs.readFileSync(path.join(__dirname,'..','src/components/AccountMenu.tsx'),'utf8');
+ assert.match(menu,/go\('\/\(tabs\)\/profile'\)/);
+ assert.match(menu,/auth\.token\?setOpen\(true\):router\.push\('\/login'\)/);
+ assert.match(menu,/t\('Terminar sessão'\)/);
  for(const name of ['explore','profile'])assert.match(tabs,new RegExp('name="'+name+'"'));
  // Communities is a stack screen (app/communities/index.tsx), registered in the root layout.
  assert.ok(fs.existsSync(path.join(__dirname,'..','app/communities/index.tsx')));

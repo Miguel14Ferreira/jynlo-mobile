@@ -3709,7 +3709,6 @@ const EN={
   "Perfil da equipa": "Team profile",
   "Perfil de @{v}": "@{v}'s profile",
   "Perfil desportivo": "Sports profile",
-  "Perfil e conta ativa": "Profile and active account",
   "Perfil eliminado. Os dados que já estão no formulário mantêm-se.": "Preset deleted. The details already in the form stay.",
   "Perfil guardado na tua conta.": "Preset saved to your account.",
   "Perfil inválido.": "Invalid profile.",
@@ -5383,5 +5382,8 @@ const EN={
   "Já jogaste {a} jogos como convidado": "You've already played {a} games as a guest",
   "Cria conta em 1 toque: recebes os avisos, os próximos jogos ficam no teu perfil e deixas de escrever o nome em cada jogo.": "Create an account in 1 tap: you get the reminders, your next games stay on your profile and you stop typing your name for every game.",
   "Criar conta em 1 toque (Google ou Apple)": "Create an account in 1 tap (Google or Apple)",
+  "Abrir menu da conta": "Open account menu",
+  "Fechar menu da conta": "Close account menu",
+  "Ver o meu perfil": "View my profile",
 };
 module.exports={EN};
