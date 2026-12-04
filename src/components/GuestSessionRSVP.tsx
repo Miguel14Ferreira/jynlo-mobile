@@ -6,6 +6,25 @@ import {request} from '../lib/api';
 import {C} from '../lib/theme';
 import {guestReceiptStatusCategory} from '../lib/guest-receipt-status.cjs';
 import {GuestPaymentBox} from './GuestPaymentBox';
+import {useRouter} from 'expo-router';
+
+/** Regular guests (3+ games) get an invitation to keep their next games on a profile. Optional: hidden on failure. */
+function GuestRegularInvite({sessionId,receipt}:{sessionId:number;receipt:string}){
+ const router=useRouter();
+ const [games,setGames]=useState(0);
+ useEffect(()=>{let alive=true;setGames(0);
+  request<{gamesAsGuest?:number}>('/api/sessions/'+sessionId+'/guest-requests/history',{method:'POST',body:{receipt}})
+   .then(r=>{if(alive)setGames(Number(r?.gamesAsGuest)||0);}).catch(()=>{});
+  return()=>{alive=false;};},[sessionId,receipt]);
+ if(games<3)return null;
+ return <View style={styles.regularBox}>
+  <Text style={styles.heading}>{t('Já jogaste {a} jogos como convidado',{a:games})}</Text>
+  <Text style={styles.hint}>{t('Cria conta em 1 toque: recebes os avisos, os próximos jogos ficam no teu perfil e deixas de escrever o nome em cada jogo.')}</Text>
+  <Pressable accessibilityRole="button" style={styles.secondary} onPress={()=>router.push({pathname:'/login',params:{intent:'signup'}})}>
+   <Text style={styles.buttonText}>{t('Criar conta em 1 toque (Google ou Apple)')}</Text>
+  </Pressable>
+ </View>;
+}
 
 type GuestReceipt={receipt:string;status:string;playerName?:string|null;meetingPointInstructions?:string|null};
 type Player={id:number;name:string};
@@ -115,6 +134,7 @@ export default function GuestSessionRSVP({sessionId,guestToken,onConfirmed}:{ses
    <Text style={styles.hint}>{receipt.playerName||'Convidado'}</Text>
    {receipt.meetingPointInstructions?<Text style={styles.hint}>{t('Ponto de encontro: {a}',{a:receipt.meetingPointInstructions})}</Text>:null}
    {(receipt.status==='APPROVED'||receipt.status==='LINKED')&&validSecret(receipt.receipt)?<GuestPaymentBox sessionId={sessionId} receipt={receipt.receipt}/>:null}
+   {receipt.status==='APPROVED'&&validSecret(receipt.receipt)?<GuestRegularInvite sessionId={sessionId} receipt={receipt.receipt}/>:null}
    {receipt.status==='APPROVED'?<><Pressable accessibilityRole="button" disabled={busy} style={styles.secondary}
      onPress={()=>{setEditName(receipt.playerName||'');setEditPlayerId(null);setEditingIdentity(open=>!open);}}>
     <Text style={styles.buttonText}>{editingIdentity?t('Fechar correção'):t('Enganei-me no nome')}</Text>
@@ -158,6 +178,7 @@ const styles=StyleSheet.create({
  input:{backgroundColor:C.surface2,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:11,padding:12,minHeight:47},
  secondary:{padding:12,borderWidth:1,borderColor:C.border,borderRadius:11,minHeight:44,justifyContent:'center'},
  selected:{borderColor:C.mint},buttonText:{color:C.white,fontWeight:'700'},
+ regularBox:{gap:8,padding:12,borderWidth:1,borderColor:C.mint,borderRadius:12,marginTop:8},
  primary:{backgroundColor:C.mint,borderRadius:11,padding:15,minHeight:50,alignItems:'center'},
  primaryText:{color:C.background,fontWeight:'900'}
 });

@@ -5380,5 +5380,8 @@ const EN={
   "Carrega em Google ou Apple: criamos a tua conta sem palavra-passe nem email de confirmação. Só escolhes o nome de utilizador e pões a data de nascimento.": "Tap Google or Apple: we create your account with no password and no confirmation email. You just pick a username and add your date of birth.",
   "Teste da loja": "Store test",
   "Teste da loja (robô da Google/Apple)": "Store test (Google/Apple robot)",
+  "Já jogaste {a} jogos como convidado": "You've already played {a} games as a guest",
+  "Cria conta em 1 toque: recebes os avisos, os próximos jogos ficam no teu perfil e deixas de escrever o nome em cada jogo.": "Create an account in 1 tap: you get the reminders, your next games stay on your profile and you stop typing your name for every game.",
+  "Criar conta em 1 toque (Google ou Apple)": "Create an account in 1 tap (Google or Apple)",
 };
 module.exports={EN};
