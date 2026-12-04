@@ -5374,5 +5374,9 @@ const EN={
   "🏦 Transferência ao organizador": "🏦 Bank transfer to the organiser",
   "O código expira em {a}": "The code expires in {a}",
   "Código expirado. Carrega em «Tentar novamente» para continuar.": "Code expired. Tap “Try again” to continue.",
+  "Mais rápido: criar conta com Google ou Apple": "Faster: sign up with Google or Apple",
+  "CRIAR CONTA": "CREATE ACCOUNT",
+  "Cria a tua conta em segundos.": "Create your account in seconds.",
+  "Carrega em Google ou Apple: criamos a tua conta sem palavra-passe nem email de confirmação. Só escolhes o nome de utilizador e pões a data de nascimento.": "Tap Google or Apple: we create your account with no password and no confirmation email. You just pick a username and add your date of birth.",
 };
 module.exports={EN};

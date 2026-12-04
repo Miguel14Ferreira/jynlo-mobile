@@ -53,6 +53,7 @@ export default function RegisterScreen(){
   <Eyebrow>{t('REGISTO NA APLICAÇÃO')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Encontra as tuas pessoas.')}</Text>
   <Text style={styles.hint}>{t('Cria a tua conta diretamente na app. Os mesmos dados e regras são usados no website.')}</Text>
+  <Button title={t('Mais rápido: criar conta com Google ou Apple')} secondary onPress={()=>router.replace({pathname:'/login',params:{intent:'signup'}})}/>
   {error?<Message tone="error">{error}</Message>:null}
   <View style={styles.form}>
    <Text style={styles.label}>{t('Nome de utilizador *')}</Text>

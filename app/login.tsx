@@ -14,7 +14,8 @@ import {C} from '../src/lib/theme';
 import Svg,{Path} from 'react-native-svg';
 export default function LoginScreen(){
  const auth=useAuth();const router=useRouter();
- const params=useLocalSearchParams<{redirect?:string}>();
+ const params=useLocalSearchParams<{redirect?:string;intent?:string}>();
+ const signupIntent=params.intent==='signup';
  const redirect=safeRedirect(params.redirect);
  const [username,setUsername]=useState('');const [password,setPassword]=useState('');
  const [busy,setBusy]=useState(false);const loginInFlight=useRef(false);const [error,setError]=useState('');
@@ -75,10 +76,10 @@ export default function LoginScreen(){
  return <Page>
    <Brand subtitle={t('ENTRA NO JOGO')}/>
    <DemoBanner/>
-   <Eyebrow>{t('A TUA CONTA')}</Eyebrow>
+   <Eyebrow>{signupIntent?t('CRIAR CONTA'):t('A TUA CONTA')}</Eyebrow>
    {auth.username?<Message>{t('Já tens sessão iniciada como {user}. Termina essa sessão no Perfil antes de entrares com outra conta.',{user:auth.username})}</Message>:null}
-   <Text maxFontSizeMultiplier={1.3} style={styles.headline}>{t('Joga com a tua malta.')}</Text>
-   <Text style={styles.sub}>{DEMO_MODE?t('Esta APK usa apenas personagens fictícias. As contas reais não funcionam nesta demonstração.'):facebookReady?t('Entra com Google, Facebook ou a tua conta Jynlo para participares nos jogos.'):t('Entra com Google ou utiliza a tua conta Jynlo para participares nos jogos.')}</Text>
+   <Text maxFontSizeMultiplier={1.3} style={styles.headline}>{signupIntent?t('Cria a tua conta em segundos.'):t('Joga com a tua malta.')}</Text>
+   <Text style={styles.sub}>{signupIntent&&!DEMO_MODE?t('Carrega em Google ou Apple: criamos a tua conta sem palavra-passe nem email de confirmação. Só escolhes o nome de utilizador e pões a data de nascimento.'):DEMO_MODE?t('Esta APK usa apenas personagens fictícias. As contas reais não funcionam nesta demonstração.'):facebookReady?t('Entra com Google, Facebook ou a tua conta Jynlo para participares nos jogos.'):t('Entra com Google ou utiliza a tua conta Jynlo para participares nos jogos.')}</Text>
    {error?<Message tone="error">{error}</Message>:null}
    {auth.username?null:DEMO_MODE?<View style={styles.demoPanel}>
      <Text style={styles.panelTitle}>{t('Experimentar com personagens fictícias')}</Text>
