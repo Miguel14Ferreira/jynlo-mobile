@@ -17,6 +17,8 @@ function gameLabel(s:SessionSummary){
 }
 
 /** Adds stickers to the Story being made: extra text, countdown, a Jynlo game, or an @mention. */
+const EMOJIS=['⚽','🏀','🎾','🏐','🏓','🏃','🚴','🏊','🏆','🥇','💪','🔥','👏','🙌','😂','😍','😎','🥳','😅','💯','❤️','✅','📍','⏰'];
+
 export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
  stickers:StorySticker[];onAdd:(s:StorySticker)=>void;token:string|null;username:string|null;disabled?:boolean;
 }){
@@ -38,6 +40,12 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
  const add=(s:StorySticker)=>{onAdd(s);setOpen(null);setText('');};
  const y=30+(stickers.length%4)*12;
  return <View style={styles.wrap}>
+  {/* Emojis first: one tap drops a big emoji on the Story (a plain text sticker, same on the web). */}
+  <View style={styles.emojiGrid}>
+   {EMOJIS.map(e=><Pressable key={e} accessibilityRole="button" accessibilityLabel={t('Adicionar emoji {e}',{e})} disabled={disabled||full}
+     onPress={()=>add({type:'TEXT',text:e,style:'plain',color:'white',x:50,y:40+(stickers.length%4)*8,scale:2.2})} style={styles.emoji}>
+    <Text maxFontSizeMultiplier={1.2} style={styles.emojiText}>{e}</Text></Pressable>)}
+  </View>
   <View style={styles.row}>
    {(['TEXT','POLL','QUESTION','COUNTDOWN','GAME','MENTION'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
      accessibilityState={{selected:open===kind,disabled:disabled||full}} disabled={disabled||full} onPress={()=>choose(kind)}
@@ -103,6 +111,7 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
 }
 
 const styles=StyleSheet.create({
+ emojiGrid:{flexDirection:'row',flexWrap:'wrap',gap:4},emoji:{width:46,height:46,alignItems:'center',justifyContent:'center',borderRadius:12},emojiText:{fontSize:28},
  wrap:{gap:8},
  title:{color:C.white,fontWeight:'900',fontSize:15},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8},

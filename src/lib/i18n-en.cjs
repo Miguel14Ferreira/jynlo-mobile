@@ -247,7 +247,6 @@ const EN={
   "Terminou":"Ended",
   "Jogo na Jynlo":"Game on Jynlo",
   "Autocolante {n}: arrasta para mover, dois dedos para rodar e mudar o tamanho, toca para remover":"Sticker {n}: drag to move, two fingers to rotate and resize, tap to remove",
-  "Autocolantes":"Stickers",
   "Contagem":"Countdown",
   "Menção":"Mention",
   "Chegaste ao máximo de {n} autocolantes.":"You reached the maximum of {n} stickers.",
@@ -978,7 +977,6 @@ const EN={
   "Aprovar": "Approve",
   "Aprovar pedido": "Approve request",
   "Após a criação podes enviar convites e organizar novos jogos.": "After creating it you can send invitations and organise new games.",
-  "Arrasta o texto na imagem com um dedo. Usa dois dedos para rodar e ampliar.": "Drag the text on the image with one finger. Use two fingers to rotate and zoom.",
   "As alterações aplicam-se o este jogo. Algumas não são possíveis depois de o jogo começar.": "Changes apply to this game. Some aren't possible after the game starts.",
   "As alterações feitas durante o envio ficaram guardadas no editor.": "Changes made while sending were kept in the editor.",
   "As alterações feitas durante o envio ficaram guardadas no editor. Podes criar outra publicação.": "Changes made while sending were kept in the editor. You can create another post.",
@@ -5326,5 +5324,7 @@ const EN={
 "opcional":"optional",
  "Faltam {n} para fazer equipas":"{n} more needed to make teams", "Têm de estar os {n} para o jogo acontecer?":"Do all {n} need to be there for the game to happen?", "Não, basta um mínimo":"No, a minimum is enough", "Se à hora do jogo não estiverem os {n}, o jogo é cancelado e todos são avisados.":"If all {n} aren't there at kick-off, the game is cancelled and everyone is told.", "Mínimo de jogadores para o jogo acontecer":"Minimum players for the game to happen",
  "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet", "Toca em «Convidar» e a pessoa recebe o convite na Jynlo.":"Tap «Invite» and they get the invitation in Jynlo.", "Partilhar ligação do jogo":"Share game link", "Procurar ou escrever @utilizador":"Search or type @username", "Procurar jogadores":"Search players", "Ainda não há sugestões. Escreve o nome de utilizador de quem queres convidar.":"No suggestions yet. Type the username of who you want to invite.", "Da comunidade":"From the community", "Com quem falas":"People you chat with", "Joga connosco na Jynlo: {url}":"Play with us on Jynlo: {url}", "Jogo inválido.":"Invalid game.",
+ "Adicionar emoji {e}":"Add emoji {e}", "Apagar texto":"Delete text", "Arrasta o texto com um dedo; leva-o ao caixote em baixo para o apagar. Usa dois dedos para rodar e ampliar.":"Drag the text with one finger; drop it on the bin at the bottom to delete it. Use two fingers to rotate and zoom.",
+ "Emojis e autocolantes":"Emojis and stickers",
 };
 module.exports={EN};
