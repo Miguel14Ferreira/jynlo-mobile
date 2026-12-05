@@ -66,8 +66,16 @@ export function DemoBanner(){return DEMO_MODE&&!STORE_SHOTS?<View style={styles.
   <Text style={styles.demoText}>{t('● MODO DEMONSTRAÇÃO')}</Text>
   <Text style={styles.demoSub}>{t('Jogos e perfis fictícios. Nada é enviado para a Jynlo real.')}</Text>
 </View>:null;}
+/** A section title. Written in capitals in the code, shown as a calm sentence («Equipas confirmadas»). */
 export function Eyebrow({children}:{children:React.ReactNode}){
-  return <Text style={styles.eyebrow}>{children}</Text>;
+  const text=typeof children==='string'?sentenceCase(children):children;
+  return <Text accessibilityRole="header" style={styles.eyebrow}>{text}</Text>;
+}
+const KEEP_UPPER=/^(MB|WAY|IBAN|MFA|PDF|CSV|IA|AI|QR|JYNLO|SMS|NIF)$/;
+function sentenceCase(value:string):string{
+  if(value!==value.toUpperCase())return value;
+  const lower=value.toLowerCase().split(/(\s+)/).map(w=>KEEP_UPPER.test(w.toUpperCase())?(w.toUpperCase()==='JYNLO'?'Jynlo':w.toUpperCase()):w).join('');
+  return lower.charAt(0).toUpperCase()+lower.slice(1);
 }
 /** When the person last pressed a button: an error right after it is shown as a pop-up. */
 let lastActionAt=0;
@@ -167,10 +175,10 @@ const styles=StyleSheet.create({
   brandTitle:{fontSize:20,fontWeight:'900',letterSpacing:2.4,color:C.white},brandSubtitle:{color:C.muted,fontSize:11,letterSpacing:1},
   demoBanner:{padding:13,borderRadius:14,backgroundColor:'#15362F',gap:4},
   demoText:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:0.8},demoSub:{fontSize:13,lineHeight:19,color:'#C0D9D1'},
-  eyebrow:{fontSize:12,color:C.mint,fontWeight:'800',letterSpacing:1.5,textTransform:'uppercase'},
+  eyebrow:{fontSize:16,color:C.white,fontWeight:'800',letterSpacing:-0.2,marginTop:4},
   // Smaller and calmer than before (52/16): still above the 44 touch target, so screens don't fill with buttons.
   button:{minHeight:46,borderRadius:12,backgroundColor:C.mint,paddingVertical:11,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},
-  buttonSecondary:{minHeight:44,paddingVertical:10,backgroundColor:C.surface2,borderColor:C.border,borderWidth:1},buttonDanger:{backgroundColor:'#61383A'},
+  buttonSecondary:{minHeight:44,paddingVertical:10,backgroundColor:C.surface2},buttonDanger:{backgroundColor:'#61383A'},
   buttonText:{color:C.background,fontSize:15,fontWeight:'800'},buttonTextSecondary:{color:C.white,fontSize:14,fontWeight:'700'},
   // Light text on the dark red background (dark text was unreadable).
   buttonTextDanger:{color:'#FFE1DE'},

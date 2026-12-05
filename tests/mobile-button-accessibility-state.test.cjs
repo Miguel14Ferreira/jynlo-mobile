@@ -12,7 +12,7 @@ test('shared mobile buttons announce disabled state to assistive technology',()=
 
 test('shared native typography preserves readable captions and 44pt controls',()=>{
  assert.match(source,/content:\{paddingHorizontal:16,paddingTop:16/);
- assert.match(source,/eyebrow:\{fontSize:12/);
+ assert.match(source,/eyebrow:\{fontSize:16/);
  assert.match(source,/metricKey:\{color:MobileTheme\.colors\.muted,fontSize:12/);
  assert.match(source,/messageText:\{color:C\.white,fontSize:14,lineHeight:21/);
  assert.match(source,/button:\{minHeight:46/);

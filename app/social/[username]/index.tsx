@@ -150,10 +150,10 @@ export default function PublicSocialProfile(){
    {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}><Glyph name="location-outline" size={13}/> {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
    {status?<View style={styles.metrics}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Ver seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'followers'}})} style={styles.metric}>
-     <Text style={styles.metricNum}>{status.followers}</Text><Text style={styles.sub}>{t('Seguidores')}</Text>
+     <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.followers}</Text><Text style={styles.sub}>{t('Seguidores')}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Ver pessoas seguidas')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'following'}})} style={styles.metric}>
-     <Text style={styles.metricNum}>{status.following}</Text><Text style={styles.sub}>{t('A seguir')}</Text>
+     <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.following}</Text><Text style={styles.sub}>{t('A seguir')}</Text>
     </Pressable>
    </View>:null}
    {/* Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and "⋯" (block/report). */}
@@ -280,8 +280,8 @@ const styles=StyleSheet.create({
  photo:{width:'100%',height:'100%'},letter:{fontSize:27,fontWeight:'900',color:T.accent},
  name:{fontSize:22,fontWeight:'900',color:T.text},handle:{color:T.accent,fontSize:13},bio:{fontSize:14,lineHeight:21,color:T.text},sub:{fontSize:12,color:T.muted},
  tags:{flexDirection:'row',flexWrap:'wrap',gap:8},tag:{paddingHorizontal:11,paddingVertical:8,backgroundColor:T.raised,borderRadius:MobileTheme.radius.pill},tagLabel:{color:T.accent,fontWeight:'800',fontSize:12},
- metrics:{flexDirection:'row',gap:10},metric:{flex:1,alignItems:'center',minHeight:60,justifyContent:'center',backgroundColor:T.raised,borderRadius:MobileTheme.radius.md},
- metricNum:{color:T.text,fontSize:19,fontWeight:'900'},follow:{minHeight:MobileTheme.touchTarget,backgroundColor:T.accent,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center'},
+ metrics:{flexDirection:'row',gap:10},metric:{flex:1,alignItems:'flex-start',minHeight:60,justifyContent:'center',backgroundColor:T.surface,borderRadius:14,paddingHorizontal:14,paddingVertical:10,gap:2},
+ metricNum:{color:T.text,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.5},follow:{minHeight:MobileTheme.touchTarget,backgroundColor:T.accent,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center'},
  followText:{color:T.background,fontSize:14,fontWeight:'900'},unfollow:{backgroundColor:T.raised,borderWidth:1,borderColor:T.border},unfollowText:{color:T.text},disabled:{opacity:.5},
  primaryRow:{flexDirection:'row',alignItems:'center',gap:8},
  relationButton:{flex:1,minHeight:MobileTheme.touchTarget,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center',paddingHorizontal:10},

@@ -15,6 +15,9 @@ import {C} from '../../../src/lib/theme';
 import {sportName} from '../../../src/lib/sport-names.cjs';
 import {nextSort,sortRowsBy,winRate,type ListSort} from '../../../src/lib/list-sort.cjs';
 
+/** Gold, silver and bronze for the top three places. */
+const PODIUM=['#FFD166','#C9D6DF','#E0A270'];
+
 export default function CommunityResultsScreen(){
  const {id:rawId}=useLocalSearchParams<{id:string}>();
  const id=typeof rawId==='string'&&/^[1-9]\d*$/.test(rawId)?Number(rawId):NaN;
@@ -203,13 +206,14 @@ export default function CommunityResultsScreen(){
    <Text style={styles.sectionTitle}>{t('Classificação · {a} jogadores',{a:results.standings.length})}</Text>
    {results.standings.length===0?<Text style={styles.hint}>{t('Ainda não existem classificações para esta época.')}</Text>:null}
    {results.standings.length>1?sortBar('season','points'):null}
-   {sortRows('season',results.standings).map(player=><View key={player.username||player.position} style={styles.standing}>
-    <Text style={styles.position}>{player.position}.</Text>
+   {sortRows('season',results.standings).map(player=><View key={player.username||player.position}
+     style={[styles.standing,!!player.username&&player.username.toLowerCase()===auth.username?.toLowerCase()&&styles.standingMe]}>
+    <Text maxFontSizeMultiplier={1.2} style={[styles.position,player.position<=3&&{color:PODIUM[player.position-1]}]}>{player.position}</Text>
     <PlayerBadge username={player.username} name={player.fullName} photo={player.profilePicUrl}/>
     <View style={styles.standingName}><Text style={styles.playerName} numberOfLines={1}>{player.fullName||player.username||t('Jogador')}</Text>
      <PlayerAccount username={player.username}/>
      <Text style={styles.hint}>{t('{a} jogos · {b}V {c}E {d}D · {e} golos · {f} assist.',{a:player.games,b:player.wins,c:player.draws,d:player.losses,e:player.goals,f:player.assists})}</Text></View>
-    <Text style={styles.points}>{t('{a} pts',{a:player.points})}</Text>
+    <Text maxFontSizeMultiplier={1.2} style={styles.points}>{player.points}<Text style={styles.pointsUnit}> {t('pts')}</Text></Text>
    </View>)}
   </View>:null}
   {ready?<View style={styles.section}>
@@ -258,9 +262,9 @@ const styles=StyleSheet.create({
  season:{minHeight:42,paddingHorizontal:12,paddingVertical:8,borderColor:C.border,borderWidth:1,borderRadius:12,justifyContent:'center'},
  sortChip:{minHeight:36,paddingHorizontal:10,paddingVertical:6,borderColor:C.border,borderWidth:1,borderRadius:10,justifyContent:'center'},
  active:{borderColor:C.mint,backgroundColor:C.surface2},seasonLabel:{fontSize:12,color:C.white,fontWeight:'700'},
- standing:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:7,borderBottomWidth:1,borderBottomColor:C.border},
- position:{color:C.mint,fontWeight:'900',width:26},standingName:{flex:1,gap:3},playerName:{fontSize:13,color:C.white,fontWeight:'800'},
- points:{color:C.white,fontSize:15,fontWeight:'900'},round:{padding:13,gap:9,borderWidth:1,borderColor:C.border,borderRadius:14},
+ standing:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:9,paddingHorizontal:6,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border},standingMe:{backgroundColor:C.surface2,borderRadius:12},
+ position:{color:C.muted,fontWeight:'800',fontSize:20,width:30,textAlign:'center',letterSpacing:-0.5},standingName:{flex:1,gap:3},playerName:{fontSize:13,color:C.white,fontWeight:'800'},
+ points:{color:C.white,fontSize:20,fontWeight:'800',letterSpacing:-0.4},pointsUnit:{color:C.muted,fontSize:12,fontWeight:'700',letterSpacing:0},round:{padding:13,gap:9,backgroundColor:C.surface,borderRadius:14},
  roundTitle:{color:C.white,fontSize:15,fontWeight:'900'},scoreRow:{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center'},
  scoreSide:{fontSize:12,color:C.muted,flex:1,textAlign:'center'},score:{fontSize:27,color:C.white,fontWeight:'900'},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:8},form:{gap:10,paddingTop:4},
