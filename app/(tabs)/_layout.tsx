@@ -13,6 +13,10 @@ import {formatUnreadBadge} from '../../src/lib/inbox-filter.cjs';
 import {firstStepsDue} from '../../src/lib/first-steps-api';
 
 const colors=MobileTheme.colors;
+/** One line, shrinking a little on narrow phones instead of «Comunida…». */
+function TabLabel({text,color}:{text:string;color:string}){
+ return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color,marginTop:1}}>{text}</Text>;
+}
 function TabSymbol({name,color,focused}:{name:JynloIconName;color:string;focused:boolean}){
  return <View style={[styles.iconWrap,focused&&styles.iconActive]}>
   <JynloIcon name={name} color={color} size={24} active={focused}/>
@@ -74,19 +78,21 @@ export default function TabsLayout(){
  return <>
   <Tabs screenListeners={{focus:()=>{void unread.refresh();}}} screenOptions={{
    headerShown:false,tabBarActiveTintColor:colors.accent,tabBarInactiveTintColor:colors.tabInactive,
-   tabBarStyle:{backgroundColor:colors.tabBackground,borderTopColor:colors.border,height:58+Math.max(insets.bottom,0),paddingBottom:Math.max(insets.bottom,8),paddingTop:8},
-   // Icons only (no truncated labels on narrow phones); each tab keeps its name for screen readers.
-   tabBarShowLabel:false,
+   tabBarStyle:{backgroundColor:colors.tabBackground,borderTopColor:colors.border,height:66+Math.max(insets.bottom,0),paddingBottom:Math.max(insets.bottom,8),paddingTop:6},
+   // Short names under the icons (like the website): small and never scaled, so «Comunidades» fits on narrow phones.
+   tabBarShowLabel:true,
+   tabBarLabelStyle:{fontSize:11,fontWeight:'700',marginTop:1},
+   tabBarAllowFontScaling:false,
    tabBarItemStyle:{minHeight:MobileTheme.touchTarget},
   }}>
-   <Tabs.Screen name="index" options={{title:t('Início'),tabBarButtonTestID:'tab-home',tabBarAccessibilityLabel:t('Início'),tabBarIcon:({color,focused})=><TabSymbol name="home" color={String(color)} focused={focused}/>}}/>
-   <Tabs.Screen name="explore" options={{title:t('Jogar'),tabBarButtonTestID:'tab-explore',tabBarAccessibilityLabel:t('Jogar'),tabBarIcon:({color,focused})=><TabSymbol name="explore" color={String(color)} focused={focused}/>}}/>
+   <Tabs.Screen name="index" options={{title:t('Início'),tabBarLabel:({color})=><TabLabel text={t('Início')} color={String(color)}/>,tabBarButtonTestID:'tab-home',tabBarAccessibilityLabel:t('Início'),tabBarIcon:({color,focused})=><TabSymbol name="home" color={String(color)} focused={focused}/>}}/>
+   <Tabs.Screen name="explore" options={{title:t('Jogar'),tabBarLabel:({color})=><TabLabel text={t('Jogar')} color={String(color)}/>,tabBarButtonTestID:'tab-explore',tabBarAccessibilityLabel:t('Jogar'),tabBarIcon:({color,focused})=><TabSymbol name="explore" color={String(color)} focused={focused}/>}}/>
    <Tabs.Screen name="create" options={{title:t('Criar'),tabBarButton:()=>(
     <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir menu de criação')} onPress={()=>setOpen(true)} style={styles.createTab}>
      <View style={styles.createCircle}><JynloIcon name="plus" color={colors.background} size={32}/></View>
     </Pressable>)}}/>
-   <Tabs.Screen name="groups" options={{title:t('Comunidades'),tabBarButtonTestID:'tab-communities',tabBarAccessibilityLabel:t('Comunidades'),tabBarIcon:({color,focused})=><TabSymbol name="community" color={String(color)} focused={focused}/>}}/>
-   <Tabs.Screen name="messages" options={{title:t('Mensagens'),tabBarButtonTestID:'tab-messages',tabBarAccessibilityLabel:badge?t('Mensagens, {count} por ler',{count:badge}):t('Mensagens'),
+   <Tabs.Screen name="groups" options={{title:t('Comunidades'),tabBarLabel:({color})=><TabLabel text={t('Comunidades')} color={String(color)}/>,tabBarButtonTestID:'tab-communities',tabBarAccessibilityLabel:t('Comunidades'),tabBarIcon:({color,focused})=><TabSymbol name="community" color={String(color)} focused={focused}/>}}/>
+   <Tabs.Screen name="messages" options={{title:t('Mensagens'),tabBarLabel:({color})=><TabLabel text={t('Mensagens')} color={String(color)}/>,tabBarButtonTestID:'tab-messages',tabBarAccessibilityLabel:badge?t('Mensagens, {count} por ler',{count:badge}):t('Mensagens'),
     tabBarBadge:badge||undefined,tabBarBadgeStyle:{backgroundColor:'#FF5A5F',color:'#FFFFFF',fontSize:10,fontWeight:'800'},tabBarIcon:({color,focused})=><TabSymbol name="messages" color={String(color)} focused={focused}/>}}/>
    {/* Perfil opens from the avatar at the top of Início; it keeps its screen but leaves the bar. */}
    <Tabs.Screen name="profile" options={{title:t('Perfil'),href:null}}/>

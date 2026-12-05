@@ -40,40 +40,22 @@ export function HomeLeagueCard({communities,token,username}:{communities:Communi
   :league.gapAbove===1?t('A 1 ponto de {v}',{v:league.aboveName||''}):t('A {n} pontos de {v}',{n:league.gapAbove,v:league.aboveName||''});
  return <Pressable accessibilityRole="button"
   accessibilityLabel={t('A tua liga')+': '+t('{p}.º de {n} em {v}',{p:league.position,n:league.total,v:league.communityName})+'. '+sub}
-  onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(league.communityId)}})} style={styles.card}>
-  <View style={styles.top}>
-   <Text style={styles.label}>{t('A TUA LIGA')}</Text>
-   <Text style={styles.community} numberOfLines={1}>{league.communityName}</Text>
+  onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(league.communityId)}})} style={({pressed})=>[styles.card,pressed&&{opacity:0.85}]}>
+  <Text maxFontSizeMultiplier={1.2} style={styles.position}>{league.position}<Text style={styles.ordinal}>.º</Text><Text style={styles.total}> /{league.total}</Text></Text>
+  <View style={styles.copy}>
+   <Text style={styles.title} numberOfLines={1}>{t('A tua liga')} · {league.communityName}</Text>
+   <Text style={styles.sub} numberOfLines={1}>{sub} · {league.points} {t('pts')}</Text>
   </View>
-  <View style={styles.row}>
-   <Text maxFontSizeMultiplier={1.2} style={styles.position}>{league.position}<Text style={styles.ordinal}>.º</Text><Text style={styles.total}> /{league.total}</Text></Text>
-   <View style={styles.stats}>
-    <Text maxFontSizeMultiplier={1.2} style={styles.points}>{league.points}<Text style={styles.unit}> {t('pts')}</Text></Text>
-    <Text style={styles.games}>{league.games===1?t('1 jogo'):t('{n} jogos',{n:league.games})}</Text>
-   </View>
-  </View>
-  <View style={styles.foot}>
-   <Text style={styles.sub} numberOfLines={1}>{sub}</Text>
-   <Text style={styles.open}>{t('Ver tabela')}</Text>
-   <JynloIcon name="chevron-right" size={16} color={colors.accent}/>
-  </View>
+  <JynloIcon name="chevron-right" size={20} color={colors.accent}/>
  </Pressable>;
 }
 
 const styles=StyleSheet.create({
- card:{backgroundColor:colors.surface,borderRadius:18,padding:16,gap:10},
- top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
- label:{color:colors.accent,fontSize:11,fontWeight:'800',letterSpacing:1.2},
- community:{color:colors.muted,fontSize:13,fontWeight:'700',flexShrink:1},
- row:{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'},
- position:{color:colors.text,fontSize:44,lineHeight:48,fontWeight:'800',letterSpacing:-1.4},
- ordinal:{fontSize:24,fontWeight:'800',letterSpacing:0},
- total:{color:colors.muted,fontSize:20,fontWeight:'700',letterSpacing:0},
- stats:{alignItems:'flex-end',gap:2},
- points:{color:colors.text,fontSize:24,lineHeight:28,fontWeight:'800'},
- unit:{color:colors.muted,fontSize:13,fontWeight:'700'},
- games:{color:colors.muted,fontSize:12,fontWeight:'600'},
- foot:{flexDirection:'row',alignItems:'center',gap:4,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:colors.border,paddingTop:10},
- sub:{color:'#FFB547',fontSize:13,fontWeight:'700',flex:1},
- open:{color:colors.accent,fontSize:13,fontWeight:'800'},
+ card:{backgroundColor:colors.surface,borderRadius:18,paddingHorizontal:16,paddingVertical:12,flexDirection:'row',alignItems:'center',gap:14},
+ position:{color:colors.text,fontSize:34,lineHeight:40,fontWeight:'800',letterSpacing:-1},
+ ordinal:{fontSize:18,fontWeight:'800',letterSpacing:0},
+ total:{color:colors.muted,fontSize:15,fontWeight:'700',letterSpacing:0},
+ copy:{flex:1,minWidth:0,gap:2},
+ title:{color:colors.text,fontSize:14,fontWeight:'800'},
+ sub:{color:'#FFB547',fontSize:12,fontWeight:'700'},
 });

@@ -1,4 +1,5 @@
 import {FriendsGoing} from '../../src/components/FriendsGoing';
+import {tapFeedback} from '../../src/lib/haptics';
 import {Glyph} from '../../src/components/Glyph';
 import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -280,6 +281,7 @@ export default function SessionScreen(){
     const operationVersion=detailRequestGeneration.current,operationEpoch=actionEpoch.current;
     const result=await joinSession(id,actorToken,actorUsername||undefined,submittedPassword);
     const confirmed=confirmedSessionJoin(result);
+    if(confirmed)tapFeedback('success');
     if(!confirmed)throw Error(t('O servidor respondeu, mas não confirmou a entrada no jogo. Verifica a lista de jogadores antes de repetir.'));
     if(operationVersion===detailRequestGeneration.current&&operationEpoch===actionEpoch.current)
       setPassword(current=>current===submittedPassword?'':current);

@@ -1,4 +1,5 @@
 import {SportIcon} from '../../src/components/SportIcon';
+import {tapFeedback} from '../../src/lib/haptics';
 import {AccountMenu} from '../../src/components/AccountMenu';
 import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
@@ -492,6 +493,12 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
     </KeyboardFrame>
   </Modal>;
 }
+/** «Domingo, 6 dez» above the greeting. */
+function greetingDay():string{
+ const text=new Date().toLocaleDateString(currentLocale(),{weekday:'long',day:'numeric',month:'short'}).replace(/\./g,'');
+ return text.charAt(0).toUpperCase()+text.slice(1);
+}
+
 export default function JynloFeedHome(){
   const router=useRouter();const auth=useAuth();
   const {width:screenWidth,height:screenHeight}=useWindowDimensions();
@@ -731,6 +738,7 @@ export default function JynloFeedHome(){
   const [recentlyHidden,setRecentlyHidden]=useState<string|null>(null);
   const [showAllAttendance,setShowAllAttendance]=useState(false);
    const [myProfilePhoto,setMyProfilePhoto]=useState<string|null>(null);
+   const [myFirstName,setMyFirstName]=useState<string|null>(null);
   const [hiddenReady,setHiddenReady]=useState(false);
   // A canceled first reload must not permanently hide all posts while the
   // persisted visibility preferences have not finished loading.
@@ -804,7 +812,8 @@ export default function JynloFeedHome(){
       recentlyConfirmedStories.current=recentlyConfirmedStories.current.filter(entry=>entry.until>Date.now()&&!received.some(item=>item.id===entry.item.id));
       setOwnStories([...recentlyConfirmedStories.current.map(entry=>entry.item),...received]);
     }
-     if(fetches[4].status==='fulfilled')setMyProfilePhoto(value(4,null as {profilePicUrl?:string|null}|null)?.profilePicUrl||null);
+     if(fetches[4].status==='fulfilled'){const me=value(4,null as {profilePicUrl?:string|null;nickname?:string|null;fullName?:string|null}|null);
+      setMyProfilePhoto(me?.profilePicUrl||null);setMyFirstName((me?.nickname||me?.fullName||'').trim().split(/\s+/)[0]||null);}
     if(!hiddenReadyRef.current){
       // Failure to read local visibility preferences must never be treated
       // as an empty hidden list: preserve the user's choice across refreshes.
@@ -1364,6 +1373,7 @@ export default function JynloFeedHome(){
     if(item.type!=='POST'||!item.postId||!requireLogin()||busyPost!==null||
       postActionInFlight.current||!auth.token||!auth.username)return;
     const account=feedIdentity.current,postId=item.postId;
+    tapFeedback();
     postActionInFlight.current=true;setBusyPost(postId);
     try{
       const receipt=await likePost(postId,item.likedByMe,auth.token,auth.username);
@@ -1534,9 +1544,9 @@ export default function JynloFeedHome(){
         {auth.token?<Pressable onPress={()=>openPostMenu(item)} accessibilityRole="button" accessibilityLabel={t('Opções desta publicação')} disabled={busyPost!==null} hitSlop={8} style={{paddingHorizontal:8,minHeight:40,justifyContent:'center'}}><JynloIcon name="more" color={MUTED} size={24}/></Pressable>:null}</View>
       {item.type!=='POST'&&item.content?<Text style={styles.postBody}>{item.content}</Text>:null}
       {item.type==='POST'&&item.location?.trim()?<View style={{flexDirection:'row',alignItems:'center',gap:5}}><JynloIcon name="location" color={MUTED} size={15}/><Text style={styles.postMeta}>{item.location.trim()}</Text></View>:null}
-      {album.length?<PostAlbumCarousel items={album} onExpand={setExpandedPostImage}
+      {album.length?<View style={{marginHorizontal:screenWidth<360?-12:-16}}><PostAlbumCarousel items={album} onExpand={setExpandedPostImage}
         onDoubleTap={item.type==='POST'&&auth.token?()=>{if(!item.likedByMe)void toggleLike(item);}:undefined}
-        renderVideo={uri=><MediaVideo uri={uri}/>}/>:null}
+        renderVideo={uri=><MediaVideo uri={uri}/>}/></View>:null}
       {item.type==='POST'&&!album.length&&item.content?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir detalhe completo da publicação')}
         disabled={!Number.isSafeInteger(item.postId)||!item.postId||item.postId<=0}
         onPress={()=>router.push({pathname:'/posts/[postId]',params:{postId:String(item.postId)}})}>
@@ -1579,35 +1589,33 @@ export default function JynloFeedHome(){
     </View>;
   }
   const Header=()=> <View style={styles.screenPad}>
-    <View style={styles.navHeader}><View style={styles.brand}><Image source={require('../../assets/jynlo-icon.png')} style={styles.brandLogo}/><Text maxFontSizeMultiplier={1.2} style={styles.brandName}>JYNLO</Text></View><View style={styles.headerRight}>
+    <View style={styles.navHeader}><View style={styles.greeting}>
+      <Text style={styles.greetingDay} numberOfLines={1}>{greetingDay()}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={styles.greetingHello} numberOfLines={1}>{auth.token?t('Olá, {v}',{v:myFirstName||auth.username||''}):t('Olá!')}</Text>
+    </View><View style={styles.headerRight}>
       <Pressable onPress={()=>router.push(auth.token?'/live':'/login')}
         accessibilityRole="button" accessibilityLabel={t('Abrir diretos Jynlo')} style={styles.headerCircle}>
         <JynloIcon name="video" color={WHITE} size={22}/></Pressable>
       <Pressable onPress={()=>router.push('/notifications')} style={styles.headerCircle} accessibilityLabel={t('Notificações')}><JynloIcon name="notifications" color={WHITE} size={22}/>{unreadNotifications>0&&identityMatches?<View style={styles.pulse} accessibilityLabel={t('{n} notificações por ler',{n:unreadNotifications})}/>:null}</Pressable>
-      <AccountMenu style={styles.headerUser}><CircleAvatar name={auth.username||t('Visitante')} image={myProfilePhoto} size={32}/><Text maxFontSizeMultiplier={1.2} style={styles.headerName} numberOfLines={1}>{auth.username||t('Entrar')}</Text></AccountMenu></View></View>
+      <AccountMenu style={styles.headerAvatar}><CircleAvatar name={auth.username||t('Visitante')} image={myProfilePhoto} size={36}/></AccountMenu></View></View>
     {DEMO_MODE&&!STORE_SHOTS?<View style={styles.demoRibbon}><Text style={styles.demoRibbonText}>{t('◉ PRÉVIA LOCAL  ·  DADOS DE DEMONSTRAÇÃO')}</Text></View>:null}
     <PushOffBanner/>
     <CallRingBanner/>
-    <HomeUpNext/>
     <View style={styles.storiesCard}>
-      <SectionHeader eyebrow={t('MOMENTOS DESPORTIVOS')} title={t('Stories')}/>
-      {visibleStoryGroups.length||visibleLives.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRail}>{auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={openStoryComposer} style={styles.storyItem}><View style={styles.storyCreateRing}><CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={57}/><View style={styles.storyCreateBadge}><Text style={styles.storyCreatePlus}>＋</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{t('A tua story')}</Text></Pressable>:null}{visibleLives.map(live=><Pressable key={'live-'+live.id} onPress={()=>router.push({pathname:'/live/[id]',params:{id:String(live.id)}})} style={styles.storyItem} accessibilityRole="button" accessibilityLabel={t('Ver o direto de {name}',{name:live.username})}>
+      {visibleStoryGroups.length||visibleLives.length||auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRail}>{auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={openStoryComposer} style={styles.storyItem}><View style={styles.storyCreateRing}><CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={57}/><View style={styles.storyCreateBadge}><Text style={styles.storyCreatePlus}>＋</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{t('A tua')}</Text></Pressable>:null}{visibleLives.map(live=><Pressable key={'live-'+live.id} onPress={()=>router.push({pathname:'/live/[id]',params:{id:String(live.id)}})} style={styles.storyItem} accessibilityRole="button" accessibilityLabel={t('Ver o direto de {name}',{name:live.username})}>
         <View style={[styles.storyRing,styles.storyRingLive]}><CircleAvatar name={live.username} image={live.avatarUrl} size={57}/><View style={styles.storyLiveTag}><Text style={styles.storyLiveTagText}>{t('AO VIVO')}</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{live.username}</Text></Pressable>)}{visibleStoryGroups.map(group=><Pressable key={group.key} onPress={()=>setStoryViewer(group)} style={styles.storyItem} accessibilityLabel={t('Ver Stories de {name}',{name:group.name})}>
         <View style={styles.storyRing}><CircleAvatar name={group.name} image={group.avatar} size={57}/></View><Text style={styles.storyItemName} numberOfLines={1}>{group.name}</Text></Pressable>)}</ScrollView>
         :<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={()=>requireLogin()&&openStoryComposer()} style={styles.emptyStories}><View style={styles.storyEmptyIcon}><JynloIcon name={auth.token?'plus':'camera'} color={TEAL} size={23}/></View><View style={{flex:1}}><Text style={styles.storiesEmptyTitle}>{auth.token?t('Partilha o teu primeiro momento'):t('Descobre os momentos da comunidade')}</Text><Text style={styles.storiesEmptyText}>{auth.token?t('Fotografias e vídeos que duram 24 horas.'):t('Entra com a tua conta para veres e partilhares Stories.')}</Text></View></Pressable>}
     </View>
+    <HomeUpNext/>
     {auth.token?<Pressable accessibilityRole="button"
       accessibilityLabel={t('Criar publicação no Feed')} onPress={()=>openPostComposer()}
       style={styles.feedComposerPrompt}>
-      <CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={39}/>
-      <View style={styles.feedComposerCopy}>
-        <Text style={styles.feedComposerTitle}>{t('Em que estás a pensar?')}</Text>
-        <Text style={styles.feedComposerHint}>{t('Partilha fotografias, vídeos e momentos desportivos')}</Text>
-      </View>
-      <JynloIcon name="post" color={TEAL} size={23}/>
+      <CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={36}/>
+      <View style={styles.feedComposerPill}><Text style={styles.feedComposerTitle} numberOfLines={1}>{t('Em que estás a pensar?')}</Text></View>
+      <JynloIcon name="post" color={TEAL} size={24}/>
     </Pressable>:null}
     {!auth.token?<View style={styles.visitorCard}><Text style={styles.visitorDescription}>{t('Entra para partilhares momentos e acompanhares os teus amigos.')}</Text><Pressable onPress={()=>router.push('/login')} style={styles.visitorPrimary}><Text style={styles.visitorPrimaryText}>{t('Iniciar sessão')}</Text></Pressable></View>:null}
-    <View style={styles.latestTitle}><Text style={styles.sectionTitle}>{t('Publicações')}</Text></View>
     <AttendanceDigest/>
     {identityMatches&&recentlyHidden?<View style={styles.hiddenNotice}>
       <Text style={styles.hiddenNoticeText}>{recentlyHidden?.startsWith('attendance:')?t('Atividade ocultada do teu feed neste dispositivo.'):
@@ -2121,11 +2129,11 @@ const styles=StyleSheet.create({
   justifyContent:'center',alignItems:'center'},
  jynloActionText:{fontSize:12,fontWeight:'800',color:WHITE,textAlign:'center'},
 
- feedComposerPrompt:{flexDirection:'row',alignItems:'center',gap:12,minHeight:72,
-  paddingHorizontal:13,paddingVertical:12,marginTop:5,marginBottom:12,
-  borderWidth:1,borderColor:'#235965',borderRadius:17,backgroundColor:'#082D39'},
+ feedComposerPrompt:{flexDirection:'row',alignItems:'center',gap:10,minHeight:56,
+  paddingHorizontal:4,paddingTop:6,paddingBottom:12,marginTop:6,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#1A3A45'},
+ feedComposerPill:{flex:1,minWidth:0,backgroundColor:'#0D3340',borderRadius:999,paddingHorizontal:16,paddingVertical:11},
  feedComposerCopy:{flex:1,minWidth:0,gap:4},
- feedComposerTitle:{fontSize:14,fontWeight:'800',color:WHITE},
+ feedComposerTitle:{fontSize:14,fontWeight:'600',color:MUTED},
  feedComposerHint:{fontSize:12,lineHeight:17,color:MUTED},
  storyStylePanel:{gap:9,padding:12,borderWidth:1,borderColor:BORDER,borderRadius:14,backgroundColor:PANEL},
  storyStyleTitle:{fontSize:15,fontWeight:'900',color:WHITE},
@@ -2172,7 +2180,7 @@ const styles=StyleSheet.create({
   postCaptionAuthor:{fontWeight:'900'},
   hiddenNotice:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:12,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,marginBottom:14},
   hiddenNoticeText:{flex:1,color:WHITE,fontSize:12},hiddenUndo:{minHeight:44,justifyContent:'center',paddingHorizontal:10},
-  screenPad:{paddingHorizontal:12,gap:9},navHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:11,paddingBottom:3},brand:{flexDirection:'row',alignItems:'center',gap:9},brandLogo:{width:32,height:32,borderRadius:9},brandName:{color:WHITE,fontSize:19,fontWeight:'900',letterSpacing:2.2},headerRight:{flexDirection:'row',alignItems:'center',gap:9},headerCircle:{borderRadius:22,width:44,height:44,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:BORDER,backgroundColor:PANEL},headerIcon:{color:WHITE,fontSize:24},pulse:{position:'absolute',width:6,height:6,right:7,top:5,borderRadius:3,backgroundColor:TEAL},headerUser:{flexDirection:'row',alignItems:'center',gap:6,borderRadius:22,paddingRight:10,paddingLeft:3,paddingVertical:3,borderWidth:1,borderColor:'#14616D',backgroundColor:'#072B35',maxWidth:128},headerName:{color:WHITE,fontSize:12,fontWeight:'800',maxWidth:65},
+  screenPad:{paddingHorizontal:16,gap:9},navHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:11,paddingBottom:3},brand:{flexDirection:'row',alignItems:'center',gap:9},brandLogo:{width:32,height:32,borderRadius:9},brandName:{color:WHITE,fontSize:19,fontWeight:'900',letterSpacing:2.2},headerRight:{flexDirection:'row',alignItems:'center',gap:9},headerCircle:{borderRadius:22,width:44,height:44,alignItems:'center',justifyContent:'center'},headerAvatar:{borderRadius:22,padding:2,borderWidth:2,borderColor:TEAL,marginLeft:4},greeting:{flex:1,minWidth:0,gap:1},greetingDay:{color:MUTED,fontSize:13,fontWeight:'600'},greetingHello:{color:WHITE,fontSize:24,lineHeight:30,fontWeight:'800',letterSpacing:-0.4},headerIcon:{color:WHITE,fontSize:24},pulse:{position:'absolute',width:9,height:9,right:8,top:9,borderRadius:5,backgroundColor:'#FFB547',borderWidth:2,borderColor:INDIGO},headerUser:{flexDirection:'row',alignItems:'center',gap:6,borderRadius:22,paddingRight:10,paddingLeft:3,paddingVertical:3,borderWidth:1,borderColor:'#14616D',backgroundColor:'#072B35',maxWidth:128},headerName:{color:WHITE,fontSize:12,fontWeight:'800',maxWidth:65},
   avatar:{justifyContent:'center',alignItems:'center',backgroundColor:'#10536A',borderWidth:1,borderColor:'#28849B',overflow:'hidden'},avatarLetter:{color:WHITE,fontWeight:'900'},
   demoRibbon:{marginTop:1,borderWidth:1,borderColor:'#165660',backgroundColor:'#082B31',borderRadius:9,paddingVertical:5,paddingHorizontal:9,alignSelf:'flex-start'},demoRibbonText:{fontSize:12,fontWeight:'800',letterSpacing:.9,color:'#72D5CC'},
   hero:{padding:19,minHeight:140,borderWidth:1,borderColor:'#086073',borderRadius:18,backgroundColor:'#052332',justifyContent:'center',gap:9},heroEyebrow:{fontSize:12,color:TEAL,fontWeight:'900',letterSpacing:1.1},heroTitle:{fontSize:31,color:WHITE,fontWeight:'900',letterSpacing:-0.8,lineHeight:37},heroSub:{fontSize:13,color:'#C2DFE5',lineHeight:20,maxWidth:460},
@@ -2208,7 +2216,7 @@ const styles=StyleSheet.create({
    postVerifyItemTitle:{fontSize:13,fontWeight:'800',color:WHITE},
    publishProgressHint:{color:MUTED,fontSize:13,lineHeight:20,textAlign:'center',paddingHorizontal:8},
    composerCard:{backgroundColor:'#082D3D',borderColor:BORDER,borderWidth:1,borderRadius:14,padding:10,gap:10},composerHeading:{fontSize:14,color:WHITE,fontWeight:'900'},composerInput:{minHeight:96,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:14,padding:14,color:WHITE,fontSize:15,textAlignVertical:'top'},composerBottom:{flexDirection:'row',alignItems:'center',gap:9},attachButton:{flexDirection:'row',gap:6,alignItems:'center',paddingVertical:6},attachIcon:{fontSize:19,color:TEAL},attachText:{color:WHITE,fontWeight:'800',fontSize:13},countText:{color:MUTED,fontSize:12},primaryButton:{marginLeft:'auto',paddingVertical:10,paddingHorizontal:15,borderRadius:10,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},primaryButtonText:{color:'#03242A',fontSize:12,fontWeight:'900'},postMediaPreview:{gap:0},postMediaPreviewImage:{width:'100%',aspectRatio:4/5,maxHeight:460,backgroundColor:'#020A10'},postMediaPreviewFooter:{gap:8,paddingHorizontal:10,paddingVertical:9,backgroundColor:PANEL},removeMediaButton:{paddingVertical:7,paddingHorizontal:10,borderRadius:9,borderWidth:1,borderColor:'#3F7D88'},removeMediaText:{color:TEAL,fontSize:12,fontWeight:'800'},attachedText:{color:MUTED,fontSize:13,flex:1},
-  latestTitle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:4,paddingBottom:1},link:{color:TEAL,fontWeight:'800',fontSize:13},feedCardWrap:{paddingHorizontal:12,marginBottom:14},postCard:{backgroundColor:'#092938',borderWidth:1,borderColor:'#1C4A55',borderRadius:20,padding:14,gap:10},postCardCompact:{paddingHorizontal:10,paddingVertical:13,gap:11},postTop:{flexDirection:'row',alignItems:'center',gap:12,paddingBottom:2},postName:{color:WHITE,fontSize:15,fontWeight:'900'},postMeta:{color:MUTED,fontSize:12,lineHeight:18},postBody:{color:WHITE,fontSize:14,lineHeight:21},postTextOnly:{color:WHITE,fontSize:17,lineHeight:25,fontWeight:'600'},postImage:{width:'100%',height:350,borderRadius:12,backgroundColor:'#020A10'},postVideo:{width:'100%',height:300,borderRadius:12},postActions:{flexDirection:'row',alignItems:'center',gap:2,marginTop:-4},postPrimaryAction:{minWidth:40,minHeight:44,alignItems:'center',justifyContent:'center',paddingHorizontal:4},postPrimaryLabel:{color:'#D2E5E6',fontSize:12,fontWeight:'800',flexShrink:1},postLikedLabel:{color:'#FF90AA'},postEngagementSummary:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:11},postSummaryAction:{minHeight:44,minWidth:22,justifyContent:'center',paddingRight:10},postDetailAction:{minHeight:44,justifyContent:'center',marginLeft:'auto',paddingHorizontal:7},postDetailLabel:{color:TEAL,fontWeight:'900',fontSize:12},postSessionCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:'#06333F',borderWidth:1,borderColor:'#127681',borderRadius:14,padding:12},postSessionIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#0D5060',alignItems:'center',justifyContent:'center'},postSessionIconText:{fontSize:24,color:TEAL,fontWeight:'900'},postSessionTitle:{fontSize:14,fontWeight:'900',color:WHITE},postSessionMeta:{fontSize:13,color:MUTED},postSessionLink:{fontSize:12,fontWeight:'800',color:TEAL},postAction:{flexDirection:'row',gap:5,alignItems:'center',minHeight:44},actionIcon:{fontSize:21,color:TEAL},actionCount:{fontSize:14,color:WHITE,fontWeight:'800'},activityBox:{flexDirection:'row',padding:12,borderRadius:12,backgroundColor:'#062C3A',borderWidth:1,borderColor:BORDER,alignItems:'center',gap:10},activityTitle:{color:WHITE,fontSize:13,fontWeight:'800'},activityMeta:{color:MUTED,fontSize:12,marginTop:2},viewSession:{color:TEAL,fontSize:12,fontWeight:'800'},commentsModal:{flex:1,justifyContent:'flex-end'},commentsBackdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,0.7)'},commentsSheet:{height:'74%',backgroundColor:INDIGO,borderTopLeftRadius:24,borderTopRightRadius:24,borderWidth:1,borderColor:BORDER,paddingHorizontal:16,paddingTop:9},commentsHandle:{alignSelf:'center',width:42,height:4,borderRadius:2,backgroundColor:'#587A85',marginBottom:15},commentsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:14,borderBottomWidth:1,borderBottomColor:BORDER},commentsTitle:{color:WHITE,fontSize:17,fontWeight:'900'},commentsClose:{color:WHITE,fontSize:20,paddingHorizontal:8},commentsList:{flex:1},commentsListContent:{paddingVertical:13,gap:10,flexGrow:1},commentsEmpty:{color:MUTED,fontSize:13,textAlign:'center',marginTop:26},comment:{flexDirection:'row',gap:10,padding:11,backgroundColor:'#06232F',borderRadius:11},commentReport:{color:'#FF9C9C',fontSize:12,fontWeight:'800'},commentAuthor:{color:TEAL,fontSize:13,fontWeight:'800'},commentBody:{fontSize:14,color:WHITE,lineHeight:20},commentCompose:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,borderTopWidth:1,borderTopColor:BORDER},commentInput:{flex:1,minHeight:44,color:WHITE,backgroundColor:'#06232F',borderColor:BORDER,borderWidth:1,paddingHorizontal:12,borderRadius:10},sendComment:{backgroundColor:TEAL,width:44,height:44,borderRadius:11,alignItems:'center',justifyContent:'center'},sendText:{color:INDIGO,fontSize:20},errorBox:{borderColor:'#C87575',borderWidth:1,padding:12,borderRadius:10,gap:6},mutedText:{fontSize:13,color:MUTED,lineHeight:19},discoveryCard:{borderColor:BORDER,borderWidth:1,borderRadius:16,backgroundColor:PANEL,padding:15,gap:12},personRow:{flexDirection:'row',gap:9,alignItems:'center'},personName:{fontWeight:'900',fontSize:12,color:WHITE},
+  latestTitle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:4,paddingBottom:1},link:{color:TEAL,fontWeight:'800',fontSize:13},feedCardWrap:{borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#1A3A45'},postCard:{paddingHorizontal:16,paddingVertical:14,gap:10},postCardCompact:{paddingHorizontal:12,paddingVertical:13,gap:11},postTop:{flexDirection:'row',alignItems:'center',gap:12,paddingBottom:2},postName:{color:WHITE,fontSize:15,fontWeight:'900'},postMeta:{color:MUTED,fontSize:12,lineHeight:18},postBody:{color:WHITE,fontSize:14,lineHeight:21},postTextOnly:{color:WHITE,fontSize:17,lineHeight:25,fontWeight:'600'},postImage:{width:'100%',height:350,borderRadius:12,backgroundColor:'#020A10'},postVideo:{width:'100%',height:300,borderRadius:12},postActions:{flexDirection:'row',alignItems:'center',gap:2,marginTop:-4},postPrimaryAction:{minWidth:40,minHeight:44,alignItems:'center',justifyContent:'center',paddingHorizontal:4},postPrimaryLabel:{color:'#D2E5E6',fontSize:12,fontWeight:'800',flexShrink:1},postLikedLabel:{color:'#FF90AA'},postEngagementSummary:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:11},postSummaryAction:{minHeight:44,minWidth:22,justifyContent:'center',paddingRight:10},postDetailAction:{minHeight:44,justifyContent:'center',marginLeft:'auto',paddingHorizontal:7},postDetailLabel:{color:TEAL,fontWeight:'900',fontSize:12},postSessionCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:'#06333F',borderWidth:1,borderColor:'#127681',borderRadius:14,padding:12},postSessionIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#0D5060',alignItems:'center',justifyContent:'center'},postSessionIconText:{fontSize:24,color:TEAL,fontWeight:'900'},postSessionTitle:{fontSize:14,fontWeight:'900',color:WHITE},postSessionMeta:{fontSize:13,color:MUTED},postSessionLink:{fontSize:12,fontWeight:'800',color:TEAL},postAction:{flexDirection:'row',gap:5,alignItems:'center',minHeight:44},actionIcon:{fontSize:21,color:TEAL},actionCount:{fontSize:14,color:WHITE,fontWeight:'800'},activityBox:{flexDirection:'row',padding:12,borderRadius:12,backgroundColor:'#062C3A',borderWidth:1,borderColor:BORDER,alignItems:'center',gap:10},activityTitle:{color:WHITE,fontSize:13,fontWeight:'800'},activityMeta:{color:MUTED,fontSize:12,marginTop:2},viewSession:{color:TEAL,fontSize:12,fontWeight:'800'},commentsModal:{flex:1,justifyContent:'flex-end'},commentsBackdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,0.7)'},commentsSheet:{height:'74%',backgroundColor:INDIGO,borderTopLeftRadius:24,borderTopRightRadius:24,borderWidth:1,borderColor:BORDER,paddingHorizontal:16,paddingTop:9},commentsHandle:{alignSelf:'center',width:42,height:4,borderRadius:2,backgroundColor:'#587A85',marginBottom:15},commentsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:14,borderBottomWidth:1,borderBottomColor:BORDER},commentsTitle:{color:WHITE,fontSize:17,fontWeight:'900'},commentsClose:{color:WHITE,fontSize:20,paddingHorizontal:8},commentsList:{flex:1},commentsListContent:{paddingVertical:13,gap:10,flexGrow:1},commentsEmpty:{color:MUTED,fontSize:13,textAlign:'center',marginTop:26},comment:{flexDirection:'row',gap:10,padding:11,backgroundColor:'#06232F',borderRadius:11},commentReport:{color:'#FF9C9C',fontSize:12,fontWeight:'800'},commentAuthor:{color:TEAL,fontSize:13,fontWeight:'800'},commentBody:{fontSize:14,color:WHITE,lineHeight:20},commentCompose:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,borderTopWidth:1,borderTopColor:BORDER},commentInput:{flex:1,minHeight:44,color:WHITE,backgroundColor:'#06232F',borderColor:BORDER,borderWidth:1,paddingHorizontal:12,borderRadius:10},sendComment:{backgroundColor:TEAL,width:44,height:44,borderRadius:11,alignItems:'center',justifyContent:'center'},sendText:{color:INDIGO,fontSize:20},errorBox:{borderColor:'#C87575',borderWidth:1,padding:12,borderRadius:10,gap:6},mutedText:{fontSize:13,color:MUTED,lineHeight:19},discoveryCard:{borderColor:BORDER,borderWidth:1,borderRadius:16,backgroundColor:PANEL,padding:15,gap:12},personRow:{flexDirection:'row',gap:9,alignItems:'center'},personName:{fontWeight:'900',fontSize:12,color:WHITE},
   storyMediaStatus:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:12,backgroundColor:'#03131DBB'},
   storyMediaStatusText:{color:MUTED,textAlign:'center',fontSize:13,lineHeight:19},
   storyMediaFailure:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:13,padding:24,backgroundColor:'#061620'},

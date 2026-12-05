@@ -176,7 +176,7 @@ const styles=StyleSheet.create({
  thumbs:{flexDirection:'row',flexWrap:'wrap',gap:8},
  thumb:{width:72,height:72,borderRadius:10},
  videoThumb:{width:72,height:72,borderRadius:10,backgroundColor:'#173039',alignItems:'center',justifyContent:'center'},
- card:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:10,paddingVertical:14,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border},
  author:{color:C.white,fontWeight:'900',fontSize:15},
  meta:{color:C.muted,fontSize:12},
  body:{color:C.white,fontSize:15,lineHeight:21},

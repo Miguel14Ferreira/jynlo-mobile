@@ -1,4 +1,5 @@
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
+import {tapFeedback} from '../../src/lib/haptics';
 import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
@@ -435,6 +436,7 @@ export default function DirectConversation(){
   const identity=peer+'|'+auth.token;
   if(mutationLock.current||sending||sendingNow.current||pendingWrites.current.has(identity)||blocked||!blockStatusKnown||!auth.token||!draft.trim())return;
   if(uncertainSendRef.current?.identity===identity&&uncertainSendRef.current.body===draft.trim()&&uncertainSendRef.current.replyId===(replyTarget?.id??null))return;
+  tapFeedback();
   const originalDraft=draft;
   const originalReply=replyTarget;
   const submittedText=originalDraft.trim();

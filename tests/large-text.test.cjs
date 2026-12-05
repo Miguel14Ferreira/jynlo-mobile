@@ -23,5 +23,5 @@ test('the header brand and the home logo never push the icons off screen',()=>{
  const ui=fs.readFileSync(path.join(root,'src/components/UI.tsx'),'utf8');
  assert.match(ui,/maxFontSizeMultiplier=\{1\.2\} style=\{styles\.brandTitle\}/);
  const home=fs.readFileSync(path.join(root,'app/(tabs)/index.tsx'),'utf8');
- assert.match(home,/maxFontSizeMultiplier=\{1\.2\} style=\{styles\.brandName\}/);
+ assert.match(home,/maxFontSizeMultiplier=\{1\.2\} style=\{styles\.greetingHello\}/);
 });

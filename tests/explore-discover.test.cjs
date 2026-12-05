@@ -14,9 +14,10 @@ test('Jogar reaches venues, Comunidades has its own tab and teams stay in the pr
   assert.ok(fs.existsSync(path.join(__dirname,'..',route)),route);
 });
 
-test('tab bar shows icons only, but every tab keeps a spoken name',()=>{
+test('tab bar shows short names under the icons, never scaled, and every tab keeps a spoken name',()=>{
  const tabs=read('app/(tabs)/_layout.tsx');
- assert.match(tabs,/tabBarShowLabel:false/);
+ assert.match(tabs,/tabBarShowLabel:true/);
+ assert.match(tabs,/tabBarAllowFontScaling:false/);
  for(const t of ['Início','Jogar','Comunidades'])assert.ok(tabs.includes("tabBarAccessibilityLabel:'"+t+"'"),t);
  assert.match(tabs,/tabBarAccessibilityLabel:badge\?'Mensagens, '\+badge\+' por ler':'Mensagens'/);
  assert.match(tabs,/accessibilityLabel="Criar jogo"/);

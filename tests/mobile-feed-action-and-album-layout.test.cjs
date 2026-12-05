@@ -26,7 +26,7 @@ test('feed keeps like, comment and share buttons visible and separate from count
 test('small devices reduce card padding but keep accessible action targets',()=>{
  const home=read('app/(tabs)/index.tsx');
  assert.match(home,/screenWidth<360&&styles\.postCardCompact/);
- assert.match(home,/postCardCompact:\{paddingHorizontal:10,paddingVertical:13,gap:11\}/);
+ assert.match(home,/postCardCompact:\{paddingHorizontal:12,paddingVertical:13,gap:11\}/);
  assert.match(home,/postPrimaryAction:\{minWidth:40,minHeight:44/);
  assert.match(home,/postSummaryAction:\{minHeight:44/);
  assert.match(home,/accessibilityState=\{\{selected:Boolean\(item\.likedByMe\),disabled:likeBusy\}\}/);

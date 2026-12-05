@@ -36,7 +36,7 @@ test('Feed de visitante não pede feed privado e apresenta entrada simples',()=>
 });
 test('Feed mobile usa hero compacto sem recorte de imagem e separadores respeitam área segura',()=>{
  const feed=read('app/(tabs)/index.tsx'),tabs=read('app/(tabs)/_layout.tsx');
- assert.match(feed,/>Publicações<\/Text>/);
+ assert.doesNotMatch(feed,/>Publicações<\/Text>/);
  assert.doesNotMatch(feed,/jynlo-feed-sports\.png/);
  assert.doesNotMatch(feed,/<ImageBackground/);
  assert.match(tabs,/useSafeAreaInsets/);
@@ -49,14 +49,14 @@ test('Feed apresenta stories e criação de publicações num ecrã próprio',()
  assert.match(feed,/<Modal visible=\{identityMatches&&composerOpen\}/);
  assert.doesNotMatch(feed,/\{composerOpen\?<><TextInput/);
  assert.match(feed,/storiesCard:\{paddingVertical:10,gap:8\}/);
- assert.match(feed,/feedCardWrap:\{paddingHorizontal:12,marginBottom:\d+\}/);
+ assert.match(feed,/feedCardWrap:\{borderBottomWidth:StyleSheet\.hairlineWidth/);
  assert.doesNotMatch(feed,/weekPanel:\{[^}]*\}[^]*<View style=\{styles\.weekPanel\}>/);
 });
 
 test('Story creation remains in the feed rail without a duplicate central create tile',()=>{
  const feed=read('app/(tabs)/index.tsx');
  const tabs=read('app/(tabs)/_layout.tsx');
- assert.match(feed,/<SectionHeader eyebrow="MOMENTOS DESPORTIVOS" title="Stories"\/>/);
+ assert.doesNotMatch(feed,/MOMENTOS DESPORTIVOS/);
  assert.match(feed,/accessibilityLabel="Criar a minha story"/);
  assert.doesNotMatch(feed,/\+ Criar Story/);
  assert.doesNotMatch(tabs,/onPress=\{\(\)=>action\('story'\)\}/);
