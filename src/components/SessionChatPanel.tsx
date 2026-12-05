@@ -476,8 +476,8 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const content=<>{!embedded?<DemoBanner/>:null}
   {embedded?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>:null}
   <View style={styles.headerRow}>
-   <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
+   <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0&&!closed?<CallButtons group={{kind:'session',id}} title={t('Conversa do jogo')}/>:null}
    {auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.muteIcon}
     accessibilityLabel={muted?t('Ativar avisos deste chat'):t('Silenciar avisos deste chat')}>
@@ -492,12 +492,12 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   {!closed&&uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Button secondary title={t('Já confirmei no histórico · Permitir novo envio')}
    onPress={()=>{uncertainSendRef.current=null;setUncertainSend(null);}}/>:null}
   {syncWarning&&!closed?<Message>{syncWarning}</Message>:null}
-  {!loading&&!closed&&!entries.length?<View style={styles.emptyBox}>
+  {!loading&&!closed&&!entries.length?<View style={[styles.emptyBox,!embedded&&styles.fill]}>
    <View style={styles.emptyIcon}><JynloIcon name="messages" size={28} color={C.mint}/></View>
    <Text style={styles.emptyTitle}>{t('Ainda não há mensagens')}</Text>
    <Text style={styles.emptyText}>{t('Combina a hora, quem leva a bola e partilha fotos com quem vai.')}</Text>
   </View>:null}
-  {(loading||entries.length>0||closed)&&<ScrollView ref={inlineHistoryRef} style={[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
+  {(loading||entries.length>0||closed)&&<ScrollView ref={inlineHistoryRef} style={embedded?[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]:styles.fullHistory} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
    onScrollBeginDrag={()=>{initialAutoScrollPending.current=false;}}
     onScroll={event=>{const {contentOffset,layoutMeasurement,contentSize}=event.nativeEvent;
     if(firstHistoryPositionPending.current||initialAutoScrollPending.current)return;
@@ -609,7 +609,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
    <TextInput accessibilityLabel={t('Editar mensagem')} multiline maxLength={2000} editable={!mutationBusy} value={editText} onChangeText={setEditText} placeholder={t('Editar texto…')} placeholderTextColor={C.muted} style={styles.editInput}/>
    <View style={{flexDirection:'row',gap:10}}><Button title={mutationBusy?t('A guardar…'):t('Guardar edição')} disabled={mutationBusy||!editText.trim()} onPress={()=>void saveEdit()}/><Button secondary title={t('Cancelar edição')} disabled={mutationBusy} onPress={()=>{setEditing(null);setEditText('');}}/></View>
   </View>:null}
-  {auth.token&&!closed?<KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.editor}>
+  {auth.token&&!closed?<KeyboardAvoidingView behavior={embedded&&Platform.OS==='ios'?'padding':undefined} style={styles.editor}>
     {reply?<ChatReplyPreview sender={reply.senderUsername} body={reply.body||reply.attachmentName||'Anexo'} onCancel={()=>setReply(null)} disabled={sending||uploading}/>:null}
     {typing.label?<TypingBubble label={typing.label} showName/>:null}
     <View style={styles.composer}>
@@ -631,11 +631,14 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   </KeyboardAvoidingView>:null}
   {syncWarning&&!closed?<Button title={t('Tentar novamente')} secondary disabled={loading||sending||uploading} onPress={()=>{void refresh();}}/>:null}
  </>;
- return embedded?<View style={styles.inline}>{content}</View>:<Page>{content}</Page>;
+ // Full screen like WhatsApp: the messages fill the screen and the composer stays at the bottom.
+ return embedded?<View style={styles.inline}>{content}</View>:<Page scroll={false}>{content}</Page>;
 }
 const styles=StyleSheet.create({
  muteIcon:{width:42,height:44,alignItems:'center',justifyContent:'center'},
  emptyBox:{alignItems:'center',gap:8,paddingVertical:24,paddingHorizontal:20},
+ fill:{flex:1,justifyContent:'center'},
+ fullHistory:{flex:1},
  emptyIcon:{width:58,height:58,borderRadius:29,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center'},
  emptyTitle:{color:C.white,fontSize:16,fontWeight:'800'},
  emptyText:{color:C.muted,fontSize:13,textAlign:'center',lineHeight:19},

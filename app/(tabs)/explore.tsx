@@ -224,9 +224,8 @@ export default function DiscoverScreen(){
      {!NATIVE_MAP_READY&&mappedSessions.length>0?<Text style={styles.mapNotice}>{t('Toca num pino para ver o jogo. Arrasta para mover e usa dois dedos ou + / − para aproximar.')}</Text>:null}
      {NATIVE_MAP_READY&&currentPin?<View style={styles.pinCard}><SessionCard session={currentPin}
        onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(currentPin.id)}})}/></View>:null}
-     <Text style={styles.mapNotice}>{t('{mapped} jogos com coordenadas públicas · {total} resultados',{mapped:mappedSessions.length,total:sessions.length})}</Text>
+     <Text style={styles.mapNotice}>{t('{mapped} de {total} jogos no mapa',{mapped:mappedSessions.length,total:sessions.length})}</Text>
      {NATIVE_MAP_READY?<Text style={styles.mapNotice}>{t('Mapa Google · coordenadas fornecidas pelos organizadores')}</Text>:null}
-     {sessions.length>0&&mappedSessions.length===0?<Message>{t('Estes jogos não têm coordenadas públicas. Consulta a vista Lista para ver todos os resultados.')}</Message>:null}
    </View>:byDay.map((s,i)=>{
      // Day headings («Hoje», «Amanhã», «Segunda, 07/12») whenever the day changes.
      const when=gameWhen(s.gameDate),prev=i>0?gameWhen(byDay[i-1]!.gameDate):null;
@@ -235,7 +234,13 @@ export default function DiscoverScreen(){
        {head?<Text accessibilityRole="header" style={[styles.dayHeading,i===0&&{marginTop:0}]}>{head}</Text>:null}
        <SessionCard session={s} grouped={Boolean(when)} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(s.id)}})}/>
      </React.Fragment>;})}
-   {display==='map'&&sessions.length>mappedSessions.length?<Pressable accessibilityRole="button" onPress={()=>setDisplay('list')} style={styles.showList}><Text style={styles.showListText}>{t('Ver todos os jogos na lista →')}</Text></Pressable>:null}
+   {/* Games that cannot be pinned (members-only, private or without an exact place) are listed under the map,
+       so "7 jogos encontrados" always shows 7 games. */}
+   {display==='map'&&sessions.length>mappedSessions.length?<>
+     <Text accessibilityRole="header" style={styles.dayHeading}>{t('Fora do mapa · {n}',{n:sessions.length-mappedSessions.length})}</Text>
+     <Text style={styles.mapNotice}>{t('Jogos só para membros, privados ou sem local exato não aparecem no mapa.')}</Text>
+     {byDay.filter(s=>!validPin(s)).map(s=><SessionCard key={'off-'+s.id} session={s} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(s.id)}})}/>)}
+   </>:null}
   </ScrollView>
  </SafeAreaView>;
 }

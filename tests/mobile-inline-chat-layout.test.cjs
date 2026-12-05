@@ -19,7 +19,7 @@ test('inline chats have independently scrollable history and show earlier messag
  assert.match(read('src/components/CommunityChatPanel.tsx'),/<ScrollView ref=\{inlineHistoryRef\} style=\{embedded\?\[styles\.inlineHistory,keyboardVisible&&styles\.inlineHistoryKeyboard\]:styles\.historyScroll\}/);
  for(const name of ['Session']){
   const src=read('src/components/'+name+'ChatPanel.tsx');
-  assert.match(src,/\{(\(loading\|\|entries\.length>0\|\|closed\)&&)?<ScrollView ref=\{inlineHistoryRef\} style=\{\[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard\]\} nestedScrollEnabled/);
+  assert.match(src,/\{(\(loading\|\|entries\.length>0\|\|closed\)&&)?<ScrollView ref=\{inlineHistoryRef\} style=\{embedded\?\[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard\]:styles\.fullHistory\} nestedScrollEnabled/);
   assert.match(src,/setHistoryLimit\(count=>count\+40\)/);
   // Fixed, bounded height (resized in the redesign) so the page keeps scrolling.
   assert.match(src,/inlineHistory:\{height:\d+,maxHeight:\d+,/);
