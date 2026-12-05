@@ -2772,7 +2772,6 @@ const EN={
   "Mínimo de jogadores": "Minimum players",
   "Mínimo de jogadores atingido.": "Minimum players reached.",
   "Mínimo de participantes inválido.": "Invalid minimum number of participants.",
-  "Mínimo de participantes para realizar": "Minimum players for the game to go ahead",
   "NOME DA COMPETIÇÃO": "COMPETITION NAME",
   "NOME DA PROVA": "EVENT NAME",
   "Na chamada": "In the call",
@@ -5047,7 +5046,6 @@ const EN={
  "Jogar":"Play",
   "Não foi possível carregar as sessões.": "Couldn't load the games.",
  "Desporto, cidade, recinto ou pessoa":"Sport, city, venue or person",
- "Outras coisas":"Other things",
  "Equipas e torneios":"Teams and tournaments",
  "Recintos que giro":"Venues I manage",
  "Confirma a ordem de chegada.":"Check the finishing order.",
@@ -5170,7 +5168,6 @@ const EN={
   "Equipas, convites, lista de espera e regras": "Teams, invites, waiting list and rules",
   "Data, hora, local, preço e vagas": "Date, time, place, price and spots",
   "Copia o jogo e convida os mesmos": "Copies the game and invites the same people",
-  "Convidar amigos": "Invite friends",
   "Combina a hora, quem leva a bola e partilha fotos com quem vai.": "Agree on the time, who brings the ball, and share photos with the players.",
   "Enviar para": "Send to",
   "Copiado ✓": "Copied ✓",
@@ -5327,5 +5324,7 @@ const EN={
 "Quantos jogadores?":"How many players?","Contigo incluído":"Including you","Menos um jogador":"One player fewer","Mais um jogador":"One more player",
 "Quem já pagou e quem falta":"Who has paid and who hasn't",
 "opcional":"optional",
+ "Faltam {n} para fazer equipas":"{n} more needed to make teams", "Têm de estar os {n} para o jogo acontecer?":"Do all {n} need to be there for the game to happen?", "Não, basta um mínimo":"No, a minimum is enough", "Se à hora do jogo não estiverem os {n}, o jogo é cancelado e todos são avisados.":"If all {n} aren't there at kick-off, the game is cancelled and everyone is told.", "Mínimo de jogadores para o jogo acontecer":"Minimum players for the game to happen",
+ "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet", "Toca em «Convidar» e a pessoa recebe o convite na Jynlo.":"Tap «Invite» and they get the invitation in Jynlo.", "Partilhar ligação do jogo":"Share game link", "Procurar ou escrever @utilizador":"Search or type @username", "Procurar jogadores":"Search players", "Ainda não há sugestões. Escreve o nome de utilizador de quem queres convidar.":"No suggestions yet. Type the username of who you want to invite.", "Da comunidade":"From the community", "Com quem falas":"People you chat with", "Joga connosco na Jynlo: {url}":"Play with us on Jynlo: {url}", "Jogo inválido.":"Invalid game.",
 };
 module.exports={EN};

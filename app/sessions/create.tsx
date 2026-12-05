@@ -35,7 +35,7 @@ import {sportMatches,sportName} from '../../src/lib/sport-names.cjs';
 
 function emptySessionForm():CreateSessionForm{
  return {sport:'',day:'',time:'',city:'',address:'',latitude:null,longitude:null,locationConfirmed:false,
-  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'2',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,seasonOpenToEveryone:false,organiserPlays:true,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
+  maxParticipants:'10',price:'0',privateGame:false,password:'',meetingPointInstructions:'',externalConfirmedParticipants:'0',minParticipants:'10',registrationOpeningMode:'IMMEDIATE',communityId:null,registrationDay:'',registrationTime:'',recurrence:'NONE',recurrenceOccurrences:'4',recurrenceTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'',venueId:null,seasonGame:false,seasonOpenToEveryone:false,organiserPlays:true,communityRankingsEnabled:false,confirmActivateRankings:false,additionalWeeklySlots:[],communityShareIds:[]};
 }
 
 type CalendarProps={value:string;onSelect:(value:string)=>void;disabled?:boolean};
@@ -117,13 +117,6 @@ function withHabitualLocation(form:CreateSessionForm,community:{habitualLatitude
   latitude:lat,longitude:lng,locationConfirmed:true};
 }
 
-const OTHER_CREATE:{label:string;href:unknown}[]=[
- {label:'Publicação',href:{pathname:'/(tabs)',params:{compose:'post'}}},
- {label:'Comunidade',href:'/communities/create'},
- {label:'Equipa',href:{pathname:'/teams',params:{create:'1'}}},
- {label:'Torneio',href:'/tournaments/create'},
- {label:'Recinto',href:'/venues/create'},
-];
 
 export default function CreateSessionScreen(){
  const auth=useAuth(),router=useRouter(),locked=useRef(false);
@@ -396,6 +389,10 @@ export default function CreateSessionScreen(){
  const [presetId,setPresetId]=useState<number|null>(null);
  const [presetName,setPresetName]=useState('');
  const [presetOpen,setPresetOpen]=useState(false);
+ const needAll=!!form.maxParticipants&&form.minParticipants===form.maxParticipants;
+ /** The players stepper keeps «têm de estar todos» in step with the total. */
+ const setPlayers=(n:number)=>setForm(prev=>({...prev,maxParticipants:String(n),
+  minParticipants:prev.minParticipants===prev.maxParticipants?String(n):String(Math.min(Number(prev.minParticipants)||2,n))}));
  // "Como se paga?" is asked when the game has a price, so players see the MB WAY number straight away.
  const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null>(null),[payPhone,setPayPhone]=useState('');
  const [payIban,setPayIban]=useState(''),[payIbanHolder,setPayIbanHolder]=useState('');
@@ -952,10 +949,10 @@ export default function CreateSessionScreen(){
    <View style={styles.stepper}>
     <View style={{flex:1}}><Text style={styles.stepperTitle}>{t('Quantos jogadores?')}</Text><Text style={styles.note}>{t('Contigo incluído')}</Text></View>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Menos um jogador')} disabled={busy||Number(form.maxParticipants)<=2}
-     onPress={()=>patch('maxParticipants',String(Math.max(2,(Number(form.maxParticipants)||10)-1)))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>−</Text></Pressable>
+     onPress={()=>setPlayers(Math.max(2,(Number(form.maxParticipants)||10)-1))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>−</Text></Pressable>
     <Text maxFontSizeMultiplier={1.2} style={styles.stepperValue}>{form.maxParticipants||'—'}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Mais um jogador')} disabled={busy||Number(form.maxParticipants)>=100}
-     onPress={()=>patch('maxParticipants',String(Math.min(100,(Number(form.maxParticipants)||10)+1)))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>+</Text></Pressable>
+     onPress={()=>setPlayers(Math.min(100,(Number(form.maxParticipants)||10)+1))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>+</Text></Pressable>
    </View>
    {field(t('Preço por participante (€)'),'price','0','decimal-pad')}
    {paid?<View style={{gap:8}}>
@@ -982,7 +979,17 @@ export default function CreateSessionScreen(){
      <Text style={styles.note}>{t('Só os jogadores inscritos veem este número.')}</Text>
     </>:null}
    </View>:null}
-   {field(t('Mínimo de participantes para realizar'),'minParticipants','2','numeric')}
+   {/* One question: must everyone be there for the game to happen? Only "Não" asks for a number. */}
+   <Text style={styles.label}>{t('Têm de estar os {n} para o jogo acontecer?',{n:form.maxParticipants||'—'})}</Text>
+   <View style={styles.levelRow}>
+    {([[true,t('Sim')],[false,t('Não, basta um mínimo')]] as const).map(([value,label])=>{const selected=needAll===value;
+     return <Pressable key={String(value)} accessibilityRole="radio" accessibilityState={{checked:selected}} disabled={busy}
+      style={[styles.levelChip,selected&&styles.levelChipSelected]}
+      onPress={()=>patch('minParticipants',value?form.maxParticipants:String(Math.max(2,Math.min(Number(form.maxParticipants)-1||2,Math.ceil((Number(form.maxParticipants)||10)*0.8)))))}>
+      <Text style={[styles.levelChipText,selected&&styles.levelChipTextSelected]}>{label}</Text></Pressable>;})}
+   </View>
+   {needAll?<Text style={styles.note}>{t('Se à hora do jogo não estiverem os {n}, o jogo é cancelado e todos são avisados.',{n:form.maxParticipants||'—'})}</Text>
+    :field(t('Mínimo de jogadores para o jogo acontecer'),'minParticipants','8','numeric')}
    <Text style={styles.label}>{t('Nível do jogo')}</Text>
    <View style={styles.levelRow}>
     {sessionChoices().map(choice=>{const selected=(form.skillLevel||'')===choice.value;
@@ -1129,14 +1136,6 @@ export default function CreateSessionScreen(){
     <Text style={styles.backText}>‹ {t('Anterior')}</Text></Pressable>:null}
    <View style={{flex:1}}>{step<3?<Button title={t('Continuar')} disabled={busy} onPress={nextStep}/>:
     <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={confirm}/>}</View>
-  </View>
-  {/* "+" opens this screen straight away; the other things to create are one tap below. */}
-  <View style={styles.other}>
-   <Text style={styles.otherTitle}>{t('Outras coisas')}</Text>
-   <View style={styles.otherRow}>
-    {OTHER_CREATE.map(item=><Pressable key={item.label} accessibilityRole="button" onPress={()=>router.push(item.href as never)} style={styles.otherChip}>
-     <Text style={styles.otherChipText}>{t(item.label)}</Text></Pressable>)}
-   </View>
   </View>
  </Page>;
 }

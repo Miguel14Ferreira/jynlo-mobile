@@ -179,14 +179,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Button title={resultOpen?t('Fechar resultado'):s.status==='COMPLETED'?t('Ver / corrigir resultado'):t('Apontar resultado')} onPress={()=>setResultOpen(v=>!v)}/>
     {resultOpen&&token?<SessionOfficialResultCard sessionId={s.id} token={token} game={s}/>:null}
    </>:null}
-   {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&(s.participantCount??0)>=4&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
-    <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
-   {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
+   {/* Teams are made once the game is full (e.g. 10 of 10); before that, only a quiet countdown. */}
+   {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
+    ((s.participantCount??0)>=s.maxParticipants||hasTeams?<Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>
+    :<Text style={styles.hint}>{t('Faltam {n} para fazer equipas',{n:String(s.maxParticipants-(s.participantCount??0))})}</Text>):null}
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
     <Text style={styles.hint}>{t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
    {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
    {/* One main button (invite); everything else is a quiet list of options. */}
    <View style={styles.linkList}>
+    {open&&onShare?<LinkRow title={t('Partilhar jogo')} hint={t('Envia a ligação a quem ainda não tem a Jynlo')} onPress={onShare}/>:null}
     {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<LinkRow title={t('Tornar jogo público')} hint={t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>:null}
     {s.priceAmount>0?<LinkRow title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} hint={t('Quem já pagou e quem falta')} onPress={()=>setPayments(v=>!v)}/>:null}
    </View>
@@ -201,7 +203,6 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
-   {open&&onShare?<Button secondary title={t('Convidar amigos')} onPress={onShare}/>:null}
    <Button secondary title={t('Mais opções (cancelar, avaliar, reportar)')} onPress={()=>onManage()}/>
   </View>:s.waitlisted?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('Estás na lista de espera')}</Text>
@@ -240,7 +241,13 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
      {roster.slice(0,10).map((p,i)=><View key={'f'+p.key} style={[styles.face,i>0&&{marginLeft:-9}]}>
       {p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>:<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}
      </View>)}
-     {s.maxParticipants>roster.length?<View style={[styles.face,styles.faceFree,roster.length>0&&{marginLeft:-9}]}><Text style={styles.faceFreeText}>+{s.maxParticipants-roster.length}</Text></View>:null}
+     {s.maxParticipants>roster.length?<Pressable accessibilityRole="button" disabled={!open||!(s.joined||owner)}
+      accessibilityLabel={t('Convidar jogadores')+' · '+t('Faltam {n}',{n:String(s.maxParticipants-roster.length)})}
+      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(s.communityId?{communityId:String(s.communityId)}:{})}})}
+      style={[styles.face,styles.faceFree,roster.length>0&&{marginLeft:-9}]}><Text style={styles.faceFreeText}>+{s.maxParticipants-roster.length}</Text></Pressable>:null}
+     {open&&(s.joined||owner)&&s.maxParticipants>roster.length?<Pressable accessibilityRole="button" hitSlop={10}
+      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(s.communityId?{communityId:String(s.communityId)}:{})}})}>
+      <Text style={styles.facesInvite}>{t('Convidar')} ›</Text></Pressable>:null}
     </View>
     <View style={styles.playerGrid}>{roster.map(p=>playerRow(p,roster.length===1))}</View>
    </>}
@@ -281,6 +288,7 @@ const styles=StyleSheet.create({
  teamsRow:{flexDirection:'row',gap:8},teamCol:{flex:1,minWidth:0,gap:4,borderTopWidth:3,paddingTop:6},teamPlayer:{width:'100%'},
  faces:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',rowGap:6},
  face:{width:38,height:38,borderRadius:19,backgroundColor:C.surface2,borderWidth:2,borderColor:C.background,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ facesInvite:{marginLeft:10,color:'#FFB547',fontSize:14,fontWeight:'800',alignSelf:'center'},
  faceFree:{borderStyle:'dashed',borderColor:'#FFB547',backgroundColor:'transparent'},faceFreeText:{color:'#FFB547',fontSize:12,fontWeight:'800'},
  stats:{flexDirection:'row',gap:8},
  stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:10,paddingHorizontal:12,gap:2},

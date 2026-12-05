@@ -18,7 +18,7 @@ test('mobile home actions resolve to screens already registered in Expo Router',
  assert.match(home,/router\.push\('\/notifications'\)/);
  assert.match(home,/<AccountMenu style=\{styles\.headerAvatar\}>/);
  const menu=fs.readFileSync(path.join(__dirname,'..','src/components/AccountMenu.tsx'),'utf8');
- assert.match(menu,/go\('\/\(tabs\)\/profile'\)/);
+ assert.match(menu,/pathname:'\/social\/\[username\]',params:\{username:auth.username\}/);
  assert.match(menu,/auth\.token\?setOpen\(true\):router\.push\('\/login'\)/);
  assert.match(menu,/t\('Terminar sessão'\)/);
  for(const name of ['explore','profile'])assert.match(tabs,new RegExp('name="'+name+'"'));

@@ -24,7 +24,7 @@ export function AccountMenu({style,children}:{style?:StyleProp<ViewStyle>;childr
    <Pressable style={styles.backdrop} onPress={()=>setOpen(false)} accessibilityLabel={t('Fechar menu da conta')}>
     <View style={[styles.menu,{top:insets.top+64}]} accessibilityRole="menu">
      <Text style={styles.user} numberOfLines={1}>@{auth.username}</Text>
-     <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/(tabs)/profile')}><Text style={styles.itemText}>{t('Ver o meu perfil')}</Text></Pressable>
+     <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>{setOpen(false);if(auth.username)router.push({pathname:'/social/[username]',params:{username:auth.username}});}}><Text style={styles.itemText}>{t('Ver o meu perfil')}</Text></Pressable>
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/edit-profile')}><Text style={styles.itemText}>{t('Editar perfil')}</Text></Pressable>
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/my-sessions')}><Text style={styles.itemText}>{t('Os meus jogos')}</Text></Pressable>
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/teams')}><Text style={styles.itemText}>{t('Equipas e torneios')}</Text></Pressable>
