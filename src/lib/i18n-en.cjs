@@ -1266,7 +1266,6 @@ const EN={
   "Concluída": "Completed",
   "Concluído": "Finished",
   "Concluídos": "Finished",
-  "Configura o jogo em quatro etapas. Os dados só são enviados depois da confirmação final.": "Set up the game in four steps. Nothing is sent until you confirm at the end.",
   "Configurar avisos de jogos perto": "Set up alerts for nearby games",
   "Configuração aplicada. Escolhe agora o dia e a hora do próximo jogo.": "Preset applied. Now choose the day and time of the next game.",
   "Configuração da equipa guardada.": "Team settings saved.",
@@ -2344,7 +2343,6 @@ const EN={
   "Importar jogos": "Import games",
   "Importar plantel": "Import squad",
   "Importação concluída.": "Import complete.",
-  "Independente": "Independent",
   "Indica a hora no formato HH:mm.": "Enter the time in HH:mm format.",
   "Indica a localidade e a morada.": "Enter the town and address.",
   "Indica a morada ou as duas coordenadas GPS. Confirma o nome e a cidade antes de enviar, para evitar recintos duplicados.": "Enter the address or both GPS coordinates. Check the name and city before sending, to avoid duplicate venues.",
@@ -4142,7 +4140,6 @@ const EN={
   "Serviços": "Services",
   "Será a mesma pessoa?": "Same person?",
   "Jogo": "Game",
-  "Sessão aberta a jogadores da Jynlo, sem comunidade associada.": "Game open to Jynlo players, with no linked community.",
   "Jogo associado ao desafio.": "Game linked to the challenge.",
   "Jogo cancelado": "Game cancelled",
   "Jogo cancelado. Os inscritos serão avisados na Jynlo; partilha também com convidados externos.": "Game cancelled. Players who joined will be told on Jynlo; share it with external guests too.",
@@ -5306,5 +5303,7 @@ const EN={
  "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
  "Precisam de ti":"They need you", "Ver mais":"See more", "{sport} em {city}, faltam {n}":"{sport} in {city}, {n} needed",
  "Convites para jogos, novos seguidores, comentários e resultados aparecem aqui.":"Game invites, new followers, comments and results show up here.", "Sair do jogo, avaliar ou reportar um problema":"Leave the game, rate it or report a problem",
+ "Aberto":"Open", "Várias":"Several",
+ "Jogo aberto a todos os jogadores da Jynlo, sem comunidade.":"Game open to all Jynlo players, no community.",
 };
 module.exports={EN};

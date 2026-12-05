@@ -683,14 +683,12 @@ export default function CreateSessionScreen(){
     </View>
    </View>
   </Modal><DemoBanner/>
-  <Text style={styles.note}>{t('Configura o jogo em quatro etapas. Os dados só são enviados depois da confirmação final.')}</Text>
   {repeatNote?<Message>{repeatNote}</Message>:null}
+  {/* A slim 4-part progress bar; earlier steps can be tapped to go back. Nothing is sent before «Confirmar». */}
   <View style={styles.steps}>{stepLabels.map((label,index)=><Pressable key={label}
-   accessibilityRole="button" accessibilityLabel={(index+1)+'. '+label} disabled={busy||index>step} onPress={()=>{setStep(index);setError('');}}
-   style={[styles.stepChip,{flex:1,alignItems:'center'},index===step&&styles.stepActive,index<step&&styles.stepDone]}>
-   <Text style={[styles.stepText,index===step&&styles.stepTextActive]} numberOfLines={1}>{index<step?'✓':index+1}</Text>
-  </Pressable>)}</View>
-  <Text style={styles.note}>{t('Etapa {step} de 4',{step:step+1})} · {stepLabels[step]}</Text>
+   accessibilityRole="button" accessibilityLabel={(index+1)+'. '+label} accessibilityState={{selected:index===step}} disabled={busy||index>step}
+   hitSlop={{top:16,bottom:16}} onPress={()=>{setStep(index);setError('');}} style={[styles.stepBar,index<=step&&styles.stepBarOn]}/>)}</View>
+  <Text style={styles.stepTitle}>{t('Etapa {step} de 4',{step:step+1})} · <Text style={{color:C.white}}>{stepLabels[step]}</Text></Text>
   {!auth.token?<Button title={t('Entrar para criar')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/sessions/create'}})}/>:null}
   {DEMO_MODE&&!STORE_SHOTS?<Message>{t('Na demonstração não são criados jogos reais.')}</Message>:null}
   {error?<Message tone="error">{error}</Message>:null}
@@ -775,14 +773,14 @@ export default function CreateSessionScreen(){
   <View style={styles.panel}><Text style={styles.heading}>{t('Tipo de jogo')}</Text>
    <View style={styles.inline}>
     {(['INDEPENDENT','SINGLE','SHARED'] as const).map(mode=><View key={mode} style={{flex:1,minWidth:0}}>
-     <Button compact title={mode==='INDEPENDENT'?t('Independente'):mode==='SINGLE'?t('Comunidade'):t('Partilhar')}
+     <Button compact title={mode==='INDEPENDENT'?t('Aberto'):mode==='SINGLE'?t('Comunidade'):t('Várias')}
       secondary={communityMode!==mode} disabled={busy}
       onPress={()=>{preselectionOverridden.current=true;if(communityMode===mode)return;setCommunityMode(mode);setCommunitySearch('');
        if(mode!=='INDEPENDENT')setCustomSportMode(false);
        setForm(prev=>({...changeCommunityMode(prev,mode),
          sport:mode==='INDEPENDENT'?prev.sport:SPORTS.includes(prev.sport)?prev.sport:''}));setError('');}}/></View>)}
    </View>
-   {communityMode==='INDEPENDENT'?<Text style={styles.note}>{t('Sessão aberta a jogadores da Jynlo, sem comunidade associada.')}</Text>:null}
+   {communityMode==='INDEPENDENT'?<Text style={styles.note}>{t('Jogo aberto a todos os jogadores da Jynlo, sem comunidade.')}</Text>:null}
    {communityMode!=='INDEPENDENT'?<>
     <Text style={styles.note}>{communityMode==='SINGLE'
      ?t('Escolhe uma comunidade. Os jogos associados são apenas para os seus membros.')
@@ -1199,7 +1197,8 @@ const styles=StyleSheet.create({
  option:{gap:12,padding:12,minHeight:44,justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:12},
  chosen:{borderColor:C.mint,backgroundColor:C.surface2},optionText:{color:C.white,fontSize:14,fontWeight:'700'},
  // One row of 4 numbered steps; the current step's name is in the line below.
- steps:{flexDirection:'row',gap:7},stepDone:{borderColor:tc('#2B6170')},
+ steps:{flexDirection:'row',gap:6,marginTop:4},stepBar:{flex:1,height:6,borderRadius:3,backgroundColor:C.surface2},stepBarOn:{backgroundColor:C.mint},
+ stepTitle:{color:C.muted,fontSize:15,fontWeight:'700'},stepDone:{borderColor:tc('#2B6170')},
  stepChip:{minHeight:44,justifyContent:'center',paddingVertical:10,paddingHorizontal:11,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  stepActive:{borderColor:C.mint,backgroundColor:C.surface2},
  stepText:{color:C.muted,fontSize:13,fontWeight:'700'},
