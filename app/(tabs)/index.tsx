@@ -1130,7 +1130,11 @@ export default function JynloFeedHome(){
     setStoryFriendSearch('');setStorySearchedProfiles([]);
     // No in-between screen: the Jynlo camera opens straight away, with the gallery button and swipe-up inside it.
     let picked=false;
-    void pickMedia(media=>{picked=!!media;setStoryMedia(media);if(media)setStoryComposer(true);},'camera').finally(()=>{
+    const revision=storyComposerRevision.current;
+    // Android cannot show the Story editor while the camera's own modal is still closing: it never appears
+    // and the person lands back on Início. Open the editor once the camera has gone.
+    void pickMedia(media=>{picked=!!media;setStoryMedia(media);if(media)setTimeout(()=>{
+      if(storyComposerRef.current&&storyComposerRevision.current===revision)setStoryComposer(true);},450);},'camera').finally(()=>{
       if(!picked&&storyComposerRef.current){storyComposerRevision.current++;storyComposerRef.current=false;setStoryComposer(false);}
     });
   }
