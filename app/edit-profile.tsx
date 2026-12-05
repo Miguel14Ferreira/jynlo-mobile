@@ -239,9 +239,9 @@ export default function EditProfileScreen(){
 
    <View style={styles.group}>
     <Text style={styles.groupTitle}>{t('Aparência')}</Text>
-    <View style={styles.options}>{([['system',t('Automático')],['light',t('Claro')],['dark',t('Escuro')]] as const).map(([v,label])=>
+    <View style={styles.options}>{([['system',t('Automático')],['light',t('Claro')],['dark',t('Normal')],['black',t('Escuro')]] as const).map(([v,label])=>
      chip(themeChoice===v,label,()=>{setThemeChoice(v);void saveThemeChoice(v);},'t'+v))}</View>
-    <Text style={styles.identity}>{themeChoice!==THEME_CHOICE?t('O tema muda quando voltares a abrir a app.'):t('«Automático» segue o modo claro ou escuro do telemóvel.')}</Text>
+    <Text style={styles.identity}>{themeChoice!==THEME_CHOICE?t('O tema muda quando voltares a abrir a app.'):t('«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.')}</Text>
    </View>
 
    <View style={styles.group}>

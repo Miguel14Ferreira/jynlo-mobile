@@ -8,3 +8,12 @@ export function lightPalette() {
   warning: tc('#EAC081'), danger: tc('#F2A19B'),
   };
 }
+
+/** «Escuro»: near-black page, dark grey cards; text and accents as in «Normal». */
+export function blackPalette() {
+  return {
+  background: '#000000', surface: '#0E1416', surface2: '#172022', surface3: '#212B2E',
+  mint: '#7AE5C5', green: '#3DCDA5', white: '#F4FAF9', muted: '#B9C9CB', border: '#1C2529',
+  warning: '#EAC081', danger: '#F2A19B',
+  };
+}

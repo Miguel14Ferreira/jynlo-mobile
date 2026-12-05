@@ -56,4 +56,11 @@ function lightColor(input){
  }
  return format(toRgb(out),c.a,c.kind);
 }
-module.exports={lightColor,parse};
+/** «Escuro»: the same design on (near) black — darks get much darker and less coloured; text and accents stay. */
+function blackColor(input){
+ const c=parse(input);if(!c)return input;
+ const {h,s,l}=toHsl(c);
+ if(l>=0.32)return input;
+ return format(toRgb({h,s:Math.min(s*0.45,0.3),l:clamp(l*0.42,0,0.14)}),c.a,c.kind);
+}
+module.exports={lightColor,blackColor,parse};
