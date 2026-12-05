@@ -7,6 +7,7 @@ import {useAudioPlayer,useAudioPlayerStatus} from 'expo-audio';
 import {useFocusEffect} from 'expo-router';
 import {API_BASE,DEMO_MODE} from '../lib/api';
 import {C} from '../lib/theme';
+import {Glyph} from './Glyph';
 
 type Scope='direct'|'community'|'session'|'team'|'private';
 type Props={scope:Scope;conversationId:string|number;messageId:number;token:string|null;
@@ -45,6 +46,9 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
  const [expanded,setExpanded]=useState(false);
  const player=useAudioPlayer(null);
  const playback=useAudioPlayerStatus(player);
+ const trackWidth=useRef(1),[rate,setRate]=useState(1);
+ const scrub=(x:number)=>{const d=playback.duration||0;if(!uri||d<=0)return;
+  const at=Math.max(0,Math.min(1,x/Math.max(1,trackWidth.current)))*d;void player.seekTo(at).catch(()=>{});};
  const cached=useRef<File|null>(null),active=useRef(false),pending=useRef(false),generation=useRef(0);
  const abort=useRef<AbortController|null>(null);
  const pdfPreview=useRef(false),wasBackgrounded=useRef(false);
@@ -174,7 +178,29 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
  }
  if(!formats[mime||''])return <Text style={styles.note}>{t('Anexo privado: {a} (formato ainda sem visualizador)',{a:name})}</Text>;
  return <View style={styles.container}>
-  {!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
+  {/* Voice notes, like WhatsApp: play/pause, a bar you can tap or drag to any moment, the time and the speed. */}
+  {isVoice(mime)?<View style={styles.voice}>
+   <Pressable accessibilityRole="button" accessibilityLabel={playback.playing?t('Pausar mensagem de voz'):t('Ouvir mensagem de voz')}
+    disabled={busy||!token} onPress={()=>{void open();}} style={styles.voicePlay}>
+    {busy?<Text style={styles.voicePlayText}>…</Text>:<Glyph name={uri&&playback.playing?'pause':'play'} size={20} color="#06231F"/>}</Pressable>
+   <View style={{flex:1,gap:4}}>
+    <View style={styles.voiceTrack} onLayout={e=>{trackWidth.current=e.nativeEvent.layout.width;}}
+     accessibilityRole="adjustable" accessibilityLabel={t('Posição da mensagem de voz')}
+     accessibilityValue={{min:0,max:Math.round(playback.duration||0),now:Math.round(playback.currentTime||0)}}
+     onStartShouldSetResponder={()=>!!uri&&(playback.duration||0)>0} onMoveShouldSetResponder={()=>!!uri&&(playback.duration||0)>0}
+     onResponderGrant={e=>scrub(e.nativeEvent.locationX)} onResponderMove={e=>scrub(e.nativeEvent.locationX)}>
+     {VOICE_BARS.map((h,i)=>{const on=(playback.duration||0)>0&&i/VOICE_BARS.length<(playback.currentTime||0)/(playback.duration||1);
+      return <View key={i} style={[styles.voiceBar,{height:h},on&&styles.voiceBarOn]}/>;})}
+    </View>
+    <View style={styles.voiceMeta}>
+     <Text style={styles.voiceTime}>{uri?clock(playback.currentTime||0)+' / '+clock(playback.duration||0):t('Mensagem de voz')}</Text>
+     {uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Velocidade {v}',{v:rate+'×'})} hitSlop={8}
+      onPress={()=>{const next=rate===1?1.5:rate===1.5?2:1;setRate(next);try{player.setPlaybackRate(next);}catch{}}} style={styles.voiceRate}>
+      <Text style={styles.voiceRateText}>{rate}×</Text></Pressable>:null}
+    </View>
+   </View>
+  </View>:null}
+  {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
    <Text style={styles.action}>{busy?t('A abrir anexo…'):isVoice(mime)?
      (uri?(playback.playing?t('❚❚ Pausar voz'):t('▶ Reproduzir voz')):t('▶ Ouvir mensagem de voz')):
      mime==='application/pdf'?t('Abrir PDF · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):'Ver fotografia · '+name}</Text>
@@ -184,7 +210,6 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
    <Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}><ChatVideo uri={uri}/></Suspense>
    <Pressable accessibilityRole="button" onPress={()=>setExpanded(false)} style={styles.button}><Text style={styles.action}>{t('Fechar vídeo')}</Text></Pressable>
   </View>:null}
-  {isVoice(mime)&&uri?<Text style={styles.note}>{Math.floor(playback.currentTime)}s / {Math.floor(playback.duration||0)}s</Text>:null}
   {error?<Text style={styles.error}>{error}</Text>:null}
   {mime==='application/pdf'&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar PDF temporário')}</Text></Pressable>:null}
   <Modal visible={expanded&&!!uri&&!isVoice(mime)&&!isVideo(mime)&&mime!=='application/pdf'} transparent animationType="fade" onRequestClose={close}>
@@ -197,7 +222,18 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   </Modal>
  </View>;
 }
+const clock=(sec:number)=>{const s=Math.max(0,Math.floor(sec));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+// A fixed, natural-looking waveform (the real one is not stored with the message).
+const VOICE_BARS=[8,14,20,12,24,16,10,22,28,18,12,26,20,14,24,10,18,26,16,12,22,14,8,18,24,12,16,10];
 const styles=StyleSheet.create({
+ voice:{flexDirection:'row',alignItems:'center',gap:10,minWidth:230,paddingVertical:4},
+ voicePlay:{width:42,height:42,borderRadius:21,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
+ voicePlayText:{color:'#06231F',fontWeight:'900'},
+ voiceTrack:{height:30,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+ voiceBar:{width:3,borderRadius:2,backgroundColor:'rgba(255,255,255,0.35)'},voiceBarOn:{backgroundColor:C.mint},
+ voiceMeta:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+ voiceTime:{color:C.muted,fontSize:12,fontVariant:['tabular-nums']},
+ voiceRate:{paddingHorizontal:8,paddingVertical:2,borderRadius:10,backgroundColor:'rgba(255,255,255,0.12)'},voiceRateText:{color:C.white,fontSize:12,fontWeight:'800'},
  container:{gap:5},inlineImage:{width:240,height:200,maxWidth:'100%',borderRadius:12,backgroundColor:C.surface},note:{color:C.muted,fontSize:12},
  button:{padding:11,borderWidth:1,borderColor:C.border,borderRadius:12},
  action:{color:C.mint,fontWeight:'700'},error:{color:'#FF9898',fontSize:12},

@@ -36,7 +36,7 @@ import ChatReplyPreview from '../../src/components/ChatReplyPreview';
 import ChatSearchPanel from '../../src/components/ChatSearchPanel';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
 import {ChatMessageMenu} from '../../src/components/ChatMessageMenu';
-import {chatAttachmentList,appendChatMediaSelection} from '../../src/lib/chat-attachments-core.cjs';
+import {chatAttachmentList,isAutoAttachmentLabel,appendChatMediaSelection} from '../../src/lib/chat-attachments-core.cjs';
 import {sendChatPhotoAlbum} from '../../src/lib/chat-photo-album';
 import {validateChatPhoto} from '../../src/lib/chat-photo-validation';
 import {ensureChatCameraPermission} from '../../src/lib/chat-camera-permission';
@@ -318,7 +318,7 @@ export default function GroupChatScreen(){
    {messages.map(m=>{const mine=isMine(m,me);const quote=replyQuote(messages,m);const gif=!m.deleted?giphyImageUrl(m.text):null;
     const files=chatAttachmentList({...m,deletedAt:m.deleted?m.createdAt:null});
     const location=!m.deleted?chatLocationUrl(m.text):null;
-    const onlyFileName=files.length>0&&(!m.text||m.text.startsWith(''));
+    const onlyFileName=files.length>0&&isAutoAttachmentLabel(m.text,files.map(f=>f.name));
     return <Pressable key={m.id} accessibilityRole="button" delayLongPress={280}
      accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.sender})}
      accessibilityState={{expanded:menuId===m.id}}

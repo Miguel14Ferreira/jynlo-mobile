@@ -14,7 +14,7 @@ import {JynloIcon} from '../../src/components/JynloIcon';
 import ChatPdfComposer from '../../src/components/ChatPdfComposer';
 import ChatVoiceComposer from '../../src/components/ChatVoiceComposer';
 import SecureChatAttachment from '../../src/components/SecureChatAttachment';
-import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection} from '../../src/lib/chat-attachments-core.cjs';
+import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection,isAutoAttachmentLabel} from '../../src/lib/chat-attachments-core.cjs';
 import {confirmedDirectChatSend} from '../../src/lib/chat-send-receipt.cjs';
 import {uncertainChatSend} from '../../src/lib/chat-send-uncertainty.cjs';
 import {CallButtons} from '../../src/components/CallButtons';
@@ -749,7 +749,7 @@ export default function DirectConversation(){
     readSticker(m.text)?<ChatSticker sticker={readSticker(m.text)!}/>:
     giphyImageUrl(m.text)?<Image source={{uri:giphyImageUrl(m.text)!}} resizeMode="contain" style={styles.gif}
       accessibilityLabel={t('GIF enviado na conversa')}/>:
-    m.attachmentName&&(!m.text||m.text.trim()===m.attachmentName.trim())?null:
+    chatAttachmentList(m).length&&isAutoAttachmentLabel(m.text,chatAttachmentList(m).map(a=>a.name))?null:
     (m.text?<ChatMentionText body={m.text} style={styles.body}/>:<Text style={styles.body}>{t('Mensagem sem texto')}</Text>)}
    {!m.deletedAt?chatAttachmentList(m).map(attachment=><SecureChatAttachment key={attachment.index} index={attachment.index} scope="direct" conversationId={peer} messageId={m.id} token={auth.token} name={attachment.name} mime={attachment.mime} size={attachment.size} autoPreview={recentPhotoIds.has(m.id)&&attachment.mime?.startsWith('image/')===true}
      onAuthorizationError={()=>{setMessages([]);void refresh(false,generation.current);}}/>):null}

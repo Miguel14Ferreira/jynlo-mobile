@@ -3,6 +3,7 @@ import {t} from '../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ImagePickerAsset} from 'expo-image-picker';
 import {useFocusEffect,useRouter} from 'expo-router';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {DEMO_MODE,request} from '../src/lib/api';
@@ -54,6 +55,8 @@ function isAdult(date:string){
 }
 export default function EditProfileScreen(){
  const auth=useAuth(),router=useRouter();
+ // The save bar sits above the phone's navigation bar (Android gesture/3-button bar, iPhone home indicator).
+ const insets=useSafeAreaInsets();
  const [original,setOriginal]=useState<Profile|null>(null);
  const [values,setValues]=useState<Editable>({});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
@@ -241,14 +244,14 @@ export default function EditProfileScreen(){
    </View>
   </View>:null}
  </Page>
- {original&&!loading&&(dirty||busy)?<View style={styles.footer}>
+ {original&&!loading&&(dirty||busy)?<View style={[styles.footer,{paddingBottom:16+insets.bottom}]}>
   <Button title={busy?t('A guardar…'):dirty?t('Guardar alterações'):t('Sem alterações')} disabled={busy||!catalogReady||photoBusy||!dirty} onPress={()=>{void save();}}/>
  </View>:null}
  </View>;
 }
 const AVAILABILITY=['Manhãs','Tardes','Noites','Dias úteis','Fins de semana'];
 const styles=StyleSheet.create({
- form:{gap:22,paddingBottom:90},field:{gap:6},label:{color:C.muted,fontSize:13,fontWeight:'700'},
+ form:{gap:22,paddingBottom:130},field:{gap:6},label:{color:C.muted,fontSize:13,fontWeight:'700'},
  group:{gap:12},groupTitle:{color:C.white,fontSize:18,fontWeight:'800'},
  input:{minHeight:50,color:C.white,borderRadius:14,backgroundColor:C.surface2,paddingHorizontal:14,fontSize:16},
  inputRow:{flexDirection:'row',alignItems:'center',gap:6},inputText:{color:C.white,fontSize:16,flexShrink:1},

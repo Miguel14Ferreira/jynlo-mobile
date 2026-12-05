@@ -22,3 +22,12 @@ test('a follow request opens «Convites e pedidos», which lists the pending req
  assert.deepEqual(notificationDestination({type:'SOCIAL_FOLLOW_REQUEST',relatedUsername:'ana'}),{kind:'invites'});
  assert.match(read('app/communities/invites.tsx'),/<FollowRequestsList token=\{auth\.token\}\/>/);
 });
+
+test('voice notes play like WhatsApp: seekable bar, time and speed; no repeated file label',()=>{
+ const p=read('src/components/SecureChatAttachment.tsx');
+ assert.match(p,/onResponderMove=\{e=>scrub\(e\.nativeEvent\.locationX\)\}/);
+ assert.match(p,/player\.setPlaybackRate\(next\)/);
+ const {isAutoAttachmentLabel}=require('../src/lib/chat-attachments-core.cjs');
+ assert.equal(isAutoAttachmentLabel('\u{1F4CE} voice-note-1.m4a',['voice-note-1.m4a']),true);
+ assert.equal(isAutoAttachmentLabel('Olha isto',['foto.jpg']),false);
+});

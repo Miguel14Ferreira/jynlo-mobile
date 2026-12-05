@@ -5319,5 +5319,6 @@ const EN={
  "Partilha a ligação do jogo com quem queres trazer.":"Share the game link with whoever you want to bring.",
  "Microfone sem autorização":"Microphone not allowed", "Autoriza o microfone nas definições do telemóvel para enviares mensagens de voz.":"Allow the microphone in your phone settings to send voice messages.", "Não foi possível começar a gravar. Tenta novamente.":"Couldn't start recording. Try again.", "A gravação já não está disponível.":"The recording is no longer available.", "Mantém a gravação pelo menos um segundo.":"Record for at least one second.", "Não foi possível enviar a mensagem de voz.":"Couldn't send the voice message.", "Gravar mensagem de voz":"Record voice message", "Descartar gravação":"Discard recording", "A gravar · máx. 2 min":"Recording · max 2 min", "Enviar mensagem de voz":"Send voice message",
  "Pedidos para seguir":"Follow requests", "Recusar pedido de @{u}":"Decline @{u}'s request", "Aceitar pedido de @{u}":"Accept @{u}'s request",
+ "Pausar mensagem de voz":"Pause voice message", "Ouvir mensagem de voz":"Play voice message", "Posição da mensagem de voz":"Voice message position", "Mensagem de voz":"Voice message", "Velocidade {v}":"Speed {v}",
 };
 module.exports={EN};

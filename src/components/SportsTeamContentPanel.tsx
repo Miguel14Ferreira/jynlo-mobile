@@ -24,7 +24,7 @@ import {ChatMentionText,ChatMentionSuggestions} from './ChatMentions';
 import {readPoll} from '../lib/chat-poll.cjs';
 import {PollCard} from './PollCard';
 import {PollComposer} from './PollComposer';
-import {appendChatMediaSelection} from '../lib/chat-attachments-core.cjs';
+import {appendChatMediaSelection,isAutoAttachmentLabel} from '../lib/chat-attachments-core.cjs';
 import SecureChatAttachment from './SecureChatAttachment';
 import ChatPdfComposer from './ChatPdfComposer';
 import ChatVoiceComposer from './ChatVoiceComposer';
@@ -886,7 +886,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
    </View>
    {item.replyToId?<View style={styles.replyQuote}><JynloIcon name="reply" size={14} color={C.mint}/><Text numberOfLines={2} style={styles.replyQuoteText}>{replyPreview(item.replyToId)}</Text></View>:null}
    {!item.deleted&&kind==='chat'&&readPoll(item.body)?<PollCard poll={readPoll(item.body)!} kind="team" conversationId={teamId} messageId={item.id} token={token}/>:
-   <ChatMentionText body={item.deleted?(kind==='chat'?t('Mensagem eliminada'):t('Publicação eliminada')):giphyImageUrl(item.body)?t('GIF partilhado'):item.body} style={styles.body}/>}
+   !item.deleted&&item.attachments?.length&&isAutoAttachmentLabel(item.body,item.attachments.map(a=>a.filename))?null:<ChatMentionText body={item.deleted?(kind==='chat'?t('Mensagem eliminada'):t('Publicação eliminada')):giphyImageUrl(item.body)?t('GIF partilhado'):item.body} style={styles.body}/>}
    {!item.deleted&&giphyImageUrl(item.body)?<Image source={{uri:giphyImageUrl(item.body)!}} resizeMode="contain" style={styles.sharedGif}/>:null}
    {!item.deleted&&chatLocationUrl(item.body)?<Pressable accessibilityRole="link" accessibilityLabel={t('Abrir localização no mapa')}
     onPress={()=>{const link=chatLocationUrl(item.body);if(link)void Linking.openURL(link);}}

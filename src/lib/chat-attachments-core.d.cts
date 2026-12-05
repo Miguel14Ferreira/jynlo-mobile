@@ -38,3 +38,4 @@ export declare function confirmedSingleChatPhotoReply(
 ):boolean;
 /** Append selected picker assets without replacing earlier files. */
 export declare function appendChatMediaSelection(existing:ImagePickerAsset[],selected:ImagePickerAsset[]):{items:ImagePickerAsset[];error:string|null};
+export declare function isAutoAttachmentLabel(text:string|null|undefined,names:Array<string|null|undefined>):boolean;

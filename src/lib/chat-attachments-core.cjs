@@ -137,4 +137,11 @@ function recentPreviewMessageIds(messages,maxMessages=2){
   chatAttachmentList(message).some(file=>typeof file.mime==='string'&&file.mime.startsWith('image/')));
  return eligible.slice(-maxMessages).map(message=>message.id);
 }
-module.exports={MAX_FILES,MAX_TOTAL_BYTES,MAX_PHOTO_BYTES,validateChatAlbum,appendChatMediaSelection,measuredPhotoSize,verifiedLocalChatMediaSize,chatAttachmentList,recentPreviewMessageIds,confirmedChatAlbumReply,confirmedSingleChatPhotoReply};
+/** The server labels a caption-less upload "\u{1F4CE} name": that label repeats the file, so it is not shown. */
+function isAutoAttachmentLabel(text,names){
+ const body=typeof text==='string'?text.trim():'';
+ if(!body)return true;
+ const clip='\u{1F4CE} ';
+ return (names||[]).some(n=>typeof n==='string'&&n.trim()&&(body===n.trim()||body===clip+n.trim()));
+}
+module.exports={isAutoAttachmentLabel,MAX_FILES,MAX_TOTAL_BYTES,MAX_PHOTO_BYTES,validateChatAlbum,appendChatMediaSelection,measuredPhotoSize,verifiedLocalChatMediaSize,chatAttachmentList,recentPreviewMessageIds,confirmedChatAlbumReply,confirmedSingleChatPhotoReply};

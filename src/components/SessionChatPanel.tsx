@@ -10,7 +10,7 @@ import {t} from '../lib/i18n';
 import {JynloIcon} from './JynloIcon';
 import ChatPdfComposer from './ChatPdfComposer';
 import SecureChatAttachment from './SecureChatAttachment';
-import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection} from '../lib/chat-attachments-core.cjs';
+import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection,isAutoAttachmentLabel} from '../lib/chat-attachments-core.cjs';
 import {uncertainChatSend} from '../lib/chat-send-uncertainty.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Alert,AppState,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -460,7 +460,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
     {!m.deletedAt&&giphyImageUrl(m.body)?<Image source={{uri:giphyImageUrl(m.body)!}} resizeMode="contain" style={styles.gif}/>:null}
     {!m.deletedAt&&readSticker(m.body)?<ChatSticker sticker={readSticker(m.body)!} size={100}/>:
      !m.deletedAt&&readPoll(m.body)?<PollCard poll={readPoll(m.body)!} kind="session" conversationId={id} messageId={m.id} token={auth.token}/>:
-    <ChatMentionText body={m.deletedAt?t('Mensagem removida'):giphyImageUrl(m.body)?'GIF':m.body||m.attachmentName||'Anexo'} style={styles.body}/>}
+    !m.deletedAt&&chatAttachmentList(m).length&&isAutoAttachmentLabel(m.body,chatAttachmentList(m).map(a=>a.name))?null:<ChatMentionText body={m.deletedAt?t('Mensagem removida'):giphyImageUrl(m.body)?'GIF':m.body||m.attachmentName||'Anexo'} style={styles.body}/>}
     {!m.deletedAt?<ChatLocationCard text={m.body}/>:null}
     {!m.deletedAt?chatAttachmentList(m).map(attachment=><SecureChatAttachment key={attachment.index} index={attachment.index} scope="session" conversationId={id} messageId={m.id} token={auth.token} name={attachment.name} mime={attachment.mime} size={attachment.size} autoPreview={recentPhotoIds.has(m.id)&&attachment.mime?.startsWith('image/')===true}
       onAuthorizationError={()=>{setEntries([]);void refresh(false,generation.current);}}/>):null}
