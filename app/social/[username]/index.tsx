@@ -1,4 +1,5 @@
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
+import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {Glyph} from '../../../src/components/Glyph';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
@@ -156,6 +157,7 @@ export default function PublicSocialProfile(){
      <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.following}</Text><Text style={styles.sub}>{t('A seguir')}</Text>
     </Pressable>
    </View>:null}
+   <PlayerStatsRow username={name} token={auth.token}/>
    {/* Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and "⋯" (block/report). */}
    {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
     {status?<Pressable accessibilityRole="button"

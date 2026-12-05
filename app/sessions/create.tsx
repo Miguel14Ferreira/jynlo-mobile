@@ -1,4 +1,5 @@
 import React,{useCallback,useRef,useState} from 'react';
+import {SportIcon} from '../../src/components/SportIcon';
 import {Glyph} from '../../src/components/Glyph';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -38,6 +39,21 @@ function emptySessionForm():CreateSessionForm{
 }
 
 type CalendarProps={value:string;onSelect:(value:string)=>void;disabled?:boolean};
+const POPULAR_SPORTS=['Futebol','Futsal','Padel','Basquetebol','Voleibol','Ténis','Corrida','Ciclismo','Karting'];
+const QUICK_TIMES=['18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00'];
+/** Today and the next 6 days, as «Hoje / Amanhã / Seg 7». */
+function nextDays(){
+ const out:{iso:string;week:string;day:string;label:string}[]=[];
+ const base=new Date();
+ for(let i=0;i<7;i++){
+  const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+i);
+  const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const week=i===0?t('Hoje'):i===1?t('Amanhã'):d.toLocaleDateString(currentLocale(),{weekday:'short'}).replace('.','');
+  out.push({iso,week:week.charAt(0).toUpperCase()+week.slice(1),day:String(d.getDate()),label:d.toLocaleDateString(currentLocale(),{weekday:'long',day:'numeric',month:'long'})});
+ }
+ return out;
+}
+
 function SessionDateCalendar({value,onSelect,disabled=false}:CalendarProps){
  const chosen=/^\d{4}-\d{2}-\d{2}$/.test(value)?value:'';
  const [month,setMonth]=useState(()=>{
@@ -506,6 +522,14 @@ export default function CreateSessionScreen(){
  }
  const availableSports=availableSessionSports(communityMode==='SINGLE'?(selectedCommunity?[selectedCommunity]:[]):
   communityMode==='SHARED'?sharedCommunities:[],SPORTS);
+ const popularSports=POPULAR_SPORTS.filter(s=>availableSports.includes(s)).slice(0,9);
+ function chooseSport(s:string){
+  // A late membership request must not overwrite a sport chosen by the user.
+  preselectionOverridden.current=true;
+  setForm(prev=>({...prev,sport:s,venueId:prev.sport===s?prev.venueId:null}));
+  if(form.sport!==s){setVenueChosen(null);clearVenueSearch();}
+  setSportSearch('');setShowSportResults(false);setCustomSportMode(false);
+ }
  const suggestions=sportSearch.trim()
   ?availableSports.filter(s=>sportMatches(s,sportSearch)).slice(0,12)
   :[];
@@ -697,7 +721,15 @@ export default function CreateSessionScreen(){
     title={presetConfirmDelete?t('Confirmar eliminação do perfil'):t('Eliminar este perfil')} onPress={()=>{void removePreset();}}/>:null}
   </View>:null}
   <View style={styles.panel}><Text style={styles.heading}>{t('Modalidade')}</Text>
-   {sportName(form.sport)?<Badge text={sportName(form.sport)}/>:null}
+   {/* A «Sóbria»: the usual sports as big tiles; the search covers the rest of the catalogue. */}
+   {!customSportMode&&!sportSearch.trim()&&popularSports.length?<View style={styles.sportGrid}>
+    {popularSports.map(s=><Pressable key={s} accessibilityRole="button" accessibilityState={{selected:form.sport===s}}
+     accessibilityLabel={t('Escolher {sport}',{sport:sportName(s)})} disabled={busy} onPress={()=>chooseSport(s)}
+     style={[styles.sportTile,form.sport===s&&styles.sportTileOn]}>
+     <SportIcon sport={s} size={28}/><Text style={styles.sportTileText} numberOfLines={1}>{sportName(s)}</Text>
+    </Pressable>)}
+   </View>:null}
+   {sportName(form.sport)&&!popularSports.includes(form.sport)?<Badge text={sportName(form.sport)}/>:null}
    {!customSportMode?<TextInput style={styles.input} value={sportSearch}
     onChangeText={v=>{setSportSearch(v);setShowSportResults(true);}}
     onFocus={()=>setShowSportResults(true)}
@@ -705,13 +737,7 @@ export default function CreateSessionScreen(){
     autoCorrect={false} accessibilityLabel={t('Pesquisar modalidade')}/>:null}
    {!customSportMode&&showSportResults&&sportSearch.trim()?<>
     {suggestions.map(s=><Pressable key={s} accessibilityRole="button"
-     accessibilityLabel={t('Escolher {sport}',{sport:sportName(s)})} onPress={()=>{
-      // A late membership request must not overwrite a sport chosen by the user.
-      preselectionOverridden.current=true;
-      setForm(prev=>({...prev,sport:s,venueId:prev.sport===s?prev.venueId:null}));
-      if(form.sport!==s){setVenueChosen(null);clearVenueSearch();}
-      setSportSearch('');setShowSportResults(false);setCustomSportMode(false);
-     }} style={[styles.option,form.sport===s&&styles.chosen]}>
+     accessibilityLabel={t('Escolher {sport}',{sport:sportName(s)})} onPress={()=>chooseSport(s)} style={[styles.option,form.sport===s&&styles.chosen]}>
      <Text style={styles.optionText}>{sportName(s)}{form.sport===s?' ✓':''}</Text>
     </Pressable>)}
     {!suggestions.length?<Text style={styles.note}>{t('Nenhuma modalidade corresponde à pesquisa.')}</Text>:null}
@@ -818,6 +844,15 @@ export default function CreateSessionScreen(){
   </>:null}
   {step===1?<View style={styles.panel}><Text style={styles.heading}>{t('Quando e onde?')}</Text>
    <Text style={styles.label}>{t('Data do jogo')}</Text>
+   {/* B «Desportiva»: the next days as big buttons; the calendar stays for any other date. */}
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
+    {nextDays().map(d=><Pressable key={d.iso} accessibilityRole="button" accessibilityState={{selected:form.day===d.iso}}
+     accessibilityLabel={d.label} disabled={busy} onPress={()=>{patch('day',d.iso);setShowDateCalendar(false);setError('');}}
+     style={[styles.dayChip,form.day===d.iso&&styles.dayChipOn]}>
+     <Text style={[styles.dayWeek,form.day===d.iso&&styles.dayTextOn]}>{d.week}</Text>
+     <Text maxFontSizeMultiplier={1.2} style={[styles.dayNum,form.day===d.iso&&styles.dayTextOn]}>{d.day}</Text>
+    </Pressable>)}
+   </ScrollView>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir calendário do jogo')}
     disabled={busy} onPress={()=>setShowDateCalendar(open=>!open)}
     style={[styles.option,{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}]}>
@@ -826,6 +861,12 @@ export default function CreateSessionScreen(){
    </Pressable>
    {showDateCalendar?<SessionDateCalendar value={form.day} disabled={busy}
     onSelect={date=>{patch('day',date);setShowDateCalendar(false);setError('');}}/>:null}
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
+    {QUICK_TIMES.map(h=><Pressable key={h} accessibilityRole="button" accessibilityState={{selected:form.time===h}} disabled={busy}
+     onPress={()=>{patch('time',h);setError('');}} style={[styles.timeChip,form.time===h&&styles.dayChipOn]}>
+     <Text maxFontSizeMultiplier={1.2} style={[styles.timeText,form.time===h&&styles.dayTextOn]}>{h}</Text>
+    </Pressable>)}
+   </ScrollView>
    {field(t('Hora local'),'time',t('HH:mm (24h)'),'numeric')}
    <Text style={styles.note}>{t('Escolhe o dia no calendário e escreve a hora com quatro dígitos (ex.: 1930 → 19:30).')}</Text>
    <View style={styles.locationOptions}>
@@ -907,6 +948,14 @@ export default function CreateSessionScreen(){
    {field(t('Ponto de encontro (opcional)'),'meetingPointInstructions',t('Ex.: Entrada principal'))}
   </View>:null}
   {step===2?<View style={styles.panel}><Text style={styles.heading}>{t('Participação')}</Text>
+   <View style={styles.stepper}>
+    <View style={{flex:1}}><Text style={styles.stepperTitle}>{t('Quantos jogadores?')}</Text><Text style={styles.note}>{t('Contigo incluído')}</Text></View>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Menos um jogador')} disabled={busy||Number(form.maxParticipants)<=2}
+     onPress={()=>patch('maxParticipants',String(Math.max(2,(Number(form.maxParticipants)||10)-1)))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>−</Text></Pressable>
+    <Text maxFontSizeMultiplier={1.2} style={styles.stepperValue}>{form.maxParticipants||'—'}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Mais um jogador')} disabled={busy||Number(form.maxParticipants)>=100}
+     onPress={()=>patch('maxParticipants',String(Math.min(100,(Number(form.maxParticipants)||10)+1)))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>+</Text></Pressable>
+   </View>
    {field(t('Capacidade total, incluindo organizador'),'maxParticipants','10','numeric')}
    {field(t('Preço por participante (€)'),'price','0','decimal-pad')}
    {paid?<View style={{gap:8}}>
@@ -1088,7 +1137,22 @@ export default function CreateSessionScreen(){
   </View>
  </Page>;
 }
-const styles=StyleSheet.create({presetKicker:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:1.2},
+const styles=StyleSheet.create({
+ sportGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
+ sportTile:{width:'31.5%',alignItems:'center',gap:6,paddingVertical:14,borderRadius:16,backgroundColor:C.surface2},
+ sportTileOn:{backgroundColor:'rgba(92,225,211,0.16)',borderWidth:2,borderColor:C.mint},
+ sportTileText:{color:C.white,fontSize:13,fontWeight:'700'},
+ dayRow:{gap:8,paddingVertical:2},
+ dayChip:{width:62,alignItems:'center',paddingVertical:9,borderRadius:16,backgroundColor:C.surface2},
+ dayChipOn:{backgroundColor:C.mint},dayTextOn:{color:'#04202A'},
+ dayWeek:{color:C.muted,fontSize:11,fontWeight:'700'},dayNum:{color:C.white,fontSize:22,fontWeight:'800'},
+ timeChip:{paddingHorizontal:14,paddingVertical:10,borderRadius:14,backgroundColor:C.surface2},
+ timeText:{color:C.white,fontSize:16,fontWeight:'800'},
+ stepper:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.surface2,borderRadius:16,padding:12},
+ stepperTitle:{color:C.white,fontSize:15,fontWeight:'800'},
+ stepperBtn:{width:44,height:44,borderRadius:12,backgroundColor:C.surface,alignItems:'center',justifyContent:'center'},
+ stepperBtnText:{color:C.white,fontSize:24,fontWeight:'700'},
+ stepperValue:{color:C.white,fontSize:30,fontWeight:'800',minWidth:44,textAlign:'center'},presetKicker:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:1.2},
  presetChips:{flexDirection:'row',flexWrap:'wrap',gap:8},
  presetChip:{minHeight:40,maxWidth:'100%',justifyContent:'center',paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  presetChipOn:{borderColor:C.mint,backgroundColor:'#124B48'},presetChipText:{color:C.white,fontWeight:'800',fontSize:14},presetChipTextOn:{color:C.mint},

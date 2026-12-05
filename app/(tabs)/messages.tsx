@@ -8,7 +8,7 @@ import {messageRequestCount} from '../../src/lib/message-requests-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../../src/lib/optional-notifications.cjs';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,DemoBanner,Loader,Message,Page} from '../../src/components/UI';
+import {Button,DemoBanner,LinkRow,Loader,Message,Page} from '../../src/components/UI';
 import {useAuth} from '../../src/lib/auth';
 import {communityInbox,directInbox,sessionInbox,privateGroupInbox,teamChatInbox} from '../../src/lib/chat-api';
 import {onUserEvents} from '../../src/lib/user-realtime';
@@ -173,20 +173,14 @@ export default function MessagesScreen(){
   <View style={styles.headerRow}>
    <View style={styles.headerCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text></View>
    {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={filtersOpen?t('Esconder pesquisa e filtros'):t('Pesquisar e filtrar conversas')} accessibilityState={{expanded:filtersOpen}}
-    onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search||unreadOnly||conversationKind!=='all')&&{borderColor:T.accent}]}>
+    onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search||unreadOnly)&&{borderColor:T.accent}]}>
     <JynloIcon name="search" size={22} color={T.accent}/></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir notificações')} onPress={()=>router.push('/notifications')} style={styles.notificationAction}><JynloIcon name="notifications" size={22} color={T.accent}/>{sameIdentity&&notificationUnread>0?<Text style={styles.notificationCount}>{notificationUnread>99?'99+':notificationUnread}</Text>:null}</Pressable>
   </View>
-  {auth.token&&(filtersOpen||!!search||unreadOnly||conversationKind!=='all')?<View style={styles.searchBox}>
+  {auth.token&&(filtersOpen||!!search||unreadOnly)?<View style={styles.searchBox}>
    <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas…')}
     placeholderTextColor={C.muted} style={styles.searchInput} autoCapitalize="none"
     accessibilityLabel={t('Pesquisar conversas pelo contacto ou mensagem')}/>
-   <View style={styles.filterRow}>
-    {([['all','Todas'],['direct','Privadas'],['private','Grupos'],['team','Equipas'],['community','Comunidades'],['session','Jogos']] as const).map(([kind,label])=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t('Filtrar conversas: {label}',{label:t(label)})} accessibilityState={{selected:conversationKind===kind}}
-      onPress={()=>setConversationKind(kind)} style={[styles.kindChip,conversationKind===kind&&styles.kindChipActive]}>
-      <Text style={[styles.kindText,conversationKind===kind&&styles.kindTextActive]}>{t(label)}</Text>
-    </Pressable>)}
-   </View>
    <View style={styles.filterRow}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Mostrar apenas conversas não lidas')} accessibilityState={{selected:unreadOnly}}
       onPress={()=>setUnreadOnly(current=>!current)} style={[styles.filterChip,unreadOnly&&styles.filterActive]}>
@@ -209,17 +203,16 @@ export default function MessagesScreen(){
   {sameIdentity&&invites.length>0?<Pressable onPress={()=>router.push('/communities/invites')} style={styles.alert}>
     <Text style={styles.alertText}>{t('Tens {a} convite(s) para comunidades',{a:invites.length})}</Text><Text style={styles.arrow}>›</Text>
   </Pressable>:null}
-  {/* One compact row of shortcuts, so the conversations start near the top. */}
+  {/* A «Sóbria»: filter by kind, like any chat app; the less used shortcuts live at the end of the list. */}
   {auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
-   {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')}
-    onPress={()=>router.push('/stories/replies')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('Reações às Stories')}</Text></Pressable>:null}
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')}
-    onPress={()=>router.push('/groups')} style={styles.shortcutChip}><Text style={styles.shortcutText}>{t('Grupos')}</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.shortcutChip}>
-    <Text style={styles.shortcutText}>{t('Pedidos de mensagem')}{requestCount>0?' · '+requestCount:''}</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.shortcutChip}>
-    <Text style={styles.shortcutText}>{t('Convites e pedidos')}</Text></Pressable>
+    {([['all','Todas'],['direct','Privadas'],['session','Jogos'],['community','Comunidades'],['private','Grupos'],['team','Equipas']] as const).map(([kind,label])=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t('Filtrar conversas: ')+t(label)} accessibilityState={{selected:conversationKind===kind}}
+      onPress={()=>setConversationKind(kind)} style={[styles.kindChip,conversationKind===kind&&styles.kindChipActive]}>
+      <Text style={[styles.kindText,conversationKind===kind&&styles.kindTextActive]}>{t(label)}</Text>
+    </Pressable>)}
   </ScrollView>:null}
+  {auth.token&&requestCount>0?<Pressable accessibilityRole="button" onPress={()=>router.push('/messages/requests')} style={styles.alert}>
+    <Text style={styles.alertText}>{requestCount===1?t('1 pedido de mensagem'):t('{n} pedidos de mensagem',{n:requestCount})}</Text><Text style={styles.arrow}>›</Text>
+  </Pressable>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
   {chatWarning?<Message>{chatWarning}</Message>:null}
   {sameIdentity&&lastSyncedAt&&chatWarning?<Text style={styles.tiny}>{t('Última sincronização completa: {a}',{a:lastSyncedAt.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'})})}</Text>:null}
@@ -258,6 +251,20 @@ export default function MessagesScreen(){
     {formatUnreadBadge(item.unreadCount)?<Text style={styles.unread}>{formatUnreadBadge(item.unreadCount)}</Text>:<Text style={styles.arrow}>›</Text>}
    </Pressable>
   </View>)}
+  {auth.token?<View style={styles.moreLinks}>
+   {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')} onPress={()=>router.push('/stories/replies')} style={styles.moreLink}>
+    <Text style={styles.moreLinkText}>{t('Reações às Stories')}</Text><Text style={styles.arrow}>›</Text>
+   </Pressable>:null}
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')} onPress={()=>router.push('/groups')} style={styles.moreLink}>
+    <Text style={styles.moreLinkText}>{t('Conversas de grupo')}</Text><Text style={styles.arrow}>›</Text>
+   </Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.moreLink}>
+    <Text style={styles.moreLinkText}>{t('Pedidos de mensagem')}</Text><Text style={styles.arrow}>›</Text>
+   </Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.moreLink}>
+    <Text style={styles.moreLinkText}>{t('Convites e pedidos')}</Text><Text style={styles.arrow}>›</Text>
+   </Pressable>
+  </View>:null}
   {auth.token&&sameIdentity?<InboxPeopleResults term={search} token={auth.token} me={auth.username||''}
    exclude={items.filter(i=>i.kind==='direct').map(i=>String(i.id))}/>:null}
  </Page>;
@@ -307,5 +314,8 @@ const styles=StyleSheet.create({
  alert:{backgroundColor:'#27463D',borderRadius:MobileTheme.radius.md,padding:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
  alertText:{color:T.accent,fontWeight:'800',fontSize:13},
  unread:{fontWeight:'900',color:T.background,backgroundColor:T.accent,paddingHorizontal:9,paddingVertical:5,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},
- arrow:{color:T.accent,fontSize:25}
+ arrow:{color:T.accent,fontSize:25},
+ moreLinks:{marginTop:12},
+ moreLink:{flexDirection:'row',alignItems:'center',minHeight:48,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:T.border},
+ moreLinkText:{flex:1,color:T.text,fontSize:15,fontWeight:'700'}
 });

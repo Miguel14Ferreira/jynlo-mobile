@@ -1,4 +1,5 @@
 import {ProfileHighlights} from '../../src/components/ProfileHighlights';
+import {PlayerStatsRow} from '../../src/components/PlayerHighlights';
 import React,{useCallback,useState} from 'react';
 import {reliabilitySummary} from '../../src/lib/reliability-api';
 import {currentLocale,t} from '../../src/lib/i18n';
@@ -149,6 +150,7 @@ export default function ProfileScreen(){
         <Text style={styles.editProfileText}>{t('Editar perfil')}</Text><JynloIcon name="chevron-right" size={21} color={C.mint}/>
       </Pressable>:null}
     </View>
+    {auth.username?<PlayerStatsRow username={auth.username} token={auth.token} title={t('OS TEUS NÚMEROS')}/>:null}
     {auth.token&&auth.username&&!DEMO_MODE&&completedParticipations.length>0?
       <View style={styles.history}>
        <Text style={styles.historyTitle}>{t('Competições individuais concluídas')}</Text>

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
+import {SportIcon} from './SportIcon';
 import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {resolveJynloMedia} from '../lib/social-feed-api';
@@ -107,9 +108,10 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   ...guests.map(g=>({key:'g'+g.id,name:g.name,username:null,team:(g.teamCode==='A'||g.teamCode==='B')?g.teamCode as 'A'|'B':null,guest:true} as Player)),
  ];
  const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
+ const missing=Math.max(0,(s.minParticipants??s.maxParticipants)-s.participantCount);
  const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
 
- const playerRow=(p:Player)=><View key={p.key} style={styles.player}>
+ const playerRow=(p:Player,full=false)=><View key={p.key} style={[styles.player,full&&{width:'100%'}]}>
   <View style={styles.avatar}>{p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>
    :<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}</View>
   <View style={{flex:1}}>
@@ -124,25 +126,26 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  </View>;
 
  return <View style={styles.wrap}>
-  <Text style={[styles.status,!open&&styles.statusClosed]}>{status}</Text>
-  <Text style={styles.eyebrow}>{kind.toUpperCase()}{communities?' · '+communities:''}</Text>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{sportName(s.sport)}</Text>
-  {s.creatorUsername?<Pressable accessibilityRole="link" onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>
-   <Text style={styles.hint}>{t('Publicado por')} <Text style={styles.link}>@{s.creatorUsername}</Text></Text></Pressable>:null}
+  {/* B «Desportiva»: a coloured band with the sport, the day and the time in big numbers. */}
+  <View style={styles.hero}>
+   <View style={styles.heroMark} pointerEvents="none"><SportIcon sport={s.sport} size={210} color="rgba(255,255,255,0.07)"/></View>
+   <View style={styles.heroChips}>
+    <View style={styles.heroChip}><SportIcon sport={s.sport} size={14} color={C.white}/><Text style={styles.heroChipText}>{sportName(s.sport)}</Text></View>
+    <View style={[styles.heroChip,!open&&{backgroundColor:'rgba(255,255,255,0.08)'}]}><Text style={styles.heroChipText}>{status}</Text></View>
+    {open&&missing>0?<View style={[styles.heroChip,{backgroundColor:'#FFB547'}]}><Text style={[styles.heroChipText,{color:'#3A2400'}]}>{missing===1?t('Falta 1'):t('Faltam {n}',{n:missing})}</Text></View>:null}
+   </View>
+   <Text style={styles.heroDay}>{[when?.date,when?.relative].filter(Boolean).join(' · ')||t('Data a confirmar')}</Text>
+   <Text maxFontSizeMultiplier={1.15} style={styles.heroTime}>{when?.time||'—'}</Text>
+   {place?<View style={styles.heroPlace}><Glyph name="location-outline" size={15} color="#D4F6F2"/><Text style={styles.heroPlaceText} numberOfLines={2}>{place}{s.canSeeExactAddress&&s.address&&s.address!==place?' · '+s.address:''}</Text></View>:null}
+   {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.heroLink}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
+  </View>
+  {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
+  <Text style={styles.hint}>{kind}{communities?' · '+communities:''}{s.creatorUsername?' · ':''}{s.creatorUsername?<Text style={styles.link} onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>@{s.creatorUsername}</Text>:null}</Text>
   {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>{t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
 
-  {/* Key numbers at a glance: time, players, price. */}
   <View style={styles.stats}>
-   <View style={styles.stat}><Text style={styles.statLabel} numberOfLines={1}>{when?.date||t('Quando')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{when?.time||'—'}</Text>{when?.relative?<Text style={styles.statHint} numberOfLines={1}>{when.relative}</Text>:null}</View>
-   <View style={styles.stat}><Text style={styles.statLabel}>{t('Jogadores')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{s.participantCount}<Text style={styles.statMax}>/{s.maxParticipants}</Text></Text>{s.courtBooked?<Text style={styles.statHint} numberOfLines={1}>✓ {t('Campo reservado')}</Text>:null}</View>
-   <View style={styles.stat}><Text style={styles.statLabel}>{t('Preço')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text></View>
-  </View>
-  <View style={styles.fact}>
-   <Text style={styles.label}>{t('Local')}</Text>
-   <Text style={styles.value}>{place}</Text>
-   {s.canSeeExactAddress&&s.address&&s.address!==place?<Text style={styles.hint}>{s.address}</Text>:null}
-   {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.link}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
-   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
+   <View style={styles.stat}><Text style={styles.statLabel}>{t('Jogadores')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{s.participantCount}<Text style={styles.statMax}>/{s.maxParticipants}</Text></Text>{s.courtBooked?<Text style={styles.statHint} numberOfLines={1}>{t('✓ Campo reservado')}</Text>:null}</View>
+   <View style={styles.stat}><Text style={styles.statLabel}>{t('Preço')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>{s.priceAmount>0&&s.paymentMethod?<Text style={styles.statHint} numberOfLines={1}>{s.paymentMethod==='MBWAY'?t('MB WAY'):s.paymentMethod==='ONLINE'?t('Pagamento na app'):s.paymentMethod==='TRANSFER'?t('Transferência'):t('No local')}</Text>:null}</View>
   </View>
   {/* Price is already in the tiles and the payments card explains how to pay: this box only appears when there is something to do (MB WAY number, «Já paguei»). */}
   {s.priceAmount>0&&payBoxNeeded(pay)?<View style={styles.factRow}>
@@ -218,10 +221,28 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
      <Text style={styles.headLink}>{t('Partilhar equipas')} ↗</Text>
     </Pressable>:null}
    </View>
-   {hasTeams?(['A','B'] as const).map(code=><View key={code} style={styles.team}>
-    <Text style={styles.teamTitle}>{code==='A'?t('Equipa A'):t('Equipa B')}</Text>
-    <View style={styles.playerGrid}>{roster.filter(p=>p.team===code).map(playerRow)}</View>
-   </View>):<View style={styles.playerGrid}>{roster.map(playerRow)}</View>}
+   {hasTeams?<>
+    {/* Scoreboard: how many in each team, with the bar filling up. */}
+    <View style={styles.board}>
+     {(['A','B'] as const).map((code,i)=>[i===1?<Text key="vs" style={styles.boardVs}>{t('vs')}</Text>:null,
+      <View key={code} style={styles.boardSide}>
+       <Text style={[styles.boardLabel,{color:code==='A'?C.mint:'#FFB547'}]}>{code==='A'?t('EQUIPA A'):t('EQUIPA B')}</Text>
+       <Text maxFontSizeMultiplier={1.2} style={styles.boardCount}>{roster.filter(p=>p.team===code).length}</Text>
+      </View>])}
+    </View>
+    <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:'#FFB547'}]}>
+     {roster.filter(p=>p.team===code).map(p=>playerRow(p,true))}
+    </View>)}</View>
+   </>:<>
+    {/* A «Sóbria»: who is going as a row of faces, with the free places dashed. */}
+    <View style={styles.faces}>
+     {roster.slice(0,10).map((p,i)=><View key={'f'+p.key} style={[styles.face,i>0&&{marginLeft:-9}]}>
+      {p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>:<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}
+     </View>)}
+     {s.maxParticipants>roster.length?<View style={[styles.face,styles.faceFree,roster.length>0&&{marginLeft:-9}]}><Text style={styles.faceFreeText}>+{s.maxParticipants-roster.length}</Text></View>:null}
+    </View>
+    <View style={styles.playerGrid}>{roster.map(p=>playerRow(p))}</View>
+   </>}
    {waitlist.length?<View style={styles.waitlist}>
     <Text style={styles.waitTitle}>{t('Lista de espera')} ({waitlist.length})</Text>
     {waitlist.map(w=><Text key={'w'+w.position} style={styles.hint}>{w.position}. {w.username?'@'+w.username:w.name}{w.guest?' · '+t('Sem conta'):''}</Text>)}
@@ -243,6 +264,22 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  </View>;
 }
 const styles=StyleSheet.create({
+ hero:{backgroundColor:'#0F4F52',borderRadius:22,padding:16,gap:4,overflow:'hidden'},
+ heroMark:{position:'absolute',right:-36,top:6},
+ heroChips:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
+ heroChip:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(255,255,255,0.12)',borderRadius:999,paddingHorizontal:10,paddingVertical:5},
+ heroChipText:{color:C.white,fontSize:12,fontWeight:'800'},
+ heroDay:{color:'#D4F6F2',fontSize:14,fontWeight:'600'},
+ heroTime:{color:C.white,fontSize:64,lineHeight:70,fontWeight:'800',letterSpacing:-2.5},
+ heroPlace:{flexDirection:'row',alignItems:'center',gap:5},heroPlaceText:{color:'#D4F6F2',fontSize:13,flex:1},
+ heroLink:{color:C.white,fontSize:13,fontWeight:'800',marginTop:4,textDecorationLine:'underline'},
+ board:{flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingVertical:6},
+ boardSide:{alignItems:'center',flex:1},boardLabel:{fontSize:12,fontWeight:'900',letterSpacing:1},
+ boardCount:{color:C.white,fontSize:40,lineHeight:46,fontWeight:'800'},boardVs:{color:C.muted,fontSize:13,fontWeight:'900'},
+ teamsRow:{flexDirection:'row',gap:8},teamCol:{flex:1,minWidth:0,gap:4,borderTopWidth:3,paddingTop:6},teamPlayer:{width:'100%'},
+ faces:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',rowGap:6},
+ face:{width:38,height:38,borderRadius:19,backgroundColor:C.surface2,borderWidth:2,borderColor:C.background,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ faceFree:{borderStyle:'dashed',borderColor:'#FFB547',backgroundColor:'transparent'},faceFreeText:{color:'#FFB547',fontSize:12,fontWeight:'800'},
  stats:{flexDirection:'row',gap:8},
  stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:10,paddingHorizontal:12,gap:2},
  statLabel:{color:C.muted,fontSize:11,fontWeight:'600'},

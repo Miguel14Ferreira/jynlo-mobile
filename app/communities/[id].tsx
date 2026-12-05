@@ -1,4 +1,5 @@
 import {listMatchArchives,listStandingArchives} from '../../src/lib/community-results-api';
+import {CommunityPodium} from '../../src/components/CommunityPodium';
 import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import {CommunityPreviewCard} from '../../src/components/CommunityPreviewCard';
 import {CommunityMonthLeaders} from '../../src/components/PlayerHighlights';
@@ -324,6 +325,7 @@ export default function CommunityDetailScreen(){
         </View>
         {communitySports(community).length>1?<View style={styles.sportList}>{communitySports(community).map(s=><View key={s} style={styles.sportPill}><Text style={styles.sportText}>{sportName(s)}</Text></View>)}</View>:null}
       </View>
+      {role?<CommunityPodium communityId={community.id} token={auth.token} username={auth.username}/>:null}
       {/* Joining is the main action; following comes after. */}
       {!role&&auth.token&&community.visibility==='PUBLIC'?<Button title={busy?t('A confirmar…'):t('Juntar-me à comunidade')} disabled={busy} onPress={()=>{void take('join');}}/>:null}
       {community.visibility==='PUBLIC'&&auth.token&&followState?<View style={{gap:6}}>
