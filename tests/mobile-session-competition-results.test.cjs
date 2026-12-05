@@ -44,7 +44,7 @@ test('result API uses only existing server endpoints and server-side community a
 test('post-game editor never posts before explicit user approval and keeps session/account isolation',()=>{
  const s=read('app/sessions/[id]/result.tsx');
  assert.match(s,/buildSessionCompetitionResult\(outcome,roster,sport,scoreA,scoreB\)/);
- assert.match(s,/Alert.alert\('Registar resultado oficial\?'/);
+ assert.match(s,/Alert.alert\(editing\?'Guardar o resultado\?':'Registar resultado oficial\?'/);
  assert.match(s,/if\(writing.current\|\|version!==generation.current\|\|actor!==identityRef.current\)return/);
  assert.match(s,/Promise.all\(\[/);
  assert.match(s,/recordedIds.includes\(sessionId\)/);
@@ -156,9 +156,9 @@ test('new football stats require an authenticated capability preflight before an
  assert.match(resultAction,/capabilities.footballFinalScore!==true/);
  assert.match(resultAction,/Nenhuma jornada foi enviada/);
  assert.match(resultAction,/if\(version!==generation.current\|\|actor!==identityRef.current\)return null/);
- assert.match(resultAction,/submitted=true;\s*return recordCompetitionSessionResult/);
+ assert.match(resultAction,/submitted=true;\s*return editing\?replaceCompetitionSessionResult\(communityId,sessionId,token,payload\):recordCompetitionSessionResult/);
  assert.ok(resultAction.indexOf('competitionSessionCapabilities(communityId,sessionId,token)')<
-  resultAction.indexOf('return recordCompetitionSessionResult('));
+  resultAction.indexOf(':recordCompetitionSessionResult('));
  assert.match(resultAction,/submitted\?' Consulta as jornadas antes de repetir, para evitar resultados duplicados\.':''/);
 });
 test('legacy winner-only match reporting skips stats negotiation and keeps real round verification',()=>{
@@ -182,7 +182,7 @@ test('result editor negotiates football fields at load and preserves legacy winn
  assert.match(view,/football&&playerStatsSupported\?roster.filter\(player=>player.selected\)/);
  assert.match(view,/Ainda não é possível registar o marcador/);
  assert.match(view,/Podes registar vitória ou empate/);
- assert.match(view,/return recordCompetitionSessionResult\(communityId,sessionId,token,payload\)/);
+ assert.match(view,/:recordCompetitionSessionResult\(communityId,sessionId,token,payload\)/);
 });
 
 test('football official score is optional and never derived from player statistics',()=>{

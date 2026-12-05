@@ -7,7 +7,7 @@ import {Button,DemoBanner,Loader,Message,Page} from '../../../src/components/UI'
 import {useAuth} from '../../../src/lib/auth';
 import {SessionOfficialResultCard} from '../../../src/components/SessionOfficialResultCard';
 import {C} from '../../../src/lib/theme';
-import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
+import {competitionSessionRoster,recordedCompetitionSessionIds,recordCompetitionSessionResult,recordedCompetitionSessionResult,replaceCompetitionSessionResult,competitionSessionCapabilities,competitionSessionOutsiders,blockCommunityPlayer} from '../../../src/lib/session-competition-api';
 import {inviteCommunityMember,removeCommunityMember} from '../../../src/lib/community-api';
 import {buildSessionCompetitionResult,editableCompetitionRoster,confirmedPlayerStatistics,confirmedOfficialScore,buildRaceResult,gameResultFormat,parseDuration} from '../../../src/lib/session-competition-result.cjs';
 import type {CompetitionOutcome,CompetitionRosterEntry,CompetitionTeam} from '../../../src/lib/session-competition-result.cjs';
@@ -35,6 +35,8 @@ export default function SessionCompetitionResultScreen(){
  const [absentees,setAbsentees]=useState<{key:string;label:string;account:boolean;done:string}[]>([]);
  const [outsiders,setOutsiders]=useState<{username:string;done:string}[]>([]);
  const [followBusy,setFollowBusy]=useState('');
+ // Only «Quem venceu?» is required; score and goals live in «Acrescentar mais». editing = adding them to a recorded game.
+ const [more,setMore]=useState(false),[editing,setEditing]=useState(false),[teamsOpen,setTeamsOpen]=useState(false);
  const [playerStatsSupported,setPlayerStatsSupported]=useState(false);
  const generation=useRef(0),writing=useRef(false);
  const identity=(auth.username||'')+'|'+(auth.token||'')+'|'+sessionId+'|'+communityId+'|'+sport;
@@ -42,9 +44,10 @@ export default function SessionCompetitionResultScreen(){
  identityRef.current=identity;
  const [loadedIdentity,setLoadedIdentity]=useState('');
  const confirmedIdentity=loadedIdentity===identity;
+ const teamsReady=roster.some(p=>p.selected&&p.team==='A')&&roster.some(p=>p.selected&&p.team==='B')&&roster.filter(p=>p.selected).every(p=>p.team==='A'||p.team==='B');
  const load=useCallback(async()=>{
   const version=++generation.current,actor=identity;
-  setRoster([]);setOutcome(null);setScoreA('');setScoreB('');setRecorded(false);setPlayerStatsSupported(false);setScoreSupported(false);setError('');setSuccess('');setLoadedIdentity('');
+  setRoster([]);setOutcome(null);setScoreA('');setScoreB('');setRecorded(false);setEditing(false);setMore(false);setTeamsOpen(false);setPlayerStatsSupported(false);setScoreSupported(false);setError('');setSuccess('');setLoadedIdentity('');
   if(!valid||!auth.token||!auth.username){setLoading(false);return;}
   setLoading(true);
   try{
@@ -91,6 +94,24 @@ export default function SessionCompetitionResultScreen(){
    [next[a],next[b]]=[next[b]!,next[a]!];return next;
   });
  };
+ /** «Acrescentar marcador e golos»: reopen the form with what was recorded, then replace it. */
+ async function startEdit(){
+  if(!auth.token||busy)return;
+  setBusy(true);setError('');setSuccess('');
+  try{
+   const r=await recordedCompetitionSessionResult(communityId,sessionId,auth.token);
+   if(!r||r.outcome==='RACE')throw Error(t('Este resultado não pode ser completado aqui.'));
+   const key=(v:string|null|undefined)=>String(v||'').trim().toLowerCase();
+   const next=recordedPlayers.map(p=>{
+    const hit=r.players.find(x=>(x.username&&key(x.username)===key(p.username))||(!x.username&&key(x.name)===key(p.label)));
+    return {...p,selected:!!hit,team:(hit?.team==='A'||hit?.team==='B')?hit.team:p.team,
+     goals:hit&&hit.goals>0?String(hit.goals):'',assists:hit&&hit.assists>0?String(hit.assists):''};
+   });
+   setRoster(next);setOutcome(r.outcome);setScoreA(r.scoreA==null?'':String(r.scoreA));setScoreB(r.scoreB==null?'':String(r.scoreB));
+   setEditing(true);setMore(true);setRecorded(false);
+  }catch(e){setError(e instanceof Error?e.message:t('Não foi possível abrir o resultado registado.'));}
+  finally{setBusy(false);}
+ }
  function confirmRace(){
   if(!confirmedIdentity||recorded||busy||writing.current||!auth.token||!valid)return;
   let payload:ReturnType<typeof buildRaceResult>;
@@ -107,6 +128,8 @@ export default function SessionCompetitionResultScreen(){
      if(version!==generation.current||actor!==identityRef.current)return;
      if(!Number.isSafeInteger(reply?.id)||reply.id<=0)
       throw Error(t('O servidor não confirmou a jornada. Verifica as classificações antes de repetir.'));
+     if(editing){setEditing(false);setRecorded(true);setRecordedPlayers(roster);setRoster([]);setMore(false);
+      setSuccess(t('Resultado atualizado.'));return;}
      setAbsentees(roster.filter(p=>!p.selected).map(p=>({key:p.username,label:p.label,account:!p.username.startsWith('guest:'),done:''})));
      void competitionSessionOutsiders(communityId,sessionId,token).then(list=>setOutsiders((list||[]).map(username=>({username,done:''})))).catch(()=>{});
      setRecorded(true);setRoster([]);
@@ -127,7 +150,7 @@ export default function SessionCompetitionResultScreen(){
   const version=generation.current,actor=identity,token=auth.token;
   const label=(outcome==='DRAW'?t('Empate'):outcome==='A'?t('Equipa A venceu'):t('Equipa B venceu'))+
     (payload.scoreA!==undefined?' · '+payload.scoreA+'–'+payload.scoreB:'');
-  Alert.alert(t('Registar resultado oficial?'),label+' · '+payload.players.length+' '+t('jogadores. Esta ação cria uma jornada na classificação e não pode ser repetida.'),[
+  Alert.alert(editing?t('Guardar o resultado?'):t('Registar resultado oficial?'),label+' · '+payload.players.length+' '+(editing?t('jogadores. Substitui o resultado que estava registado.'):t('jogadores. Esta ação cria uma jornada na classificação e não pode ser repetida.')),[
    {text:t('Voltar'),style:'cancel'},
    {text:t('Registar resultado'),onPress:()=>{
     if(writing.current||version!==generation.current||actor!==identityRef.current)return;
@@ -150,11 +173,13 @@ export default function SessionCompetitionResultScreen(){
      // A user might switch account or navigate away during the capabilities GET.
      if(version!==generation.current||actor!==identityRef.current)return null;
      submitted=true;
-     return recordCompetitionSessionResult(communityId,sessionId,token,payload);
+     return editing?replaceCompetitionSessionResult(communityId,sessionId,token,payload):recordCompetitionSessionResult(communityId,sessionId,token,payload);
     })().then(reply=>{
      if(!reply||version!==generation.current||actor!==identityRef.current)return;
      if(!Number.isSafeInteger(reply?.id)||reply.id<=0)
       throw Error(t('O servidor não confirmou a jornada. Verifica as classificações antes de repetir.'));
+     if(editing){setEditing(false);setRecorded(true);setRecordedPlayers(roster);setRoster([]);setMore(false);
+      setSuccess(t('Resultado atualizado.'));return;}
      setAbsentees(roster.filter(p=>!p.selected).map(p=>({key:p.username,label:p.label,account:!p.username.startsWith('guest:'),done:''})));
      void competitionSessionOutsiders(communityId,sessionId,token).then(list=>setOutsiders((list||[]).map(username=>({username,done:''})))).catch(()=>{});
      setRecorded(true);setRoster([]);
@@ -225,6 +250,7 @@ export default function SessionCompetitionResultScreen(){
      <Text style={styles.sectionTitle}>{t('Equipa {a}',{a:side})}</Text>
      {list.map(p=><Text key={p.id} style={styles.hint}>{p.label}</Text>)}
     </View>:null;})}
+    {football&&(scoreSupported||playerStatsSupported)?<Button title={busy?t('A abrir…'):t('Acrescentar marcador e golos')} disabled={busy} onPress={()=>{void startEdit();}}/>:null}
     <Button secondary title={t('Abrir comunidade')} onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(communityId)}})}/>
    </View>:null}
   {confirmedIdentity&&!recorded&&!loading&&race?<View style={styles.panel}>
@@ -253,19 +279,6 @@ export default function SessionCompetitionResultScreen(){
     <Button title={busy?t('A registar…'):t('Registar classificação')} disabled={busy||!roster.some(p=>p.selected)} onPress={confirm}/>
    </View>:null}
   {confirmedIdentity&&!recorded&&!loading&&!race&&format!=='none'?<View style={styles.panel}>
-    {football&&scoreSupported?<View style={styles.scorePanel}>
-      <Text style={styles.sectionTitle}>{t('Marcador oficial')}</Text>
-      <Text style={styles.hint}>{t('Preenche ambos os resultados ou deixa ambos vazios. O marcador tem de concordar com o vencedor escolhido.')}</Text>
-      <View style={styles.scoreRow}>
-        <View style={styles.scoreField}><Text style={styles.statLabel}>{t('Equipa A')}</Text><TextInput accessibilityLabel={t('Golos oficiais Equipa A')}
-          value={scoreA} onChangeText={setScoreA} editable={!busy} keyboardType="number-pad" maxLength={2}
-          placeholder="—" placeholderTextColor={C.muted} style={styles.scoreInput}/></View>
-        <Text style={styles.scoreDivider}>–</Text>
-        <View style={styles.scoreField}><Text style={styles.statLabel}>{t('Equipa B')}</Text><TextInput accessibilityLabel={t('Golos oficiais Equipa B')}
-          value={scoreB} onChangeText={setScoreB} editable={!busy} keyboardType="number-pad" maxLength={2}
-          placeholder="—" placeholderTextColor={C.muted} style={styles.scoreInput}/></View>
-      </View>
-    </View>:null}
     <Text style={styles.sectionTitle}>{t('Quem venceu?')}</Text>
     <View style={styles.choiceRow}>
      {([{id:'A',label:t('Equipa A')},{id:'DRAW',label:t('Empate')},{id:'B',label:t('Equipa B')}] as const).map(option=>
@@ -275,6 +288,15 @@ export default function SessionCompetitionResultScreen(){
        <Text style={styles.choiceText}>{option.label}</Text>
       </Pressable>)}
     </View>
+    {teamsReady&&!teamsOpen?<Text style={styles.sectionTitle}>{t('Quem jogou')}</Text>:null}
+    {/* Teams already made in the game: no need to go through every player, just confirm. */}
+    {teamsReady&&!teamsOpen?<View style={styles.teamsSummary}>
+     {(['A','B'] as const).map(side=><Text key={side} style={styles.hint} numberOfLines={2}>
+      <Text style={styles.playerName}>{t('Equipa {v}',{v:side})}: </Text>{roster.filter(p=>p.selected&&p.team===side).map(p=>p.label).join(', ')}</Text>)}
+     {roster.some(p=>!p.selected)?<Text style={styles.hint}>{t('Faltou')}: {roster.filter(p=>!p.selected).map(p=>p.label).join(', ')}</Text>:null}
+     <Pressable accessibilityRole="button" onPress={()=>setTeamsOpen(true)} disabled={busy} style={{minHeight:40,justifyContent:'center'}}>
+      <Text style={styles.moreToggleText}>{t('Alterar jogadores ou equipas')}</Text></Pressable>
+    </View>:<>
     <Text style={styles.sectionTitle}>{t('Jogadores que participaram')}</Text>
     <Text style={styles.hint}>{t('Confirma quem jogou e em que equipa. Só serão incluídos jogadores inscritos que o servidor devolveu.')}</Text>
     {roster.length===0?<Message>{t('Sem jogadores elegíveis. Atualiza o jogo e confirma as inscrições antes de registar o resultado.')}</Message>:null}
@@ -315,6 +337,26 @@ export default function SessionCompetitionResultScreen(){
       {roster.every(p=>p.selected)?<Text style={styles.hint}>{t('Ninguém faltou.')}</Text>:null}
      </View>
     </>:null}
+    </>}
+    {football&&(scoreSupported||playerStatsSupported)?<Pressable accessibilityRole="button" accessibilityState={{expanded:more}}
+      onPress={()=>setMore(v=>!v)} style={styles.moreToggle}>
+      <Text style={styles.moreToggleText}>{more?t('Esconder extras'):t('Acrescentar mais (opcional)')}</Text>
+      <Text style={styles.hint}>{t('Marcador, golos e assistências')}</Text>
+    </Pressable>:null}
+    {more?<>
+    {football&&scoreSupported?<View style={styles.scorePanel}>
+      <Text style={styles.sectionTitle}>{t('Marcador oficial')}</Text>
+      <Text style={styles.hint}>{t('Preenche ambos os resultados ou deixa ambos vazios. O marcador tem de concordar com o vencedor escolhido.')}</Text>
+      <View style={styles.scoreRow}>
+        <View style={styles.scoreField}><Text style={styles.statLabel}>{t('Equipa A')}</Text><TextInput accessibilityLabel={t('Golos oficiais Equipa A')}
+          value={scoreA} onChangeText={setScoreA} editable={!busy} keyboardType="number-pad" maxLength={2}
+          placeholder="—" placeholderTextColor={C.muted} style={styles.scoreInput}/></View>
+        <Text style={styles.scoreDivider}>–</Text>
+        <View style={styles.scoreField}><Text style={styles.statLabel}>{t('Equipa B')}</Text><TextInput accessibilityLabel={t('Golos oficiais Equipa B')}
+          value={scoreB} onChangeText={setScoreB} editable={!busy} keyboardType="number-pad" maxLength={2}
+          placeholder="—" placeholderTextColor={C.muted} style={styles.scoreInput}/></View>
+      </View>
+    </View>:null}
     {football&&playerStatsSupported?<Text style={styles.hint}>{t('Indica apenas as estatísticas que conheces. Deixa em branco quando não souberes; zero significa que confirmaste 0.')}</Text>:null}
     {football&&playerStatsSupported?roster.filter(player=>player.selected).map(player=><View key={'stats-'+player.id} style={styles.statsRow}>
       <Text style={styles.statsName} numberOfLines={1}>{t('{a} · Equipa {b}',{a:player.label,b:player.team||'?'})}</Text>
@@ -329,13 +371,17 @@ export default function SessionCompetitionResultScreen(){
             onChangeText={value=>change(player.id,{assists:value})} placeholder="—" placeholderTextColor={C.muted} style={styles.statInput}/></View>
       </View>
     </View>):null}
-    <Button title={busy?t('A registar…'):t('Registar resultado nas classificações')} disabled={busy||!roster.length||!outcome} onPress={confirm}/>
+    </>:null}
+    <Button title={busy?t('A registar…'):editing?t('Guardar resultado'):t('Registar resultado nas classificações')} disabled={busy||!roster.length||!outcome} onPress={confirm}/>
    </View>:null}
  </Page>;
 }
 const styles=StyleSheet.create({
  title:{fontSize:26,color:C.white,fontWeight:'900'},hint:{fontSize:12,color:C.muted,lineHeight:19},
  panel:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:14},
+ moreToggle:{gap:2,paddingVertical:12,paddingHorizontal:14,borderRadius:14,borderWidth:1,borderColor:C.border,borderStyle:'dashed'},
+ moreToggleText:{color:C.mint,fontWeight:'900',fontSize:14},
+ teamsSummary:{gap:6,padding:12,borderRadius:14,backgroundColor:C.surface2},
  sectionTitle:{fontSize:17,fontWeight:'900',color:C.white},
  choiceRow:{flexDirection:'row',gap:7},choice:{flex:1,minHeight:48,padding:8,justifyContent:'center',alignItems:'center',borderRadius:12,borderWidth:1,borderColor:C.border},
  choiceActive:{borderColor:C.mint,backgroundColor:C.surface2},choiceText:{fontSize:12,color:C.white,fontWeight:'800'},

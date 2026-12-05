@@ -33,6 +33,21 @@ export async function recordCompetitionSessionResult(communityId:number,sessionI
  });
 }
 
+/** What was recorded for this game (admins): to add the score or goals later. */
+export type RecordedSessionResult={roundId:number;outcome:'A'|'B'|'DRAW'|'RACE';scoreA:number|null;scoreB:number|null;
+ players:Array<{username:string|null;name:string|null;team:string|null;goals:number;assists:number}>};
+export async function recordedCompetitionSessionResult(communityId:number,sessionId:number,token:string|null){
+ if(!token||DEMO_MODE)throw Error('Inicia sessão para consultar os resultados.');
+ return request<RecordedSessionResult>(resource(communityId,sessionId)+'/competition-result',{token});
+}
+/** Replaces the recorded result in one step (same outcome and players, plus score or goals). */
+export async function replaceCompetitionSessionResult(communityId:number,sessionId:number,token:string|null,payload:CompetitionResultPayload){
+ if(!token||DEMO_MODE)throw Error('Inicia sessão para registar resultados.');
+ return request<{id:number;entries?:Array<{username:string;goals:number;assists:number}>;teamScore?:{sideA:number;sideB:number}|null}>(resource(communityId,sessionId)+'/competition-result',{
+  token,method:'PUT',body:payload
+ });
+}
+
 /** Read-only official session score. Backend restricts to confirmed attendees or organizer. */
 export type SessionOfficialResult={
  sessionId:number;communityId:number;roundId:number;scoreA:number|null;scoreB:number|null;
