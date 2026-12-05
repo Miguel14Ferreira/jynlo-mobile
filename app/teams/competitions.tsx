@@ -120,7 +120,6 @@ export default function TeamCompetitionDiscovery(){
    <JynloIcon name="back" size={19} color={C.mint}/><Text style={styles.backActionText}>{t('As tuas equipas')}</Text>
   </Pressable>
   <View style={styles.intro}>
-   <Text style={styles.introLabel}>{t('COMPETIÇÕES · EQUIPAS')}</Text>
    <Text style={styles.note}>{t('Descobre torneios e campeonatos que aceitam candidaturas. Escolhe a tua equipa antes de participar.')}</Text>
   </View>
   <View style={styles.searchPanel}>
@@ -195,16 +194,16 @@ const styles=StyleSheet.create({
  selectionHint:{fontSize:12,color:'#B3D3DB',lineHeight:19},
  choiceCheck:{height:27,width:27,borderRadius:14,borderWidth:1,borderColor:'#58848A',alignItems:'center',justifyContent:'center'},
  choiceCheckActive:{borderColor:C.mint,backgroundColor:'#0D5752'},
- intro:{padding:17,borderWidth:1,borderColor:'#3AC7B34A',borderRadius:18,backgroundColor:'#092C3A',gap:8},
+ intro:{padding:17,borderRadius:18,backgroundColor:C.surface,gap:8},
  introLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.5,color:'#6DEED3'},
- searchPanel:{padding:15,borderWidth:1,borderColor:'#38BDA74A',backgroundColor:'#072733',borderRadius:17,gap:11},
+ searchPanel:{padding:15,backgroundColor:C.surface,borderRadius:17,gap:11},
  title:{fontSize:27,fontWeight:'900',color:C.white,lineHeight:33},
  subtitle:{fontSize:17,fontWeight:'900',color:C.white},
  name:{fontSize:14,fontWeight:'700',color:C.white},
  note:{fontSize:13,color:C.muted,lineHeight:19},
- input:{minHeight:48,padding:13,backgroundColor:C.surface,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:13},
- panel:{backgroundColor:'#092D3B',borderWidth:1,borderColor:'#3CC7B44A',borderRadius:17,padding:16,gap:12},
- competitionCard:{backgroundColor:'#0A303E',borderWidth:1,borderColor:'#3FC4B552',borderRadius:18,padding:17,gap:12},
+ input:{minHeight:48,padding:13,backgroundColor:C.surface2,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:13},
+ panel:{backgroundColor:C.surface,borderRadius:17,padding:16,gap:12},
+ competitionCard:{backgroundColor:C.surface,borderRadius:18,padding:17,gap:12},
  competitionTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8},
  competitionType:{fontSize:11,fontWeight:'900',letterSpacing:1,color:'#80F4DD'},
  competitionStatus:{fontSize:11,fontWeight:'800',color:'#07362D',backgroundColor:'#56E3C0',overflow:'hidden',borderRadius:20,paddingVertical:6,paddingHorizontal:10},

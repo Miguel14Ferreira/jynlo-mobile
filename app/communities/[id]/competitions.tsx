@@ -50,7 +50,6 @@ export default function CommunityCompetitions(){
  const role=community&&'myRole' in community?community.myRole:null;
  const organizer=role==='OWNER'||role==='ADMIN';
  return <Page><DemoBanner/>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Competições da comunidade')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

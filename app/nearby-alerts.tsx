@@ -53,7 +53,6 @@ export default function NearbyAlertsScreen(){
  }
  const suggestions=draft?sportSuggestions(SPORTS,search,draft.sports):[];
  return <Page><DemoBanner/>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Novos jogos perto de ti')}</Text>
   <Text style={styles.sub}>{t('Recebe um aviso quando alguém cria um jogo público perto do local que escolheres. No máximo 2 por dia.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}

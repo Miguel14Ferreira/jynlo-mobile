@@ -42,7 +42,6 @@ export default function MySessionsScreen(){
  const upcomingCount=sections.upcoming.reduce((sum,section)=>sum+section.items.length,0);
  const historyCount=sections.history.reduce((sum,section)=>sum+section.items.length,0);
  return <Page><DemoBanner/>
- <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Os teus próximos')} <Text style={{color:C.mint}}>{t('desafios.')}</Text></Text>
  <Button title={t('Criar jogo')} onPress={()=>auth.token?router.push('/sessions/create'):router.push({pathname:'/login',params:{redirect:'/sessions/create'}})}/>
  {!auth.token?<><Message>{t('Estás a explorar como visitante. Inicia sessão para consultares os jogos que criaste, confirmaste ou em que aguardas vaga.')}</Message>
    <Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/my-sessions'}})}/></>:null}

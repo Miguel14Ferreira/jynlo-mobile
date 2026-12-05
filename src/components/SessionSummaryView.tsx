@@ -42,6 +42,11 @@ type Player={key:string;name:string;username:string|null;team:'A'|'B'|null;guest
 import {gameWhen} from '../lib/game-when';
 export {gameWhen};
 
+/** The MB WAY box only when it has something to act on: the number to pay or, for the organiser, the missing number. */
+function payBoxNeeded(pay:{method?:string|null;mbwayPhone?:string|null;organiser?:boolean}|null|undefined):boolean{
+ return !!pay&&pay.method==='MBWAY'&&(!!pay.mbwayPhone||!!pay.organiser);
+}
+
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
 export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){
  const router=useRouter();
@@ -139,7 +144,8 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.link}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
    {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
   </View>
-  {s.priceAmount>0?<View style={styles.factRow}>
+  {/* Price is already in the tiles and the payments card explains how to pay: this box only appears when there is something to do (MB WAY number, «Já paguei»). */}
+  {s.priceAmount>0&&payBoxNeeded(pay)?<View style={styles.factRow}>
    <View style={[styles.fact,styles.factHalf]}>
     <Text style={styles.label}>{t('Pagamento')}</Text>
     <Text style={styles.value}>{s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>

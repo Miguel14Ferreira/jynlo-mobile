@@ -1,4 +1,5 @@
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
+import {Glyph} from '../../../src/components/Glyph';
 import {KeyboardFrame,useKeyboardReveal} from '../../../src/components/KeyboardFrame';
 import {t} from '../../../src/lib/i18n';
 import {ActivityIndicator,Alert,Image,Modal,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
@@ -150,7 +151,7 @@ export default function NotificationPost(){
      <Text style={styles.handle}>@{post.authorUsername}</Text>
     </Pressable>
     {post.content?.trim()?<Text style={styles.body}>{post.content}</Text>:null}
-    {post.location?.trim()?<Text style={styles.note}>⌖ {post.location.trim()}</Text>:null}
+    {post.location?.trim()?<Text style={styles.note}><Glyph name="location-outline" size={13}/> {post.location.trim()}</Text>:null}
     {album.length?<View style={{gap:8}}>
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={album.length>1} style={{width:'100%'}}>
         {album.map((media,index)=><View key={index} style={{width:Math.max(220,screenWidth-64),gap:5}}>

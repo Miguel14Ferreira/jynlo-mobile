@@ -41,7 +41,6 @@ export default function CommunityCreateScreen(){
     finally{setSaving(false);}
   }
   return <Page><DemoBanner/>
-    <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Tudo começa com')} <Text style={{color:C.mint}}>{t('uma boa malta.')}</Text></Text>
     <Text style={styles.subtitle}>{thenTournament?t('Primeiro, a comunidade onde o torneio vai viver. A seguir passas logo à criação do torneio.'):t('Dá um nome ao grupo, escolhe o desporto e convida pessoas para jogar.')}</Text>
     {!auth.token?<Message>{t('Precisas de iniciar sessão para criares uma comunidade.')}</Message>:null}
     {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/communities/create'}})}/>:null}

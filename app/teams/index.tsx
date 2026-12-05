@@ -150,7 +150,7 @@ export default function TeamsScreen(){
  return <Page><DemoBanner/>
   <View style={styles.hero}>
    <View style={styles.heroHeading}><View style={styles.heroEmblem}><JynloIcon name="community" size={25} color={C.mint}/></View>
-    <View style={styles.heroCopy}><Text style={styles.heroEyebrow}>{t('JOGA EM EQUIPA')}</Text><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('As tuas equipas')}</Text></View></View>
+    <View style={styles.heroCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('As tuas equipas')}</Text></View></View>
    <Text style={styles.heroSub}>{t('Encontra jogadores, cria um clube e participa em competições.')}</Text>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Encontrar torneios e campeonatos')} style={styles.competitionsAction} onPress={()=>router.push('/teams/competitions')}>
     <JynloIcon name="tournament" size={19} color={C.mint}/><Text style={styles.competitionsLabel}>{t('Explorar competições')}</Text><JynloIcon name="chevron-right" color={C.mint} size={19}/>
@@ -248,21 +248,21 @@ const styles=StyleSheet.create({
  title:{fontSize:26,fontWeight:'900',color:C.white,lineHeight:32,letterSpacing:-.5},
  note:{fontSize:13,color:C.muted,lineHeight:20},
  heading:{fontSize:17,fontWeight:'800',color:C.white,flexShrink:1},
- hero:{backgroundColor:'#0A3440',borderWidth:1,borderColor:'#39C9AD66',borderRadius:21,padding:19,gap:12,overflow:'hidden'},
+ hero:{backgroundColor:C.surface,borderRadius:21,padding:19,gap:12,overflow:'hidden'},
  heroHeading:{flexDirection:'row',alignItems:'center',gap:12},
  heroCopy:{flex:1,gap:3},
  competitionsAction:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:9,minHeight:46,paddingHorizontal:13,borderRadius:12,borderWidth:1,borderColor:'#39CFB266',backgroundColor:'#0C4648'},
  competitionsLabel:{fontSize:13,fontWeight:'800',color:C.mint},
- heroEmblem:{backgroundColor:'#15514F',borderColor:'#3EE0BB66',borderWidth:1,borderRadius:16,width:52,height:52,alignItems:'center',justifyContent:'center'},
+ heroEmblem:{backgroundColor:'#15514F',borderRadius:16,width:52,height:52,alignItems:'center',justifyContent:'center'},
  heroEyebrow:{fontSize:10,color:C.mint,fontWeight:'900',letterSpacing:1.5},
  heroSub:{fontSize:14,color:'#C3DBE0',lineHeight:21},
  input:{backgroundColor:C.surface2,borderWidth:1,borderColor:C.border,borderRadius:14,
   color:C.white,paddingHorizontal:15,paddingVertical:13,minHeight:50},
- section:{gap:13,padding:16,backgroundColor:'#082B3A',borderRadius:19,borderWidth:1,borderColor:'#39C2AF44'},
+ section:{gap:13,padding:16,backgroundColor:C.surface,borderRadius:19},
  sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:9},
  count:{backgroundColor:'#0E5B54',color:'#ADFFE9',fontWeight:'900',fontSize:12,borderRadius:15,
   paddingHorizontal:11,paddingVertical:5,overflow:'hidden'},
- card:{padding:16,borderRadius:17,borderWidth:1,borderColor:'#3CC5AD4D',backgroundColor:'#0C3844',gap:10,minHeight:94,justifyContent:'center'},
+ card:{padding:16,borderRadius:17,backgroundColor:C.surface2,gap:10,minHeight:94,justifyContent:'center'},
  inviteIdentity:{flexDirection:'row',alignItems:'center',gap:11,minWidth:0},
  inviteSymbol:{width:46,height:46,borderRadius:14,backgroundColor:'#14514D',alignItems:'center',justifyContent:'center'},
  inviteActions:{flexDirection:'row',alignItems:'stretch',gap:8,flexWrap:'wrap'},

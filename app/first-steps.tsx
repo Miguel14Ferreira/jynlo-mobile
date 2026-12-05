@@ -86,7 +86,6 @@ export default function FirstStepsScreen(){
   <Button title={t('Concluir e explorar')} onPress={finish} disabled={followBusy!==null}/>
  </Page>;
  return <Page>
-  <Eyebrow>{t('PRIMEIROS PASSOS')}</Eyebrow>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('O que gostas de jogar?')}</Text>
   <Text style={styles.text}>{t('Escolhe até {max} modalidades e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.',{max:MAX_SPORTS})}</Text>
   {error?<Message tone="error">{error}</Message>:null}

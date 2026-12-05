@@ -131,7 +131,6 @@ export default function CommunityResultsScreen(){
  }
  return <Page>
   <DemoBanner/>
-  <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Histórico da comunidade')}</Text>
   <Text style={styles.hint}>{t('Jornadas, resultados e estatísticas oficiais, diretamente das classificações da comunidade.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {!Number.isSafeInteger(id)||id<=0?<Message tone="error">{t('Comunidade inválida.')}</Message>:null}

@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
+import {Glyph} from '../src/components/Glyph';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -20,7 +21,6 @@ export default function VenuesScreen(){
  },[term,city]);
  useFocusEffect(useCallback(()=>{void search();},[search]));
  return <Page><DemoBanner/>
- <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Encontra o teu')} <Text style={{color:C.mint}}>{t('próximo campo.')}</Text></Text>
  {accepting.length?<Pressable accessibilityRole="button" onPress={()=>router.push('/book-court' as never)} style={styles.bookBanner}>
   <Text style={styles.bookBannerText}>{t('Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.')}</Text>
   <Text style={styles.bookBannerLink}>{t('Ver horários livres')} ›</Text>
@@ -34,7 +34,7 @@ export default function VenuesScreen(){
  {!loading&&!error&&list.length===0?<Message>{t('Não encontrámos recintos para estes filtros.')}</Message>:null}
  {list.map(v=><Pressable key={v.id} style={styles.card} onPress={()=>router.push({pathname:'/venues/[id]',params:{id:String(v.id)}})}>
    {accepting.includes(v.id)?<Text style={styles.badge}>✓ {t('Aceita reservas na Jynlo')}</Text>:null}
-   <Text style={styles.name}>{v.name}</Text><Text style={styles.meta}>⌖ {v.city} {v.district?`· ${v.district}`:''}</Text>
+   <Text style={styles.name}>{v.name}</Text><Text style={styles.meta}><Glyph name="location-outline" size={13}/> {v.city} {v.district?`· ${v.district}`:''}</Text>
    <Text style={styles.meta}>{v.sports||t('Modalidade não indicada')}</Text><Text style={styles.link}>{t('Ver detalhes →')}</Text>
  </Pressable>)}
  <Message>{t('Os novos recintos e as correções são analisados por moderadores antes de serem publicados.')}</Message>

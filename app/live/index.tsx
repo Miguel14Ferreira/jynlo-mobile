@@ -46,8 +46,6 @@ export default function LivesScreen(){
   finally{starting.current=false;setBusy(false);}
  };
  return <Page>
-  <Text style={styles.kicker}>{t('JYNLO · EM DIRETO')}</Text>
-  <Text maxFontSizeMultiplier={1.3} style={styles.heading}>{t('Lives')}</Text>
   <Text style={styles.note}>{t('Assiste aos diretos da comunidade Jynlo ou inicia uma transmissão tua.')}</Text>
   {!auth.token?<Message>{t('Inicia sessão para assistir e transmitir diretos.')}</Message>:<>
    <View style={styles.panel}>
