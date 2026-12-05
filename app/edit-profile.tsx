@@ -241,7 +241,7 @@ export default function EditProfileScreen(){
    </View>
   </View>:null}
  </Page>
- {original&&!loading?<View style={styles.footer}>
+ {original&&!loading&&(dirty||busy)?<View style={styles.footer}>
   <Button title={busy?t('A guardar…'):dirty?t('Guardar alterações'):t('Sem alterações')} disabled={busy||!catalogReady||photoBusy||!dirty} onPress={()=>{void save();}}/>
  </View>:null}
  </View>;
