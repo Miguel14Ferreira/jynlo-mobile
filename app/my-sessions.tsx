@@ -1,4 +1,5 @@
 import React,{useCallback,useRef,useState} from 'react';
+import {Glyph} from '../src/components/Glyph';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -55,7 +56,7 @@ export default function MySessionsScreen(){
   </View>)}
   <Pressable accessibilityRole="button" accessibilityLabel={showHistory?t('Ocultar histórico de jogos'):t('Mostrar histórico de jogos')}
     accessibilityState={{expanded:showHistory}} onPress={()=>setShowHistory(v=>!v)} style={styles.historyToggle}>
-    <Text style={styles.historyText}>{showHistory?t('Ocultar histórico'):t('Ver histórico')} · {historyCount} <Text>{showHistory?'⌃':'⌄'}</Text></Text>
+    <Text style={styles.historyText}>{showHistory?t('Ocultar histórico'):t('Ver histórico')} · {historyCount} <Glyph name={showHistory?'chevron-up':'chevron-down'} size={14} color={C.mint}/></Text>
   </Pressable>
   {showHistory?<View style={styles.group}>
     {historyCount===0?<Text style={styles.empty}>{t('Ainda não tens jogos anteriores ou cancelados.')}</Text>:null}

@@ -1,4 +1,5 @@
 import React,{Suspense,lazy,useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
 import {Linking,Platform,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import Constants from 'expo-constants';
@@ -130,7 +131,7 @@ export default function DiscoverScreen(){
      <Pressable accessibilityRole="button" accessibilityState={{expanded:sportPickerVisible}}
        accessibilityLabel={t('Todos os desportos, {count} no total',{count:SPORTS.length})}
        onPress={()=>setSportPickerVisible(previous=>!previous)} style={[styles.chip,sportPickerVisible&&styles.selected]}>
-       <Text style={[styles.chipText,sportPickerVisible&&{color:C.background}]}>{t('Desportos')} {sportPickerVisible?'⌃':'⌄'}</Text>
+       <Text style={[styles.chipText,sportPickerVisible&&{color:C.background}]}>{t('Desportos')} <Glyph name={sportPickerVisible?'chevron-up':'chevron-down'} size={14} color={sportPickerVisible?C.background:C.white}/></Text>
      </Pressable>
      {['',...POPULAR_SPORTS,...(sport&&!(POPULAR_SPORTS as readonly string[]).includes(sport)?[sport]:[])].map(item=><Pressable key={item||'Todas'} accessibilityRole="button"
        accessibilityState={{selected:sport===item}} onPress={()=>{setSportPickerVisible(false);chooseSport(item);}} style={[styles.chip,sport===item&&styles.selected]}>
@@ -157,7 +158,7 @@ export default function DiscoverScreen(){
      <Text style={styles.pickerHint}>{t('Pesquisa uma modalidade oficial ou uma sugerida pela comunidade.')}</Text>
    </View>:null}
    <Pressable accessibilityRole="button" accessibilityState={{expanded:(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)}} onPress={()=>setMoreFilters(open=>!open)} style={styles.moreFilters}>
-     <Text style={styles.moreFiltersText}>{(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?t('Menos filtros ⌃'):t('Cidade, nível e vagas ⌄')}</Text>
+     <Text style={styles.moreFiltersText}>{(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?t('Menos filtros'):t('Cidade, nível e vagas')} <Glyph name={(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?'chevron-up':'chevron-down'} size={14} color={C.mint}/></Text>
    </Pressable>
    {(moreFilters||!!city.trim()||!availableOnly||!!skillLevel)?<>
    <TextInput style={styles.search} value={city} onChangeText={updateCity} placeholder={t('Procurar por cidade…')} placeholderTextColor={C.muted} autoCorrect={false} accessibilityLabel={t('Filtrar por cidade')}/>
@@ -247,7 +248,7 @@ const styles=StyleSheet.create({
  title:{fontSize:28,lineHeight:34,color:C.white,fontWeight:'900',marginTop:4},
  sub:{color:C.muted,lineHeight:21,fontSize:14},
  search:{borderWidth:1,borderColor:C.border,backgroundColor:C.surface,borderRadius:16,minHeight:54,paddingHorizontal:17,color:C.white,fontSize:15},
- chips:{gap:10,paddingVertical:3},chip:{minHeight:44,justifyContent:'center',paddingHorizontal:17,paddingVertical:10,borderRadius:26,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
+ chips:{gap:10,paddingVertical:3,alignItems:'center'},chip:{height:44,justifyContent:'center',paddingHorizontal:17,borderRadius:26,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
  selected:{backgroundColor:C.mint,borderColor:C.mint},chipText:{fontSize:13,fontWeight:'800',color:C.white},
  destinationRow:{flexDirection:'row',alignItems:'stretch',gap:8},
  destinationShortcut:{flex:1,minWidth:0,minHeight:76,paddingVertical:10,paddingHorizontal:5,gap:7,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:MobileTheme.colors.surface},

@@ -1,4 +1,5 @@
 import React,{useCallback,useState} from 'react';
+import {Glyph} from './Glyph';
 import {t} from '../lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect} from 'expo-router';
@@ -54,7 +55,7 @@ export default function ProfilePrivacySettings({token}:{token:string}){
  };
  return <View style={styles.box}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Mostrar detalhes de privacidade do perfil')} accessibilityState={{expanded:detailsOpen}} onPress={()=>setDetailsOpen(open=>!open)} style={styles.headingRow}>
-     <Text style={styles.title}>{t('Privacidade do perfil')}</Text><Text style={styles.disclosure}>{detailsOpen?t('Ocultar'):t('Detalhes')} {detailsOpen?'⌃':'⌄'}</Text>
+     <Text style={styles.title}>{t('Privacidade do perfil')}</Text><Text style={styles.disclosure}>{detailsOpen?t('Ocultar'):t('Detalhes')} <Glyph name={detailsOpen?'chevron-up':'chevron-down'} size={14} color={C.mint}/></Text>
    </Pressable>
    {loading?<Text style={styles.muted}>{t('A verificar a privacidade…')}</Text>:null}
    {privacy?<>
