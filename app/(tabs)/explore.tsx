@@ -8,6 +8,7 @@ import {useFocusEffect,useRouter,useLocalSearchParams} from 'expo-router';
 import {useRefreshOnReconnect} from '../../src/lib/network-status';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {DemoBanner,Message,SessionCard,Loader} from '../../src/components/UI';
+import {gameWhen} from '../../src/lib/game-when';
 import {discoverSessions} from '../../src/lib/api';
 import {SPORTS} from '../../src/lib/sports';
 import {useAuth} from '../../src/lib/auth';
@@ -103,6 +104,8 @@ export default function DiscoverScreen(){
  },[sport,debouncedCity,mapArea,availableOnly,skillLevel,auth.token,auth.username]);
  useFocusEffect(useCallback(()=>{void load();return()=>{loadVersion.current++;};},[load]));
  useRefreshOnReconnect(useCallback(()=>{void load();},[load]));
+ // The list reads as a schedule: soonest first, grouped by day.
+ const byDay=useMemo(()=>[...sessions].sort((a,b)=>(Date.parse(a.gameDate)||0)-(Date.parse(b.gameDate)||0)),[sessions]);
  return <SafeAreaView style={styles.page} edges={['top','left','right']}>
   <ScrollView scrollEnabled={pageScroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
    refreshControl={<RefreshControl refreshing={loading&&sessions.length>0} onRefresh={()=>{void load();}} tintColor={C.mint}/>}
@@ -224,12 +227,20 @@ export default function DiscoverScreen(){
      <Text style={styles.mapNotice}>{t('{mapped} jogos com coordenadas públicas · {total} resultados',{mapped:mappedSessions.length,total:sessions.length})}</Text>
      {NATIVE_MAP_READY?<Text style={styles.mapNotice}>{t('Mapa Google · coordenadas fornecidas pelos organizadores')}</Text>:null}
      {sessions.length>0&&mappedSessions.length===0?<Message>{t('Estes jogos não têm coordenadas públicas. Consulta a vista Lista para ver todos os resultados.')}</Message>:null}
-   </View>:sessions.map(s=><SessionCard key={s.id} session={s} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(s.id)}})}/>)}
+   </View>:byDay.map((s,i)=>{
+     // Day headings («Hoje», «Amanhã», «Segunda, 07/12») whenever the day changes.
+     const when=gameWhen(s.gameDate),prev=i>0?gameWhen(byDay[i-1]!.gameDate):null;
+     const head=when&&(!prev||prev.dayKey!==when.dayKey)?when.heading:null;
+     return <React.Fragment key={s.id}>
+       {head?<Text accessibilityRole="header" style={[styles.dayHeading,i===0&&{marginTop:0}]}>{head}</Text>:null}
+       <SessionCard session={s} grouped={Boolean(when)} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(s.id)}})}/>
+     </React.Fragment>;})}
    {display==='map'&&sessions.length>mappedSessions.length?<Pressable accessibilityRole="button" onPress={()=>setDisplay('list')} style={styles.showList}><Text style={styles.showListText}>{t('Ver todos os jogos na lista →')}</Text></Pressable>:null}
   </ScrollView>
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
+ dayHeading:{color:C.muted,fontSize:13,fontWeight:'900',letterSpacing:0.4,textTransform:'uppercase',marginTop:6,marginBottom:-6},
  moreFilters:{alignSelf:'flex-start',paddingVertical:8,minHeight:40,justifyContent:'center'},moreFiltersText:{color:C.mint,fontWeight:'800',fontSize:13},
  searchEntry:{flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.border,borderRadius:14,backgroundColor:C.surface,paddingHorizontal:14,minHeight:50},
  searchEntryText:{color:C.muted,fontSize:14,flex:1},

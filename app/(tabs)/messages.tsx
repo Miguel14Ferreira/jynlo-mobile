@@ -2,6 +2,7 @@ import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {JynloIcon} from '../../src/components/JynloIcon';
+import {Glyph} from '../../src/components/Glyph';
 import {Alert,AppState,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {InboxPeopleResults} from '../../src/components/InboxPeopleResults';
@@ -249,21 +250,21 @@ export default function MessagesScreen(){
          item.kind!=='direct'&&item.latestSender?item.latestSender+': ':'')+item.latestText
         :t('Abre para começar a conversa')}</Text>
     </View>
-    {formatUnreadBadge(item.unreadCount)?<Text style={styles.unread}>{formatUnreadBadge(item.unreadCount)}</Text>:<Text style={styles.arrow}>›</Text>}
+    {formatUnreadBadge(item.unreadCount)?<Text style={styles.unread}>{formatUnreadBadge(item.unreadCount)}</Text>:null}
    </Pressable>
   </View>)}
   {auth.token?<View style={styles.moreLinks}>
-   {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')} onPress={()=>router.push('/stories/replies')} style={styles.moreLink}>
-    <Text style={styles.moreLinkText}>{t('Reações às Stories')}</Text><Text style={styles.arrow}>›</Text>
+   {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')} onPress={()=>router.push('/stories/replies')} style={[styles.moreLink,styles.moreFirst]}>
+    <View style={styles.moreIcon}><Glyph name="heart-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Reações às Stories')}</Text><Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>:null}
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')} onPress={()=>router.push('/groups')} style={styles.moreLink}>
-    <Text style={styles.moreLinkText}>{t('Conversas de grupo')}</Text><Text style={styles.arrow}>›</Text>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir conversas de grupo')} onPress={()=>router.push('/groups')} style={[styles.moreLink,!sameIdentity&&styles.moreFirst]}>
+    <View style={styles.moreIcon}><Glyph name="people-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Conversas de grupo')}</Text><Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Pedidos de mensagem')} onPress={()=>router.push('/messages/requests')} style={styles.moreLink}>
-    <Text style={styles.moreLinkText}>{t('Pedidos de mensagem')}</Text><Text style={styles.arrow}>›</Text>
+    <View style={styles.moreIcon}><Glyph name="mail-unread-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Pedidos de mensagem')}</Text>{requestCount>0?<Text style={styles.moreCount}>{requestCount}</Text>:null}<Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Ver convites e pedidos')} onPress={()=>router.push('/communities/invites')} style={styles.moreLink}>
-    <Text style={styles.moreLinkText}>{t('Convites e pedidos')}</Text><Text style={styles.arrow}>›</Text>
+    <View style={styles.moreIcon}><Glyph name="person-add-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Convites e pedidos')}</Text>{invites.length>0?<Text style={styles.moreCount}>{invites.length}</Text>:null}<Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>
   </View>:null}
   {auth.token&&sameIdentity?<InboxPeopleResults term={search} token={auth.token} me={auth.username||''}
@@ -316,7 +317,10 @@ const styles=StyleSheet.create({
  alertText:{color:T.accent,fontWeight:'800',fontSize:13},
  unread:{fontWeight:'900',color:T.background,backgroundColor:T.accent,paddingHorizontal:9,paddingVertical:5,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},
  arrow:{color:T.accent,fontSize:25},
- moreLinks:{marginTop:12},
- moreLink:{flexDirection:'row',alignItems:'center',minHeight:48,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:T.border},
+ moreLinks:{marginTop:12,backgroundColor:T.surface,borderRadius:18,paddingHorizontal:14,overflow:'hidden'},
+ moreLink:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:T.border},
+ moreFirst:{borderTopWidth:0},
+ moreIcon:{width:34,height:34,borderRadius:11,backgroundColor:T.raised,alignItems:'center',justifyContent:'center'},
+ moreCount:{color:T.background,backgroundColor:T.accent,fontWeight:'900',fontSize:12,paddingHorizontal:8,paddingVertical:3,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},
  moreLinkText:{flex:1,color:T.text,fontSize:15,fontWeight:'700'}
 });

@@ -120,7 +120,8 @@ export function Message({children,tone='normal'}:{children:React.ReactNode;tone?
   </View>;
 }
 export function Loader(){return <View style={{padding:48,alignItems:'center'}}><ActivityIndicator color={C.mint} size="large"/></View>;}
-export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()=>void}){
+/** `grouped`: the list already shows the day above the card, so the card shows only the time. */
+export function SessionCard({session,onPress,grouped=false}:{session:SessionSummary;onPress:()=>void;grouped?:boolean}){
   const status=sessionCardStatus(session);
   const progress=participationProgress(session);
   const hasCapacity=Number.isFinite(session.maxParticipants)&&session.maxParticipants>0;
@@ -141,7 +142,7 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
         <View style={{flexDirection:'row',alignItems:'center',gap:4}}><JynloIcon name="location" size={14} color={MobileTheme.colors.muted}/><Text style={styles.cardCity} numberOfLines={1}>{location||t('Local a confirmar')}</Text></View>
       </View>
       <View style={styles.cardWhen} accessibilityLabel={formatDate(session.gameDate)}>
-        <Text style={styles.cardDay} numberOfLines={1}>{when?.relative||when?.date||''}</Text>
+        {grouped?null:<Text style={styles.cardDay} numberOfLines={1}>{when?.relative||when?.date||''}</Text>}
         <Text maxFontSizeMultiplier={1.2} style={styles.cardTime}>{when?.time||'—'}</Text>
       </View>
     </View>

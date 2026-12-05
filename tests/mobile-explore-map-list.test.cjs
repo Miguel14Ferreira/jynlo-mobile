@@ -14,7 +14,7 @@ test('map and list share actual filtered server sessions',()=>{
  assert.match(screen,/setDisplay\('map'\)/);
  assert.match(screen,/setDisplay\('list'\)/);
  assert.match(screen,/<SessionNativeMap initialRegion=\{PORTUGAL\} sessions=\{mappedSessions\}/);
- assert.match(screen,/sessions\.map\(s=><SessionCard/);
+ assert.match(screen,/byDay\.map\(\(s,i\)=>\{[\s\S]*?<SessionCard session=\{s\}/);
 });
 
 test('public maps never infer private or approximate location',()=>{

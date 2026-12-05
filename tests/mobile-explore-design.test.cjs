@@ -17,7 +17,7 @@ test('Explore focuses on finding games without duplicating primary tabs',()=>{
  assert.match(tabs,/else if\(destination==='venue'\)router\.push\('\/venues\/create'\)/);
  assert.doesNotMatch(source,/router\.push\('\/feed'\)/);
  assert.match(source,/accessibilityLabel="Filtrar por cidade"/);
- assert.match(source,/<SessionCard key=\{s\.id\} session=\{s\}/);
+ assert.match(source,/<SessionCard session=\{s\} grouped=/);
 });
 test('Explore has accessible filters and reset from the empty state',()=>{
  assert.match(source,/accessibilityRole="checkbox" accessibilityState=\{\{checked:availableOnly\}\}/);
