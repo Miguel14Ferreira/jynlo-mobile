@@ -16,3 +16,9 @@ test('voice notes are mono AAC in MPEG-4, sent as audio/mp4, at most two minutes
  assert.match(lib,/type:'audio\/mp4'/);
  assert.match(lib,/privatePdfEndpoint\(target\)/);
 });
+
+test('a follow request opens «Convites e pedidos», which lists the pending requests',()=>{
+ const {notificationDestination}=require('../src/lib/notification-route.cjs');
+ assert.deepEqual(notificationDestination({type:'SOCIAL_FOLLOW_REQUEST',relatedUsername:'ana'}),{kind:'invites'});
+ assert.match(read('app/communities/invites.tsx'),/<FollowRequestsList token=\{auth\.token\}\/>/);
+});

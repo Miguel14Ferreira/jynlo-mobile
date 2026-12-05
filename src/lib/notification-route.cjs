@@ -18,6 +18,8 @@ function notificationDestination(item){
   if(validId(item.storyId))return {kind:'social-story',id:String(item.storyId)};
   return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:null;
  }
+ // Someone asked to follow a private profile: decide in «Convites e pedidos».
+ if(type==='SOCIAL_FOLLOW_REQUEST')return {kind:'invites'};
  if(type==='SOCIAL_NEW_FOLLOWER'){
   return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:null;
  }

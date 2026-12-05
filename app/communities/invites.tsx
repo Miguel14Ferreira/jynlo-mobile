@@ -1,5 +1,6 @@
 import React,{useCallback,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
+import FollowRequestsList from '../../src/components/FollowRequestsList';
 import {t} from '../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -67,6 +68,7 @@ export default function CommunityInvitesScreen(){
     ]);
   }
   return <Page><DemoBanner/>
+    <FollowRequestsList token={auth.token}/>
     <Text style={styles.sub}>{t('Decide em que comunidades queres participar. Não entras automaticamente quando recebes um convite.')}</Text>
     {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/communities/invites'}})}/>:null}
     {loading?<Loader/>:null}
