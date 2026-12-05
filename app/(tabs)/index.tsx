@@ -1128,9 +1128,9 @@ export default function JynloFeedHome(){
     setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});
     setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
     setStoryFriendSearch('');setStorySearchedProfiles([]);
-    // No in-between screen: the gallery opens straight away (the camera is one tap away in the editor).
+    // No in-between screen: the Jynlo camera opens straight away, with the gallery button and swipe-up inside it.
     let picked=false;
-    void pickMedia(media=>{picked=!!media;setStoryMedia(media);if(media)setStoryComposer(true);},'gallery').finally(()=>{
+    void pickMedia(media=>{picked=!!media;setStoryMedia(media);if(media)setStoryComposer(true);},'camera').finally(()=>{
       if(!picked&&storyComposerRef.current){storyComposerRevision.current++;storyComposerRef.current=false;setStoryComposer(false);}
     });
   }
@@ -1186,13 +1186,14 @@ export default function JynloFeedHome(){
         if(!permission.granted){
           Alert.alert(t('Câmara sem autorização'),t('Autoriza o acesso à câmara nas definições do telemóvel ou escolhe a galeria.'),[
             {text:t('Cancelar'),style:'cancel'},
+            {text:t('Escolher da galeria'),onPress:()=>{void pickMedia(setter,'gallery',album);}},
             {text:t('Abrir definições'),onPress:()=>{void Linking.openSettings().catch(()=>Alert.alert(t('Permissões'),t('Abre as definições da Jynlo e autoriza a câmara.')));}}
           ]);
           return;
         }
       }
       const result=source==='camera'
-        ?await launchJynloCamera({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false})
+        ?await launchJynloCamera({mediaTypes:['images','videos'],quality:.86,videoMaxDuration:30,exif:false,base64:false,gallery:!album})
         :await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],quality:.86,...(album?{allowsMultipleSelection:true,selectionLimit:availableAlbumSlots}: {})});
       if(activeStoryAccount.current!==actorToken||result.canceled||!result.assets.length)return;
       const prepared:MobileMedia[]=[];
