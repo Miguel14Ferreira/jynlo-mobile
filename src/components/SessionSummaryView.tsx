@@ -3,6 +3,7 @@ import {Glyph} from './Glyph';
 import {SportIcon} from './SportIcon';
 import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
+import Svg,{Defs,LinearGradient,Rect,Stop} from 'react-native-svg';
 import {resolveJynloMedia} from '../lib/social-feed-api';
 import {useRouter} from 'expo-router';
 import {t} from '../lib/i18n';
@@ -51,7 +52,7 @@ function payBoxNeeded(pay:{method?:string|null;mbwayPhone?:string|null;organiser
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
 export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){
  const router=useRouter();
- const [context,setContext]=useState<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}|null>(null);
+ const [context,setContext]=useState<{communities:{id:number;name:string;photoUrl?:string|null}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
  const [payments,setPayments]=useState(false);
  const [resultOpen,setResultOpen]=useState(false);
@@ -87,7 +88,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  useEffect(()=>{
   let alive=true;
   if(!token)return;
-  request<{communities:{id:number;name:string}[];seasonGame:boolean;seasonName:string|null}>(`/api/sessions/${s.id}/context`,{token})
+  request<{communities:{id:number;name:string;photoUrl?:string|null}[];seasonGame:boolean;seasonName:string|null}>(`/api/sessions/${s.id}/context`,{token})
    .then(c=>{if(alive)setContext(c);}).catch(()=>{});
   return()=>{alive=false;};
  },[s.id,token]);
@@ -99,6 +100,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const when=gameWhen(s.gameDate);
  const kind=s.privateGame?t('Jogo privado'):s.audience==='COMMUNITY_ONLY'?t('Jogo da comunidade'):t('Jogo público');
  const communities=(context?.communities||[]).map(c=>c.name).join(', ');
+ const communityPhoto=(()=>{const raw=(context?.communities||[]).find(c=>c.photoUrl)?.photoUrl;return raw?resolveJynloMedia(raw)||null:null;})();
  const place=s.venue?.name||(s.canSeeExactAddress&&s.address)||s.city||'';
  const mapsText=[s.canSeeExactAddress?s.address:null,s.venue?.name,s.city].filter(Boolean).join(', ');
  const mapsUrl=s.googleMapsUrl&&/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)?s.googleMapsUrl
@@ -128,7 +130,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  return <View style={styles.wrap}>
   {/* B «Desportiva»: a coloured band with the sport, the day and the time in big numbers. */}
   <View style={styles.hero}>
-   <View style={styles.heroMark} pointerEvents="none"><SportIcon sport={s.sport} size={210} color="rgba(255,255,255,0.07)"/></View>
+   {/* A community game shows the community's picture on the right, fading into the band; otherwise the sport icon. */}
+   {communityPhoto?<View style={styles.heroPhoto} pointerEvents="none">
+    <Image source={{uri:communityPhoto}} style={StyleSheet.absoluteFill} resizeMode="cover"/>
+    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100">
+     <Defs><LinearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <Stop offset="0" stopColor="#0F4F52" stopOpacity="1"/><Stop offset="0.55" stopColor="#0F4F52" stopOpacity="0.55"/><Stop offset="1" stopColor="#0F4F52" stopOpacity="0.15"/>
+     </LinearGradient></Defs>
+     <Rect x="0" y="0" width="100" height="100" fill="url(#fade)"/>
+    </Svg>
+   </View>:<View style={styles.heroMark} pointerEvents="none"><SportIcon sport={s.sport} size={210} color="rgba(255,255,255,0.07)"/></View>}
    <View style={styles.heroChips}>
     <View style={styles.heroChip}><SportIcon sport={s.sport} size={14} color={C.white}/><Text style={styles.heroChipText}>{sportName(s.sport)}</Text></View>
     <View style={[styles.heroChip,!open&&{backgroundColor:'rgba(255,255,255,0.08)'}]}><Text style={styles.heroChipText}>{status}</Text></View>
@@ -275,6 +286,7 @@ const styles=StyleSheet.create({
  cancelLink:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:16},cancelText:{color:'#FF8A80',fontSize:15,fontWeight:'800'},
  hero:{backgroundColor:'#0F4F52',borderRadius:22,padding:16,gap:4,overflow:'hidden'},
  heroMark:{position:'absolute',right:-36,top:6},
+ heroPhoto:{position:'absolute',top:0,right:0,bottom:0,width:'58%'},
  heroChips:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
  heroChip:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(255,255,255,0.12)',borderRadius:999,paddingHorizontal:10,paddingVertical:5},
  heroChipText:{color:C.white,fontSize:12,fontWeight:'800'},
