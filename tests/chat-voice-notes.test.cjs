@@ -31,3 +31,11 @@ test('voice notes play like WhatsApp: seekable bar, time and speed; no repeated 
  assert.equal(isAutoAttachmentLabel('\u{1F4CE} voice-note-1.m4a',['voice-note-1.m4a']),true);
  assert.equal(isAutoAttachmentLabel('Olha isto',['foto.jpg']),false);
 });
+
+test('«Precisam de ti» picks soon, open games short of 1 to 4 players',()=>{
+ const {pickNeedPlayers}=require('../src/lib/need-players-core.cjs');
+ const now=Date.parse('2026-12-05T12:00:00Z'),at=h=>new Date(now+h*3600000).toISOString();
+ const g=(id,h,p,m,extra={})=>({id,gameDate:at(h),participantCount:p,maxParticipants:m,status:'OPEN',...extra});
+ const out=pickNeedPlayers([g(1,5,8,10),g(2,2,9,10),g(3,100,8,10),g(4,3,2,10),g(5,4,9,10,{joinedByViewer:true}),g(6,0.2,9,10)],now);
+ assert.deepEqual(out.map(s=>s.id),[2,1]);
+});

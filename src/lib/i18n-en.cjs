@@ -5305,5 +5305,6 @@ const EN={
  "Menos filtros":"Fewer filters", "Cidade, nível e vagas":"City, level and spots",
  "Aparência":"Appearance", "O tema muda quando voltares a abrir a app.":"The theme changes when you open the app again.", "«Automático» segue o modo claro ou escuro do telemóvel.":"«Automatic» follows your phone's light or dark mode.",
  "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
+ "Precisam de ti":"They need you", "Ver mais":"See more", "{sport} em {city}, faltam {n}":"{sport} in {city}, {n} needed",
 };
 module.exports={EN};
