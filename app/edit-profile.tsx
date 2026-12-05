@@ -3,13 +3,17 @@ import {t} from '../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ImagePickerAsset} from 'expo-image-picker';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
+import {Button,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {DEMO_MODE,request} from '../src/lib/api';
 import {C} from '../src/lib/theme';
 import {uploadMyProfilePhoto} from '../src/lib/profile-photo';
 import {parseFavoriteSports,normalizeCatalog,toggleFavoriteSport,validateFavoriteSports,filterSports} from '../src/lib/favorite-sports.cjs';
 import {sportName} from '../src/lib/sport-names.cjs';
+import {SportIcon} from '../src/components/SportIcon';
+import {Glyph} from '../src/components/Glyph';
+import {MenuGroup,MenuItem} from '../src/components/MenuList';
+import ProfilePrivacySettings from '../src/components/ProfilePrivacySettings';
 
 type Profile={
  username:string;fullName?:string|null;nickname?:string|null;
@@ -127,91 +131,138 @@ export default function EditProfileScreen(){
   }catch(e){setError(t('Não foi possível guardar. Verifica os dados e tenta novamente.'));}
   finally{setBusy(false);}
  }
- return <Page>
+ const dirty=!!original&&(Object.keys(values) as Field[]).some(k=>normalize(values[k])!==normalize(original[k]));
+ const input=(key:Field,label:string,limit:number,extra?:Partial<React.ComponentProps<typeof TextInput>>)=><View key={key} style={styles.field}>
+  <Text style={styles.label}>{label}</Text>
+  <TextInput style={[styles.input,key==='bio'&&styles.bio]} value={normalize(values[key])} onChangeText={v=>set(key,v)} maxLength={limit}
+   multiline={key==='bio'} editable={!busy} placeholderTextColor={C.muted} {...extra}/>
+ </View>;
+ const chip=(selected:boolean,label:string,onPress:()=>void,key:string,icon?:React.ReactNode)=><Pressable key={key} accessibilityRole={/^[sca]/.test(key)?"checkbox":"radio"}
+  accessibilityState={{checked:selected}} disabled={busy} onPress={onPress} style={[styles.chip,selected&&styles.chipOn]}>
+  {icon}<Text style={[styles.chipText,selected&&styles.chipTextOn]}>{label}</Text></Pressable>;
+ const availability=normalize(values.availability).split(',').map(x=>x.trim()).filter(Boolean);
+ const toggleAvailability=(slot:string)=>{const has=availability.some(a=>a.toLowerCase()===slot.toLowerCase());
+  set('availability',(has?availability.filter(a=>a.toLowerCase()!==slot.toLowerCase()):[...availability,slot]).join(', ').slice(0,120));};
+ const favorites=parseFavoriteSports(values.favoriteSports);
+ const toggleSport=(sport:string)=>{try{set('favoriteSports',toggleFavoriteSport(normalize(values.favoriteSports),sport,catalog));setError('');}
+  catch(e){setError(e instanceof Error?e.message:t('Não foi possível alterar a seleção.'));}};
+ return <View style={{flex:1,backgroundColor:C.background}}><Page>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão numa conta real para editar o perfil.')}</Message>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
   {success?<Message>{t('Dados guardados com sucesso.')}</Message>:null}
   {photoSuccess?<Message>{t('Fotografia atualizada com sucesso.')}</Message>:null}
   {original&&!loading?<View style={styles.form}>
-   <Text style={styles.identity}>{t('Conta: {a}',{a:original.username})}</Text>
-   <Eyebrow>{t('FOTOGRAFIA DE PERFIL')}</Eyebrow>
-   {selectedPhoto?.uri||original.profilePicUrl?
-    <Image source={{uri:selectedPhoto?.uri||original.profilePicUrl||''}} style={styles.photo}/>:
-    <Message>{t('Ainda não tens fotografia de perfil.')}</Message>}
-   <Button title={t('Escolher fotografia')} secondary onPress={()=>{void choosePhoto();}} disabled={busy||photoBusy}/>
-   {selectedPhoto?<View style={styles.photoActions}>
-    <Message>{t('A fotografia selecionada só será enviada quando confirmares.')}</Message>
-    <Button title={photoBusy?t('A enviar…'):t('Guardar fotografia')} disabled={photoBusy||busy}
-     onPress={()=>{void savePhoto();}}/>
-    <Button title={t('Cancelar seleção')} secondary disabled={photoBusy}
-     onPress={()=>setSelectedPhoto(null)}/>
+   {/* Photo and handle on top, like the site. */}
+   <View style={styles.photoHead}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Escolher fotografia')} disabled={busy||photoBusy} onPress={()=>{void choosePhoto();}}>
+     {selectedPhoto?.uri||original.profilePicUrl?<Image source={{uri:selectedPhoto?.uri||original.profilePicUrl||''}} style={styles.photo}/>
+      :<View style={[styles.photo,{alignItems:'center',justifyContent:'center'}]}><Text maxFontSizeMultiplier={1.2} style={styles.photoInitial}>{(original.fullName||original.username).charAt(0).toUpperCase()}</Text></View>}
+     <View style={styles.photoBadge}><Glyph name="camera" size={15} color="#06231F"/></View>
+    </Pressable>
+    <Text style={styles.handle}>@{original.username}</Text>
+    {selectedPhoto?<View style={styles.photoActions}>
+     <Button compact title={photoBusy?t('A enviar…'):t('Guardar fotografia')} disabled={photoBusy||busy} onPress={()=>{void savePhoto();}}/>
+     <Button compact secondary title={t('Cancelar')} disabled={photoBusy} onPress={()=>setSelectedPhoto(null)}/>
+    </View>:<Pressable accessibilityRole="button" onPress={()=>router.push({pathname:'/social/[username]',params:{username:original.username}})}>
+     <Text style={styles.link}>{t('Ver o meu perfil')} ›</Text></Pressable>}
+   </View>
+
+   <View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Sobre ti')}</Text>
+    {input('fullName',t('Nome completo'),120)}
+    {input('nickname',t('Como queres ser tratado'),80)}
+    {input('bio',t('Sobre mim'),280,{placeholder:t('Ex.: Jogo futsal às sextas, defesa esquerdo.')})}
+    {input('dateOfBirth',t('Data de nascimento'),10,{placeholder:'AAAA-MM-DD',keyboardType:'numbers-and-punctuation'})}
+    <Text style={styles.label}>{t('Género')}</Text>
+    <View style={styles.options}>{([['',t('Não indicar')],['masculino',t('Masculino')],['feminino',t('Feminino')],['outro',t('Outro')]] as const).map(([v,label])=>
+     chip(normalize(values.gender)===v,label,()=>set('gender',v),'g'+v))}</View>
+   </View>
+
+   <View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Como jogas')}</Text>
+    <Text style={styles.label}>{t('Modalidades favoritas')}</Text>
+    <View style={styles.options}>
+     {favorites.map(sport=>chip(true,sportName(sport)+'  ×',()=>toggleSport(sport),'s'+sport,<SportIcon sport={sport} size={16} color={C.mint}/>))}
+     <Pressable accessibilityRole="button" disabled={!catalogReady||busy} onPress={()=>setShowSports(v=>!v)} style={[styles.chip,styles.chipAdd]}>
+      <Text style={styles.chipAddText}>{showSports?t('Fechar'):'+ '+t('Adicionar')}</Text></Pressable>
+    </View>
+    {showSports&&catalogReady?<View style={styles.sportsSearchBox}>
+     <TextInput style={styles.input} value={sportsSearch} onChangeText={setSportsSearch} placeholder={t('Pesquisar modalidades')} placeholderTextColor={C.muted}/>
+     <View style={styles.options}>{filterSports(catalog,sportsSearch).slice(0,30).map(sport=>
+      chip(favorites.includes(sport),sportName(sport),()=>toggleSport(sport),'c'+sport,<SportIcon sport={sport} size={16} color={favorites.includes(sport)?C.mint:C.white}/>))}</View>
+     {filterSports(catalog,sportsSearch).length>30?<Text style={styles.identity}>{t('Mostradas 30 modalidades. Pesquisa para veres mais.')}</Text>:null}
+    </View>:null}
+    <Text style={styles.label}>{t('Nível')}</Text>
+    <View style={styles.options}>{([['',t('Não indicar')],['BEGINNER',t('Iniciante')],['INTERMEDIATE',t('Intermédio')],['ADVANCED',t('Avançado')]] as const).map(([v,label])=>
+     chip(normalize(values.skillLevel)===v,label,()=>set('skillLevel',v),'l'+v))}</View>
+    <Text style={styles.label}>{t('Quando costumas jogar?')}</Text>
+    <View style={styles.options}>{AVAILABILITY.map(slot=>chip(availability.some(a=>a.toLowerCase()===t(slot).toLowerCase()),t(slot),()=>toggleAvailability(t(slot)),'a'+slot))}</View>
+   </View>
+
+   <View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Contacto e localização')}</Text>
+    <View style={styles.field}>
+     <Text style={styles.label}>{t('Email')}</Text>
+     <Pressable accessibilityRole="button" onPress={()=>router.push('/change-email')} style={[styles.input,styles.inputRow]}>
+      <Text style={styles.inputText} numberOfLines={1}>{normalize(values.email)}</Text><Text style={styles.link}>{t('Mudar')}</Text></Pressable>
+    </View>
+    <View style={styles.field}>
+     <Text style={styles.label}>{t('Telemóvel')}</Text>
+     <View style={{flexDirection:'row',gap:8}}>
+      <View style={[styles.input,styles.inputRow,{width:86,paddingHorizontal:10}]}>
+       <Text style={styles.inputText}>+</Text>
+       <TextInput style={[styles.inputText,{flex:1,minHeight:48}]} value={normalize(values.indicativePhone)} onChangeText={v=>set('indicativePhone',v.replace(/\D/g,''))}
+        maxLength={4} keyboardType="phone-pad" placeholder="351" placeholderTextColor={C.muted} editable={!busy} accessibilityLabel={t('Indicativo')}/>
+      </View>
+      <TextInput style={[styles.input,{flex:1}]} value={normalize(values.phone)} onChangeText={v=>set('phone',v.replace(/[^\d]/g,''))} maxLength={15}
+       keyboardType="phone-pad" placeholder="912 345 678" placeholderTextColor={C.muted} editable={!busy} accessibilityLabel={t('Telemóvel')}/>
+     </View>
+    </View>
+    {input('location',t('Localidade'),120,{placeholder:t('Ex.: Lisboa')})}
+    {input('country',t('País'),100)}
+    {input('address',t('Morada (opcional)'),255)}
+    {input('postalCode',t('Código postal (opcional)'),32)}
+   </View>
+
+   {auth.token&&!DEMO_MODE?<View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Privacidade')}</Text>
+    <ProfilePrivacySettings token={auth.token}/>
    </View>:null}
-   {fields.map(f=>({...f,label:t(f.label)})).map(({key,label,limit})=><View key={key} style={styles.field}>
-    <Text style={styles.label}>{label}</Text>
-    <TextInput style={[styles.input,key==='bio'&&styles.bio]} value={normalize(values[key])}
-     onChangeText={v=>set(key,v)} maxLength={limit}
-     multiline={key==='bio'} autoCapitalize={key==='email'?'none':'sentences'}
-     keyboardType={key==='email'?'email-address':key==='phone'||key==='indicativePhone'?'phone-pad':'default'}
-     editable={!busy&&key!=='email'} placeholderTextColor={C.muted}/>
-    {key==='email'?<Pressable accessibilityRole="button" onPress={()=>router.push('/change-email')}><Text style={styles.emailHint}>{t('Para mudar o email, toca aqui: confirmamos a palavra-passe e o novo endereço.')}</Text></Pressable>:null}
-   </View>)}
-   <Eyebrow>{t('MODALIDADES FAVORITAS')}</Eyebrow>
-   <Text style={styles.label}>{t('Escolhe as modalidades que praticas')}</Text>
-   <Text style={styles.identity}>{t('{a} selecionadas',{a:parseFavoriteSports(values.favoriteSports).length})}</Text>
-   <View style={styles.options}>{parseFavoriteSports(values.favoriteSports).map(sport=><Pressable
-     accessibilityRole="checkbox" accessibilityState={{checked:true}} key={sport}
-     style={[styles.option,styles.selected]} disabled={busy||!catalogReady}
-     onPress={()=>{try{set('favoriteSports',toggleFavoriteSport(normalize(values.favoriteSports),sport,catalog));}
-      catch(e){setError(e instanceof Error?e.message:t('Não foi possível alterar a seleção.'));}}}>
-     <Text style={styles.selected}>✓ {sportName(sport)} ×</Text>
-    </Pressable>)}</View>
-   <Button title={showSports?t('Fechar modalidades'):t('Adicionar modalidades')} secondary
-     disabled={!catalogReady||busy} onPress={()=>setShowSports(v=>!v)}/>
-   {showSports&&catalogReady?<View style={styles.sportsSearchBox}>
-    <TextInput style={styles.input} value={sportsSearch} onChangeText={setSportsSearch}
-      placeholder={t('Pesquisar modalidades')} placeholderTextColor={C.muted}/>
-    {filterSports(catalog,sportsSearch).slice(0,30).map(sport=>{
-     const checked=parseFavoriteSports(values.favoriteSports).includes(sport);
-     return <Pressable key={sport} accessibilityRole="checkbox" accessibilityState={{checked}}
-       style={[styles.sportRow,checked&&styles.sportRowSelected]}
-       disabled={busy||photoBusy}
-       onPress={()=>{try{set('favoriteSports',toggleFavoriteSport(normalize(values.favoriteSports),sport,catalog));setError('');}
-        catch(e){setError(e instanceof Error?e.message:t('Não foi possível alterar a seleção.'));}}}>
-      <Text style={styles.sportText}>{checked?'☑':'☐'} {sportName(sport)}</Text>
-     </Pressable>;
-    })}
-    {filterSports(catalog,sportsSearch).length>30?<Text style={styles.identity}>{t('Mostradas 30 modalidades. Pesquisa para veres mais.')}</Text>:null}
-   </View>:null}
-   <Text style={styles.label}>{t('Género')}</Text>
-   <View style={styles.options}>{(['','masculino','feminino','outro'] as const).map(v=>
-    <Text key={v} style={[styles.option,values.gender===v&&styles.selected]} onPress={()=>set('gender',v)}>
-     {v||t('Não indicar')}
-    </Text>)}</View>
-   <Text style={styles.label}>{t('Nível')}</Text>
-   <View style={styles.options}>{(['','BEGINNER','INTERMEDIATE','ADVANCED'] as const).map(v=>
-    <Text key={v} style={[styles.option,values.skillLevel===v&&styles.selected]}
-     onPress={()=>set('skillLevel',v)}>{v||t('Não indicar')}</Text>)}</View>
-   <Message>{t('Modalidades sincronizadas com o catálogo da Jynlo. A segurança MFA é gerida separadamente.')}</Message>
-   <Button title={busy?t('A guardar…'):t('Guardar alterações')} disabled={busy||!catalogReady||photoBusy} onPress={()=>{void save();}}/>
+
+   <View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Conta e segurança')}</Text>
+    <MenuGroup>
+     <MenuItem icon="key-outline" title={t('Palavra-passe')} onPress={()=>router.push('/change-password')}/>
+     <MenuItem icon="shield-checkmark-outline" title={t('Verificação em dois passos')} onPress={()=>router.push('/security-mfa')}/>
+     <MenuItem icon="phone-portrait-outline" title={t('Sessões ativas')} onPress={()=>router.push('/device-sessions')}/>
+     <MenuItem icon="ban-outline" title={t('Pessoas bloqueadas')} onPress={()=>router.push('/blocked-people')} last/>
+    </MenuGroup>
+   </View>
   </View>:null}
- </Page>;
+ </Page>
+ {original&&!loading?<View style={styles.footer}>
+  <Button title={busy?t('A guardar…'):dirty?t('Guardar alterações'):t('Sem alterações')} disabled={busy||!catalogReady||photoBusy||!dirty} onPress={()=>{void save();}}/>
+ </View>:null}
+ </View>;
 }
+const AVAILABILITY=['Manhãs','Tardes','Noites','Dias úteis','Fins de semana'];
 const styles=StyleSheet.create({
- emailHint:{color:C.mint,fontSize:12,fontWeight:'700',paddingTop:4},
- form:{gap:14},field:{gap:6},label:{color:C.white,fontSize:13,fontWeight:'700'},
- input:{minHeight:50,color:C.white,borderColor:C.border,borderWidth:1,borderRadius:13,
-  backgroundColor:C.surface,paddingHorizontal:14,fontSize:15},
+ form:{gap:22,paddingBottom:90},field:{gap:6},label:{color:C.muted,fontSize:13,fontWeight:'700'},
+ group:{gap:12},groupTitle:{color:C.white,fontSize:18,fontWeight:'800'},
+ input:{minHeight:50,color:C.white,borderRadius:14,backgroundColor:C.surface2,paddingHorizontal:14,fontSize:16},
+ inputRow:{flexDirection:'row',alignItems:'center',gap:6},inputText:{color:C.white,fontSize:16,flexShrink:1},
  bio:{minHeight:98,textAlignVertical:'top',paddingTop:12},
- identity:{color:C.muted,fontSize:13},
- options:{flexDirection:'row',flexWrap:'wrap',gap:7},
- option:{color:C.white,backgroundColor:C.surface,borderColor:C.border,borderWidth:1,
-  borderRadius:9,padding:9,fontSize:12},
- selected:{color:C.mint,borderColor:C.mint},
- photo:{height:124,width:124,borderRadius:62,alignSelf:'center',backgroundColor:C.surface},
- photoActions:{gap:8},
- sportsSearchBox:{gap:8,padding:12,borderRadius:14,backgroundColor:C.surface},
- sportRow:{padding:12,borderColor:C.border,borderWidth:1,borderRadius:10},
- sportRowSelected:{borderColor:C.mint},
- sportText:{color:C.white,fontSize:14}
+ identity:{color:C.muted,fontSize:13},link:{color:C.mint,fontSize:15,fontWeight:'800'},
+ options:{flexDirection:'row',flexWrap:'wrap',gap:8},
+ chip:{minHeight:40,flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:14,borderRadius:20,backgroundColor:C.surface2},
+ chipOn:{backgroundColor:'rgba(122,229,197,0.18)'},chipText:{color:C.white,fontSize:15,fontWeight:'700'},chipTextOn:{color:C.mint},
+ chipAdd:{backgroundColor:'transparent',borderWidth:StyleSheet.hairlineWidth,borderColor:C.mint},chipAddText:{color:C.mint,fontSize:15,fontWeight:'800'},
+ photoHead:{alignItems:'center',gap:8},
+ photo:{height:104,width:104,borderRadius:52,backgroundColor:C.surface2},photoInitial:{color:C.white,fontSize:38,fontWeight:'800'},
+ photoBadge:{position:'absolute',right:2,bottom:2,width:30,height:30,borderRadius:15,backgroundColor:C.mint,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:C.background},
+ handle:{color:C.white,fontSize:17,fontWeight:'800'},
+ photoActions:{flexDirection:'row',gap:8},
+ sportsSearchBox:{gap:10,padding:12,borderRadius:16,backgroundColor:C.surface},
+ footer:{position:'absolute',left:0,right:0,bottom:0,padding:16,paddingBottom:24,backgroundColor:'rgba(6,24,32,0.96)'},
 });

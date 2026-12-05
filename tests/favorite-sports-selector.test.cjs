@@ -25,6 +25,6 @@ test('search ignores diacritics and native editor blocks saves without catalog',
  assert.match(editor,/Promise\.all\(/);
  assert.match(editor,/catalogReady/);
  assert.match(editor,/validateFavoriteSports/);
- assert.match(editor,/accessibilityRole="checkbox"/);
+ assert.match(editor,/"checkbox"/);
  assert.doesNotMatch(editor,/label:'Desportos favoritos \(catálogo Jynlo\)'/);
 });
