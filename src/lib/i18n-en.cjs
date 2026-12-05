@@ -14,7 +14,6 @@ const EN={
  "Queres jogar?":"Want to play?",
  "O jogo está cheio":"The game is full",
  "Posição {n}. Se alguém sair, a vaga passa para ti automaticamente.":"Position {n}. If someone drops out, the place goes to you automatically.",
- "Mais opções (cancelar, avaliar, reportar)":"More options (cancel, rate, report)",
  "A tua vaga está confirmada.":"Your place is confirmed.",
  "Estás dentro":"You're in",
  "Gerir jogo":"Manage game",
@@ -5306,5 +5305,6 @@ const EN={
  "Aparência":"Appearance", "O tema muda quando voltares a abrir a app.":"The theme changes when you open the app again.", "«Automático» segue o modo claro ou escuro do telemóvel.":"«Automatic» follows your phone's light or dark mode.",
  "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
  "Precisam de ti":"They need you", "Ver mais":"See more", "{sport} em {city}, faltam {n}":"{sport} in {city}, {n} needed",
+ "Convites para jogos, novos seguidores, comentários e resultados aparecem aqui.":"Game invites, new followers, comments and results show up here.", "Sair do jogo, avaliar ou reportar um problema":"Leave the game, rate it or report a problem",
 };
 module.exports={EN};

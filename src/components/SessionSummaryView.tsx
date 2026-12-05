@@ -223,7 +223,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
-   <Button secondary title={t('Mais opções (cancelar, avaliar, reportar)')} onPress={()=>onManage()}/>
+   <View style={styles.linkList}><LinkRow title={t('Mais opções')} hint={t('Sair do jogo, avaliar ou reportar um problema')} onPress={()=>onManage()}/></View>
   </View>:s.waitlisted?<View style={styles.card}>
    <Text style={styles.cardTitle}>{t('Estás na lista de espera')}</Text>
    {s.waitlistPosition?<Text style={styles.hint}>{t('Posição {n}. Se alguém sair, a vaga passa para ti automaticamente.',{n:s.waitlistPosition})}</Text>:null}

@@ -1,3 +1,4 @@
+import {EmptyState} from '../src/components/EmptyState';
 import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {isServerNotificationText} from '../src/lib/server-notification-texts.cjs';
@@ -410,16 +411,15 @@ export default function NotificationsScreen(){
   </View>:null}
   {sameAccount?<View style={styles.filters} accessibilityRole="tablist">
    <Pressable accessibilityRole="tab" accessibilityState={{selected:!unreadOnly}} onPress={()=>setUnreadOnly(false)} style={[styles.filter,!unreadOnly&&styles.filterOn]}>
-    <Text style={[styles.filterText,!unreadOnly&&styles.filterTextOn]}>{t('Todas')} {visibleItems.length}</Text></Pressable>
+    <Text style={[styles.filterText,!unreadOnly&&styles.filterTextOn]}>{t('Todas')}{visibleItems.length?' '+visibleItems.length:''}</Text></Pressable>
    <Pressable accessibilityRole="tab" accessibilityState={{selected:unreadOnly}} onPress={()=>setUnreadOnly(true)} style={[styles.filter,unreadOnly&&styles.filterOn]}>
     <Text style={[styles.filterText,unreadOnly&&styles.filterTextOn]}>{t('Não lidas')}</Text>
     {unreadCount>0?<Text style={styles.count}>{unreadCount}</Text>:null}</Pressable>
   </View>:null}
   {loading&&!visibleItems.length?<Loader/>:null}
-  {sameAccount&&!loading&&filteredItems.length===0?<View style={styles.empty}>
-   <JynloIcon name="notifications" size={34} color={C.muted}/>
-   <Text style={styles.emptyText}>{unreadOnly?t('Não tens notificações por ler.'):t('Ainda não tens notificações.')}</Text>
-  </View>:null}
+  {sameAccount&&!loading&&filteredItems.length===0?<EmptyState icon="notifications-outline"
+   title={unreadOnly?t('Não tens notificações por ler.'):t('Ainda não tens notificações.')}
+   text={unreadOnly?undefined:t('Convites para jogos, novos seguidores, comentários e resultados aparecem aqui.')}/>:null}
   {sameAccount?<View style={styles.list}>{sections.map(section=><View key={section.id}>
    <Text style={styles.section}>{section.id==='today'?t('HOJE'):section.id==='yesterday'?t('ONTEM'):t('ANTERIORES')}</Text>
    {section.rows.map(row=>{
