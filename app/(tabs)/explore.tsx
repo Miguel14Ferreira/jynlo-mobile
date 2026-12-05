@@ -248,7 +248,7 @@ const styles=StyleSheet.create({
  title:{fontSize:28,lineHeight:34,color:C.white,fontWeight:'900',marginTop:4},
  sub:{color:C.muted,lineHeight:21,fontSize:14},
  search:{borderWidth:1,borderColor:C.border,backgroundColor:C.surface,borderRadius:16,minHeight:54,paddingHorizontal:17,color:C.white,fontSize:15},
- chips:{gap:10,paddingVertical:3,alignItems:'center'},chip:{height:44,justifyContent:'center',paddingHorizontal:17,borderRadius:26,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
+ chips:{gap:10,paddingVertical:3,alignItems:'center'},chip:{minHeight:44,justifyContent:'center',maxHeight:44,paddingHorizontal:17,borderRadius:26,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
  selected:{backgroundColor:C.mint,borderColor:C.mint},chipText:{fontSize:13,fontWeight:'800',color:C.white},
  destinationRow:{flexDirection:'row',alignItems:'stretch',gap:8},
  destinationShortcut:{flex:1,minWidth:0,minHeight:76,paddingVertical:10,paddingHorizontal:5,gap:7,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:MobileTheme.colors.surface},
