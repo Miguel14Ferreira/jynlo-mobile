@@ -159,7 +159,7 @@ export default function PublicSocialProfile(){
     </Pressable>
    </View>:null}
    <PlayerStatsRow username={name} token={auth.token}/>
-   {/* Like Instagram: Seguir and Adicionar amigo on top, then Convidar, Mensagem and "⋯" (block/report). */}
+   {/* Like Instagram: Seguir on top (following each other = friends), then Convidar, Mensagem and "⋯". */}
    {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
     {status?<Pressable accessibilityRole="button"
      accessibilityLabel={status.followedByMe?t('Deixar de seguir'):status.requestPending?t('Cancelar pedido para seguir'):status.privateProfile?t('Pedir para seguir'):t('Seguir utilizador')}
@@ -168,12 +168,8 @@ export default function PublicSocialProfile(){
       {busy?t('A confirmar…'):status.followedByMe?t('A seguir ✓'):status.requestPending?t('Pedido enviado ✓'):status.privateProfile?t('Pedir para seguir +'):t('Seguir +')}
      </Text>
     </Pressable>:null}
-    {friendship?friendship.friends?<View style={[styles.relationButton,styles.friendBadge]}><Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Amigos ✓')}</Text></View>
-     :<Pressable accessibilityRole="button" disabled={friendBusy}
-      accessibilityLabel={friendship.pendingRequest?t('Cancelar o pedido de amizade'):t('Adicionar amigo')}
-      onPress={()=>{void toggleFriend();}} style={[styles.relationButton,styles.unfollow,friendBusy&&styles.disabled]}>
-      <Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{friendBusy?t('A confirmar…'):friendship.pendingRequest?t('Pedido enviado · Cancelar'):t('Adicionar amigo')}</Text>
-     </Pressable>:null}
+    {/* No friend requests: following each other makes you friends. */}
+    {friendship?.friends?<View style={[styles.relationButton,styles.friendBadge]}><Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Amigos ✓')}</Text></View>:null}
    </View>:null}
    {friendError?<Text style={styles.sub}>{friendError}</Text>:null}
    {!own&&auth.token?<View style={styles.primaryRow}>

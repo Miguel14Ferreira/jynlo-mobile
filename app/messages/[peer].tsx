@@ -40,7 +40,7 @@ import {validateChatPhoto} from '../../src/lib/chat-photo-validation';
 import type {DirectChatEntry} from '../../src/lib/chat-api';
 import {C,MobileTheme} from '../../src/lib/theme';
 import {acceptedMessagePeers} from '../../src/lib/message-requests-api';
-import {sendFriendRequest} from '../../src/lib/social-relations-api';
+import {changeFollow} from '../../src/lib/social-relations-api';
 import {giphyImageUrl} from '../../src/lib/chat-giphy.cjs';
 import {encodeCallUp,readCallUp} from '../../src/lib/chat-callup.cjs';
 import {CallUpCard} from '../../src/components/CallUpCard';
@@ -73,7 +73,8 @@ export default function DirectConversation(){
  async function addFriendHere(){
   if(!auth.token||friendBusy)return;
   setFriendBusy(true);
-  try{await sendFriendRequest(peer,auth.token);}catch{/* already asked: same outcome for the user */}
+  // Follow: when they follow back you are friends.
+  try{await changeFollow(peer,true,auth.token);}catch{/* already following: same outcome for the user */}
   finally{setFriendBusy(false);setFriendAsked(true);}
  }
  useChatViewing('direct',peer?peer.toLowerCase():null,auth.token);
@@ -622,9 +623,9 @@ export default function DirectConversation(){
     {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<CallButtons peer={peer}/>:null}
   </View>
   {notFriend?<View style={styles.friendBanner}>
-    <Text style={styles.friendBannerText}>{friendAsked?t('Pedido de amizade enviado.'):t('Ainda não são amigos.')}</Text>
+    <Text style={styles.friendBannerText}>{friendAsked?t('Já segues. Quando te seguir de volta, ficam amigos.'):t('Ainda não se seguem.')}</Text>
     {!friendAsked?<Pressable accessibilityRole="button" disabled={friendBusy} onPress={()=>void addFriendHere()} style={styles.friendBannerButton}>
-     <Text style={styles.friendBannerButtonText}>{t('Adicionar amigo')}</Text></Pressable>:null}
+     <Text style={styles.friendBannerButtonText}>{t('Seguir +')}</Text></Pressable>:null}
   </View>:null}
   <ScrollView ref={conversationScroll} style={styles.historyScroll} contentContainerStyle={styles.history} keyboardShouldPersistTaps="handled"
     onLayout={event=>{

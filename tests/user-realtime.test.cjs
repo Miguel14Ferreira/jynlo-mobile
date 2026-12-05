@@ -10,9 +10,9 @@ test('app screens update live from one shared connection',()=>{
  for(const f of ['app/(tabs)/messages.tsx','app/notifications.tsx','app/messages/requests.tsx','src/lib/use-unread-messages.ts'])
   assert.match(read(f),/onUserEvents\(/,f);
 });
-test('a chat from an accepted message request offers Adicionar amigo',()=>{
+test('a chat from an accepted message request offers Seguir (following back makes friends)',()=>{
  const chat=read('app/messages/[peer].tsx');
  assert.match(chat,/acceptedMessagePeers\(/);
- assert.match(chat,/sendFriendRequest\(peer/);
- assert.match(chat,/t\('Adicionar amigo'\)/);
+ assert.match(chat,/changeFollow\(peer,true/);
+ assert.match(chat,/t\('Seguir \+'\)/);
 });
