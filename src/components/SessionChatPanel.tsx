@@ -18,6 +18,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import {Glyph} from './Glyph';
 import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from './UI';
@@ -476,9 +477,9 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
    <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
    {auth.token&&id>0&&!closed?<CallButtons group={{kind:'session',id}} title={t('Conversa do jogo')}/>:null}
-   {!embedded&&auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.iconAction}
-    accessibilityLabel={muteBusy?t('A guardar…'):muted?t('Ativar avisos'):t('Silenciar avisos')}>
-    <JynloIcon name="notifications" size={20} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
+   {auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.muteIcon}
+    accessibilityLabel={muted?t('Ativar avisos deste chat'):t('Silenciar avisos deste chat')}>
+    <JynloIcon name="notifications" size={22} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
   </View>
   {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
   {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
@@ -559,10 +560,6 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
     style={styles.newMessages}><JynloIcon name="chevron-down" size={17} color={C.background}/>
     <Text style={styles.newMessagesText}>{t('Mensagens novas')}</Text></Pressable>:null}
   {auth.token&&!closed&&attachmentsOpen?<View style={styles.quickActions}>
-    {muteKnown?<Pressable accessibilityRole="button" accessibilityLabel={muted?t('Ativar avisos deste chat'):t('Silenciar avisos deste chat')}
-      style={styles.iconAction} disabled={muteBusy} onPress={toggleMute}>
-      <JynloIcon name="notifications" size={22} color={muted?C.muted:C.mint} active={!muted}/>
-    </Pressable>:null}
     {photoReady?<Pressable accessibilityRole="button" accessibilityLabel={t('Selecionar fotografias ou vídeos')} disabled={sending||uploading}
       style={styles.iconAction} onPress={()=>{void choosePhoto();}}><JynloIcon name="gallery" size={22} color={C.mint}/></Pressable>:null}
     {photoReady?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir câmara')} disabled={sending||uploading}
@@ -572,7 +569,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar localização atual')} disabled={locationBusy||sending||uploading}
       style={styles.iconAction} onPress={prepareLocation}><JynloIcon name="location" size={22} color={C.mint}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending}
-      style={styles.iconAction} onPress={()=>setPollOpen(true)}><Text style={{fontSize:20}}>📊</Text></Pressable>
+      style={styles.iconAction} onPress={()=>setPollOpen(true)}><Glyph name="stats-chart-outline" size={21} color={C.mint}/></Pressable>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>void sendPoll(text)}/>
    </View>:null}
   {false&&auth.token&&!closed?<Pressable accessibilityRole="button" accessibilityState={{expanded:attachmentsOpen}}
@@ -632,6 +629,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  return embedded?<View style={styles.inline}>{content}</View>:<Page>{content}</Page>;
 }
 const styles=StyleSheet.create({
+ muteIcon:{width:42,height:44,alignItems:'center',justifyContent:'center'},
  emptyBox:{alignItems:'center',gap:8,paddingVertical:24,paddingHorizontal:20},
  emptyIcon:{width:58,height:58,borderRadius:29,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
  emptyTitle:{color:C.white,fontSize:16,fontWeight:'800'},

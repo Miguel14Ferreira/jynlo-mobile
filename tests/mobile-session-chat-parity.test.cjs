@@ -16,7 +16,7 @@ test('session chat mutes notification alerts with server-owned settings and read
  assert.match(view,/setConversationMuted\('session',String\(id\),next,token\)/);
  assert.match(view,/isConversationMuted\(updated,'session',String\(id\)\)/);
  assert.match(view,/muteWrites.current.has\(identity\)/);
- assert.match(view,/accessibilityLabel=\{muteBusy\?'A guardar…':muted\?'Ativar avisos':'Silenciar avisos'\}/);
+ assert.match(view,/accessibilityLabel=\{muted\?'Ativar avisos deste chat':'Silenciar avisos deste chat'\}/);
 });
 test('location sharing requires foreground permission and an explicit send',()=>{
  const view=read('src/components/SessionChatPanel.tsx');

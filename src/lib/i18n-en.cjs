@@ -4183,7 +4183,6 @@ const EN={
   "Sex": "Fri",
   "Sexta": "Friday",
   "Silenciar": "Mute",
-  "Silenciar avisos": "Mute alerts",
   "Silenciar avisos desta conversa": "Mute alerts for this conversation",
   "Silenciar avisos deste chat": "Mute alerts for this chat",
   "Silenciar avisos?": "Mute alerts?",
