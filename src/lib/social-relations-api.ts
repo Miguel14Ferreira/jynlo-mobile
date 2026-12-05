@@ -36,7 +36,8 @@ export type PublicSportsActivity={
 };
 export async function publicSportsActivity(username:string,token:string|null):Promise<PublicSportsActivity>{
  const user=usernamePath(username);
- if(!token||DEMO_MODE)throw new Error('É necessário iniciar sessão.');
+ if(DEMO_MODE)return {activitiesCompleted:42,peoplePlayedWith:87,sportsPractised:3,eventsCreated:12,participantsMobilized:140,communitiesJoined:4,achievements:[]};
+ if(!token)throw new Error('É necessário iniciar sessão.');
  return request<PublicSportsActivity>(`/api/profiles/${user}/activity`,{token});
 }
 
@@ -70,12 +71,14 @@ export type PublicSportsProfile=SocialPerson&{
 };
 export async function publicSportsProfile(username:string,token:string|null):Promise<PublicSportsProfile>{
  const user=usernamePath(username);
- if(DEMO_MODE)throw new Error('O perfil público requer a API real.');
+ // Demonstration: a sample profile, so the screen can be reviewed without the API.
+ if(DEMO_MODE)return {username:user,fullName:user==='tiago'?'Tiago Martins':user,nickname:null,profilePicUrl:null,bio:'Futebol às quintas e padel ao fim de semana.',location:'Lisboa',country:'Portugal',favoriteSports:'Futebol,Padel,Corrida',skillLevel:'INTERMEDIATE',joinDateDisplay:'março de 2026'};
  return request<PublicSportsProfile>(`/api/profile/${user}`,{token});
 }
 export async function followStatus(username:string,token:string|null):Promise<FollowStatus>{
  const user=usernamePath(username);
- if(!token||DEMO_MODE)throw new Error('Inicia sessão para consultar as relações sociais.');
+ if(DEMO_MODE)return {followedByMe:false,followsMe:false,followers:128,following:96};
+ if(!token)throw new Error('Inicia sessão para consultar as relações sociais.');
  return request<FollowStatus>(`/api/follows/${user}/status`,{token});
 }
 export async function changeFollow(username:string,follow:boolean,token:string|null):Promise<FollowStatus>{

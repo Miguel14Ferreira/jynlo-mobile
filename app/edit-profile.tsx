@@ -69,7 +69,15 @@ export default function EditProfileScreen(){
  const [catalog,setCatalog]=useState<string[]>([]),[catalogReady,setCatalogReady]=useState(false);
  const [sportsSearch,setSportsSearch]=useState(''),[showSports,setShowSports]=useState(false);
  useFocusEffect(useCallback(()=>{
-  if(!auth.token||DEMO_MODE){setLoading(false);return;}
+  if(DEMO_MODE){
+   // Demonstration: a sample profile so the form can be reviewed; saving stays disabled.
+   const sample={username:'tiago',fullName:'Tiago Martins',email:'tiago@exemplo.pt',phone:'912 345 678',location:'Lisboa',country:'Portugal',
+    bio:'Futebol às quintas e padel ao fim de semana.',favoriteSports:'Futebol,Padel,Corrida',skillLevel:'INTERMEDIATE',gender:''} as unknown as Profile;
+   setCatalog(['Futebol','Padel','Ténis','Corrida','Basquetebol','Voleibol','Futsal','Ciclismo']);setCatalogReady(true);setOriginal(sample);
+   const initial:Editable={};for(const {key} of fields)initial[key]=normalize(sample[key]);
+   initial.gender='';initial.skillLevel='INTERMEDIATE';setValues(initial);setLoading(false);return;
+  }
+  if(!auth.token){setLoading(false);return;}
   let active=true;setLoading(true);setError('');setSuccess(false);setPhotoSuccess(false);setSelectedPhoto(null);
   setCatalogReady(false);setCatalog([]);
   Promise.all([request<Profile>('/api/profile/me/mobile',{token:auth.token}),

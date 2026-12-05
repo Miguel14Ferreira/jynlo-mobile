@@ -5305,5 +5305,6 @@ const EN={
  "Aberto":"Open", "Várias":"Several",
  "Jogo aberto a todos os jogadores da Jynlo, sem comunidade.":"Game open to all Jynlo players, no community.",
  "«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.":"«Automatic» uses Light or Normal following your phone. «Dark» is almost black.",
+ "{n} jogos":"{n} games",
 };
 module.exports={EN};

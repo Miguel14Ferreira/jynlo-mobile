@@ -31,7 +31,8 @@ export async function decideFollowRequest(token:string,id:number,accept:boolean)
  await request<void>(`/api/profile/privacy/me/requests/${id}/${accept?'accept':'reject'}`,{token,method:'POST',body:{}});
 }
 export async function profilePrivacyStatus(token:string,username:string):Promise<ProfilePrivacyStatus>{
- if(!token||DEMO_MODE)throw new Error('Inicia sessão para consultar a privacidade.');
+ if(DEMO_MODE)return {privateProfile:false,canViewContent:true,privateModeAvailable:true};
+ if(!token)throw new Error('Inicia sessão para consultar a privacidade.');
  return request<ProfilePrivacyStatus>('/api/profile/privacy/'+encodeURIComponent(username),{token});
 }
 export async function requestPrivateFollow(token:string,username:string):Promise<void>{

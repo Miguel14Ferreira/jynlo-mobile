@@ -2,6 +2,7 @@ import {tc} from '../../../src/lib/theme-mode';
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
 import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {Glyph} from '../../../src/components/Glyph';
+import {SportIcon} from '../../../src/components/SportIcon';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -136,6 +137,8 @@ export default function PublicSocialProfile(){
   {error?<Message tone="error">{error}</Message>:null}
   {!auth.token?<Button title={t('Entrar para ver este perfil')} onPress={()=>router.push('/login')}/>:null}
   {profile?<View style={styles.hero}>
+   {/* Cover band with the avatar overlapping it, centred like the big sports apps. */}
+   <View style={styles.cover}/>
    <View style={styles.identity}>
     <Pressable accessibilityRole="button" disabled={!stories.length&&!image}
      accessibilityLabel={stories.length?t('Ver stories de {v}',{v:name}):image?t('Ampliar fotografia'):t('Sem stories ativas')}
@@ -144,20 +147,29 @@ export default function PublicSocialProfile(){
      <View style={styles.avatar}>{image?<Image source={{uri:image}} style={styles.photo}/>:<Text maxFontSizeMultiplier={1.3} style={styles.letter}>{name.charAt(0).toUpperCase()}</Text>}</View>
     </Pressable>
     <PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/>
-    <View style={{flex:1,gap:5}}><Text style={styles.name}>{displayName}</Text><Text style={styles.handle}>@{name}</Text></View>
+    <Text maxFontSizeMultiplier={1.3} style={styles.name}>{displayName}</Text>
+    <Text style={styles.handle}>@{name}</Text>
+    {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}><Glyph name="location-outline" size={13}/> {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
    </View>
-   {sports.length?<View style={styles.tags}>{sports.map(s=><View key={s} style={styles.tag}><Text style={styles.tagLabel}>{sportName(s)}</Text></View>)}</View>:null}
-   {profile.bio?.trim()?<Text style={styles.bio}>{profile.bio.trim()}</Text>:null}
-   {auth.token?<ProfileHighlights username={name} token={auth.token} canEdit={name.toLowerCase()===auth.username?.toLowerCase()}/>:null}
-   {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}><Glyph name="location-outline" size={13}/> {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
-   {status?<View style={styles.metrics}>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Ver seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'followers'}})} style={styles.metric}>
+   {status||activity?<View style={styles.metrics}>
+    {activity?<View style={styles.metric} accessibilityLabel={t('{n} jogos',{n:activity.activitiesCompleted})}>
+     <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{activity.activitiesCompleted}</Text><Text style={styles.sub}>{t('Jogos')}</Text>
+    </View>:null}
+    {status?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'followers'}})} style={[styles.metric,activity&&styles.metricDivided]}>
      <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.followers}</Text><Text style={styles.sub}>{t('Seguidores')}</Text>
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Ver pessoas seguidas')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'following'}})} style={styles.metric}>
+    </Pressable>:null}
+    {status?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver pessoas seguidas')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'following'}})} style={[styles.metric,styles.metricDivided]}>
      <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.following}</Text><Text style={styles.sub}>{t('A seguir')}</Text>
+    </Pressable>:null}
+   </View>:null}
+   {profile.bio?.trim()?<Text style={styles.bio}>{profile.bio.trim()}</Text>:null}
+   {sports.length?<View style={styles.tags}>{sports.map(s=><View key={s} style={styles.tag}><SportIcon sport={s} size={14}/><Text style={styles.tagLabel}>{sportName(s)}</Text></View>)}</View>:null}
+   {own?<View style={styles.primaryRow}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Editar perfil')} onPress={()=>router.push('/edit-profile')} style={[styles.relationButton,styles.friendBadge]}>
+     <Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Editar perfil')}</Text>
     </Pressable>
    </View>:null}
+   {auth.token?<ProfileHighlights username={name} token={auth.token} canEdit={own}/>:null}
    <PlayerStatsRow username={name} token={auth.token}/>
    {/* Like Instagram: Seguir on top (following each other = friends), then Convidar, Mensagem and "⋯". */}
    {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
@@ -274,12 +286,14 @@ const styles=StyleSheet.create({
  discoveryLinks:{gap:8,marginTop:3},
  discoveryLink:{minHeight:48,justifyContent:'center',paddingHorizontal:14,backgroundColor:T.raised,borderRadius:12},
  discoveryLinkText:{fontSize:14,fontWeight:'800',color:T.accent},
- hero:{padding:18,gap:17,backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl},
- identity:{flexDirection:'row',alignItems:'center',gap:14},storyRing:{padding:3,borderRadius:42,borderWidth:2,borderColor:'transparent'},storyRingActive:{borderColor:T.accent},avatar:{height:72,width:72,borderRadius:36,backgroundColor:T.raised,alignItems:'center',justifyContent:'center',overflow:'hidden'},
- photo:{width:'100%',height:'100%'},letter:{fontSize:27,fontWeight:'900',color:T.accent},
- name:{fontSize:22,fontWeight:'900',color:T.text},handle:{color:T.accent,fontSize:13},bio:{fontSize:14,lineHeight:21,color:T.text},sub:{fontSize:12,color:T.muted},
- tags:{flexDirection:'row',flexWrap:'wrap',gap:8},tag:{paddingHorizontal:11,paddingVertical:8,backgroundColor:T.raised,borderRadius:MobileTheme.radius.pill},tagLabel:{color:T.accent,fontWeight:'800',fontSize:12},
- metrics:{flexDirection:'row',gap:10},metric:{flex:1,alignItems:'flex-start',minHeight:60,justifyContent:'center',backgroundColor:T.surface,borderRadius:14,paddingHorizontal:14,paddingVertical:10,gap:2},
+ hero:{padding:18,paddingTop:0,gap:16,backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl,overflow:'hidden'},
+ cover:{height:76,marginHorizontal:-18,backgroundColor:tc('#0C4650')},
+ identity:{alignItems:'center',gap:4,marginTop:-62},storyRing:{padding:3,borderRadius:54,borderWidth:2,borderColor:'transparent',marginBottom:6},storyRingActive:{borderColor:T.accent},avatar:{height:96,width:96,borderRadius:48,borderWidth:4,borderColor:T.surface,backgroundColor:T.raised,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ photo:{width:'100%',height:'100%'},letter:{fontSize:36,fontWeight:'900',color:T.accent},
+ name:{fontSize:24,fontWeight:'900',color:T.text,textAlign:'center',letterSpacing:-0.4},handle:{color:T.accent,fontSize:14,fontWeight:'700'},bio:{fontSize:14,lineHeight:21,color:T.text,textAlign:'center'},sub:{fontSize:12,color:T.muted},
+ tags:{flexDirection:'row',flexWrap:'wrap',gap:8,justifyContent:'center'},tag:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:12,paddingVertical:8,backgroundColor:T.raised,borderRadius:MobileTheme.radius.pill},tagLabel:{color:T.accent,fontWeight:'800',fontSize:12},
+ metrics:{flexDirection:'row',backgroundColor:T.raised,borderRadius:16,paddingVertical:4},metric:{flex:1,alignItems:'center',minHeight:62,justifyContent:'center',paddingHorizontal:8,paddingVertical:8,gap:2},
+ metricDivided:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:T.border},
  metricNum:{color:T.text,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.5},follow:{minHeight:MobileTheme.touchTarget,backgroundColor:T.accent,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center'},
  followText:{color:T.background,fontSize:14,fontWeight:'900'},unfollow:{backgroundColor:T.raised,borderWidth:1,borderColor:T.border},unfollowText:{color:T.text},disabled:{opacity:.5},
  primaryRow:{flexDirection:'row',alignItems:'center',gap:8},
