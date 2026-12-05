@@ -1045,7 +1045,7 @@ export default function JynloFeedHome(){
   async function shareFeedSession(item:FeedItem){
     if(!Number.isSafeInteger(item.sessionId)||!item.sessionId||item.sessionId<=0)return;
     try{
-      await Share.share({message:[item.sport||t('Jogo'),item.city||'',sharedPostLink(item)].filter(Boolean).join(' · ')});
+      await Share.share({message:sharedPostLink(item)});
     }catch(e){
       Alert.alert(t('Partilhar jogo'),e instanceof Error?e.message:t('Não foi possível partilhar o jogo.'));
     }
@@ -1444,7 +1444,7 @@ export default function JynloFeedHome(){
     }
   }
   async function sharePost(item:FeedItem){
-    try{await Share.share({message:[item.content?.trim()||t('Publicação na Jynlo'),sharedPostLink(item)].join('\n')});}
+    try{await Share.share({message:sharedPostLink(item)});}
     catch(e){Alert.alert(t('Partilhar publicação'),e instanceof Error?e.message:t('Não foi possível partilhar.'));}
   }
   async function toggleCommentLikeInFeed(c:SocialComment){

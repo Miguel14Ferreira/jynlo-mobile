@@ -104,9 +104,8 @@ export default function NotificationPost(){
  }
  async function sharePost(){
   if(!post||!valid)return;
-  const contents=[post.content?.trim()||t('Publicação desportiva na Jynlo'),
-   t('Por @{v}',{v:post.authorUsername}),sharedPostLink(post)].filter(Boolean).join('\n');
-  try{await Share.share({message:contents});}
+  // Only the link: the chat app builds the preview card from it.
+  try{await Share.share({message:sharedPostLink(post)});}
   catch(e){Alert.alert(t('Partilhar publicação'),e instanceof Error?e.message:t('Não foi possível partilhar.'));}
  }
  async function commentLike(c:SocialComment){

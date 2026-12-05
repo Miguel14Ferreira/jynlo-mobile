@@ -31,7 +31,7 @@ export function PublicShareCard({target,name,token,canManage}:{target:PublicShar
  async function share(){
   try{
    const url=publicShareUrl(setting!.path);
-   await Share.share({message:shareMessage(target.kind,name,url),url});
+   await Share.share({message:url});
   }catch(e){setError(e instanceof Error?e.message:t('Não foi possível partilhar.'));}
  }
  return <View style={styles.card}>

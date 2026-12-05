@@ -17,5 +17,5 @@ test('sharing warns that new guest link invalidates older invitations',()=>{
  assert.match(screen,/issueSessionGuestLink\(id,auth.token!\)/);
  assert.match(screen,/criar um novo invalida os convites anteriores/);
  assert.match(screen,/text:'Convite sem conta'/);
- assert.match(screen,/Confirma a presença|confirma a presença/);
+ assert.match(screen,/Share\.share\(\{message:url\}\)/);
 });

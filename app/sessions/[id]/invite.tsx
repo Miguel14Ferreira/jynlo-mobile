@@ -55,7 +55,7 @@ export default function SessionInviteScreen(){
  const typed=query.trim().replace(/^@/,'');
  const typedIsNew=!!typed&&/^[A-Za-z0-9._-]{2,40}$/.test(typed)&&!people.some(p=>p.username.toLowerCase()===typed.toLowerCase());
  const shareLink=()=>{const url=sessionShareUrl(id);
-  void Share.share({message:t('Joga connosco na Jynlo: {url}',{url}),url}).catch(()=>setError(t('Não foi possível abrir a partilha. Tenta novamente.')));};
+  void Share.share({message:url}).catch(()=>setError(t('Não foi possível abrir a partilha. Tenta novamente.')));};
  if(!Number.isSafeInteger(id))return <Page><Message tone="error">{t('Jogo inválido.')}</Message></Page>;
  return <Page>
   {free>0?<Text maxFontSizeMultiplier={1.2} style={styles.big}>{t('Faltam {n}',{n:String(free)})}</Text>:null}

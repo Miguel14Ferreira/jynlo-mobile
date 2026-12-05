@@ -390,10 +390,7 @@ export default function SessionScreen(){
     },t('Convite enviado. A outra pessoa tem de o aceitar.'));};
   const share=()=>{
     if(DEMO_MODE){setFeedback(t('Não é possível partilhar um jogo fictícia da demonstração.'));return;}
-    const send=(url:string)=>Share.share({
-      message:`${t('{sport} na Jynlo',{sport:sportName(s?.sport)||t('Jogo')})}\n${s?.gameDate?formatDate(s.gameDate)+'\n':''}${t('Consulta o jogo e confirma a presença: {url}',{url})}`,
-      url
-    }).catch(()=>setFeedback(t('Não foi possível abrir a partilha. Tenta novamente.')));
+    const send=(url:string)=>Share.share({message:url}).catch(()=>setFeedback(t('Não foi possível abrir a partilha. Tenta novamente.')));
     const publicUrl=sessionShareUrl(id);
     if(!owner||!auth.token||!detail){void send(publicUrl);return;}
     Alert.alert(t('Partilhar jogo'),
@@ -535,7 +532,7 @@ export default function SessionScreen(){
       const link=await shareSessionTeams(id,auth.token);
       const when=detail.gameDate?new Date(detail.gameDate).toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
       const url='https://jynlosports.com'+link.path;
-      await Share.share({message:t('Equipas para o jogo de {sport} · {when}',{sport:sportName(detail.sport),when})+'\n'+url,url});
+      await Share.share({message:url});
     }catch(e){Alert.alert(t('Não foi possível partilhar as equipas'),e instanceof Error?e.message:'');}
   }
   return <Page>
