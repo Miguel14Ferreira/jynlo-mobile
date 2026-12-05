@@ -20,7 +20,7 @@ import {createSessionPayload,isValidCustomSport,parseSessionDate,validateWeeklyS
 import {SPORTS} from '../../src/lib/sports';
 import {C} from '../../src/lib/theme';
 import {myCommunities} from '../../src/lib/community-api';
-import {communitySports} from '../../src/lib/community-core.cjs';
+import {communityAllowsSport,communitySports} from '../../src/lib/community-core.cjs';
 import {availableSessionSports} from '../../src/lib/session-community-sports.cjs';
 import {venues,venueDetails} from '../../src/lib/parity-api';
 import {linkBookingToSession,requestBooking} from '../../src/lib/venue-jynlo-api';
@@ -551,10 +551,10 @@ export default function CreateSessionScreen(){
    }
    if(communityMode!=='INDEPENDENT'&&!hasCommunity){setError(t('Seleciona pelo menos uma comunidade ou escolhe jogo independente.'));return;}
    if(form.communityId&&!selectedCommunity){setError(t('Seleciona novamente a comunidade.'));return;}
-   if(selectedCommunity&&!communitySports(selectedCommunity).includes(form.sport)){
+   if(selectedCommunity&&!communityAllowsSport(selectedCommunity,form.sport)){
     setError(t('Escolhe uma modalidade permitida nesta comunidade.'));return;
    }
-   if(sharedCommunities.some(c=>!communitySports(c).includes(form.sport))){
+   if(sharedCommunities.some(c=>!communityAllowsSport(c,form.sport))){
     setError(t('A modalidade tem de pertencer a todas as comunidades selecionadas.'));return;
    }
    if(sharedCommunities.length!==sharedIds.length){setError(t('Atualiza a seleção de comunidades.'));return;}
@@ -590,9 +590,9 @@ export default function CreateSessionScreen(){
     throw Error(t('Indica quantos jogadores já tens confirmados antes de criar o jogo.'));
    if(communityMode!=='INDEPENDENT'&&!hasCommunity)throw Error(t('Escolhe uma comunidade para continuar.'));
    if(form.communityId&&!selectedCommunity)throw Error(t('Atualiza a lista de comunidades antes de continuar.'));
-   if(selectedCommunity&&!communitySports(selectedCommunity).includes(form.sport))
+   if(selectedCommunity&&!communityAllowsSport(selectedCommunity,form.sport))
     throw Error(t('Esta modalidade não está configurada na comunidade selecionada.'));
-   if(sharedCommunities.some(c=>!communitySports(c).includes(form.sport)))
+   if(sharedCommunities.some(c=>!communityAllowsSport(c,form.sport)))
     throw Error(t('A modalidade tem de estar disponível em todas as comunidades selecionadas.'));
    if(sharedCommunities.length!==sharedIds.length)throw Error(t('Uma comunidade partilhada já não está disponível. Atualiza a seleção.'));
    if(form.seasonGame&&(!selectedCommunity||form.communityRankingsEnabled!==selectedCommunity.rankingsEnabled))
@@ -797,7 +797,7 @@ export default function CreateSessionScreen(){
       if(communityMode==='SINGLE'){
        setForm(prev=>{
         const sports=communitySports(c);
-        const sport=sports.includes(prev.sport)?prev.sport:
+        const sport=communityAllowsSport(c,prev.sport)&&prev.sport?prev.sport:
          sports.length===1&&typeof sports[0]==='string'&&SPORTS.includes(sports[0])?sports[0]:'';
         return {...prev,communityId:c.id,communityShareIds:[],seasonGame:false,sport,
          communityRankingsEnabled:c.rankingsEnabled,confirmActivateRankings:false};

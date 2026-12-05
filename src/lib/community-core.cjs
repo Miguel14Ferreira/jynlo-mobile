@@ -39,6 +39,11 @@ function communitySports(c){
   const values=Array.isArray(c?.sports)?c.sports.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()):[];
   return values.length?[...new Set(values)]:typeof c?.sport==='string'&&c.sport.trim()?[c.sport.trim()]:[];
 }
+/** A community without sports set (multisport, «Modalidade não indicada») accepts any sport. */
+function communityAllowsSport(c,sport){
+  const values=communitySports(c);
+  return values.length===0||values.includes(String(sport||'').trim());
+}
 function describeCommunitySports(c,limit=2){
   const values=communitySports(c);
   if(!values.length)return tr('Multidesporto');
@@ -118,4 +123,4 @@ function makeStore(){
     if(index<0)throw Error(tr('Convite inexistente ou não autorizado.'));invites.splice(index,1);}
   return {get,mine,search,quota,create,joinPublic,requestJoin,myPendingRequest,pendingRequests,acceptRequest,invite,myInvites,acceptInvite,rejectInvite};
 }
-module.exports={safeId,communityUrl,normalizeCommunityInput,communitySports,describeCommunitySports,makeStore};
+module.exports={safeId,communityUrl,normalizeCommunityInput,communitySports,communityAllowsSport,describeCommunitySports,makeStore};

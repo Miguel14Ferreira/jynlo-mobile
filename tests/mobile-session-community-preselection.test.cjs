@@ -32,14 +32,14 @@ test('a community shortcut preselects a valid member community and its sport onl
 });
 
 test('session sport is checked against every selected community before review and submit',()=>{
- assert.match(source,/if\(selectedCommunity&&!communitySports\(selectedCommunity\)\.includes\(form\.sport\)\)/);
- assert.match(source,/sharedCommunities\.some\(c=>!communitySports\(c\)\.includes\(form\.sport\)\)/);
+ assert.match(source,/if\(selectedCommunity&&!communityAllowsSport\(selectedCommunity,form\.sport\)\)/);
+ assert.match(source,/sharedCommunities\.some\(c=>!communityAllowsSport\(c,form\.sport\)\)/);
  assert.match(source,/A modalidade tem de pertencer a todas as comunidades selecionadas/);
  assert.match(source,/A modalidade tem de estar disponível em todas as comunidades selecionadas/);
 });
 test('changing community clears incompatible sport and venue selection',()=>{
  assert.match(source,/const sports=communitySports\(c\)/);
- assert.match(source,/sports\.includes\(prev\.sport\)\?prev\.sport/);
+ assert.match(source,/communityAllowsSport\(c,prev\.sport\)&&prev\.sport\?prev\.sport/);
  assert.match(source,/sports\.length===1&&typeof sports\[0\]==='string'&&SPORTS\.includes\(sports\[0\]\)/);
  assert.match(source,/sport,venueId:null/);
  assert.match(source,/setVenueChosen\(null\);clearVenueSearch\(\)/);
@@ -109,4 +109,11 @@ test('session create confirmation captures the actor identity before async callb
  assert.match(source,/const actorToken=auth\.token,actorUsername=auth\.username/);
  assert.match(source,/createSessionWithPayload\(payload,actorToken,actorUsername\)/);
  assert.doesNotMatch(source,/createSessionWithPayload\(payload,auth\.token!,auth\.username!\)/);
+});
+
+test('a community without sports accepts any sport',()=>{
+ const {communityAllowsSport}=require('../src/lib/community-core.cjs');
+ assert.equal(communityAllowsSport({sports:[]},'Padel'),true);
+ assert.equal(communityAllowsSport({sports:['Futsal']},'Padel'),false);
+ assert.equal(communityAllowsSport({sport:'Futsal'},'Futsal'),true);
 });

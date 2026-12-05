@@ -4,6 +4,7 @@ export function safeId(id:number|string):number;
 export function communityUrl(id:number):string;
 export function normalizeCommunityInput(input:CommunityCreateInput):NormalizedCommunityCreate;
 export function communitySports(community:{sport?:string|null;sports?:string[]}|null|undefined):string[];
+export function communityAllowsSport(community:{sport?:string|null;sports?:string[]}|null|undefined,sport:string|null|undefined):boolean;
 export function describeCommunitySports(community:{sport?:string|null;sports?:string[]}|null|undefined,limit?:number):string;
 export function makeStore():{
   get(id:number,user?:string|null):any;
