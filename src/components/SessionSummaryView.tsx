@@ -1,4 +1,4 @@
-import {tc} from '../lib/theme-mode';
+import {tc,IS_LIGHT} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
 import {SportIcon} from './SportIcon';
@@ -318,7 +318,7 @@ const styles=StyleSheet.create({
  statValue:{color:C.white,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.6},
  statMax:{color:C.muted},
  statHint:{color:C.mint,fontSize:11,fontWeight:'600'},
- linkList:{borderRadius:14,backgroundColor:tc('rgba(0,0,0,0.14)'),overflow:'hidden'},
+ linkList:{borderRadius:14,backgroundColor:IS_LIGHT?C.surface2:tc('rgba(0,0,0,0.14)'),overflow:'hidden'},
  wrap:{gap:12},
  status:{alignSelf:'flex-start',color:tc('#BBF7D0'),fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:tc('rgba(0,230,118,0.12)')},
  statusClosed:{color:C.muted,backgroundColor:tc('rgba(148,163,184,0.14)')},
