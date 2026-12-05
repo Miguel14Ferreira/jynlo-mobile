@@ -31,6 +31,7 @@ import {getGroup,groupMessages,sendGroupMessage,renameGroup,addGroupMembers,remo
 import {JynloIcon} from '../../src/components/JynloIcon';
 import SecureChatAttachment from '../../src/components/SecureChatAttachment';
 import ChatPdfComposer from '../../src/components/ChatPdfComposer';
+import ChatVoiceComposer from '../../src/components/ChatVoiceComposer';
 import ChatReplyPreview from '../../src/components/ChatReplyPreview';
 import ChatSearchPanel from '../../src/components/ChatSearchPanel';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
@@ -382,9 +383,11 @@ export default function GroupChatScreen(){
      onPress={()=>setAttachOpen(v=>!v)} style={styles.plus}><JynloIcon name={attachOpen?'close':'plus'} size={24} color={C.mint}/></Pressable>
     <TextInput onFocus={()=>setAttachOpen(false)} value={draft} onChangeText={setDraft} multiline maxLength={MAX_MESSAGE} editable={!sending}
      placeholder={t('Escreve uma mensagem ao grupo…')} placeholderTextColor={C.muted} style={styles.input} accessibilityLabel={t('Mensagem para o grupo')}/>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar')} disabled={sending||!draft.trim()} onPress={()=>{void send();}}
+    {draft.trim()||!filesAvailable?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar')} disabled={sending||!draft.trim()} onPress={()=>{void send();}}
      style={[styles.send,(sending||!draft.trim())&&{opacity:.5}]}>
      {sending?<ActivityIndicator color={C.background}/>:<JynloIcon name="send" size={22} color={C.background}/>}</Pressable>
+    :<ChatVoiceComposer target={{scope:'private',id:groupId}} token={auth.token} enabled={!sending&&!mediaBusy} replyId={replyTarget?.id??null}
+      onError={message=>setError(message)} onSent={async()=>{setReplyTarget(null);await refresh(false);}}/>}
    </View>
   </View>:null}
   </KeyboardFrame>

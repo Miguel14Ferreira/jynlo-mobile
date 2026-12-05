@@ -12,6 +12,7 @@ import {t} from '../../src/lib/i18n';
 import {ensureChatCameraPermission} from '../../src/lib/chat-camera-permission';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import ChatPdfComposer from '../../src/components/ChatPdfComposer';
+import ChatVoiceComposer from '../../src/components/ChatVoiceComposer';
 import SecureChatAttachment from '../../src/components/SecureChatAttachment';
 import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection} from '../../src/lib/chat-attachments-core.cjs';
 import {confirmedDirectChatSend} from '../../src/lib/chat-send-receipt.cjs';
@@ -850,10 +851,12 @@ export default function DirectConversation(){
     onFocus={()=>{composerFocused.current=true;if(nearBottom.current)conversationScroll.current?.scrollToEnd({animated:true});setAttachmentsOpen(false);}}
     onBlur={()=>{composerFocused.current=false;}}
     maxLength={2000} accessibilityLabel={t('Mensagem privada para o contacto')}/>
-   <Pressable accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem privada')} style={[styles.send,sending&&{opacity:0.5}]}
+   {draft.trim()?<Pressable accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem privada')} style={[styles.send,sending&&{opacity:0.5}]}
     disabled={mutationBusy||sending||photoBusy||sendingNow.current||pendingWrites.current.has(peer+'|'+auth.token)||!blockStatusKnown||!draft.trim()||(uncertainSend?.identity===(peer+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(replyTarget?.id??null))} onPress={()=>{void send();}}>
     {sending?<ActivityIndicator color={C.background}/>:<JynloIcon name="send" size={22} color={C.background}/>}
-   </Pressable>
+   </Pressable>:<ChatVoiceComposer target={{scope:'direct',id:peer}} token={auth.token} enabled={!blocked&&blockStatusKnown&&!sending&&!photoBusy} replyId={replyTarget?.id??null}
+    onError={message=>setError(message)}
+    onSent={async sentReplyId=>{if(conversation.current!==peer+'|'+auth.token)return;setReplyTarget(current=>current?.id===(sentReplyId??undefined)?null:current);await refresh(true,generation.current);}}/>}
   </View>:null}
 
   </View>

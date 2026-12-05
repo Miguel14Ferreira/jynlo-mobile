@@ -1,0 +1,18 @@
+const test=require('node:test');const assert=require('node:assert');
+const fs=require('fs');const path=require('path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+
+test('every chat swaps «send» for the voice-note microphone while the box is empty',()=>{
+ for(const f of ['src/components/SessionChatPanel.tsx','src/components/CommunityChatPanel.tsx','app/messages/[peer].tsx',
+  'app/groups/[id].tsx','src/components/SportsTeamContentPanel.tsx'])
+  assert.match(read(f),/<ChatVoiceComposer target=\{\{scope:'(session|community|direct|private|team)'/,f);
+});
+
+test('voice notes are mono AAC in MPEG-4, sent as audio/mp4, at most two minutes',()=>{
+ const c=read('src/components/ChatVoiceComposer.tsx'),lib=read('src/lib/chat-voice-attachment.ts');
+ assert.match(c,/numberOfChannels:1,bitRate:64000/);
+ assert.match(c,/requestRecordingPermissionsAsync\(\)/);
+ assert.match(lib,/VOICE_MAX_MS=2\*60_000/);
+ assert.match(lib,/type:'audio\/mp4'/);
+ assert.match(lib,/privatePdfEndpoint\(target\)/);
+});

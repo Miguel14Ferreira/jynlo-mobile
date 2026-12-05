@@ -24,6 +24,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import ChatVoiceComposer from './ChatVoiceComposer';
 import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
 import {Button,DemoBanner,Loader,Message} from './UI';
@@ -667,9 +668,11 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
        maxLength={2000} accessibilityLabel={t('Mensagem para a comunidade')}
        onFocus={()=>{composerFocused.current=true;setAttachmentsOpen(false);if(inlineNearBottom.current)inlineHistoryRef.current?.scrollToEnd({animated:true});}}
        onBlur={()=>{composerFocused.current=false;}}/>
-     <Pressable style={[styles.send,(sending||sendBlocked)&&{opacity:.5}]} onPress={()=>{void send();}} disabled={sending||uploading||pendingWrites.current.has(id+'|'+auth.token)||!draft.trim()||(uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null))} accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem para a comunidade')}>
+     {draft.trim()?<Pressable style={[styles.send,(sending||sendBlocked)&&{opacity:.5}]} onPress={()=>{void send();}} disabled={sending||uploading||pendingWrites.current.has(id+'|'+auth.token)||!draft.trim()||(uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null))} accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem para a comunidade')}>
        {sending?<ActivityIndicator color={C.background}/>:<JynloIcon name="send" size={22} color={C.background}/>}
-     </Pressable>
+     </Pressable>:<ChatVoiceComposer target={{scope:'community',id}} token={auth.token} enabled={!accessRevoked&&!sending&&!uploading} replyId={reply?.id??null}
+       onError={message=>setError(message)}
+       onSent={async sentReplyId=>{setReply(current=>current?.id===(sentReplyId??undefined)?null:current);await refresh();}}/>}
    </View>:null}
    {!auth.token?<Button title={t('Entrar para conversar')} onPress={()=>router.push('/login')}/>:null}
    {refreshWarning&&!accessRevoked?<Button secondary title={t('Tentar novamente')} disabled={loading||sending||uploading} onPress={()=>{void refresh();}} />:null}

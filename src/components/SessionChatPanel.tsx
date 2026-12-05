@@ -18,6 +18,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import ChatVoiceComposer from './ChatVoiceComposer';
 import {Glyph} from './Glyph';
 import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
@@ -619,9 +620,12 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
        onBlur={()=>{composerFocused.current=false;}}
       placeholderTextColor={C.muted} style={styles.input}/>
      <ChatMentionSuggestions draft={draft} token={auth.token} onChange={setDraft} disabled={sending||uploading}/>
-     <Pressable accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem')} style={styles.send}
+     {draft.trim()?<Pressable accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem')} style={styles.send}
        disabled={sending||uploading||sendingNow.current||pendingWrites.current.has(id+'|'+auth.token)||!draft.trim()||(uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null))}
        onPress={()=>{void send();}}><JynloIcon name="send" size={22} color={C.background}/></Pressable>
+      :<ChatVoiceComposer target={{scope:'session',id}} token={auth.token} enabled={!closed&&!sending&&!uploading} replyId={reply?.id??null}
+        onError={message=>setError(message)}
+        onSent={async sentReplyId=>{setReply(current=>current?.id===(sentReplyId??undefined)?null:current);await refresh(true,generation.current);}}/>}
     </View>
   </KeyboardAvoidingView>:null}
   {syncWarning&&!closed?<Button title={t('Tentar novamente')} secondary disabled={loading||sending||uploading} onPress={()=>{void refresh();}}/>:null}

@@ -27,6 +27,7 @@ import {PollComposer} from './PollComposer';
 import {appendChatMediaSelection} from '../lib/chat-attachments-core.cjs';
 import SecureChatAttachment from './SecureChatAttachment';
 import ChatPdfComposer from './ChatPdfComposer';
+import ChatVoiceComposer from './ChatVoiceComposer';
 import ChatReplyPreview from './ChatReplyPreview';
 import {teamContentHistory,olderTeamFeed,reconcileTeamFeedEntries,searchTeamContent,sendTeamContent,editTeamContent,deleteTeamContent,teamReactionSummaries,setTeamReaction,removeTeamReaction,teamPrivateAttachmentsAvailable,type TeamReactionState,type TeamContentEntry,type TeamContentKind} from '../lib/sports-team-content-api';
 
@@ -799,13 +800,15 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
     onFocus={()=>{composerFocused.current=true;setToolsOpen(false);}} onBlur={()=>{composerFocused.current=false;}}
     maxLength={2000} placeholder={kind==='chat'?t('Escreve uma mensagem…'):t('Partilha uma novidade com o plantel…')}
     placeholderTextColor={C.muted} editable={!sending} accessibilityLabel={t('Texto da mensagem')}/>
+   {kind==='chat'&&!media.length&&!draft.trim()?<ChatVoiceComposer target={{scope:'team',id:teamId,kind}} token={token} enabled={!sending&&!uploading} replyId={replyTo}
+     onError={message=>setError(message)} onSent={async()=>{switchReply(null);await refresh(true,version.current);}}/>:
    <Pressable accessibilityRole="button" accessibilityLabel={kind==='chat'?t('Enviar mensagem'):t('Publicar na equipa')}
     accessibilityState={{disabled:sending||uploading||(!media.length&&!draft.trim())}}
     disabled={sending||uploading||(!media.length&&!draft.trim())} onPress={()=>void send()}
     style={kind==='chat'?[chatLook.send,(sending||uploading||(!media.length&&!draft.trim()))&&{opacity:.5}]:styles.button}>
     <JynloIcon name="send" size={kind==='chat'?22:20} color="#062A30"/>
     {kind==='feed'?<Text style={styles.buttonText}>{sending?t('A publicar…'):t('Publicar')}</Text>:null}
-   </Pressable>
+   </Pressable>}
   </View>
   <ChatMentionSuggestions draft={draft} token={token} onChange={setDraft} disabled={sending||uploading||accessRevoked}/>
   {kind==='chat'?<PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>{void sendPoll(text);}}/>:null}
