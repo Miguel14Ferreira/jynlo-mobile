@@ -14,16 +14,18 @@ type Person={username:string;name:string;photo:string|null;from:'community'|'cha
 
 /** «+N» on the game: who to bring in. People you talk to and your community, one tap each, plus the link. */
 export default function SessionInviteScreen(){
- const params=useLocalSearchParams<{id:string;communityId?:string;free?:string}>();
+ const params=useLocalSearchParams<{id:string;communityId?:string;free?:string;owner?:string}>();
  const id=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):NaN;
  const communityId=typeof params.communityId==='string'&&/^[1-9]\d*$/.test(params.communityId)?params.communityId:'';
  const free=Number(params.free)||0;
+ // Only the organiser can send invitations in Jynlo; players who are going can share the link.
+ const owner=params.owner==='1';
  const auth=useAuth();
  const [people,setPeople]=useState<Person[]>([]),[loading,setLoading]=useState(true);
  const [sent,setSent]=useState<Record<string,'busy'|'ok'|string>>({});
  const [query,setQuery]=useState(''),[error,setError]=useState('');
  useFocusEffect(useCallback(()=>{
-  const token=auth.token;if(!token||!Number.isSafeInteger(id)){setLoading(false);return;}
+  const token=auth.token;if(!token||!owner||!Number.isSafeInteger(id)){setLoading(false);return;}
   let live=true;setLoading(true);
   void Promise.all([
    conversationMembers('session',String(id),token).catch(()=>({total:0,members:[] as ConversationMember[]})),
@@ -40,7 +42,7 @@ export default function SessionInviteScreen(){
    setPeople([...out.values()]);
   }).finally(()=>{if(live)setLoading(false);});
   return ()=>{live=false;};
- },[auth.token,auth.username,id,communityId]));
+ },[auth.token,auth.username,id,communityId,owner]));
  const shown=useMemo(()=>{const q=query.trim().toLowerCase().replace(/^@/,'');
   return q?people.filter(p=>p.username.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)):people;},[people,query]);
  const invite=(username:string)=>{
@@ -57,8 +59,9 @@ export default function SessionInviteScreen(){
  if(!Number.isSafeInteger(id))return <Page><Message tone="error">{t('Jogo inválido.')}</Message></Page>;
  return <Page>
   {free>0?<Text maxFontSizeMultiplier={1.2} style={styles.big}>{t('Faltam {n}',{n:String(free)})}</Text>:null}
-  <Text style={styles.sub}>{t('Toca em «Convidar» e a pessoa recebe o convite na Jynlo.')}</Text>
+  <Text style={styles.sub}>{owner?t('Toca em «Convidar» e a pessoa recebe o convite na Jynlo.'):t('Partilha a ligação do jogo com quem queres trazer.')}</Text>
   <Button title={t('Partilhar ligação do jogo')+' ↗'} onPress={shareLink}/>
+  {owner?<>
   <TextInput style={styles.search} value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false}
    placeholder={t('Procurar ou escrever @utilizador')} placeholderTextColor={C.muted} accessibilityLabel={t('Procurar jogadores')}/>
   {error?<Message tone="error">{error}</Message>:null}
@@ -69,6 +72,7 @@ export default function SessionInviteScreen(){
   {shown.filter(p=>p.from==='community').map(row)}
   {shown.some(p=>p.from==='chat')?<Text style={styles.group}>{t('Com quem falas')}</Text>:null}
   {shown.filter(p=>p.from==='chat').map(row)}
+  </>:null}
  </Page>;
  function row(p:Person){const state=sent[p.username];
   return <View key={p.from+p.username} style={styles.row}>

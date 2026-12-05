@@ -5317,5 +5317,6 @@ const EN={
  "Emojis e autocolantes":"Emojis and stickers",
  "Videochamada":"Video call",
  "Sobre ti":"About you", "Como queres ser tratado":"What should people call you", "Ex.: Jogo futsal às sextas, defesa esquerdo.":"E.g. I play futsal on Fridays, left back.", "Como jogas":"How you play", "Modalidades favoritas":"Favourite sports", "Quando costumas jogar?":"When do you usually play?", "Manhãs":"Mornings", "Tardes":"Afternoons", "Noites":"Evenings", "Dias úteis":"Weekdays", "Fins de semana":"Weekends", "Contacto e localização":"Contact and location", "Mudar":"Change", "Indicativo":"Country code", "Morada (opcional)":"Address (optional)", "Código postal (opcional)":"Postcode (optional)", "Privacidade":"Privacy", "Conta e segurança":"Account and security", "Sessões ativas":"Active sessions",
+ "Partilha a ligação do jogo com quem queres trazer.":"Share the game link with whoever you want to bring.",
 };
 module.exports={EN};

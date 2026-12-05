@@ -243,10 +243,10 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
      </View>)}
      {s.maxParticipants>roster.length?<Pressable accessibilityRole="button" disabled={!open||!(s.joined||owner)}
       accessibilityLabel={t('Convidar jogadores')+' · '+t('Faltam {n}',{n:String(s.maxParticipants-roster.length)})}
-      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(s.communityId?{communityId:String(s.communityId)}:{})}})}
+      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(owner?{owner:'1'}:{}),...(s.communityId?{communityId:String(s.communityId)}:{})}})}
       style={[styles.face,styles.faceFree,roster.length>0&&{marginLeft:-9}]}><Text style={styles.faceFreeText}>+{s.maxParticipants-roster.length}</Text></Pressable>:null}
      {open&&(s.joined||owner)&&s.maxParticipants>roster.length?<Pressable accessibilityRole="button" hitSlop={10}
-      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(s.communityId?{communityId:String(s.communityId)}:{})}})}>
+      onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(owner?{owner:'1'}:{}),...(s.communityId?{communityId:String(s.communityId)}:{})}})}>
       <Text style={styles.facesInvite}>{t('Convidar')} ›</Text></Pressable>:null}
     </View>
     <View style={styles.playerGrid}>{roster.map(p=>playerRow(p,roster.length===1))}</View>
