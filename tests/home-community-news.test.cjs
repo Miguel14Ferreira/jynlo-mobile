@@ -27,10 +27,10 @@ test('otherwise the member count, even with bad inputs',()=>{
  assert.equal(unreadMap(null).size,0);
 });
 
-test('Início shows up to three communities with their news and a see-all link',()=>{
+test('Início keeps only the next game and the league (communities have their own tab, open games live in Jogar)',()=>{
  const src=fs.readFileSync(require('node:path').join(__dirname,'../src/features/home-up-next.tsx'),'utf8');
- assert.match(src,/MAX_COMMUNITIES=3/);
- assert.match(src,/communitySummaries\(token,username,shown\)/);
- assert.match(src,/t\('As tuas comunidades'\)/);
- assert.match(src,/router\.push\('\/communities'\)/);
+ assert.doesNotMatch(src,/t\('As tuas comunidades'\)/);
+ assert.doesNotMatch(src,/discoverSessions/);
+ assert.match(src,/<HomeLeagueCard /);
+ assert.match(src,/<NextGameHero /);
 });

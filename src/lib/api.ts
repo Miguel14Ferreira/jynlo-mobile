@@ -1,4 +1,5 @@
 import {confirmedSessionJoin} from './session-join-receipt.cjs';
+import {noteServerReached} from './network-status';
 import { demoCancel, demoDetail, demoInvitePlayer, demoInvites, demoJoin, demoLeave, demoParticipants, demoPreview, demoRespondInvite, demoSessions } from './demo';
 import {readSuccessfulResponse,InvalidSuccessfulResponseError,readErrorMessage} from './response-body.cjs';
 import {validateApiOrigin} from './api-origin.cjs';
@@ -35,6 +36,8 @@ export async function request<T>(path:string, {token,method='GET',body,timeoutMs
         ...(token?{'Authorization':`Bearer ${token}`}:{})},
       ...(body === undefined ? {} : {body:JSON.stringify(body)}),
     });
+    // Any answer from the server (even an error) proves the connection works.
+    noteServerReached();
     if (!response.ok) {
       const fallback = response.status===401?'Inicia sessão para continuar.':
         response.status===403?'Não tens permissão para esta ação.':

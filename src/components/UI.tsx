@@ -14,6 +14,7 @@ import {formatDate,money} from '../lib/format.cjs';
 import {sessionCardStatus,participationProgress} from '../lib/session-card-core.cjs';
 import {SportIcon} from './SportIcon';
 import {gameWhen} from '../lib/game-when';
+import {cityName} from '../lib/city-name.cjs';
 import {isLevel,levelLabel} from '../lib/session-level-core.cjs';
 import {sportName} from '../lib/sport-names.cjs';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
@@ -78,11 +79,13 @@ function messageText(node:React.ReactNode):string{
   if(Array.isArray(node))return node.map(messageText).join('');
   return '';
 }
-export function Button({title,onPress,disabled=false,secondary=false,danger=false}:{title:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;danger?:boolean}){
+/** `compact`: a short choice in a row of buttons; the label stays on one line and shrinks a little instead of wrapping. */
+export function Button({title,onPress,disabled=false,secondary=false,danger=false,compact=false}:{title:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;danger?:boolean;compact?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} onPress={()=>{markUserAction();onPress();}} disabled={disabled} style={({pressed})=>[
-    styles.button,secondary&&styles.buttonSecondary,danger&&styles.buttonDanger,
+    styles.button,secondary&&styles.buttonSecondary,danger&&styles.buttonDanger,compact&&{paddingHorizontal:8},
     (pressed||disabled)&&{opacity:0.65}] }>
-    <Text style={[styles.buttonText,secondary&&styles.buttonTextSecondary,danger&&styles.buttonTextDanger]}>{title}</Text>
+    <Text numberOfLines={compact?1:undefined} adjustsFontSizeToFit={compact} minimumFontScale={0.8}
+      style={[styles.buttonText,secondary&&styles.buttonTextSecondary,danger&&styles.buttonTextDanger,{textAlign:'center'}]}>{title}</Text>
   </Pressable>;
 }
 /** Navigation inside a page ("Equipas e convites ›"): a light row instead of yet another big button. */
@@ -119,7 +122,7 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
   const minimum=session.minPlayers??Math.min(Math.max(2,session.maxParticipants||2),/futebol|futsal|basquetebol|basketball/.test(sportLower)?6:/padel|pádel/.test(sportLower)?4:2);
   const missing=open&&hasCapacity?Math.max(0,minimum-count):0;
   const when=gameWhen(session.gameDate);
-  const location=[session.city,session.distanceKm!==null&&Number.isFinite(session.distanceKm)?`${session.distanceKm.toLocaleString(currentLocale())} km`:null].filter(Boolean).join(' · ');
+  const location=[cityName(session.city),session.distanceKm!==null&&Number.isFinite(session.distanceKm)?`${session.distanceKm.toLocaleString(currentLocale())} km`:null].filter(Boolean).join(' · ');
   return <Pressable accessibilityRole="button" accessibilityLabel={t('Ver jogo de {sport} em {city}',{sport:sportName(session.sport),city:session.city||t('local a confirmar')})}
     onPress={onPress} style={({pressed})=>[styles.card,pressed&&styles.cardPressed]}>
     <View style={styles.cardTop}>

@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {KeyboardFrame} from './KeyboardFrame';
 import {ActivityIndicator,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {t} from '../lib/i18n';
@@ -25,7 +26,8 @@ export function SharePostSheet({text,token,onClose}:{text:string|null;token:stri
  };
  const clean=typed.trim().replace(/^@/,'');
  return <Modal visible={!!text} transparent animationType="slide" onRequestClose={()=>onClose()}>
-  <View style={styles.backdrop}>
+  {/* The sheet moves up with the keyboard, so what is typed stays visible. */}
+  <KeyboardFrame style={styles.backdrop}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar')} style={{flex:1}} onPress={()=>onClose()}/>
    <SafeAreaView edges={['bottom']} style={styles.sheet}>
     <Text style={styles.title}>{t('Enviar por mensagem')}</Text>
@@ -38,15 +40,15 @@ export function SharePostSheet({text,token,onClose}:{text:string|null;token:stri
     </View>
     {clean.length===1?<Text style={styles.hint}>{t('Escreve pelo menos 2 letras.')}</Text>:null}
     <Text style={styles.hint}>{t('Conversas recentes')}</Text>
-    <ScrollView style={{maxHeight:300}}>
+    <ScrollView style={{maxHeight:300}} keyboardShouldPersistTaps="handled">
      {peers===null?<ActivityIndicator color={C.mint}/>:peers.length===0?<Text style={styles.hint}>{t('Ainda não tens conversas.')}</Text>:
-      peers.map(peer=><Pressable key={peer} accessibilityRole="button" disabled={!!busy} onPress={()=>{void send(peer);}} style={styles.peer}>
+      peers.filter(peer=>!clean||peer.toLowerCase().includes(clean.toLowerCase())).map(peer=><Pressable key={peer} accessibilityRole="button" disabled={!!busy} onPress={()=>{void send(peer);}} style={styles.peer}>
        <Text style={styles.peerText}>@{peer}</Text>
        {busy===peer?<ActivityIndicator color={C.mint}/>:<Text style={styles.peerAction}>{t('Enviar')}</Text>}
       </Pressable>)}
     </ScrollView>
    </SafeAreaView>
-  </View>
+  </KeyboardFrame>
  </Modal>;
 }
 

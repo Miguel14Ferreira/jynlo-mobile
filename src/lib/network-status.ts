@@ -6,6 +6,9 @@ import {isOffline} from './offline-core.cjs';
 
 type Status={offline:boolean;savedSince:number|null};
 let status:Status={offline:false,savedSince:null};
+// What the system says (expo-network). A failed request can also mark us offline, but any
+// answer from the server proves the connection works, so that clears the notice again.
+let systemOffline=false;
 const listeners=new Set<(s:Status)=>void>();
 function publish(next:Status){status=next;listeners.forEach(l=>l(status));}
 
@@ -15,6 +18,8 @@ export function setOffline(offline:boolean){
  // Back online: saved data will be replaced by the next refresh.
  publish({offline,savedSince:offline?status.savedSince:null});
 }
+/** The server answered: the connection works, whatever an earlier failed request suggested. */
+export function noteServerReached(){if(status.offline&&!systemOffline)publish({offline:false,savedSince:null});}
 /** A screen fell back to saved data from this time. */
 export function markShowingSaved(savedAt:number){publish({offline:true,savedSince:Math.min(savedAt,status.savedSince??savedAt)});}
 
@@ -27,8 +32,8 @@ export function startNetworkMonitoring(){
   try{
    const Network=await import('expo-network');
    const first=await Network.getNetworkStateAsync();
-   setOffline(isOffline(first));
-   Network.addNetworkStateListener(state=>setOffline(isOffline(state)));
+   systemOffline=isOffline(first);setOffline(systemOffline);
+   Network.addNetworkStateListener(state=>{systemOffline=isOffline(state);setOffline(systemOffline);});
   }catch{
    // Without the native module (old builds, web) we rely on request failures only.
   }

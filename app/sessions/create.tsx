@@ -680,7 +680,6 @@ export default function CreateSessionScreen(){
   {communityError&&auth.token&&auth.username?<Button secondary title={t('Voltar a carregar comunidades')} disabled={busy} onPress={()=>{void loadCommunities();}}/>:null}
   {step===0?<>
   {auth.token&&!DEMO_MODE&&(presets.length||presetError)?<View style={styles.panel}>
-   <Text style={styles.presetKicker}>{t('PERFIS DE SESSÕES')}</Text>
    <Text style={styles.heading}>{t('Reutilizar uma configuração')}</Text>
    <Text style={styles.note}>{t('Escolhe uma configuração habitual e altera apenas os detalhes deste jogo. A data e a hora ficam sempre por preencher.')}</Text>
    <View style={styles.presetChips}>
@@ -751,7 +750,7 @@ export default function CreateSessionScreen(){
   <View style={styles.panel}><Text style={styles.heading}>{t('Tipo de jogo')}</Text>
    <View style={styles.inline}>
     {(['INDEPENDENT','SINGLE','SHARED'] as const).map(mode=><View key={mode} style={{flex:1,minWidth:0}}>
-     <Button title={mode==='INDEPENDENT'?t('Independente'):mode==='SINGLE'?t('Comunidade'):t('Partilhar')}
+     <Button compact title={mode==='INDEPENDENT'?t('Independente'):mode==='SINGLE'?t('Comunidade'):t('Partilhar')}
       secondary={communityMode!==mode} disabled={busy}
       onPress={()=>{preselectionOverridden.current=true;if(communityMode===mode)return;setCommunityMode(mode);setCommunitySearch('');
        if(mode!=='INDEPENDENT')setCustomSportMode(false);
@@ -1065,7 +1064,6 @@ export default function CreateSessionScreen(){
    <Message>{t('O organizador ocupa uma vaga automaticamente. Depois de confirmares, consulta o jogo criado antes de tentares repetir a operação se houver uma falha de ligação.')}</Message>
   </View>:null}
   {step===3&&auth.token&&!DEMO_MODE?<View style={styles.panel}>
-   <Text style={styles.presetKicker}>{t('PERFIS DE SESSÕES')}</Text>
    <Text style={styles.heading}>{presetId!==null?t('Atualizar o perfil'):t('Guardar como perfil')}</Text>
    <Text style={styles.note}>{t('Guarda a modalidade, o recinto, os jogadores e as preferências para voltares a criar este jogo. Datas, horas e palavras-passe não são guardadas. Não cria um jogo.')}</Text>
    <TextInput style={styles.input} value={presetName} onChangeText={v=>{setPresetName(v);setPresetError('');}} maxLength={70}

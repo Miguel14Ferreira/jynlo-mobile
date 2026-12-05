@@ -46,7 +46,7 @@ export function HomeLeagueCard({communities,token,username}:{communities:Communi
    <Text style={styles.community} numberOfLines={1}>{league.communityName}</Text>
   </View>
   <View style={styles.row}>
-   <Text maxFontSizeMultiplier={1.2} style={styles.position}>{league.position}.º<Text style={styles.total}> /{league.total}</Text></Text>
+   <Text maxFontSizeMultiplier={1.2} style={styles.position}>{league.position}<Text style={styles.ordinal}>.º</Text><Text style={styles.total}> /{league.total}</Text></Text>
    <View style={styles.stats}>
     <Text maxFontSizeMultiplier={1.2} style={styles.points}>{league.points}<Text style={styles.unit}> {t('pts')}</Text></Text>
     <Text style={styles.games}>{league.games===1?t('1 jogo'):t('{n} jogos',{n:league.games})}</Text>
@@ -67,6 +67,7 @@ const styles=StyleSheet.create({
  community:{color:colors.muted,fontSize:13,fontWeight:'700',flexShrink:1},
  row:{flexDirection:'row',alignItems:'flex-end',justifyContent:'space-between'},
  position:{color:colors.text,fontSize:44,lineHeight:48,fontWeight:'800',letterSpacing:-1.4},
+ ordinal:{fontSize:24,fontWeight:'800',letterSpacing:0},
  total:{color:colors.muted,fontSize:20,fontWeight:'700',letterSpacing:0},
  stats:{alignItems:'flex-end',gap:2},
  points:{color:colors.text,fontSize:24,lineHeight:28,fontWeight:'800'},
