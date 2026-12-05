@@ -38,6 +38,7 @@ import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
 import {uncertainPostOutcome} from '../../src/lib/post-publish-uncertainty.cjs';
 import {sharedPostLink} from '../../src/lib/shared-post-link.cjs';
+import {PostSkeleton} from '../../src/components/Skeleton';
 import {cancellationNotice} from '../../src/lib/session-cancellation-notice.cjs';
 import {pickerMediaMime} from '../../src/lib/picker-media-format.cjs';
 import {C,MobileTheme} from '../../src/lib/theme';
@@ -1630,7 +1631,7 @@ export default function JynloFeedHome(){
       <Pressable accessibilityRole="button" accessibilityLabel={t('Desfazer ocultação')} onPress={undoHide} style={styles.hiddenUndo}><Text style={styles.link}>{t('Desfazer')}</Text></Pressable>
     </View>:null}
     {error?<View style={styles.errorBox}><Text style={{color:tc('#FFB8B8')}}>{error}</Text><Pressable onPress={()=>void load()}><Text style={styles.link}>{t('Tentar novamente')}</Text></Pressable></View>:null}
-    {(loading||!identityMatches)&&visiblePosts.length===0?<ActivityIndicator color={TEAL} style={{margin:20}}/>:null}
+    {(loading||!identityMatches)&&visiblePosts.length===0?<View><PostSkeleton/><PostSkeleton/></View>:null}
     {!loading&&!error&&identityMatches&&auth.token&&normalPosts.length===0&&attendanceGroups.length===0?<Text style={styles.mutedText}>{t('Ainda não há publicações. Partilha o teu primeiro momento!')}</Text>:null}
   </View>;
   if(!auth.ready)return <SafeAreaView style={{flex:1,backgroundColor:INDIGO,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={TEAL}/></SafeAreaView>;

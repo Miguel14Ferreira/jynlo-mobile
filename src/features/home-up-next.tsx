@@ -13,6 +13,7 @@ import {JynloIcon} from '../components/JynloIcon';
 import {SportIcon} from '../components/SportIcon';
 import {HomeLeagueCard} from '../components/HomeLeagueCard';
 import NeedPlayersRail from '../components/NeedPlayersRail';
+import {HeroSkeleton} from '../components/Skeleton';
 import type {CommunityGroup,SessionSummary} from '../lib/types';
 import {sportName} from '../lib/sport-names.cjs';
 import {cityName} from '../lib/city-name.cjs';
@@ -49,7 +50,9 @@ export function HomeUpNext(){
   });
   return ()=>{generation.current++;};
  },[auth.token,auth.username]));
- if(!auth.token||!auth.username||failed||games===null)return null;
+ if(!auth.token||!auth.username||failed)return null;
+ // While it loads, the shape of the next-game card (no jump when it arrives).
+ if(games===null)return <View style={styles.card}><HeroSkeleton/></View>;
  const next=games.slice(0,MAX_GAMES);
  // Início keeps only what is personal: the next game, the league, then stories and the feed.
  // Open games go to Jogar and communities to their own tab.

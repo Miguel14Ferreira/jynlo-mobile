@@ -61,7 +61,7 @@ export default function NeedPlayersRail({token,username}:{token:string|null;user
 }
 const styles=StyleSheet.create({
  wrap:{gap:10},head:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
- title:{color:C.white,fontSize:18,fontWeight:'800'},link:{color:C.mint,fontSize:14,fontWeight:'800'},
+ title:{color:C.white,fontSize:18,fontWeight:'900'},link:{color:C.mint,fontSize:14,fontWeight:'800'},
  card:{width:156,padding:12,gap:4,borderRadius:18,backgroundColor:C.surface},
  top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:4},
  icon:{width:36,height:36,borderRadius:12,backgroundColor:C.surface2,alignItems:'center',justifyContent:'center'},
