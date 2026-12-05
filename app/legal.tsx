@@ -30,7 +30,7 @@ const styles=StyleSheet.create({
  title:{fontSize:29,fontWeight:'900',color:C.white},
  intro:{fontSize:15,lineHeight:23,color:C.white},
  note:{fontSize:12,lineHeight:19,color:C.muted},
- section:{padding:18,backgroundColor:C.surface,borderRadius:14,borderWidth:1,borderColor:C.border,gap:10},
+ section:{padding:18,backgroundColor:C.surface,borderRadius:14,gap:10},
  heading:{fontSize:17,fontWeight:'800',color:C.white},
  body:{fontSize:13,lineHeight:21,color:C.muted}
 });

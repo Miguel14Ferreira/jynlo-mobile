@@ -109,7 +109,7 @@ export function GlobalTeamEnrollment({communityId,competitionId,type,globalTeamI
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{padding:13,gap:9,borderColor:C.border,borderWidth:1,borderRadius:12,backgroundColor:C.surface},
+ panel:{padding:13,gap:9,borderRadius:12,backgroundColor:C.surface},
  heading:{fontSize:15,fontWeight:'800',color:C.white},
  name:{fontSize:13,fontWeight:'700',color:C.white},
  note:{fontSize:12,color:C.muted,lineHeight:19},

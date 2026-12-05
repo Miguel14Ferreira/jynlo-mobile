@@ -45,7 +45,7 @@ export default function SocialPeopleList(props:Props){
 }
 const styles=StyleSheet.create({
  heading:{fontSize:25,color:T.text,fontWeight:'900'},sub:{fontSize:12,lineHeight:19,color:T.muted},
- person:{flexDirection:'row',alignItems:'center',gap:12,minHeight:76,padding:12,backgroundColor:T.surface,borderWidth:1,borderColor:T.border,borderRadius:MobileTheme.radius.lg},
+ person:{flexDirection:'row',alignItems:'center',gap:12,minHeight:76,padding:12,backgroundColor:T.surface,borderRadius:MobileTheme.radius.lg},
  avatar:{width:49,height:49,borderRadius:25,overflow:'hidden',backgroundColor:T.raised,alignItems:'center',justifyContent:'center'},
  photo:{width:'100%',height:'100%'},initial:{fontSize:19,color:T.accent,fontWeight:'900'},
  identity:{flex:1,gap:4},name:{fontSize:15,color:T.text,fontWeight:'900'},handle:{fontSize:12,color:T.muted}

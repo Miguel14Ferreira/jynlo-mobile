@@ -46,7 +46,7 @@ export function CommunityCard({community,onPress,memberCount,role}:{community:Co
   </Pressable>;
 }
 const styles=StyleSheet.create({
- card:{backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,borderWidth:1,borderColor:T.border,gap:14},
+ card:{backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,gap:14},
  pressed:{opacity:.82,transform:[{scale:.99}]},
  row:{flexDirection:'row',alignItems:'center',gap:12},
  picture:{width:64,height:64,borderRadius:18,backgroundColor:T.raised,overflow:'hidden',justifyContent:'center',alignItems:'center'},

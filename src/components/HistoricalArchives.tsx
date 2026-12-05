@@ -59,7 +59,7 @@ export function HistoricalArchives({communityId,token}:{communityId:number;token
 }
 
 const styles=StyleSheet.create({
- section:{padding:15,gap:10,borderColor:C.border,borderWidth:1,borderRadius:18,backgroundColor:C.surface},
+ section:{padding:15,gap:10,borderRadius:18,backgroundColor:C.surface},
  sectionTitle:{fontSize:18,fontWeight:'900',color:C.white},label:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:.6,marginTop:4},
  item:{flexDirection:'row',alignItems:'center',gap:10,minHeight:52,paddingVertical:8,borderTopWidth:1,borderTopColor:C.border},
  itemTitle:{color:C.white,fontWeight:'800',fontSize:14},chev:{color:C.mint,fontSize:22,fontWeight:'900',width:24,textAlign:'center'},

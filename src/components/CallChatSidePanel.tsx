@@ -267,7 +267,7 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
  </Frame>;
 }
 const styles=StyleSheet.create({
- container:{gap:10,borderRadius:16,borderColor:C.border,borderWidth:1,backgroundColor:C.surface,padding:12,minWidth:0},
+ container:{gap:10,borderRadius:16,backgroundColor:C.surface,padding:12,minWidth:0},
  wide:{width:312,minHeight:340,maxHeight:600},
  narrow:{flex:1,minHeight:240},
  // While typing, the panel may shrink to the space above the keyboard: messages give way, the composer stays.
@@ -291,9 +291,9 @@ const styles=StyleSheet.create({
  reply:{color:C.muted,fontSize:11,borderLeftWidth:2,borderLeftColor:C.mint,paddingLeft:6},
  time:{color:C.muted,fontSize:10,textAlign:'right'},
  warning:{color:'#FFC3C3',fontSize:11,lineHeight:17},
- newMessagesAction:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.mint,alignItems:'center',backgroundColor:C.surface2},
+ newMessagesAction:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,alignItems:'center',backgroundColor:C.surface2},
  newMessagesText:{color:C.mint,fontSize:12,fontWeight:'800'},
- retryNotice:{gap:6,padding:9,borderRadius:10,backgroundColor:C.surface2,borderWidth:1,borderColor:C.border},
+ retryNotice:{gap:6,padding:9,borderRadius:10,backgroundColor:C.surface2},
  retryText:{color:C.mint,fontSize:12,fontWeight:'800'},
  composer:{flexDirection:'row',alignItems:'flex-end',gap:8},
  input:{flex:1,minHeight:44,maxHeight:110,borderRadius:11,borderWidth:1,borderColor:C.border,

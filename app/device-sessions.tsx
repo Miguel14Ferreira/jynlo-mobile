@@ -63,7 +63,7 @@ export default function DeviceSessionsScreen(){
 const styles=StyleSheet.create({
   title:{color:C.white,fontSize:24,fontWeight:'900'},
   muted:{color:C.muted,fontSize:14,lineHeight:20},
-  card:{gap:10,padding:14,borderRadius:16,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
+  card:{gap:10,padding:14,borderRadius:16,backgroundColor:C.surface},
   device:{color:C.white,fontSize:16,fontWeight:'800'},
   meta:{color:C.muted,fontSize:13}
 });

@@ -316,7 +316,7 @@ const styles=StyleSheet.create({
  h1:{color:C.white,fontSize:26,fontWeight:'900',marginBottom:6},
  h2:{color:C.white,fontSize:18,fontWeight:'900'},
  state:{color:'#fcd34d',fontWeight:'800',fontSize:14,lineHeight:20,marginBottom:10},stateOn:{color:'#7ae5c5'},
- card:{gap:10,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,marginBottom:14},
+ card:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface,marginBottom:14},
  row:{gap:8,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  strong:{color:C.white,fontWeight:'900',fontSize:15},
  muted:{color:C.muted,fontSize:14,lineHeight:20},
@@ -334,7 +334,7 @@ const styles=StyleSheet.create({
  addRange:{minHeight:44,justifyContent:'center'},
  linkText:{color:'#7ae5c5',fontWeight:'800',fontSize:15},
  ok:{color:'#7ae5c5',fontWeight:'800'},
- block:{gap:8,padding:12,borderRadius:12,borderWidth:1,borderColor:'rgba(255,180,180,.3)',backgroundColor:'rgba(255,180,180,.08)'},
+ block:{gap:8,padding:12,borderRadius:12,backgroundColor:'rgba(255,180,180,.08)'},
  blockLink:{minHeight:44,justifyContent:'center'},blockLinkText:{color:'#ffb4b4',fontWeight:'700',textDecorationLine:'underline'},
  payRow:{gap:8},
  error:{color:'#ffb4b4',fontSize:14}

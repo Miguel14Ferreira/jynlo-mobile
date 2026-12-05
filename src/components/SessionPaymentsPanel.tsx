@@ -198,7 +198,7 @@ function Choice({label,selected,disabled,onPress}:{label:string;selected:boolean
 
 const styles=StyleSheet.create({
  undoRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'},
- panel:{gap:10,padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ panel:{gap:10,padding:16,borderRadius:18,backgroundColor:C.surface},
  head:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
  toggle:{paddingHorizontal:12,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:'rgba(95,227,192,0.35)'},
  toggleText:{color:C.white,fontSize:12,fontWeight:'800'},
@@ -208,7 +208,7 @@ const styles=StyleSheet.create({
  text:{color:C.white,fontSize:15},
  muted:{color:C.muted,fontSize:12},
  ok:{color:C.mint,fontSize:15,fontWeight:'900'},
- ask:{gap:8,padding:12,borderRadius:14,borderWidth:1,borderColor:C.mint,backgroundColor:'rgba(111,240,212,.1)'},
+ ask:{gap:8,padding:12,borderRadius:14,backgroundColor:'rgba(111,240,212,.1)'},
  error:{color:'#ffb4a8',fontSize:13},
  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
  phone:{color:C.white,fontSize:22,fontWeight:'900',letterSpacing:1},

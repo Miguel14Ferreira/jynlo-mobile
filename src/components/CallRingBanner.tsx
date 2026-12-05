@@ -44,7 +44,7 @@ export function CallRingBanner(){
  </View>;
 }
 const styles=StyleSheet.create({
- box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(252,211,77,.35)',backgroundColor:'rgba(252,211,77,.1)',marginHorizontal:16,marginVertical:8},
+ box:{gap:8,padding:14,borderRadius:16,backgroundColor:'rgba(252,211,77,.1)',marginHorizontal:16,marginVertical:8},
  title:{color:'#fde68a',fontWeight:'900',fontSize:15},
  text:{color:'#e5e7eb',fontSize:14,lineHeight:20},
  row:{flexDirection:'row',gap:10,flexWrap:'wrap'},

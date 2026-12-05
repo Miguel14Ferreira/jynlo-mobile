@@ -111,7 +111,7 @@ const styles=StyleSheet.create({
  chipOn:{backgroundColor:C.mint,borderColor:C.mint},
  chipText:{color:C.white,fontWeight:'800'},
  chipTextOn:{color:'#04211b'},
- form:{gap:8,padding:10,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ form:{gap:8,padding:10,borderRadius:12,backgroundColor:C.surface},
  input:{minHeight:44,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2},
  swatch:{width:30,height:30,borderRadius:15,borderWidth:2,borderColor:'rgba(255,255,255,.4)'},
  swatchOn:{borderColor:C.mint,borderWidth:3},

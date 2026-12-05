@@ -132,7 +132,7 @@ const styles=StyleSheet.create({title:{fontSize:26,fontWeight:'900',color:C.whit
   empty:{gap:8,padding:16,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,alignItems:'flex-start'},
   ghost:{minHeight:44,paddingHorizontal:14,borderRadius:10,borderWidth:1,borderColor:C.mint,justifyContent:'center'},ghostText:{color:C.mint,fontWeight:'800'},
   search:{color:C.white,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface,padding:13,minHeight:50},
-  person:{flexDirection:'row',gap:10,padding:12,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,alignItems:'center'},
+  person:{flexDirection:'row',gap:10,padding:12,borderRadius:14,backgroundColor:C.surface,alignItems:'center'},
   who:{flex:1,flexDirection:'row',gap:12,alignItems:'center',minWidth:0},
   avatar:{width:45,height:45,borderRadius:23,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   initial:{color:C.white,fontSize:20,fontWeight:'900'},name:{color:C.white,fontWeight:'900',fontSize:15},handle:{fontSize:12,color:C.muted,marginTop:2},

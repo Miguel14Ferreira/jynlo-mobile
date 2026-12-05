@@ -241,14 +241,14 @@ export default function NotificationPost(){
 }
 const styles=StyleSheet.create({
  screen:{flex:1,backgroundColor:T.background},content:{padding:16,gap:14},
- photoOverlay:{flex:1,backgroundColor:'#020A10',padding:12,justifyContent:'center',gap:12},fullImage:{width:'100%',height:'85%'},closePhoto:{alignSelf:'center',minHeight:48,justifyContent:'center',paddingHorizontal:22,backgroundColor:T.surface,borderWidth:1,borderColor:T.border,borderRadius:14},closePhotoText:{color:T.text,fontWeight:'800'},
- post:{padding:16,gap:12,backgroundColor:T.surface,borderWidth:1,borderColor:T.border,borderRadius:MobileTheme.radius.xl},
+ photoOverlay:{flex:1,backgroundColor:'#020A10',padding:12,justifyContent:'center',gap:12},fullImage:{width:'100%',height:'85%'},closePhoto:{alignSelf:'center',minHeight:48,justifyContent:'center',paddingHorizontal:22,backgroundColor:T.surface,borderRadius:14},closePhotoText:{color:T.text,fontWeight:'800'},
+ post:{padding:16,gap:12,backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl},
  author:{color:T.text,fontSize:15,fontWeight:'900'},handle:{color:T.muted,fontSize:12},body:{color:T.text,fontSize:14,lineHeight:21},
  image:{width:'100%',height:260,backgroundColor:T.raised,borderRadius:MobileTheme.radius.lg},
  actions:{flexDirection:'row',alignItems:'center',gap:12,flexWrap:'wrap'},
  action:{minHeight:MobileTheme.touchTarget,justifyContent:'center'},link:{color:T.accent,fontWeight:'800',fontSize:13},
  note:{color:T.muted,fontSize:12,lineHeight:18},heading:{color:T.text,fontSize:18,fontWeight:'900'},
- comment:{padding:12,gap:7,backgroundColor:T.surface,borderColor:T.border,borderWidth:1,borderRadius:MobileTheme.radius.md},
+ comment:{padding:12,gap:7,backgroundColor:T.surface,borderRadius:MobileTheme.radius.md},
  privacy:{padding:12,minHeight:MobileTheme.touchTarget,borderWidth:1,borderColor:T.border,borderRadius:MobileTheme.radius.md,gap:5},
  editor:{flexDirection:'row',gap:10,alignItems:'flex-end'},input:{flex:1,minHeight:MobileTheme.touchTarget,maxHeight:130,padding:12,color:T.text,borderWidth:1,borderColor:T.border,backgroundColor:T.surface,borderRadius:MobileTheme.radius.md},
  send:{minHeight:MobileTheme.touchTarget,paddingHorizontal:14,backgroundColor:T.accent,borderRadius:MobileTheme.radius.md,justifyContent:'center'},

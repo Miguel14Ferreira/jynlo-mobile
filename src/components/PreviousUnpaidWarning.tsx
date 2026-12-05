@@ -22,7 +22,7 @@ export default function PreviousUnpaidWarning({sessionId,token}:{sessionId:numbe
  </Pressable>;
 }
 const styles=StyleSheet.create({
- box:{gap:4,padding:12,borderRadius:12,borderWidth:1,borderColor:'rgba(255,210,122,.45)',backgroundColor:'rgba(255,210,122,.12)'},
+ box:{gap:4,padding:12,borderRadius:12,backgroundColor:'rgba(255,210,122,.12)'},
  text:{color:'#ffe3a8',fontSize:14},
  link:{color:'#ffe3a8',fontSize:13,fontWeight:'900'},
 });

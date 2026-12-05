@@ -165,7 +165,7 @@ const styles=StyleSheet.create({
   page:{flex:1,backgroundColor:C.background},keyboardFrame:{flex:1},content:{paddingHorizontal:16,paddingTop:16,paddingBottom:88,gap:16},
   brandRow:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:4},logo:{width:34,height:34,borderRadius:10},
   brandTitle:{fontSize:20,fontWeight:'900',letterSpacing:2.4,color:C.white},brandSubtitle:{color:C.muted,fontSize:11,letterSpacing:1},
-  demoBanner:{padding:13,borderRadius:14,backgroundColor:'#15362F',borderWidth:1,borderColor:'#306B59',gap:4},
+  demoBanner:{padding:13,borderRadius:14,backgroundColor:'#15362F',gap:4},
   demoText:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:0.8},demoSub:{fontSize:13,lineHeight:19,color:'#C0D9D1'},
   eyebrow:{fontSize:12,color:C.mint,fontWeight:'800',letterSpacing:1.5,textTransform:'uppercase'},
   // Smaller and calmer than before (52/16): still above the 44 touch target, so screens don't fill with buttons.
@@ -178,7 +178,7 @@ const styles=StyleSheet.create({
   linkRowTitle:{color:C.white,fontSize:15,fontWeight:'700'},linkRowHint:{color:C.muted,fontSize:12},
   linkRowChevron:{color:C.mint,fontSize:24,fontWeight:'700',marginTop:-2},
   badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:'#1B473E'},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},
-  message:{padding:16,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface},
+  message:{padding:16,borderRadius:12,backgroundColor:C.surface},
   messageText:{color:C.white,fontSize:14,lineHeight:21},
   card:{backgroundColor:MobileTheme.colors.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,gap:12},
   cardPressed:{opacity:.8,transform:[{scale:.99}]},

@@ -171,7 +171,7 @@ export default function GuestSessionRSVP({sessionId,guestToken,onConfirmed}:{ses
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{gap:10,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  editBox:{gap:10,padding:10,borderRadius:12,backgroundColor:C.surface2},
  heading:{fontSize:17,fontWeight:'900',color:C.white},hint:{color:C.muted,fontSize:12,lineHeight:19},
  error:{color:'#FF9999',fontSize:13,lineHeight:19},ok:{color:C.mint,fontSize:16,fontWeight:'900'},

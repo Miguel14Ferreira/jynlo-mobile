@@ -56,7 +56,7 @@ export default function SessionCourtBooking({sessionId,token,venueId,past=false}
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{gap:10,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  booked:{borderColor:'rgba(94,230,200,0.55)'},
  check:{flexDirection:'row',alignItems:'center',gap:8,minHeight:36},
  box:{width:22,height:22,borderRadius:6,borderWidth:2,borderColor:C.mint,alignItems:'center',justifyContent:'center'},

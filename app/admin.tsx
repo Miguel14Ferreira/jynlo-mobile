@@ -122,7 +122,7 @@ const styles=StyleSheet.create({
  tab:{flex:1,minHeight:40,borderRadius:12,borderWidth:1,borderColor:C.border,alignItems:'center',justifyContent:'center'},
  tabOn:{backgroundColor:C.mint,borderColor:C.mint},
  tabText:{color:C.white,fontWeight:'800',fontSize:12},tabTextOn:{color:'#062B2E'},
- card:{gap:6,padding:12,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:6,padding:12,borderRadius:14,backgroundColor:C.surface},
  cardStrong:{borderColor:'#C9874A',backgroundColor:'#2A2219'},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  flags:{flexDirection:'row',flexWrap:'wrap',gap:6},

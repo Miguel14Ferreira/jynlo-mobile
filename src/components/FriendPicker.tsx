@@ -40,7 +40,7 @@ export function FriendPicker({token,group,selected,onChange,disabled,max}:{
 const styles=StyleSheet.create({
  label:{color:C.white,fontWeight:'800',fontSize:14},muted:{color:C.muted,fontSize:13},error:{color:C.danger,fontSize:13},
  input:{minHeight:46,borderWidth:1,borderColor:C.border,borderRadius:12,paddingHorizontal:12,color:C.white,backgroundColor:C.surface},
- row:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ row:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,paddingHorizontal:12,borderRadius:12,backgroundColor:C.surface},
  rowOn:{borderColor:C.mint,backgroundColor:'#124B48'},
  box:{width:24,height:24,borderRadius:6,borderWidth:2,borderColor:C.muted,alignItems:'center',justifyContent:'center'},
  boxOn:{borderColor:C.mint,backgroundColor:C.mint},tick:{color:C.background,fontWeight:'900',fontSize:14},

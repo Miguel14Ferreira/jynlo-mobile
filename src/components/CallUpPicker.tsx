@@ -49,7 +49,7 @@ const styles=StyleSheet.create({
  sheet:{gap:12,padding:18,paddingBottom:30,borderTopLeftRadius:24,borderTopRightRadius:24,backgroundColor:C.background,borderWidth:1,borderColor:C.border},
  title:{color:C.white,fontSize:20,fontWeight:'900'},
  help:{color:C.muted,fontSize:13,lineHeight:19},
- item:{gap:3,padding:12,minHeight:52,borderRadius:12,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
+ item:{gap:3,padding:12,minHeight:52,borderRadius:12,backgroundColor:C.surface},
  itemTitle:{color:C.white,fontSize:15,fontWeight:'900'},
  create:{minHeight:44,alignItems:'center',justifyContent:'center'},
  createText:{color:C.mint,fontSize:14,fontWeight:'900'},

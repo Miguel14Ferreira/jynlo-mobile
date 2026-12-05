@@ -61,10 +61,10 @@ export function CommunityMonthLeaders({communityId,token,canManage}:{communityId
 }
 const styles=StyleSheet.create({
  stats:{flexDirection:'row',gap:6,marginVertical:8},
- cell:{flex:1,alignItems:'center',gap:2,paddingVertical:10,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ cell:{flex:1,alignItems:'center',gap:2,paddingVertical:10,borderRadius:14,backgroundColor:C.surface},
  num:{color:C.white,fontSize:18,fontWeight:'900'},
  cellLabel:{color:C.muted,fontSize:10},
- card:{gap:8,padding:14,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:8,padding:14,borderRadius:18,backgroundColor:C.surface},
  title:{color:C.white,fontSize:16,fontWeight:'900'},
  row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,paddingHorizontal:10,borderRadius:12,backgroundColor:'#0B2A38'},
  pos:{width:26,height:26,borderRadius:13,backgroundColor:'#163F4D',alignItems:'center',justifyContent:'center'},

@@ -60,7 +60,7 @@ export function CallUpCard({sessionId,token,username}:{sessionId:number;token:st
  </View>;
 }
 const styles=StyleSheet.create({
- card:{gap:6,padding:13,borderRadius:14,borderWidth:1,borderColor:C.mint+'66',backgroundColor:C.surface2,minWidth:220},
+ card:{gap:6,padding:13,borderRadius:14+'66',backgroundColor:C.surface2,minWidth:220},
  kind:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1},
  title:{color:C.white,fontSize:16,fontWeight:'900'},
  meta:{color:C.muted,fontSize:13},

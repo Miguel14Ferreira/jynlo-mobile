@@ -186,7 +186,7 @@ export default function TeamCompetitionDiscovery(){
  </Page>;
 }
 const styles=StyleSheet.create({
- backAction:{alignSelf:'flex-start',minHeight:44,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,borderRadius:12},
+ backAction:{alignSelf:'flex-start',minHeight:44,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,backgroundColor:C.surface,borderRadius:12},
  backActionText:{color:C.mint,fontWeight:'800',fontSize:13},
  selectionHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10},
  selectionCount:{color:C.mint,fontWeight:'900',fontSize:12},

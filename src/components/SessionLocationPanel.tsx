@@ -116,7 +116,7 @@ export default function SessionLocationPanel({session,token,canEdit,onSaved}:Pro
   </View>;
 }
 const styles=StyleSheet.create({
- panel:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:17,padding:16,gap:10},
+ panel:{backgroundColor:C.surface,borderRadius:17,padding:16,gap:10},
  heading:{flexDirection:'row',alignItems:'center',gap:8},
  title:{color:C.mint,fontWeight:'800',fontSize:12,letterSpacing:1},
  address:{fontSize:16,color:C.white,fontWeight:'700'},

@@ -98,7 +98,7 @@ export function TeamCompetitionApplications({communityId,competitionId,type,toke
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{padding:15,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,gap:10},
+ panel:{padding:15,borderRadius:16,backgroundColor:C.surface,gap:10},
  heading:{fontSize:17,fontWeight:'800',color:C.white},name:{fontSize:14,fontWeight:'700',color:C.white},
  note:{fontSize:12,lineHeight:19,color:C.muted},
  item:{padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,gap:8}

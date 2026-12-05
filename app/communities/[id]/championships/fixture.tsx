@@ -216,7 +216,7 @@ export default function ChampionshipFixtureScreen(){
 const styles=StyleSheet.create({
  heading:{fontSize:25,fontWeight:'900',color:C.white},name:{fontSize:15,fontWeight:'800',color:C.white},
  title:{fontSize:17,fontWeight:'800',color:C.white},note:{fontSize:12,color:C.muted,lineHeight:19},
- card:{gap:10,padding:14,borderRadius:13,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:10,padding:14,borderRadius:13,backgroundColor:C.surface},
  row:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},
  chip:{padding:10,borderRadius:10,borderWidth:1,borderColor:C.border},selected:{borderColor:C.mint,backgroundColor:C.surface2},
  input:{borderWidth:1,borderColor:C.border,borderRadius:10,padding:10,minHeight:45,color:C.white},result:{fontSize:24,color:C.mint,fontWeight:'900'}

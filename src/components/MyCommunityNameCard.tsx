@@ -40,7 +40,7 @@ export function MyCommunityNameCard({communityId,token,onSaved}:{communityId:num
   </View>;
 }
 const styles=StyleSheet.create({
-  card:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(63,216,180,0.28)',backgroundColor:'rgba(63,216,180,0.05)'},
+  card:{gap:10,padding:14,borderRadius:16,backgroundColor:'rgba(63,216,180,0.05)'},
   muted:{color:C.muted,fontSize:13,lineHeight:19},
   input:{minHeight:48,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,borderRadius:12,color:C.white,paddingHorizontal:13,fontSize:15}
 });

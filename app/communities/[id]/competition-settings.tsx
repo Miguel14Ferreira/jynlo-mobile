@@ -343,7 +343,7 @@ const styles=StyleSheet.create({
  venueName:{color:C.white,fontWeight:'800',fontSize:15},
  venueOption:{gap:2,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},
  title:{fontSize:27,color:C.white,fontWeight:'900'},hint:{color:C.muted,fontSize:12,lineHeight:18},
- card:{borderWidth:1,borderColor:C.border,borderRadius:18,backgroundColor:C.surface,overflow:'hidden'},
+ card:{borderRadius:18,backgroundColor:C.surface,overflow:'hidden'},
  cardHead:{flexDirection:'row',alignItems:'center',gap:10,padding:15,minHeight:56},cardTitle:{color:C.white,fontSize:16,fontWeight:'900'},
  chev:{color:C.mint,fontSize:24,fontWeight:'900',width:24,textAlign:'center'},cardBody:{padding:15,paddingTop:0,gap:12},
  colRow:{gap:6,paddingVertical:6,borderBottomWidth:1,borderBottomColor:C.border},colHead:{color:C.white,fontSize:14,fontWeight:'800'},

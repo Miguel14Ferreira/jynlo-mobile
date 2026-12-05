@@ -117,7 +117,7 @@ const styles=StyleSheet.create({
  wrap:{gap:10},
  head:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
  title:{color:C.white,fontSize:17,fontWeight:'900'},
- card:{backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:16,padding:14,gap:10},
+ card:{backgroundColor:C.surface,borderRadius:16,padding:14,gap:10},
  label:{color:C.white,fontWeight:'800'},
  meta:{color:C.muted,fontSize:12,lineHeight:17},
  note:{color:C.white,fontSize:14,lineHeight:19},

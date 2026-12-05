@@ -105,7 +105,7 @@ export default function CommunityCompetitions(){
 }
 const styles=StyleSheet.create({
  heading:{fontSize:28,fontWeight:'900',color:C.white},sub:{fontSize:13,lineHeight:19,color:C.muted},
- section:{padding:17,gap:13,borderRadius:20,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ section:{padding:17,gap:13,borderRadius:20,backgroundColor:C.surface},
  header:{flexDirection:'row',alignItems:'center',gap:12},
  icon:{fontSize:28},sectionTitle:{fontSize:18,color:C.white,fontWeight:'900'},
  small:{fontSize:12,color:C.muted,lineHeight:18},

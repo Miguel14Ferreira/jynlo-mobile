@@ -251,9 +251,9 @@ export default function ChampionshipOwnedEventsScreen(){
 }
 const styles=StyleSheet.create({
  heading:{fontSize:25,fontWeight:'900',color:C.white},title:{fontSize:17,fontWeight:'800',color:C.white},
- card:{padding:13,gap:11,borderRadius:14,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
- event:{padding:12,gap:6,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
- roundGroup:{gap:8},roundHeader:{minHeight:48,padding:12,backgroundColor:C.surface2,borderRadius:12,borderWidth:1,borderColor:C.border,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+ card:{padding:13,gap:11,borderRadius:14,backgroundColor:C.surface},
+ event:{padding:12,gap:6,borderRadius:12,backgroundColor:C.surface},
+ roundGroup:{gap:8},roundHeader:{minHeight:48,padding:12,backgroundColor:C.surface2,borderRadius:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  eventActive:{borderColor:C.mint},note:{fontSize:12,color:C.muted,lineHeight:18},teamName:{color:C.white,fontWeight:'700',fontSize:14},
  input:{borderWidth:1,borderColor:C.border,borderRadius:10,color:C.white,padding:11,minHeight:46},
  row:{flexDirection:'row',gap:10,alignItems:'center',flexWrap:'wrap'},chip:{padding:11,borderRadius:10,borderWidth:1,borderColor:C.border},chipActive:{borderColor:C.mint,backgroundColor:C.surface2},

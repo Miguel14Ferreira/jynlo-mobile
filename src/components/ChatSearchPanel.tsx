@@ -100,7 +100,7 @@ export default function ChatSearchPanel({kind,conversationId,token,enabled=true}
 }
 const styles=StyleSheet.create({
  wrap:{gap:8,alignSelf:'stretch'},toggle:{width:44,minHeight:44,flexDirection:'row',alignItems:'center',gap:7},
- toggleOpen:{width:'auto',paddingRight:10},toggleText:{color:C.mint,fontSize:12,fontWeight:'800'},body:{gap:9,padding:10,backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:14},
+ toggleOpen:{width:'auto',paddingRight:10},toggleText:{color:C.mint,fontSize:12,fontWeight:'800'},body:{gap:9,padding:10,backgroundColor:C.surface,borderRadius:14},
  searchLine:{flexDirection:'row',alignItems:'center',gap:7},input:{flex:1,minHeight:44,borderWidth:1,borderColor:C.border,borderRadius:10,paddingHorizontal:12,color:C.white,fontSize:14},
  action:{width:44,height:44,borderRadius:11,backgroundColor:C.mint,justifyContent:'center',alignItems:'center'},
  error:{color:C.danger,fontSize:12},note:{color:C.muted,fontSize:12},

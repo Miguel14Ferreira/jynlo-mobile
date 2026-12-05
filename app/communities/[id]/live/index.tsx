@@ -115,7 +115,7 @@ const styles=StyleSheet.create({
  heading:{color:C.white,fontSize:26,fontWeight:'900'},
  subtitle:{color:C.white,fontSize:18,fontWeight:'900'},
  muted:{color:C.muted,fontSize:13,lineHeight:20},
- panel:{gap:11,padding:15,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ panel:{gap:11,padding:15,borderRadius:16,backgroundColor:C.surface},
  event:{gap:8,borderBottomWidth:1,borderBottomColor:C.border,paddingBottom:12},
  eventTitle:{fontWeight:'900',fontSize:15,color:C.white},
  input:{minHeight:48,color:C.white,padding:11,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background},

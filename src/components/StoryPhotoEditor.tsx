@@ -130,7 +130,7 @@ const styles=StyleSheet.create({
  canvas:{position:'absolute',top:0,left:0,right:0,bottom:0,overflow:'hidden',backgroundColor:'#020A10'},
  photo:{width:'100%',height:'100%'},
  toolbar:{position:'absolute',left:8,right:8,bottom:8,flexDirection:'row',flexWrap:'wrap',gap:6,justifyContent:'center'},
- tool:{minHeight:36,paddingHorizontal:12,borderRadius:18,backgroundColor:'rgba(2,10,16,.72)',borderWidth:1,borderColor:'rgba(255,255,255,.25)',justifyContent:'center'},
+ tool:{minHeight:36,paddingHorizontal:12,borderRadius:18,backgroundColor:'rgba(2,10,16,.72)',justifyContent:'center'},
  toolOn:{backgroundColor:C.mint,borderColor:C.mint},
  toolText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
  toolTextOn:{color:'#04211b'},

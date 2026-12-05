@@ -58,7 +58,7 @@ export default function SavedPostsScreen(){
 }
 const styles=StyleSheet.create({
  heading:{color:C.white,fontSize:28,fontWeight:'900'},sub:{color:C.muted,fontSize:14,lineHeight:20},
- card:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:10,padding:14,borderRadius:16,backgroundColor:C.surface},
  row:{flexDirection:'row',gap:12,alignItems:'center'},thumb:{width:56,height:56,borderRadius:10,backgroundColor:C.border},
  author:{color:C.white,fontSize:16,fontWeight:'800'},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},

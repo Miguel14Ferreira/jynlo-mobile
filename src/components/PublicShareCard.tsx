@@ -50,7 +50,7 @@ export function PublicShareCard({target,name,token,canManage}:{target:PublicShar
  </View>;
 }
 const styles=StyleSheet.create({
- card:{gap:10,padding:15,borderRadius:18,borderWidth:1,borderColor:'#3DC4B04D',backgroundColor:'#082B3A'},
+ card:{gap:10,padding:15,borderRadius:18,backgroundColor:'#082B3A'},
  row:{flexDirection:'row',alignItems:'center',gap:10},
  title:{color:C.white,fontSize:15,fontWeight:'900'},meta:{color:'#ACCAD2',fontSize:12,lineHeight:17},
  error:{color:C.danger,fontSize:12}

@@ -149,7 +149,7 @@ export default function VenueBookingsScreen(){
 const styles=StyleSheet.create({
  h1:{color:C.white,fontSize:26,fontWeight:'900',marginBottom:6},
  h2:{color:C.white,fontSize:18,fontWeight:'900'},
- card:{gap:10,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,marginVertical:8},
+ card:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface,marginVertical:8},
  row:{gap:6,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  venue:{flexDirection:'row',alignItems:'center',gap:10,minHeight:52,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  strong:{color:C.white,fontWeight:'900',fontSize:15},

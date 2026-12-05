@@ -244,7 +244,7 @@ const styles=StyleSheet.create({
  sub:{color:C.muted,fontSize:13,lineHeight:19},
  emptyTitle:{color:C.white,fontSize:18,fontWeight:'900'},
  emptyText:{color:C.muted,fontSize:14,lineHeight:20},
- panel:{gap:13,padding:17,borderRadius:20,backgroundColor:C.surface,borderColor:C.border,borderWidth:1},
+ panel:{gap:13,padding:17,borderRadius:20,backgroundColor:C.surface},
  heading:{color:C.white,fontSize:18,fontWeight:'900'},
  helper:{color:C.muted,fontSize:12,lineHeight:18},
  label:{color:C.mint,fontSize:11,fontWeight:'800',letterSpacing:0.7},

@@ -334,7 +334,7 @@ export default function SessionCompetitionResultScreen(){
 }
 const styles=StyleSheet.create({
  title:{fontSize:26,color:C.white,fontWeight:'900'},hint:{fontSize:12,color:C.muted,lineHeight:19},
- panel:{padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,gap:14},
+ panel:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:14},
  sectionTitle:{fontSize:17,fontWeight:'900',color:C.white},
  choiceRow:{flexDirection:'row',gap:7},choice:{flex:1,minHeight:48,padding:8,justifyContent:'center',alignItems:'center',borderRadius:12,borderWidth:1,borderColor:C.border},
  choiceActive:{borderColor:C.mint,backgroundColor:C.surface2},choiceText:{fontSize:12,color:C.white,fontWeight:'800'},

@@ -67,7 +67,7 @@ export default function CreateChampionship(){
 const styles=StyleSheet.create({
  heading:{fontSize:27,fontWeight:'900',color:C.white},
  hint:{fontSize:13,lineHeight:19,color:C.muted},
- form:{gap:12,padding:16,borderRadius:18,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
+ form:{gap:12,padding:16,borderRadius:18,backgroundColor:C.surface},
  label:{fontSize:13,fontWeight:'800',color:C.white},
  input:{borderWidth:1,borderColor:C.border,borderRadius:12,padding:13,color:C.white,backgroundColor:C.surface2,fontSize:15},
  choice:{padding:12,borderRadius:12,backgroundColor:C.surface2,borderWidth:1,borderColor:C.border},

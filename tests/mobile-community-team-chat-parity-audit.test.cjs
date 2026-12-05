@@ -50,6 +50,6 @@ test('team messages use direct-chat bubbles while team feed keeps full-width car
  assert.match(component,/kind==='feed'&&item\.replyToId!=null/);
  assert.match(component,/chatBubble:\{\.\.\.chatLook\.message/);
  assert.match(component,/ownChatBubble:\{\.\.\.chatLook\.mine\}/);
- assert.match(component,/entry:\{borderWidth:1/);
+ assert.match(component,/entry:\{borderRadius:\d+/);
  assert.match(component,/historyContent:\{gap:11,paddingBottom:12,paddingHorizontal:5\}/);
 });

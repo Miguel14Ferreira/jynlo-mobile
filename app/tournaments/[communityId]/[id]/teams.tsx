@@ -109,7 +109,7 @@ export default function TeamsScreen(){
 const styles=StyleSheet.create({
  title:{color:C.white,fontSize:28,fontWeight:'900',letterSpacing:-.5,lineHeight:35},
  note:{color:C.muted,fontSize:12,lineHeight:19},
- hero:{backgroundColor:'#153A30',borderWidth:1,borderColor:'#326653',padding:21,borderRadius:23,gap:13},
+ hero:{backgroundColor:'#153A30',padding:21,borderRadius:23,gap:13},
  heroHead:{flexDirection:'row',alignItems:'center',gap:11},
  heroIcon:{width:48,height:48,borderRadius:15,backgroundColor:'#225243',alignItems:'center',justifyContent:'center'},
  heroTag:{fontSize:11,fontWeight:'900',letterSpacing:1.1,color:C.mint,flexShrink:1},
@@ -117,7 +117,7 @@ const styles=StyleSheet.create({
  summary:{flexDirection:'row',alignItems:'baseline',gap:8,paddingTop:6},
  summaryCount:{color:C.mint,fontSize:30,fontWeight:'900'},
  summaryLabel:{color:'#D6E6DD',fontSize:13,fontWeight:'700'},
- team:{padding:16,borderRadius:18,borderColor:C.border,borderWidth:1,backgroundColor:C.surface,gap:13},
+ team:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:13},
  teamTop:{flexDirection:'row',alignItems:'center',gap:12},
  teamIcon:{width:49,height:49,backgroundColor:'#1D4538',borderRadius:14,alignItems:'center',justifyContent:'center'},
  teamCopy:{flex:1,gap:5},

@@ -94,7 +94,7 @@ const styles=StyleSheet.create({
  heading:{color:C.white,fontSize:28,fontWeight:'900'},sub:{color:C.muted,fontSize:14,lineHeight:21},
  status:{alignSelf:'flex-start',paddingHorizontal:14,paddingVertical:7,borderRadius:999,borderWidth:1,borderColor:C.border},
  statusOn:{borderColor:C.mint},statusText:{color:C.white,fontWeight:'900'},
- panel:{gap:12,padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:'#0D2A35'},
+ panel:{gap:12,padding:16,borderRadius:18,backgroundColor:'#0D2A35'},
  step:{color:C.white,fontSize:14,lineHeight:20,fontWeight:'700'},
  secret:{color:C.mint,fontSize:18,fontWeight:'900',letterSpacing:1,padding:12,borderRadius:12,backgroundColor:C.surface,textAlign:'center'},
  qrWrap:{alignSelf:'center',padding:10,backgroundColor:'#FFFFFF',borderRadius:12},qr:{width:180,height:180},

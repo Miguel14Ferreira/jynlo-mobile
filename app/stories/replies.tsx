@@ -87,7 +87,7 @@ export default function PrivateStoryReplies(){
 }
 const styles=StyleSheet.create({
  title:{fontSize:25,fontWeight:'900',color:T.text},note:{fontSize:12,lineHeight:19,color:T.muted},
- card:{backgroundColor:T.surface,borderColor:T.border,borderWidth:1,borderRadius:18,padding:15,gap:13},
+ card:{backgroundColor:T.surface,borderRadius:18,padding:15,gap:13},
  senderRow:{flexDirection:'row',alignItems:'center',gap:10},
  avatar:{width:43,height:43,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:T.raised,borderWidth:1,borderColor:T.border},
  avatarLetter:{fontSize:18,fontWeight:'900',color:T.accent},

@@ -63,7 +63,7 @@ export function ChatMentionSuggestions({draft,token,onChange,disabled=false}:{
 const styles=StyleSheet.create({
  link:{color:'#8FF5FF',textDecorationLine:'underline'},
  mention:{color:C.mint,fontWeight:'800',textDecorationLine:'underline'},
- box:{borderWidth:1,borderColor:'#439B91',borderRadius:13,backgroundColor:'#092F3C',
+ box:{borderRadius:13,backgroundColor:'#092F3C',
   padding:7,gap:2,maxHeight:245},
  loading:{color:C.muted,fontSize:12,padding:8},
  choice:{flexDirection:'row',alignItems:'center',gap:10,minHeight:44,

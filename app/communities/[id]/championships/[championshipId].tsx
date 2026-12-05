@@ -122,7 +122,7 @@ export default function ChampionshipDetail(){
  </Page>;
 }
 const styles=StyleSheet.create({
- card:{padding:17,gap:13,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{padding:17,gap:13,borderRadius:18,backgroundColor:C.surface},
  heading:{fontSize:25,fontWeight:'900',color:C.white},
  title:{fontSize:18,fontWeight:'800',color:C.white,marginTop:8},
  name:{fontSize:15,fontWeight:'700',color:C.white},

@@ -104,7 +104,7 @@ export default function TeamFixturesScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
- hero:{padding:17,borderRadius:18,borderWidth:1,borderColor:'#3CD8BA55',backgroundColor:'#082C3B',gap:8},
+ hero:{padding:17,borderRadius:18,backgroundColor:'#082C3B',gap:8},
  heroLabel:{color:'#79F2D8',fontWeight:'900',fontSize:11,letterSpacing:1.3},
  heroInfo:{color:'#A6D9D5',fontSize:13,fontWeight:'700',lineHeight:19},
  title:{fontSize:26,lineHeight:33,fontWeight:'900',color:C.white,letterSpacing:-.4},
@@ -113,7 +113,7 @@ const styles=StyleSheet.create({
  tab:{flex:1,minWidth:0,minHeight:46,paddingHorizontal:6,paddingVertical:10,borderRadius:11,backgroundColor:'transparent',alignItems:'center',justifyContent:'center'},
  tabActive:{backgroundColor:'#41E1BE'},
  tabText:{fontSize:12,fontWeight:'800',color:'#B6DADE',textAlign:'center'},tabTextActive:{color:'#062E31'},
- group:{borderRadius:17,padding:15,borderWidth:1,borderColor:'#3EC4B34D',backgroundColor:'#092D3B',gap:12},
+ group:{borderRadius:17,padding:15,backgroundColor:'#092D3B',gap:12},
  standing:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10,borderBottomWidth:1,borderColor:'#3AB7A732',minWidth:0},
  rankPill:{width:31,height:31,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:'#10574F'},
  rank:{fontSize:13,fontWeight:'900',color:'#9DFFE5'},

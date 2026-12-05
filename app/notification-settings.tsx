@@ -88,7 +88,7 @@ function Row({label,value,disabled,onChange}:{label:string;value:boolean;disable
 }
 const styles=StyleSheet.create({
  title:{fontSize:27,fontWeight:'900',color:C.white},sub:{color:C.muted,fontSize:14,lineHeight:20},
- panel:{backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:18,padding:16,gap:12},
+ panel:{backgroundColor:C.surface,borderRadius:18,padding:16,gap:12},
  heading:{color:C.white,fontSize:17,fontWeight:'900'},
  row:{flexDirection:'row',alignItems:'center',gap:12},rowLabel:{flex:1,color:C.white,fontSize:15,fontWeight:'800'},
  note:{color:C.muted,fontSize:12,lineHeight:18},

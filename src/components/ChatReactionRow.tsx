@@ -122,10 +122,9 @@ const styles=StyleSheet.create({
  selected:{borderColor:C.mint,backgroundColor:'#195A53'},
  chipText:{fontSize:12,color:C.white,fontWeight:'700'},
  add:{minWidth:36,minHeight:30,paddingHorizontal:8,flexDirection:'row',alignItems:'center',
-  justifyContent:'center',borderRadius:18,borderWidth:1,borderColor:'#447D80',backgroundColor:'#123D49'},
+  justifyContent:'center',borderRadius:18,backgroundColor:'#123D49'},
  addLabel:{fontSize:12,color:C.mint,fontWeight:'800'},
- picker:{flexDirection:'row',gap:5,flexWrap:'wrap',backgroundColor:'#0D3441',
-  borderWidth:1,borderColor:'#4B9991',borderRadius:16,padding:7},
+ picker:{flexDirection:'row',gap:5,flexWrap:'wrap',backgroundColor:'#0D3441',borderRadius:16,padding:7},
  choice:{minWidth:38,height:38,justifyContent:'center',alignItems:'center',
   borderWidth:1,borderColor:'#4A8386',borderRadius:12,backgroundColor:'#153F4B'},
  choiceText:{fontSize:20}

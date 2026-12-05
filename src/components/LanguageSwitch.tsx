@@ -20,7 +20,7 @@ export function LanguageSwitch(){
 }
 
 const styles=StyleSheet.create({
- box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ box:{gap:8,padding:14,borderRadius:16,backgroundColor:C.surface},
  label:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:0.6},
  row:{flexDirection:'row',gap:8,flexWrap:'wrap'},
  chip:{minHeight:MobileTheme.touchTarget,paddingHorizontal:16,borderRadius:999,borderWidth:1,borderColor:C.border,justifyContent:'center'},

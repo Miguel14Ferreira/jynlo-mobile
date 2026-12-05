@@ -114,7 +114,7 @@ export default function ChampionshipTeamsScreen(){
 }
 const styles=StyleSheet.create({
  heading:{fontSize:25,fontWeight:'900',color:C.white},hint:{fontSize:13,lineHeight:20,color:C.muted},
- card:{padding:16,borderRadius:18,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,gap:12},
+ card:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:12},
  title:{color:C.white,fontWeight:'900',fontSize:18},label:{color:C.white,fontWeight:'800',fontSize:15},
  team:{color:C.white,fontSize:14},section:{gap:9,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.border},
  input:{borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,backgroundColor:C.surface2},

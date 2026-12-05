@@ -179,7 +179,7 @@ export default function VenueDetailScreen(){
 }
 const styles=StyleSheet.create({
  adults:{color:'#b42318',fontWeight:'800',fontSize:16},
- card:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:18,padding:16,gap:12},
+ card:{backgroundColor:C.surface,borderRadius:18,padding:16,gap:12},
  name:{color:C.white,fontSize:25,fontWeight:'900',lineHeight:32},
  meta:{color:C.muted,fontSize:15,lineHeight:22},
  infoRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'flex-start',gap:8,paddingVertical:3},

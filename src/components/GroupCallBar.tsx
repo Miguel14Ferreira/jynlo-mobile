@@ -40,7 +40,7 @@ const styles=StyleSheet.create({
  buttons:{flexDirection:'row',gap:8,justifyContent:'flex-end'},
  btn:{minHeight:36,paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:C.border,flexDirection:'row',alignItems:'center',gap:6},
  btnText:{color:C.white,fontWeight:'700',fontSize:13},
- live:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,padding:10,borderRadius:12,borderWidth:1,borderColor:'rgba(98,230,196,.45)',backgroundColor:'rgba(98,230,196,.1)'},
+ live:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,padding:10,borderRadius:12,backgroundColor:'rgba(98,230,196,.1)'},
  liveText:{color:C.mint,fontWeight:'800',flex:1},
  join:{color:'#06201b',backgroundColor:C.mint,fontWeight:'800',paddingHorizontal:14,paddingVertical:6,borderRadius:999,overflow:'hidden'},
 });

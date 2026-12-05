@@ -160,7 +160,7 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
 }
 
 const styles=StyleSheet.create({
- panel:{gap:10,padding:16,borderRadius:16,borderWidth:1,borderColor:'rgba(94,230,200,0.5)',backgroundColor:C.surface},
+ panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  head:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8},
  title:{color:C.white,fontSize:18,fontWeight:'900'},
  badge:{color:'#063a35',backgroundColor:'#62e6c4',borderRadius:999,paddingHorizontal:10,paddingVertical:3,fontSize:12,fontWeight:'800',overflow:'hidden'},

@@ -89,7 +89,7 @@ export default function CommunityTeamsPanel({communityId,isOrganizer,token}:Prop
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:16,padding:16,gap:12},
+ panel:{backgroundColor:C.surface,borderRadius:16,padding:16,gap:12},
  heading:{color:C.white,fontWeight:'800',fontSize:17},team:{color:C.white,fontWeight:'700',fontSize:14},
  note:{color:C.muted,fontSize:12,lineHeight:19},
  item:{padding:12,gap:8,borderWidth:1,borderColor:C.border,borderRadius:12},

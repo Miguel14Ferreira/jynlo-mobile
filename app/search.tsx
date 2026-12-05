@@ -76,13 +76,13 @@ function Row({title,subtitle,image,onPress}:{title:string;subtitle:string;image?
 }
 
 const styles=StyleSheet.create({
- box:{flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.border,borderRadius:14,backgroundColor:C.surface,paddingHorizontal:12,minHeight:52},
+ box:{flexDirection:'row',alignItems:'center',gap:10,borderRadius:14,backgroundColor:C.surface,paddingHorizontal:12,minHeight:52},
  input:{flex:1,color:C.white,fontSize:15,minHeight:48},
  hint:{color:C.muted,fontSize:13,lineHeight:19},
  section:{gap:8},
  sectionHead:{flexDirection:'row',alignItems:'center',gap:8,marginTop:6},
  sectionTitle:{color:C.white,fontSize:16,fontWeight:'900'},
- row:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,minHeight:MobileTheme.touchTarget},
+ row:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:14,backgroundColor:C.surface,minHeight:MobileTheme.touchTarget},
  avatar:{width:40,height:40,borderRadius:20,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center'},
  initial:{color:C.white,fontWeight:'900'},
  title:{color:C.white,fontWeight:'800',fontSize:15},

@@ -219,7 +219,7 @@ export default function EventRankingScreen(){
 }
 const styles=StyleSheet.create({
  title:{fontSize:27,fontWeight:'900',color:C.white},
- panel:{backgroundColor:'#082B3A',borderColor:'#3DC4B04D',borderWidth:1,borderRadius:18,padding:16,gap:12},
+ panel:{backgroundColor:'#082B3A',borderRadius:18,padding:16,gap:12},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  between:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'},
  heading:{color:C.white,fontSize:19,fontWeight:'900'},count:{color:'#99DDCE',fontSize:12,fontWeight:'800'},

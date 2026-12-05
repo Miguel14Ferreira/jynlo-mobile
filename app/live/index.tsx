@@ -89,7 +89,7 @@ const styles=StyleSheet.create({
  heading:{color:C.white,fontSize:28,fontWeight:'900'},
  note:{color:C.muted,fontSize:13,lineHeight:20},
  subtitle:{color:C.white,fontWeight:'900',fontSize:17},
- panel:{backgroundColor:C.surface,borderRadius:16,borderWidth:1,borderColor:C.border,padding:15,gap:12},
+ panel:{backgroundColor:C.surface,borderRadius:16,padding:15,gap:12},
  input:{minHeight:50,borderColor:C.border,borderWidth:1,borderRadius:12,backgroundColor:C.background,color:C.white,paddingHorizontal:13},
  liveItem:{flexDirection:'row',alignItems:'center',gap:10,padding:12,borderWidth:1,borderColor:C.border,borderRadius:12},
  liveBadge:{alignSelf:'flex-start',backgroundColor:'#e11d48',borderRadius:4,paddingHorizontal:6,paddingVertical:1},

@@ -194,6 +194,6 @@ const styles=StyleSheet.create({
  choice:{padding:10,borderRadius:10,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  selected:{borderColor:C.mint},choiceText:{fontSize:12,color:C.white},
  sportPicker:{padding:12,gap:8,backgroundColor:C.surface,borderRadius:12},
- ownerBox:{gap:8,padding:12,borderRadius:14,borderWidth:1,borderColor:C.mint,backgroundColor:C.surface},
+ ownerBox:{gap:8,padding:12,borderRadius:14,backgroundColor:C.surface},
  ownerRow:{flexDirection:'row',gap:10,alignItems:'flex-start'},ownerTick:{fontSize:18,color:C.mint}
 });

@@ -108,7 +108,7 @@ export function CommunityPreviewCard({communityId,token}:{communityId:number;tok
 
 const styles=StyleSheet.create({
   lock:{flexDirection:'row',gap:10,alignItems:'flex-start'},lockIcon:{fontSize:22},
-  card:{gap:14,padding:16,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+  card:{gap:14,padding:16,borderRadius:16,backgroundColor:C.surface},
   facts:{flexDirection:'row',flexWrap:'wrap',gap:6},
   fact:{color:C.white,fontSize:12,paddingHorizontal:10,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:C.border,overflow:'hidden'},
   block:{gap:8},h:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1.2,textTransform:'uppercase'},

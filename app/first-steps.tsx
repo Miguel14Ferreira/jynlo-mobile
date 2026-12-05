@@ -117,6 +117,6 @@ const styles=StyleSheet.create({
  chipOn:{borderColor:C.mint,backgroundColor:'rgba(42,224,202,0.16)'},
  chipText:{color:C.white,fontWeight:'700'},
  chipTextOn:{color:C.mint},
- community:{flexDirection:'row',alignItems:'center',gap:12,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ community:{flexDirection:'row',alignItems:'center',gap:12,padding:14,borderRadius:16,backgroundColor:C.surface},
  communityName:{color:C.white,fontWeight:'800',fontSize:15},
 });

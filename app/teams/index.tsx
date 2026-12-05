@@ -251,7 +251,7 @@ const styles=StyleSheet.create({
  hero:{backgroundColor:C.surface,borderRadius:21,padding:19,gap:12,overflow:'hidden'},
  heroHeading:{flexDirection:'row',alignItems:'center',gap:12},
  heroCopy:{flex:1,gap:3},
- competitionsAction:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:9,minHeight:46,paddingHorizontal:13,borderRadius:12,borderWidth:1,borderColor:'#39CFB266',backgroundColor:'#0C4648'},
+ competitionsAction:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:9,minHeight:46,paddingHorizontal:13,borderRadius:12,backgroundColor:'#0C4648'},
  competitionsLabel:{fontSize:13,fontWeight:'800',color:C.mint},
  heroEmblem:{backgroundColor:'#15514F',borderRadius:16,width:52,height:52,alignItems:'center',justifyContent:'center'},
  heroEyebrow:{fontSize:10,color:C.mint,fontWeight:'900',letterSpacing:1.5},

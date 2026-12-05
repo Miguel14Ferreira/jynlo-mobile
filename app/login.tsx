@@ -127,7 +127,7 @@ const styles=StyleSheet.create({
  facebookButton:{backgroundColor:'#1877F2'},
  googleLabel:{fontSize:15,fontWeight:'800',color:'#202124'},
  sub:{color:C.muted,fontSize:14,lineHeight:21},separator:{textAlign:'center',color:C.muted,fontSize:12,marginVertical:3},
- demoPanel:{padding:20,backgroundColor:C.surface,borderRadius:20,borderWidth:1,borderColor:C.border,gap:16},
+ demoPanel:{padding:20,backgroundColor:C.surface,borderRadius:20,gap:16},
  panelTitle:{fontSize:19,color:C.white,fontWeight:'800'},
  input:{height:56,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,paddingHorizontal:16,color:C.white,fontSize:16},
 });

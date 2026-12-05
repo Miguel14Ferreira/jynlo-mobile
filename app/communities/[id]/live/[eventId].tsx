@@ -134,7 +134,7 @@ const styles=StyleSheet.create({
  tileLabel:{position:'absolute',left:10,bottom:8,color:C.white,backgroundColor:C.surface,padding:7,borderRadius:9},
  message:{color:C.muted,fontSize:13,textAlign:'center'},
  controls:{gap:10,flexDirection:'row',flexWrap:'wrap'},
- control:{minHeight:44,padding:10,borderRadius:10,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ control:{minHeight:44,padding:10,borderRadius:10,backgroundColor:C.surface},
  controlText:{color:C.white,fontSize:13,fontWeight:'800'},
  actions:{gap:9}
 });

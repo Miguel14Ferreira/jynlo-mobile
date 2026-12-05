@@ -146,7 +146,7 @@ export default function TournamentEventsScreen(){
 const styles=StyleSheet.create({
  title:{fontSize:28,fontWeight:'900',color:C.white},
  badges:{flexDirection:'row',gap:8,flexWrap:'wrap'},
- panel:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,padding:16,borderRadius:18,gap:12},
+ panel:{backgroundColor:C.surface,padding:16,borderRadius:18,gap:12},
  heading:{color:C.white,fontSize:18,fontWeight:'900'},
  note:{fontSize:12,color:C.muted,lineHeight:18},
  input:{minHeight:48,borderRadius:12,borderColor:C.border,borderWidth:1,backgroundColor:C.surface2,color:C.white,padding:12,fontSize:15},

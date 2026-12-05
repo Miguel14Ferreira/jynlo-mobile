@@ -89,7 +89,7 @@ export default function CommunityCreateScreen(){
 }
 const styles=StyleSheet.create({
   title:{fontSize:29,lineHeight:36,fontWeight:'900',color:C.white},subtitle:{color:C.muted,fontSize:14,lineHeight:21},
-  form:{gap:12,padding:18,backgroundColor:C.surface,borderRadius:22,borderColor:C.border,borderWidth:1},
+  form:{gap:12,padding:18,backgroundColor:C.surface,borderRadius:22},
   label:{fontSize:14,color:C.white,fontWeight:'800',marginTop:5},input:{minHeight:52,color:C.white,backgroundColor:C.background,borderRadius:13,borderWidth:1,borderColor:C.border,paddingHorizontal:15,fontSize:15},
   multi:{minHeight:105,paddingTop:14},sportsSelected:{flexDirection:'row',flexWrap:'wrap',gap:8},
   sportChip:{borderColor:C.mint,borderWidth:1,backgroundColor:C.surface2,borderRadius:12,minHeight:44,justifyContent:'center',paddingVertical:8,paddingHorizontal:12},

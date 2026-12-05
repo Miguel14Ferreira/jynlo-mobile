@@ -168,7 +168,7 @@ export function CommunityFeedPanel({communityId,token,username,canManage}:{commu
 
 const styles=StyleSheet.create({
  wrap:{gap:12},
- composer:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ composer:{gap:10,padding:14,borderRadius:16,backgroundColor:C.surface},
  title:{color:C.white,fontSize:16,fontWeight:'900'},
  input:{minHeight:80,borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,backgroundColor:C.background,textAlignVertical:'top'},
  row:{flexDirection:'row',alignItems:'center',gap:8},

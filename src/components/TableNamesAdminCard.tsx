@@ -68,7 +68,7 @@ export function TableNamesAdminCard({communityId,token}:{communityId:number;toke
 }
 
 const styles=StyleSheet.create({
-  card:{gap:10,padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+  card:{gap:10,padding:14,borderRadius:16,backgroundColor:C.surface},
   row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10,paddingVertical:4},
   name:{color:C.white,fontWeight:'800',fontSize:15},
   muted:{color:C.muted,fontSize:13},

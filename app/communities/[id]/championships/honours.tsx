@@ -54,7 +54,7 @@ export default function ChampionshipHonoursScreen(){
 const styles=StyleSheet.create({
  heading:{fontSize:25,fontWeight:'900',color:C.white},
  hint:{fontSize:13,lineHeight:19,color:C.muted},
- card:{padding:16,gap:12,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:18},
+ card:{padding:16,gap:12,backgroundColor:C.surface,borderRadius:18},
  title:{fontSize:18,fontWeight:'800',color:C.white},
  entry:{padding:12,gap:5,borderRadius:12,backgroundColor:C.surface2},
  name:{fontSize:15,fontWeight:'800',color:C.white}

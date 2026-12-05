@@ -31,7 +31,7 @@ export function ChatLocationCard({text}:{text:string|null|undefined}){
 }
 
 const styles=StyleSheet.create({
- card:{marginTop:6,borderRadius:12,overflow:'hidden',borderWidth:1,borderColor:C.border,backgroundColor:C.surface2,maxWidth:280},
+ card:{marginTop:6,borderRadius:12,overflow:'hidden',backgroundColor:C.surface2,maxWidth:280},
  mapPlaceholder:{height:120,backgroundColor:C.surface2},
  foot:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:8,minHeight:40},
  label:{flex:1,color:C.white,fontSize:12},

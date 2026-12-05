@@ -96,7 +96,7 @@ export default function CommunitiesScreen(){
 const styles=StyleSheet.create({
   tabTitle:{fontSize:30,fontWeight:'900',color:C.white},
   hero:{gap:12},headline:{fontSize:30,lineHeight:37,color:C.white,fontWeight:'900'},sub:{color:C.muted,fontSize:14,lineHeight:21},
-  actions:{flexDirection:'row',alignItems:'stretch',gap:10},inbox:{minWidth:80,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:17,alignItems:'center',justifyContent:'center',gap:2,paddingHorizontal:11},
+  actions:{flexDirection:'row',alignItems:'stretch',gap:10},inbox:{minWidth:80,backgroundColor:C.surface,borderRadius:17,alignItems:'center',justifyContent:'center',gap:2,paddingHorizontal:11},
   inboxIcon:{fontSize:22,color:C.mint},inboxLabel:{fontSize:12,color:C.white,fontWeight:'800'},
   segment:{flexDirection:'row',padding:5,borderRadius:MobileTheme.radius.lg,backgroundColor:MobileTheme.colors.surface,gap:4},segmentTab:{flex:1,alignItems:'center',justifyContent:'center',minHeight:44,paddingVertical:10,borderRadius:11},
   segmentActive:{backgroundColor:C.mint},segmentText:{color:C.white,fontSize:13,fontWeight:'800'},

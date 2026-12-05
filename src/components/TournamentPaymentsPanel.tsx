@@ -185,7 +185,7 @@ function Choice({label,selected,disabled,onPress}:{label:string;selected:boolean
 }
 
 const styles=StyleSheet.create({
- panel:{gap:10,padding:16,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,marginVertical:8},
+ panel:{gap:10,padding:16,borderRadius:18,backgroundColor:C.surface,marginVertical:8},
  head:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'},
  title:{color:C.white,fontSize:18,fontWeight:'900'},
  count:{color:C.mint,fontSize:13,fontWeight:'900'},

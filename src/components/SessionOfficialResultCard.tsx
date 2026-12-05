@@ -81,7 +81,7 @@ export function SessionOfficialResultCard({sessionId,token,game}:{sessionId:numb
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{padding:17,borderRadius:18,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,gap:10},
+ panel:{padding:17,borderRadius:18,backgroundColor:C.surface,gap:10},
  label:{fontSize:11,color:C.mint,fontWeight:'900',letterSpacing:1.1},
  scoreRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
  side:{flex:1,alignItems:'center',gap:5},

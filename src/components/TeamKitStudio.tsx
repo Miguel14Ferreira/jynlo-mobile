@@ -151,7 +151,7 @@ export default function TeamKitStudio({team,disabled,onSave}:Props){
  </View>;
 }
 const styles=StyleSheet.create({
- studio:{backgroundColor:'#0B2938',borderRadius:17,padding:15,gap:12,borderWidth:1,borderColor:'#28656B'},
+ studio:{backgroundColor:'#0B2938',borderRadius:17,padding:15,gap:12},
  title:{fontSize:20,fontWeight:'800',color:'#EEFFF8'},hint:{fontSize:12,color:'#B2D2D6',lineHeight:19},
  slotRow:{flexDirection:'row',gap:5},slot:{flex:1,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:'#377B82'},
  selected:{backgroundColor:'#43D9BE',borderColor:'#43D9BE'},slotText:{color:'#DBF9F4',fontWeight:'700',fontSize:12},selectedText:{color:'#092A32'},

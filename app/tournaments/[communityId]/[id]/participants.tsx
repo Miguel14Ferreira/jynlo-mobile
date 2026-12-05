@@ -156,8 +156,8 @@ export default function TournamentParticipantsScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({title:{fontSize:27,fontWeight:'900',color:C.white},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
- panel:{backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:18,padding:16,gap:13},
- myCard:{backgroundColor:C.surface2,borderWidth:1,borderColor:C.mint,borderRadius:18,padding:17,gap:7},
+ panel:{backgroundColor:C.surface,borderRadius:18,padding:16,gap:13},
+ myCard:{backgroundColor:C.surface2,borderRadius:18,padding:17,gap:7},
  heading:{fontSize:19,fontWeight:'900',color:C.white},member:{fontSize:14,fontWeight:'800',color:C.white},
  status:{fontSize:12,color:C.mint,fontWeight:'700'},muted:{fontSize:12,color:C.muted,lineHeight:18},
  participant:{borderTopWidth:1,borderTopColor:C.border,paddingTop:13,flexDirection:'row',alignItems:'center',gap:8}

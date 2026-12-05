@@ -73,7 +73,7 @@ export function VenueSlotPicker({venueId,disabled,selected,onPick}:{venueId:numb
 }
 
 const styles=StyleSheet.create({
- box:{gap:8,padding:14,borderRadius:16,borderWidth:1,borderColor:'rgba(98,230,196,0.45)',backgroundColor:'rgba(98,230,196,0.06)',marginVertical:8},
+ box:{gap:8,padding:14,borderRadius:16,backgroundColor:'rgba(98,230,196,0.06)',marginVertical:8},
  title:{color:C.white,fontWeight:'800',fontSize:15},
  muted:{color:C.muted,fontSize:13,lineHeight:19},
  error:{color:'#ffb4b4'},

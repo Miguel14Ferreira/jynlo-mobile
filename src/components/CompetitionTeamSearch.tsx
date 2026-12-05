@@ -112,7 +112,7 @@ export function CompetitionTeamSearch({communityId,competitionId,type,token,onEn
  </View>;
 }
 const styles=StyleSheet.create({
- box:{padding:14,borderRadius:16,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,gap:8},
+ box:{padding:14,borderRadius:16,backgroundColor:C.surface,gap:8},
  content:{gap:10},hint:{fontSize:12,color:C.muted,lineHeight:19},
  input:{backgroundColor:C.surface2,color:C.white,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},
  result:{padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,gap:7},

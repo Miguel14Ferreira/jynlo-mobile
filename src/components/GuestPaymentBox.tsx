@@ -52,7 +52,7 @@ export function GuestPaymentBox({sessionId,receipt}:{sessionId:number;receipt:st
   </View>;
 }
 const styles=StyleSheet.create({
-  box:{gap:8,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+  box:{gap:8,padding:12,borderRadius:12,backgroundColor:C.surface},
   title:{color:C.white,fontWeight:'900',fontSize:15},text:{color:C.muted,fontSize:13,lineHeight:19},
   ok:{color:'#7cf6df',fontWeight:'800'},phone:{color:C.white,fontSize:20,fontWeight:'900'},
   button:{minHeight:46,borderRadius:12,backgroundColor:'#2ee6c5',alignItems:'center',justifyContent:'center'},

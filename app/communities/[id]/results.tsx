@@ -253,7 +253,7 @@ const styles=StyleSheet.create({
  account:{color:C.mint,fontSize:12,fontWeight:'700'},
  unlinked:{color:C.muted,fontSize:11,fontStyle:'italic'},
  title:{fontSize:27,color:C.white,fontWeight:'900'},hint:{color:C.muted,fontSize:12,lineHeight:18},
- section:{padding:15,gap:13,borderColor:C.border,borderWidth:1,borderRadius:18,backgroundColor:C.surface},
+ section:{padding:15,gap:13,borderRadius:18,backgroundColor:C.surface},
  sectionTitle:{fontSize:18,fontWeight:'900',color:C.white},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},
  season:{minHeight:42,paddingHorizontal:12,paddingVertical:8,borderColor:C.border,borderWidth:1,borderRadius:12,justifyContent:'center'},
  sortChip:{minHeight:36,paddingHorizontal:10,paddingVertical:6,borderColor:C.border,borderWidth:1,borderRadius:10,justifyContent:'center'},

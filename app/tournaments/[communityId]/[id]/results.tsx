@@ -125,11 +125,11 @@ export default function TournamentResultsScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
- hero:{padding:18,gap:10,borderRadius:19,backgroundColor:'#082D3B',borderWidth:1,borderColor:'#3FCAB559'},
+ hero:{padding:18,gap:10,borderRadius:19,backgroundColor:'#082D3B'},
  heroLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.3,color:'#7EF1D6'},
  title:{color:C.white,fontSize:27,fontWeight:'900',lineHeight:33,letterSpacing:-.4},
  badges:{flexDirection:'row',flexWrap:'wrap',gap:8},
- panel:{backgroundColor:'#092C3A',borderColor:'#38BFB04D',borderWidth:1,padding:16,borderRadius:18,gap:13},
+ panel:{backgroundColor:'#092C3A',padding:16,borderRadius:18,gap:13},
  heading:{color:C.white,fontSize:18,fontWeight:'900'},
  ranking:{flexDirection:'row',alignItems:'center',borderTopColor:'#43B6AB38',borderTopWidth:1,paddingVertical:12,gap:11,minWidth:0},
  positionBox:{width:35,height:35,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:'#105B55'},

@@ -85,7 +85,7 @@ export default function SessionMemoriesPanel({
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{backgroundColor:'#0B303E',borderColor:C.border,borderWidth:1,borderRadius:17,padding:16,gap:10},
+ panel:{backgroundColor:'#0B303E',borderRadius:17,padding:16,gap:10},
  eyebrow:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1},
  heading:{color:C.white,fontSize:19,fontWeight:'900'},
  hint:{color:C.muted,fontSize:13,lineHeight:19},
@@ -96,7 +96,7 @@ const styles=StyleSheet.create({
  actionLabel:{color:C.white,fontWeight:'800',fontSize:12},
  primaryLabel:{color:'#062A30',fontWeight:'900',fontSize:12},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:10},
- card:{width:'47%',flexGrow:1,minWidth:135,borderRadius:12,backgroundColor:'#143B48',overflow:'hidden',borderColor:C.border,borderWidth:1},
+ card:{width:'47%',flexGrow:1,minWidth:135,borderRadius:12,backgroundColor:'#143B48',overflow:'hidden'},
  photo:{width:'100%',height:130},
  mediaPlaceholder:{width:'100%',height:130,alignItems:'center',justifyContent:'center'},
  copy:{padding:9,gap:5},

@@ -173,5 +173,5 @@ export default function TournamentTeamProfileScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({title:{fontSize:29,color:C.white,fontWeight:'900'},subtitle:{color:C.muted,fontSize:12,lineHeight:18},
- panel:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:18,padding:17,gap:11},
+ panel:{backgroundColor:C.surface,borderRadius:18,padding:17,gap:11},
  heading:{fontSize:18,fontWeight:'900',color:C.white},player:{paddingVertical:10,borderTopWidth:1,borderTopColor:C.border,gap:3},playerName:{fontSize:14,fontWeight:'800',color:C.white}});

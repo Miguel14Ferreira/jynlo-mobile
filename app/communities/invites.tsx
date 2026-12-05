@@ -92,6 +92,6 @@ const styles=StyleSheet.create({
   title:{fontSize:31,color:C.white,fontWeight:'900'},sub:{color:C.muted,fontSize:14,lineHeight:21},
   empty:{padding:22,gap:14,borderRadius:20,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,alignItems:'center'},
   emptyTitle:{color:C.white,fontSize:18,fontWeight:'800'},
-  card:{padding:20,borderRadius:22,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,gap:13},
+  card:{padding:20,borderRadius:22,backgroundColor:C.surface,gap:13},
   heading:{color:C.white,fontSize:21,fontWeight:'900'},buttons:{flexDirection:'row',gap:10}
 });

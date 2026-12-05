@@ -54,7 +54,7 @@ export default function SessionDraftLocationMap({point,venueName,address,city,on
  </View>;
 }
 const styles=StyleSheet.create({
- container:{gap:11,padding:13,backgroundColor:C.surface2,borderWidth:1,borderColor:C.border,borderRadius:14},
+ container:{gap:11,padding:13,backgroundColor:C.surface2,borderRadius:14},
  heading:{fontSize:15,fontWeight:'900',color:C.white},
  mapWrap:{borderRadius:12,overflow:'hidden'},
  map:{height:210,width:'100%'},

@@ -276,7 +276,7 @@ const styles=StyleSheet.create({
  muteIcon:{fontSize:19,color:T.accent},muteText:{fontSize:10,fontWeight:'800',color:T.muted},
  headerRow:{flexDirection:'row',alignItems:'flex-start',gap:12},
  headerCopy:{flex:1,gap:8},
- notificationAction:{minWidth:MobileTheme.touchTarget,minHeight:MobileTheme.touchTarget,paddingHorizontal:9,paddingVertical:8,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center',backgroundColor:T.surface,borderWidth:1,borderColor:T.border,gap:3},
+ notificationAction:{minWidth:MobileTheme.touchTarget,minHeight:MobileTheme.touchTarget,paddingHorizontal:9,paddingVertical:8,borderRadius:MobileTheme.radius.md,alignItems:'center',justifyContent:'center',backgroundColor:T.surface,gap:3},
  notificationCount:{fontSize:10,fontWeight:'900',color:T.accent},
  invitesShortcut:{flexDirection:'row',alignItems:'center',gap:9,alignSelf:'flex-start',paddingHorizontal:10,minHeight:44},
  invitesText:{color:T.accent,fontWeight:'700',fontSize:12},
@@ -304,7 +304,7 @@ const styles=StyleSheet.create({
  item:{flexShrink:1,fontWeight:'800',fontSize:15,color:T.text},itemUnread:{fontWeight:'900'},
  preview:{color:T.muted,fontSize:12,lineHeight:17},previewUnread:{color:T.text,fontWeight:'700'},
  tiny:{fontSize:12,color:T.muted},unreadTime:{color:T.accent,fontWeight:'800'},
- alert:{backgroundColor:'#27463D',borderColor:'#417060',borderWidth:1,borderRadius:MobileTheme.radius.md,padding:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+ alert:{backgroundColor:'#27463D',borderRadius:MobileTheme.radius.md,padding:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
  alertText:{color:T.accent,fontWeight:'800',fontSize:13},
  unread:{fontWeight:'900',color:T.background,backgroundColor:T.accent,paddingHorizontal:9,paddingVertical:5,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},
  arrow:{color:T.accent,fontSize:25}

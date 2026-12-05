@@ -100,14 +100,14 @@ export default function ProfilePrivacySettings({token}:{token:string}){
  </View>;
 }
 const styles=StyleSheet.create({
- box:{gap:9,padding:14,borderRadius:MobileTheme.radius.xl,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ box:{gap:9,padding:14,borderRadius:MobileTheme.radius.xl,backgroundColor:C.surface},
  headingRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,minHeight:44},
  disclosure:{color:C.mint,fontWeight:'800',fontSize:12},
  title:{fontWeight:'900',fontSize:16,color:C.white},
  state:{fontWeight:'800',fontSize:13,color:C.mint},
  statusRow:{flexDirection:'row',alignItems:'center',gap:10,justifyContent:'space-between'},
  statusCopy:{flex:1,gap:5},
- readiness:{gap:7,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background},
+ readiness:{gap:7,padding:12,borderRadius:12,backgroundColor:C.surface},
  readinessTitle:{color:C.white,fontSize:13,fontWeight:'900'},
  details:{gap:8,paddingTop:4},
  description:{fontSize:13,lineHeight:19,color:C.white},

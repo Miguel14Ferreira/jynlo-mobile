@@ -263,10 +263,10 @@ export default function TournamentManagerScreen(){
 const styles=StyleSheet.create({
  title:{fontSize:27,lineHeight:34,fontWeight:'900',color:C.white,letterSpacing:-.4},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center',justifyContent:'space-between'},
- panel:{borderRadius:18,borderWidth:1,borderColor:'#3FC6B04D',padding:17,backgroundColor:'#082C39',gap:13},
+ panel:{borderRadius:18,padding:17,backgroundColor:'#082C39',gap:13},
  heading:{fontSize:18,fontWeight:'900',color:C.white},helper:{fontSize:12,lineHeight:19,color:'#B0CED4'},
  round:{fontSize:12,fontWeight:'900',color:'#86F3D8'},
- match:{borderRadius:15,borderWidth:1,borderColor:'#3CC0B04D',padding:14,backgroundColor:'#0B3541',gap:13},
+ match:{borderRadius:15,padding:14,backgroundColor:'#0B3541',gap:13},
  fixtureScoreRow:{flexDirection:'row',alignItems:'center',gap:9,minWidth:0},
  fixtureTeam:{flex:1,minWidth:0,color:C.white,fontSize:14,lineHeight:19,fontWeight:'800'},
  awayTeam:{textAlign:'right'},

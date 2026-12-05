@@ -47,7 +47,7 @@ export function ConversationMembersLine({kind,id,token,me,style}:{kind:GroupCall
 const styles=StyleSheet.create({
  line:{fontSize:11,color:C.muted},
  backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.55)',justifyContent:'center',padding:24},
- sheet:{backgroundColor:C.surface,borderRadius:16,padding:14,gap:8,borderWidth:1,borderColor:C.border},
+ sheet:{backgroundColor:C.surface,borderRadius:16,padding:14,gap:8},
  title:{color:C.white,fontWeight:'900',fontSize:16,marginBottom:4},
  row:{flexDirection:'row',alignItems:'center',gap:10,minHeight:50},
  avatar:{width:38,height:38,borderRadius:19,backgroundColor:C.surface3,alignItems:'center',justifyContent:'center',overflow:'hidden'},

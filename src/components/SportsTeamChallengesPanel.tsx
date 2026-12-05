@@ -184,7 +184,7 @@ const styles=StyleSheet.create({
  container:{gap:12},eyebrow:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1},
  title:{color:C.white,fontSize:21,fontWeight:'900'},subtitle:{color:C.white,fontSize:16,fontWeight:'800'},
  hint:{color:C.muted,fontSize:13,lineHeight:19},
- card:{gap:10,padding:15,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
+ card:{gap:10,padding:15,borderRadius:14,backgroundColor:C.surface},
  create:{gap:10,padding:15,borderRadius:14,borderWidth:1,borderColor:C.border},
  versus:{color:C.white,fontSize:16,fontWeight:'900'},status:{color:C.mint,fontSize:12,fontWeight:'800'},
  actions:{flexDirection:'row',gap:9,flexWrap:'wrap'},

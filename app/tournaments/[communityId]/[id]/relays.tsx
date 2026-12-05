@@ -172,7 +172,7 @@ export default function RelayManagement(){
  </Page>;
 }
 const s=StyleSheet.create({title:{fontSize:28,fontWeight:'900',color:C.white},heading:{fontSize:18,fontWeight:'900',color:C.white},
- line:{flexDirection:'row',flexWrap:'wrap',gap:8},panel:{padding:16,borderWidth:1,borderColor:C.border,borderRadius:18,backgroundColor:C.surface,gap:12},
+ line:{flexDirection:'row',flexWrap:'wrap',gap:8},panel:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:12},
  note:{fontSize:12,color:C.muted,lineHeight:18},name:{fontSize:14,color:C.white,fontWeight:'800'},
  input:{backgroundColor:C.surface2,borderColor:C.border,borderWidth:1,borderRadius:12,minHeight:48,padding:12,color:C.white},
  item:{borderTopColor:C.border,borderTopWidth:1,paddingTop:12,gap:8},roster:{gap:8},athlete:{borderWidth:1,borderColor:C.border,borderRadius:12,padding:10,gap:8}});

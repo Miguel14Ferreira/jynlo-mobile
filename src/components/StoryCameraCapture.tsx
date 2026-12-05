@@ -92,7 +92,7 @@ export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{minHeight:175,padding:18,gap:12,backgroundColor:C.surface,borderRadius:18,borderWidth:1,borderColor:C.border},
+ panel:{minHeight:175,padding:18,gap:12,backgroundColor:C.surface,borderRadius:18},
  heading:{fontSize:18,fontWeight:'900',color:C.white},
  description:{fontSize:13,lineHeight:20,color:C.muted},
  actions:{flexDirection:'row',gap:9,flexWrap:'wrap'},
