@@ -38,7 +38,7 @@ export default function ChangeEmailScreen(){
   <Text style={styles.label}>{t('Palavra-passe atual')}</Text>
   <TextInput style={styles.input} value={currentPassword} onChangeText={setCurrentPassword}
    secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={editable}/>
-  <Text style={styles.hint}>{t('Se entras só com Google ou Apple, deixa em branco.')}</Text>
+  <Text style={styles.hint}>{t('Se entras só com Google, Apple ou Facebook, deixa em branco.')}</Text>
   <Button title={busy?t('A enviar…'):t('Enviar link de confirmação')} onPress={()=>{void submit();}} disabled={!editable||!newEmail.trim()}/>
  </Page>;
 }

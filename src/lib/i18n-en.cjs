@@ -4060,7 +4060,7 @@ const EN={
   "Saíste da equipa. O acesso às mensagens privadas foi retirado.": "You left the team. Access to private messages was removed.",
   "Se a comunidade ainda não tiver classificações, tens de autorizar a sua ativação antes de criar um jogo de época.": "If the community has no rankings yet, you need to authorise activating them before creating a season game.",
   "Se a conta existir, receberás um email de confirmação.": "If the account exists, you'll get a confirmation email.",
-  "Se entras só com Google ou Apple, deixa em branco.": "If you only sign in with Google or Apple, leave it blank.",
+  "Se entras só com Google, Apple ou Facebook, deixa em branco.": "If you only sign in with Google, Apple or Facebook, leave it blank.",
   "Se esta publicação for ofensiva ou enganadora, a equipa Jynlo revê-a.": "If this post is offensive or misleading, the Jynlo team will review it.",
   "Se for a tua primeira vez com Google, concluis o registo Jynlo na aplicação. Poderá ser necessária verificação MFA.": "If it's your first time with Google, you finish your Jynlo sign-up in the app. Two-step verification may be needed.",
   "Se já tinhas enviado, não precisas de repetir.": "If you'd already sent it, you don't need to repeat it.",
