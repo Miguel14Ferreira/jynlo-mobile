@@ -4,8 +4,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {sharedPostLink}=require('../src/lib/shared-post-link.cjs');
 const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('post links target a post, while session activity links to its session',()=>{
- assert.equal(sharedPostLink({type:'POST',postId:44,sessionId:null}),'https://jynlosports.com/posts/44');
- assert.equal(sharedPostLink({type:'SESSION_ATTENDED',postId:null,sessionId:18}),'https://jynlosports.com/sessions/18');
+ assert.equal(sharedPostLink({type:'POST',postId:44,sessionId:null}),'https://api.jynlosports.com/api/share/posts/44');
+ assert.equal(sharedPostLink({type:'SESSION_ATTENDED',postId:null,sessionId:18}),'https://api.jynlosports.com/api/share/sessions/18');
  assert.equal(sharedPostLink({type:'POST',postId:-1}),'https://jynlosports.com');
 });
 test('feed and detail share the canonical post URL, not the Jynlo homepage',()=>{
