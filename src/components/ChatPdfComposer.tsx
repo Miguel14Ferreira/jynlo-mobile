@@ -7,7 +7,7 @@ import {useFocusEffect} from 'expo-router';
 import {Button} from './UI';
 import {C} from '../lib/theme';
 import {JynloIcon} from './JynloIcon';
-import {checkPdfAsset,sendChatPdf} from '../lib/chat-pdf-attachment';
+import {DOCUMENT_TYPES,checkPdfAsset,sendChatPdf} from '../lib/chat-pdf-attachment';
 import type {PdfChatTarget} from '../lib/chat-pdf-attachment';
 
 type Props={target:PdfChatTarget;token:string|null;enabled:boolean;compact?:boolean;
@@ -48,7 +48,7 @@ export default function ChatPdfComposer({target,token,enabled,replyId,onSent,onP
   setError('');
   try{
    const picked=await DocumentPicker.getDocumentAsync({
-    type:'application/pdf',copyToCacheDirectory:true,multiple:false
+    type:Object.values(DOCUMENT_TYPES).map(d=>d.mime),copyToCacheDirectory:true,multiple:false
    });
    if(picked.canceled||!picked.assets?.[0])return;
    const asset=picked.assets[0];
@@ -60,7 +60,7 @@ export default function ChatPdfComposer({target,token,enabled,replyId,onSent,onP
    if(active.current)setSelected(asset);
   }catch(e){
    if(active.current&&generation.current===version)
-    setError(e instanceof Error?e.message:t('Não foi possível selecionar o PDF.'));
+    setError(e instanceof Error?e.message:t('Não foi possível selecionar o documento.'));
   }finally{pickerRef.current=false;}
  }
  async function send(){
@@ -76,7 +76,7 @@ export default function ChatPdfComposer({target,token,enabled,replyId,onSent,onP
    try{await onSent(sentReplyId);}
    catch{
     if(active.current&&generation.current===version)
-     setError(t('PDF enviado. O anexo aparece quando a conversa voltar a sincronizar automaticamente.'));
+     setError(t('Documento enviado. O anexo aparece quando a conversa voltar a sincronizar automaticamente.'));
    }
   }catch(e){
    // The POST may have completed even if its result was lost. Never retry this file automatically.
@@ -97,15 +97,15 @@ export default function ChatPdfComposer({target,token,enabled,replyId,onSent,onP
  if(!enabled||!token)return null;
  return <View style={compact?(selected?styles.compactExpanded:styles.compactPanel):styles.panel}>
   {busyRef.current&&!selected?<Text style={styles.note}>{t('Existe um PDF em envio noutra conversa. Aguarda a confirmação antes de selecionar outro ficheiro.')}</Text>:null}
-  {compact?<Pressable accessibilityRole="button" accessibilityLabel={t('Anexar documento PDF')} disabled={busy||busyRef.current||pickerRef.current}
+  {compact?<Pressable accessibilityRole="button" accessibilityLabel={t('Anexar documento')} disabled={busy||busyRef.current||pickerRef.current}
    style={styles.iconAction} onPress={()=>{void choose();}}><JynloIcon name="document" size={23} color={C.mint}/></Pressable>:
-  <Button title={t('Selecionar PDF')} secondary disabled={busy||busyRef.current||pickerRef.current} onPress={()=>{void choose();}}/>}
+  <Button title={t('Selecionar documento')} secondary disabled={busy||busyRef.current||pickerRef.current} onPress={()=>{void choose();}}/>}
   {selected?<View style={styles.details}>
    <Text style={styles.name}>{selected.name}</Text>
    <Text style={styles.note}>{t('{a} KB · O ficheiro só é enviado após confirmação.',{a:Math.ceil((selected.size||0)/1024)})}</Text>
-   <Button title={busy?t('A enviar…'):t('Confirmar envio do PDF')}
+   <Button title={busy?t('A enviar…'):t('Confirmar envio do documento')}
     disabled={busy||blocked.current} onPress={()=>{void send();}}/>
-   <Button title={t('Cancelar PDF')} secondary disabled={busy} onPress={()=>{reset();blocked.current=false;setError('');}}/>
+   <Button title={t('Cancelar documento')} secondary disabled={busy} onPress={()=>{reset();blocked.current=false;setError('');}}/>
   </View>:null}
   {!!error?<Text style={styles.error}>{error}</Text>:null}
  </View>;

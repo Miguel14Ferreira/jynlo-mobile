@@ -50,11 +50,11 @@ test('PDF attachments use authenticated byte download and platform native previe
  assert.match(screen,/['"]application\/pdf['"]:['"]pdf['"]/);
  assert.match(screen,/Authorization:'Bearer '\+token/);
  assert.match(screen,/redirect:'error'/);
- assert.match(screen,/File\.canPreview\(cached\.current,\{mimeType:'application\/pdf'\}\)/);
- assert.match(screen,/File\.preview\(cached\.current,\{mimeType:'application\/pdf',title:'Documento privado'\}\)/);
+ assert.match(screen,/File\.canPreview\(cached\.current,\{mimeType:mime!\}\)/);
+ assert.match(screen,/File\.preview\(cached\.current,\{mimeType:mime!,title:'Documento privado'\}\)/);
  assert.match(screen,/AppState\.addEventListener\('change'/);
  assert.match(screen,/state==='active'&&wasBackgrounded\.current&&pdfPreview\.current/);
- assert.match(screen,/Limpar PDF temporário/);
+ assert.match(screen,/Limpar documento temporário/);
  assert.match(screen,/bytes\.length>maxBytes/);
  assert.doesNotMatch(screen,/Sharing\.shareAsync/);
  assert.doesNotMatch(screen,/Linking\.openURL/);

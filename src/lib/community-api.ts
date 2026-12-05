@@ -1,4 +1,4 @@
-import {ApiError,DEMO_MODE,request} from './api';
+import {API_BASE,ApiError,DEMO_MODE,request} from './api';
 import type {
   CommunityCreationQuota,CommunityCreateRequest,CommunityGroup,CommunityInvite,
   CommunityJoinRequest,CommunitySearchResponse,CommunitySummary,SessionSummary
@@ -139,4 +139,25 @@ export async function setCommunityMemberRole(id:number,member:string,role:'ADMIN
 export async function transferCommunityOwnership(id:number,newOwner:string,token:string,username:string):Promise<CommunityGroup>{
   auth(token,username);if(DEMO_MODE)throw new Error(DEMO_MEMBERS);
   return request<CommunityGroup>(`${root}/${uid(id)}/owner`,{token,method:'PUT',body:{username:newOwner.trim()}});
+}
+
+/** Community picture (owners and admins): same endpoint as the website, square crop chosen in the picker. */
+export async function uploadCommunityPhoto(id:number,token:string,asset:{uri:string;mimeType?:string|null;fileSize?:number|null}):Promise<CommunityGroup>{
+ if(DEMO_MODE||!token)throw Error('Inicia sessão para alterar a fotografia.');
+ const mime=asset.mimeType||'image/jpeg';
+ if(!['image/jpeg','image/png','image/webp'].includes(mime))throw Error('Seleciona uma fotografia JPG, PNG ou WebP.');
+ if(asset.fileSize!=null&&asset.fileSize>8*1024*1024)throw Error('A fotografia é demasiado grande (máximo 8 MB).');
+ const form=new FormData();
+ form.append('photo',{uri:asset.uri,name:'community.'+(mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg'),type:mime} as unknown as Blob);
+ const response=await fetch(API_BASE+'/api/communities/'+id+'/photo?fitMode=COVER',{
+  method:'PUT',headers:{Authorization:'Bearer '+token,Accept:'application/json'},body:form,credentials:'omit'});
+ if(!response.ok){
+  if(response.status===403)throw Error('Só quem gere a comunidade pode mudar a fotografia.');
+  if(response.status===413)throw Error('Fotografia demasiado grande para o servidor.');
+  throw Error('O servidor não aceitou a fotografia. Verifica o formato e o tamanho.');
+ }
+ return await response.json() as CommunityGroup;
+}
+export async function removeCommunityPhoto(id:number,token:string):Promise<CommunityGroup>{
+ return request<CommunityGroup>('/api/communities/'+id+'/photo',{token,method:'DELETE'});
 }

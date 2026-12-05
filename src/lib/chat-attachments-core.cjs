@@ -58,12 +58,17 @@ function measuredPhotoSize(actualSize,pickerSize){
 // Never offer a download based on arbitrary MIME metadata supplied by a response.
 const RECEIVABLE_MIME=new Set([
  'image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm',
- 'application/pdf','audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/x-m4a','audio/aac'
+ 'application/pdf','audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/x-m4a','audio/aac',
+ 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+ 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+ 'text/plain','text/csv'
 ]);
 function attachmentLimit(mime){
  if(typeof mime!=='string'||!RECEIVABLE_MIME.has(mime))return 0;
  if(mime.startsWith('video/'))return MAX_VIDEO_BYTES;
  if(mime.startsWith('audio/'))return 12*1024*1024;
+ if(mime.startsWith('application/vnd.openxmlformats-officedocument.'))return 10*1024*1024;
  return MAX_PHOTO_BYTES;
 }
 function safeAttachment(index,name,mime,size){

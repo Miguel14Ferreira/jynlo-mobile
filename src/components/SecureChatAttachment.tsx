@@ -16,13 +16,19 @@ type Props={scope:Scope;conversationId:string|number;messageId:number;token:stri
 const isVoice=(mime:string|null|undefined)=>typeof mime==='string'&&mime.startsWith('audio/');
 const isVideo=(mime:string|null|undefined)=>mime==='video/mp4'||mime==='video/webm';
 const ChatVideo=lazy(()=>import('./FeedVideo'));
-const maxAttachmentSize=(mime:string|null|undefined)=>isVideo(mime)?20*1024*1024:isVoice(mime)?12*1024*1024:5*1024*1024;
+const maxAttachmentSize=(mime:string|null|undefined)=>isVideo(mime)?20*1024*1024:isVoice(mime)?12*1024*1024:mime?.startsWith('application/vnd.openxmlformats-officedocument.')?10*1024*1024:5*1024*1024;
 const formats:Record<string,string>={
  'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif',
  'application/pdf':'pdf','video/mp4':'mp4','video/webm':'webm',
  'audio/webm':'webm','audio/ogg':'ogg','audio/mpeg':'mp3',
- 'audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac'
+ 'audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac',
+ 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx',
+ 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx',
+ 'application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx',
+ 'text/plain':'txt','text/csv':'csv'
 };
+/** PDF, Word, Excel, PowerPoint, text and CSV open in the phone's own viewer. */
+const isDocument=(mime:string|null|undefined)=>mime==='application/pdf'||mime==='text/plain'||mime==='text/csv'||!!mime?.startsWith('application/vnd.openxmlformats-officedocument.');
 function attachmentPath(scope:Scope,id:string|number,messageId:number,index=0,kind:'chat'|'feed'='chat'):string{
  if(!Number.isSafeInteger(index)||index<0||index>3)throw Error(t('Índice de anexo inválido.'));
  if(!Number.isSafeInteger(messageId)||messageId<=0)throw Error(t('Anexo inválido.'));
@@ -134,15 +140,15 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
    // Do not install the previous conversation's bytes in the new preview.
    if(!active.current||generation.current!==version||controller.signal.aborted)return;
    cached.current=file;file=null;
-   if(mime==='application/pdf'){
-    if(!await File.canPreview(cached.current,{mimeType:'application/pdf'})){
-     throw Error(t('Não existe um visualizador de PDF disponível neste dispositivo.'));
+   if(isDocument(mime)){
+    if(!await File.canPreview(cached.current,{mimeType:mime!})){
+     throw Error(t('Não existe uma app para abrir este documento neste telemóvel.'));
     }
     if(!active.current||generation.current!==version||controller.signal.aborted)return;
     wasBackgrounded.current=false;
     pdfPreview.current=true;
     // Expo hands the file to the native viewer. Its promise does not wait for closing.
-    await File.preview(cached.current,{mimeType:'application/pdf',title:t('Documento privado')});
+    await File.preview(cached.current,{mimeType:mime!,title:t('Documento privado')});
     if(active.current&&generation.current===version&&!wasBackgrounded.current&&cached.current){
      // iOS may display the viewer inside the app. Keep cache until user closes it.
      setUri(cached.current.uri);
@@ -203,7 +209,7 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
    <Text style={styles.action}>{busy?t('A abrir anexo…'):isVoice(mime)?
      (uri?(playback.playing?t('❚❚ Pausar voz'):t('▶ Reproduzir voz')):t('▶ Ouvir mensagem de voz')):
-     mime==='application/pdf'?t('Abrir PDF · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):'Ver fotografia · '+name}</Text>
+     isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):'Ver fotografia · '+name}</Text>
   </Pressable>:null}
   {mime?.startsWith('image/')&&uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Ampliar fotografia recebida')} onPress={()=>setExpanded(true)}><Image source={{uri}} resizeMode="cover" style={styles.inlineImage}/></Pressable>:null}
   {isVideo(mime)&&uri&&expanded?<View style={{gap:8}}>
@@ -211,8 +217,8 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
    <Pressable accessibilityRole="button" onPress={()=>setExpanded(false)} style={styles.button}><Text style={styles.action}>{t('Fechar vídeo')}</Text></Pressable>
   </View>:null}
   {error?<Text style={styles.error}>{error}</Text>:null}
-  {mime==='application/pdf'&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar PDF temporário')}</Text></Pressable>:null}
-  <Modal visible={expanded&&!!uri&&!isVoice(mime)&&!isVideo(mime)&&mime!=='application/pdf'} transparent animationType="fade" onRequestClose={close}>
+  {isDocument(mime)&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar documento temporário')}</Text></Pressable>:null}
+  <Modal visible={expanded&&!!uri&&!isVoice(mime)&&!isVideo(mime)&&!isDocument(mime)} transparent animationType="fade" onRequestClose={close}>
    <View style={styles.overlay}>
     {uri?<Image source={{uri}} resizeMode="contain" style={styles.image}/>:null}
     <Pressable accessibilityRole="button" onPress={close} style={styles.close}>

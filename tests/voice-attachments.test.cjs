@@ -26,7 +26,7 @@ test('voice playback is stopped when attachment is released',()=>{
  assert.match(component,/if\(!pdfPreview\.current\)cleanup\(\)/);
  // Full-screen image viewer now opens explicitly, rather than on every media download.
  // Videos use an inline authenticated player and PDFs open through the native viewer.
- assert.match(component,/Modal visible=\{expanded&&!!uri&&!isVoice\(mime\)&&!isVideo\(mime\)&&mime!=='application\/pdf'\}/);
+ assert.match(component,/Modal visible=\{expanded&&!!uri&&!isVoice\(mime\)&&!isVideo\(mime\)&&!isDocument\(mime\)\}/);
  assert.match(component,/onPress=\{\(\)=>setExpanded\(true\)\}/);
  assert.match(component,/if\(uri&&!isVoice\(mime\)\)\{if\(!auto\)setExpanded\(true\);return;\}/);
 });

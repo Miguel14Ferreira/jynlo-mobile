@@ -11,6 +11,7 @@ import {TableNamesAdminCard} from '../../src/components/TableNamesAdminCard';
 import {MyCommunityNameCard} from '../../src/components/MyCommunityNameCard';
 import React,{useCallback,useRef,useState} from 'react';
 import {Alert,Image,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Glyph} from '../../src/components/Glyph';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {PersonPicker} from '../../src/components/PersonPicker';
 import {JynloIcon} from '../../src/components/JynloIcon';
@@ -24,7 +25,7 @@ import {
 import {communitySports,describeCommunitySports} from '../../src/lib/community-core.cjs';
 import {communityShareUrl} from '../../src/lib/share-links.cjs';
 import type {CommunityFollowState} from '../../src/lib/community-api';
-import {setCommunitySessionAudience,setCommunityPostingPolicy,setCommunitySessionPolicy,setCommunityVisibility} from '../../src/lib/community-api';
+import {setCommunitySessionAudience,setCommunityPostingPolicy,setCommunitySessionPolicy,setCommunityVisibility,uploadCommunityPhoto,removeCommunityPhoto} from '../../src/lib/community-api';
 import {canOpenToPublic,canRestrictToMembers} from '../../src/lib/community-session-audience.cjs';
 import {useAuth} from '../../src/lib/auth';
 import {safeRedirect} from '../../src/lib/routes.cjs';
@@ -123,6 +124,34 @@ export default function CommunityDetailScreen(){
   },[reload]));
   const role=community&&isMember(community)?community.myRole:null;
   const owner=role==='OWNER'||role==='ADMIN';
+  const [photoBusy,setPhotoBusy]=useState(false);
+  /** Owners and admins change or remove the community picture from here (same as the website). */
+  function changePhoto(){
+   if(!community||!auth.token||photoBusy)return;
+   const token=auth.token,cid=community.id;
+   const pick=async()=>{
+    try{
+     const ImagePicker=await import('expo-image-picker');
+     const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:0.8,exif:false});
+     if(result.canceled||!result.assets?.[0])return;
+     setPhotoBusy(true);
+     const updated=await uploadCommunityPhoto(cid,token,result.assets[0]);
+     setCommunity(current=>current&&current.id===cid?{...current,photoUrl:updated.photoUrl}:current);
+     setNotice(t('Fotografia da comunidade atualizada.'));
+    }catch(e){Alert.alert(t('Fotografia'),e instanceof Error?e.message:t('Não foi possível mudar a fotografia.'));}
+    finally{setPhotoBusy(false);}
+   };
+   const remove=async()=>{
+    try{setPhotoBusy(true);await removeCommunityPhoto(cid,token);
+     setCommunity(current=>current&&current.id===cid?{...current,photoUrl:null}:current);}
+    catch(e){Alert.alert(t('Fotografia'),e instanceof Error?e.message:t('Não foi possível remover a fotografia.'));}
+    finally{setPhotoBusy(false);}
+   };
+   Alert.alert(t('Fotografia da comunidade'),'',[
+    {text:t('Escolher da galeria'),onPress:()=>{void pick();}},
+    ...(community.photoUrl?[{text:t('Remover fotografia'),style:'destructive' as const,onPress:()=>{void remove();}}]:[]),
+    {text:t('Cancelar'),style:'cancel' as const}]);
+  }
   const [postingPolicyBusy,setPostingPolicyBusy]=useState(false);
   async function togglePostingPolicy(){
     if(!auth.token||!community||!owner||postingPolicyBusy)return;
@@ -303,6 +332,8 @@ export default function CommunityDetailScreen(){
           <View style={styles.identityMark}>{community.photoUrl&&resolveJynloMedia(community.photoUrl)
             ?<><Pressable accessibilityRole="imagebutton" style={{width:'100%',height:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>setZoomPhoto({uris:[resolveJynloMedia(community.photoUrl)!],index:0})}><Image source={{uri:resolveJynloMedia(community.photoUrl)!}} style={styles.identityPhoto} resizeMode="cover" accessibilityLabel={t('Fotografia da comunidade {v}',{v:community.name})}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>
             :<Text maxFontSizeMultiplier={1.3} style={styles.identityInitial}>{(community.name||'J').charAt(0).toUpperCase()}</Text>}</View>
+          {owner&&auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Alterar fotografia da comunidade')} disabled={photoBusy}
+            onPress={changePhoto} hitSlop={8} style={styles.photoBadge}><Glyph name={photoBusy?'hourglass-outline':'camera'} size={14} color="#06231F"/></Pressable>:null}
           <View style={styles.identityCopy}>
             <Text style={styles.heading}>{community.name}</Text>
             <Text style={styles.identitySports} numberOfLines={1}>{describeCommunitySports(community,3)} · {community.visibility==='PRIVATE'?t('Privada'):t('Pública')}</Text>
@@ -518,6 +549,7 @@ const styles=StyleSheet.create({
   statValue:{color:C.white,fontSize:26,lineHeight:30,fontWeight:'800',letterSpacing:-0.6},statLabel:{color:C.muted,fontSize:12,fontWeight:'700'},
   followHint:{color:C.muted,fontSize:12,lineHeight:17,textAlign:'center'},
   identityHeading:{flexDirection:'row',alignItems:'center',gap:14,minWidth:0},
+  photoBadge:{position:'absolute',left:50,top:50,width:26,height:26,borderRadius:13,backgroundColor:C.mint,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#0B2A30'},
   identityMark:{width:64,height:64,borderRadius:18,backgroundColor:'#0F615F',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   identityInitial:{color:'#C5FFEE',fontSize:30,fontWeight:'900'},
   identityCopy:{flex:1,minWidth:0,gap:5},

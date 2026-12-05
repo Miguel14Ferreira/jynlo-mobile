@@ -7,9 +7,9 @@ const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('PDF picker uses app cache and explicit send confirmation',()=>{
  const composer=read('src/components/ChatPdfComposer.tsx');
  assert.match(composer,/DocumentPicker\.getDocumentAsync/);
- assert.match(composer,/type:'application\/pdf',copyToCacheDirectory:true,multiple:false/);
+ assert.match(composer,/type:Object\.values\(DOCUMENT_TYPES\)\.map\(d=>d\.mime\),copyToCacheDirectory:true,multiple:false/);
  assert.match(composer,/checkPdfAsset\(asset\)/);
- assert.match(composer,/Confirmar envio do PDF/);
+ assert.match(composer,/Confirmar envio do documento/);
  assert.match(composer,/sendChatPdf\(target,token,asset,sentReplyId\)/);
  assert.match(composer,/blocked\.current=true/);
  assert.match(composer,/if\(!active\.current\|\|generation\.current!==version\)\{cleanup\(asset\);return;\}/);
@@ -23,8 +23,8 @@ test('PDF API uses private authenticated scoped endpoints and signed PDF bytes',
  assert.match(api,/\/attachments\/batch/);
  assert.match(api,/target\.kind!=='chat'&&target\.kind!=='feed'/);
  assert.match(api,/Number\.isSafeInteger\(numeric\)/);
- assert.match(api,/asset\.mimeType!=='application\/pdf'/);
- assert.match(api,/asset\.size>MAX_BYTES/);
+ assert.match(api,/documentKind\(asset\.name\)/);
+ assert.match(api,/asset\.size>kind\.max/);
  assert.match(api,/bytes\[0\]!==37/);
  assert.match(api,/bytes\[4\]!==45/);
  assert.match(api,/form\.append\(target\.scope==='team'\|\|target\.scope==='private'\?'files':'file'/);
@@ -32,7 +32,7 @@ test('PDF API uses private authenticated scoped endpoints and signed PDF bytes',
  assert.match(api,/credentials:'omit',redirect:'error'/);
  assert.match(api,/controller\.abort\(\)/);
  assert.match(api,/target\.scope==='team'\|\|target\.scope==='private'\?result\.attachments/);
- assert.match(api,/result\.attachmentMimeType!=='application\/pdf'/);
+ assert.match(api,/result\.attachmentMimeType!==documentKind\(asset\.name\)\?\.mime/);
  assert.doesNotMatch(api,/\/media\//);
 });
 

@@ -40,7 +40,7 @@ test('inline composer uses icon-only actions with accessible names',()=>{
   assert.match(src,/name="send"/);
  }
  const pdf=read('src/components/ChatPdfComposer.tsx');
- assert.match(pdf,/accessibilityLabel="Anexar documento PDF"/);
+ assert.match(pdf,/accessibilityLabel="Anexar documento"/);
  assert.match(pdf,/name="document"/);
  assert.match(pdf,/compact\?\(selected\?styles.compactExpanded:styles.compactPanel\)/);
 });
