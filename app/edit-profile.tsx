@@ -2,7 +2,8 @@ import {THEME_CHOICE,saveThemeChoice,type ThemeChoice} from '../src/lib/theme-mo
 import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useState} from 'react';
 import {t} from '../src/lib/i18n';
-import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {reloadAppAsync} from 'expo';
 import type {ImagePickerAsset} from 'expo-image-picker';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -148,6 +149,19 @@ export default function EditProfileScreen(){
   finally{setBusy(false);}
  }
  const dirty=!!original&&(Object.keys(values) as Field[]).some(k=>normalize(values[k])!==normalize(original[k]));
+ /** The theme is applied when the app starts, so changing it restarts the app (after a warning). */
+ function changeTheme(choice:ThemeChoice){
+  if(choice===themeChoice)return;
+  Alert.alert(t('Mudar o tema'),
+   dirty?t('A app vai reiniciar para aplicar o tema. As alterações que ainda não guardaste perdem-se.'):t('A app vai reiniciar para aplicar o tema.'),[
+   {text:t('Cancelar'),style:'cancel'},
+   {text:t('Reiniciar'),onPress:()=>{void (async()=>{
+     setThemeChoice(choice);
+     await saveThemeChoice(choice);
+     try{await reloadAppAsync('theme');}catch{setSuccess(false);setError(t('Tema guardado. Fecha e volta a abrir a app para o ver.'));}
+    })();}}
+  ]);
+ }
  const input=(key:Field,label:string,limit:number,extra?:Partial<React.ComponentProps<typeof TextInput>>)=><View key={key} style={styles.field}>
   <Text style={styles.label}>{label}</Text>
   <TextInput style={[styles.input,key==='bio'&&styles.bio]} value={normalize(values[key])} onChangeText={v=>set(key,v)} maxLength={limit}
@@ -248,8 +262,8 @@ export default function EditProfileScreen(){
    <View style={styles.group}>
     <Text style={styles.groupTitle}>{t('Aparência')}</Text>
     <View style={styles.options}>{([['system',t('Automático')],['light',t('Claro')],['dark',t('Normal')],['black',t('Escuro')]] as const).map(([v,label])=>
-     chip(themeChoice===v,label,()=>{setThemeChoice(v);void saveThemeChoice(v);},'t'+v))}</View>
-    <Text style={styles.identity}>{themeChoice!==THEME_CHOICE?t('O tema muda quando voltares a abrir a app.'):t('«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.')}</Text>
+     chip(themeChoice===v,label,()=>changeTheme(v),'t'+v))}</View>
+    <Text style={styles.identity}>{t('«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.')}</Text>
    </View>
 
    <View style={styles.group}>

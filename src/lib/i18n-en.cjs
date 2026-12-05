@@ -5299,12 +5299,13 @@ const EN={
  "Anexar documento":"Attach document", "Selecionar documento":"Choose document", "Confirmar envio do documento":"Confirm sending the document", "Cancelar documento":"Cancel document", "Não foi possível selecionar o documento.":"Couldn't choose the document.", "Abrir documento · {v}":"Open document · {v}", "Limpar documento temporário":"Clear temporary document", "Não existe uma app para abrir este documento neste telemóvel.":"No app on this phone can open this document.",
  "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet",
  "Menos filtros":"Fewer filters", "Cidade, nível e vagas":"City, level and spots",
- "Aparência":"Appearance", "O tema muda quando voltares a abrir a app.":"The theme changes when you open the app again.", "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
+ "Aparência":"Appearance", "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
  "Precisam de ti":"They need you", "Ver mais":"See more", "{sport} em {city}, faltam {n}":"{sport} in {city}, {n} needed",
  "Convites para jogos, novos seguidores, comentários e resultados aparecem aqui.":"Game invites, new followers, comments and results show up here.", "Sair do jogo, avaliar ou reportar um problema":"Leave the game, rate it or report a problem",
  "Aberto":"Open", "Várias":"Several",
  "Jogo aberto a todos os jogadores da Jynlo, sem comunidade.":"Game open to all Jynlo players, no community.",
  "«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.":"«Automatic» uses Light or Normal following your phone. «Dark» is almost black.",
  "{n} jogos":"{n} games",
+ "Mudar o tema":"Change theme", "A app vai reiniciar para aplicar o tema. As alterações que ainda não guardaste perdem-se.":"The app will restart to apply the theme. Unsaved changes will be lost.", "A app vai reiniciar para aplicar o tema.":"The app will restart to apply the theme.", "Reiniciar":"Restart", "Tema guardado. Fecha e volta a abrir a app para o ver.":"Theme saved. Close and reopen the app to see it.",
 };
 module.exports={EN};
