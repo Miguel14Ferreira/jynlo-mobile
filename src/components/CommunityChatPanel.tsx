@@ -620,7 +620,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     {canSendPhoto?<Pressable accessibilityRole="button" accessibilityLabel={t('Abrir câmara')} disabled={sending||uploading}
      style={styles.attachItem} onPress={()=>{setAttachmentsOpen(false);void choosePhoto('camera');}}><JynloIcon name="camera" size={22} color={C.mint}/><Text style={styles.attachLabel}>{t('Câmara')}</Text></Pressable>:null}
     <View style={styles.attachItem}><ChatPdfComposer compact target={{scope:'community',id}} token={auth.token} enabled={!accessRevoked&&!sending&&!uploading&&!pendingWrites.current.has(id+'|'+auth.token)}
-      replyId={reply?.id} onSent={async(sentReplyId)=>{setAttachmentsOpen(false);setReply(current=>current?.id===(sentReplyId??undefined)?null:current);await refresh();}}/><Text style={styles.attachLabel}>PDF</Text></View>
+      replyId={reply?.id} onSent={async(sentReplyId)=>{setAttachmentsOpen(false);setReply(current=>current?.id===(sentReplyId??undefined)?null:current);await refresh();}}/><Text style={styles.attachLabel}>{t('Documento')}</Text></View>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar localização atual')} disabled={locationBusy||sending||uploading}
      style={styles.attachItem} onPress={()=>{setAttachmentsOpen(false);prepareLocation();}}><JynloIcon name="location" size={22} color={C.mint}/><Text style={styles.attachLabel}>{t('Localização')}</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Convocatória: convocar para um dos teus jogos')}
@@ -739,9 +739,9 @@ const styles=StyleSheet.create({
  newMessages:{alignSelf:'center',flexDirection:'row',gap:6,alignItems:'center',paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:C.mint,marginBottom:6},
  newMessagesText:{fontSize:12,fontWeight:'800',color:C.background},
  footer:{flexShrink:0,paddingHorizontal:10,paddingTop:8,paddingBottom:8,gap:7,borderTopWidth:1,borderTopColor:C.border,backgroundColor:C.background},
- attachmentOptions:{flexDirection:'row',flexWrap:'wrap',gap:10,justifyContent:'flex-start',paddingVertical:4},
- attachItem:{width:72,alignItems:'center',gap:4},
- attachLabel:{fontSize:11,color:C.muted,textAlign:'center'},
+ attachmentOptions:{flexDirection:'row',flexWrap:'wrap',rowGap:4,justifyContent:'flex-start',paddingVertical:4},
+ attachItem:{width:'25%',alignItems:'center',gap:6,paddingVertical:8},
+ attachLabel:{fontSize:12,color:C.white,textAlign:'center',fontWeight:'600'},
  plus:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:C.surface},
  editPanel:{gap:9,padding:12,borderRadius:14,backgroundColor:C.surface},
  editInput:{borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,minHeight:48,maxHeight:150},

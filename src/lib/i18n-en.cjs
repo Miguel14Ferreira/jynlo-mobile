@@ -1891,7 +1891,7 @@ const EN={
   "Escolhe uma comunidade. Os jogos associados são apenas para os seus membros.": "Choose a community. Linked games are for its members only.",
   "Escolhe uma configuração habitual e altera apenas os detalhes deste jogo. A data e a hora ficam sempre por preencher.": "Pick a usual setup and change only this game's details. Date and time are always left blank.",
   "Escolhe uma das modalidades da comunidade. O formato e a classificação dependem da prova, nunca de uma tabela genérica de futebol.": "Choose one of the community's sports. The format and standings depend on the event, never on a generic football table.",
-  "Escolhe uma dos teus próximos jogos. Quem estiver no chat pode responder \"Vou\" diretamente.": "Choose one of your upcoming games. People in the chat can reply \"I'm in\" directly.",
+  "Escolhe um dos teus próximos jogos. Quem estiver no chat pode responder \"Vou\" diretamente.": "Choose one of your upcoming games. People in the chat can reply \"I'm in\" directly.",
   "Escolhe uma das {a} modalidades associadas. Podes pesquisar quando a lista é extensa.": "Choose one of the {a} linked sports. You can search when the list is long.",
   "Escolhe uma data de hoje em diante. A hora é definida abaixo.": "Choose a date from today onwards. The time is set below.",
   "Escolhe uma data nos próximos 60 dias.": "Choose a date in the next 60 days.",
@@ -5320,5 +5320,8 @@ const EN={
  "Microfone sem autorização":"Microphone not allowed", "Autoriza o microfone nas definições do telemóvel para enviares mensagens de voz.":"Allow the microphone in your phone settings to send voice messages.", "Não foi possível começar a gravar. Tenta novamente.":"Couldn't start recording. Try again.", "A gravação já não está disponível.":"The recording is no longer available.", "Mantém a gravação pelo menos um segundo.":"Record for at least one second.", "Não foi possível enviar a mensagem de voz.":"Couldn't send the voice message.", "Gravar mensagem de voz":"Record voice message", "Descartar gravação":"Discard recording", "A gravar · máx. 2 min":"Recording · max 2 min", "Enviar mensagem de voz":"Send voice message",
  "Pedidos para seguir":"Follow requests", "Recusar pedido de @{u}":"Decline @{u}'s request", "Aceitar pedido de @{u}":"Accept @{u}'s request",
  "Pausar mensagem de voz":"Pause voice message", "Ouvir mensagem de voz":"Play voice message", "Posição da mensagem de voz":"Voice message position", "Mensagem de voz":"Voice message", "Velocidade {v}":"Speed {v}",
+ "Resultado por apontar":"Result not recorded yet",
+ "{a} vitória":"{a} win", "{a} vitórias":"{a} wins", "{a} empate":"{a} draw", "{a} empates":"{a} draws", "{a} derrota":"{a} loss", "{a} derrotas":"{a} losses", "{a} jogo":"{a} game", "{a} jogos":"{a} games", "{a} sets":"{a} sets", "{a} jogo · {b}V {c}E {d}D":"{a} game · {b}W {c}D {d}L",
+ "Documento":"Document",
 };
 module.exports={EN};

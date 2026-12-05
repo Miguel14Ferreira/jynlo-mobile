@@ -74,6 +74,19 @@ export default function CommunityResultsScreen(){
  // Tap a field to sort the list by it (again to reverse); the number on the left stays the official place.
  const [sortState,setSortState]=useState<{table:string;sort:ListSort}|null>(null);
  const sortOf=(table:string)=>sortState?.table===table?sortState.sort:null;
+ const metricLabel=(p:any,key:string|undefined,kind:string)=>{
+  const games=Number(p.matches??p.games??0),plural=(n:number,one:string,many:string)=>t(n===1?one:many,{a:n});
+  switch(key){
+   case 'winRate':return winRate(Number(p.wins??0),games)+'%';
+   case 'wins':return plural(Number(p.wins??0),'{a} vitória','{a} vitórias');
+   case 'draws':return plural(Number(p.draws??0),'{a} empate','{a} empates');
+   case 'losses':return plural(Number(p.losses??0),'{a} derrota','{a} derrotas');
+   case 'games':case 'matches':return plural(games,'{a} jogo','{a} jogos');
+   case 'setDifference':{const d=Number(p.setDifference??0);return t('{a} sets',{a:d>0?'+'+d:String(d)});}
+  }
+  return kind==='overall'?t('{a} vit.',{a:p.wins}):kind==='racket'
+   ?(p.championshipPoints!=null?t('{a} pts',{a:p.championshipPoints}):t('{a} vit.',{a:p.wins})):t('{a} pts',{a:p.points??0});
+ };
  const sortRows=<T,>(table:string,rows:readonly T[])=>sortRowsBy(rows,sortOf(table),(row,key)=>{
   const r=row as unknown as Record<string,unknown>;
   if(key==='winRate')return winRate(Number(r.wins??0),Number(r.matches??r.games??0));
@@ -197,9 +210,9 @@ export default function CommunityResultsScreen(){
      <PlayerAccount username={player.username}/>
      <Text style={styles.hint}>{tab.kind==='overall'?t('{a} jogos · {b} vitórias · {c} modalidades',{a:player.games??0,b:player.wins,c:player.sports??0})
       :tab.kind==='racket'?t('{a} jogos · {b}V {c}D · sets {d}',{a:player.matches??0,b:player.wins,c:player.losses??0,d:(player.setDifference??0)>0?'+'+player.setDifference:String(player.setDifference??0)})
-      :t('{a} jogos · {b}V {c}E {d}D',{a:player.games??0,b:player.wins,c:player.draws??0,d:player.losses??0})}</Text></View>
-    <Text style={styles.points}>{tab.kind==='overall'?t('{a} vit.',{a:player.wins}):tab.kind==='racket'
-     ?(player.championshipPoints!=null?t('{a} pts',{a:player.championshipPoints}):t('{a} vit.',{a:player.wins})):t('{a} pts',{a:player.points??0})}</Text>
+      :t((player.games??0)===1?'{a} jogo · {b}V {c}E {d}D':'{a} jogos · {b}V {c}E {d}D',{a:player.games??0,b:player.wins,c:player.draws??0,d:player.losses??0})}</Text></View>
+    {/* The number on the right follows the chosen order (e.g. «% V» shows the win percentage). */}
+    <Text style={styles.points}>{metricLabel(player,sortOf('tab:'+tab.key)?.key,tab.kind)}</Text>
    </View>)}
   </View>:null}
   {ready&&seasonId!==null&&!tab?<View style={styles.section}>

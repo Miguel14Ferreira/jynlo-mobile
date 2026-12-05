@@ -112,7 +112,7 @@ export default function ChatPdfComposer({target,token,enabled,replyId,onSent,onP
 }
 const styles=StyleSheet.create({
  panel:{gap:8,padding:12,borderRadius:14,backgroundColor:C.surface},
- compactPanel:{gap:6},compactExpanded:{width:'100%',gap:8,padding:10,backgroundColor:C.surface,borderRadius:12},iconAction:{width:44,height:44,justifyContent:'center',alignItems:'center',borderRadius:12,backgroundColor:C.surface},
+ compactPanel:{gap:6},compactExpanded:{width:'100%',gap:8,padding:10,backgroundColor:C.surface,borderRadius:12},iconAction:{width:44,height:28,justifyContent:'center',alignItems:'center'},
  details:{gap:8},name:{fontSize:14,fontWeight:'700',color:C.white},
  note:{fontSize:12,color:C.muted},error:{fontSize:12,color:'#FF9898'}
 });

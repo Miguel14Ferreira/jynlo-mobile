@@ -3,6 +3,7 @@ import {Glyph} from './Glyph';
 import {SportIcon} from './SportIcon';
 import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
+import {sessionOfficialResult} from '../lib/session-competition-api';
 import Svg,{Defs,LinearGradient,Rect,Stop} from 'react-native-svg';
 import {resolveJynloMedia} from '../lib/social-feed-api';
 import {useRouter} from 'expo-router';
@@ -110,6 +111,13 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   ...guests.map(g=>({key:'g'+g.id,name:g.name,username:null,team:(g.teamCode==='A'||g.teamCode==='B')?g.teamCode as 'A'|'B':null,guest:true} as Player)),
  ];
  const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
+ const [score,setScore]=useState<{a:number;b:number}|null>(null);
+ // Once the game has been played, the board shows the official score (when one was recorded).
+ useEffect(()=>{
+  if(!started||!token||!hasTeams||resultOpen)return;let live=true;
+  sessionOfficialResult(s.id,token).then(r=>{if(live&&r.scoreA!=null&&r.scoreB!=null)setScore({a:r.scoreA,b:r.scoreB});}).catch(()=>{});
+  return()=>{live=false;};
+ },[s.id,token,started,hasTeams,resultOpen,s.status]);
  const missing=Math.max(0,(s.minParticipants??s.maxParticipants)-s.participantCount);
  const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
 
@@ -235,14 +243,15 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     </Pressable>:null}
    </View>
    {hasTeams?<>
-    {/* Scoreboard: how many in each team, with the bar filling up. */}
+    {/* Scoreboard: the result once there is one; before that just the two teams (5 vs 5 says nothing). */}
     <View style={styles.board}>
-     {(['A','B'] as const).map((code,i)=>[i===1?<Text key="vs" style={styles.boardVs}>{t('vs')}</Text>:null,
+     {(['A','B'] as const).map((code,i)=>[i===1?<Text key="vs" style={styles.boardVs}>{score?'–':t('vs')}</Text>:null,
       <View key={code} style={styles.boardSide}>
        <Text style={[styles.boardLabel,{color:code==='A'?C.mint:'#FFB547'}]}>{code==='A'?t('EQUIPA A'):t('EQUIPA B')}</Text>
-       <Text maxFontSizeMultiplier={1.2} style={styles.boardCount}>{roster.filter(p=>p.team===code).length}</Text>
+       {score?<Text maxFontSizeMultiplier={1.2} style={styles.boardCount}>{code==='A'?score.a:score.b}</Text>:null}
       </View>])}
     </View>
+    {!score&&started&&s.status!=='CANCELLED'?<Text style={[styles.hint,{textAlign:'center'}]}>{t('Resultado por apontar')}</Text>:null}
     <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:'#FFB547'}]}>
      {roster.filter(p=>p.team===code).map(p=>playerRow(p,true))}
     </View>)}</View>

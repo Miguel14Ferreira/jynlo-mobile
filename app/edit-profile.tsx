@@ -130,7 +130,9 @@ export default function EditProfileScreen(){
     mfa:original.mfa??false
    };
    const updated=await request<Profile>('/api/profile/me',{token:auth.token,method:'PUT',body:payload});
-   setOriginal(updated);setSuccess(true);
+   // Compare later edits with what was just saved (the reply may omit or reformat some fields).
+   setOriginal({...updated,...(Object.fromEntries((Object.keys(values) as Field[]).map(k=>[k,normalize(values[k])])) as Editable)});
+   setSuccess(true);setTimeout(()=>setSuccess(false),2500);
   }catch(e){setError(t('Não foi possível guardar. Verifica os dados e tenta novamente.'));}
   finally{setBusy(false);}
  }
@@ -153,7 +155,6 @@ export default function EditProfileScreen(){
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão numa conta real para editar o perfil.')}</Message>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
-  {success?<Message>{t('Dados guardados com sucesso.')}</Message>:null}
   {photoSuccess?<Message>{t('Fotografia atualizada com sucesso.')}</Message>:null}
   {original&&!loading?<View style={styles.form}>
    {/* Photo and handle on top, like the site. */}
@@ -244,7 +245,8 @@ export default function EditProfileScreen(){
    </View>
   </View>:null}
  </Page>
- {original&&!loading&&(dirty||busy)?<View style={[styles.footer,{paddingBottom:16+insets.bottom}]}>
+ {success?<View pointerEvents="none" style={[styles.toastWrap,{bottom:24+insets.bottom}]}><View style={styles.toast}><Text style={styles.toastText}>✓ {t('Dados guardados com sucesso.')}</Text></View></View>:null}
+ {original&&!loading&&(dirty||busy)&&!success?<View style={[styles.footer,{paddingBottom:16+insets.bottom}]}>
   <Button title={busy?t('A guardar…'):dirty?t('Guardar alterações'):t('Sem alterações')} disabled={busy||!catalogReady||photoBusy||!dirty} onPress={()=>{void save();}}/>
  </View>:null}
  </View>;
@@ -267,5 +269,7 @@ const styles=StyleSheet.create({
  handle:{color:C.white,fontSize:17,fontWeight:'800'},
  photoActions:{flexDirection:'row',gap:8},
  sportsSearchBox:{gap:10,padding:12,borderRadius:16,backgroundColor:C.surface},
+ toastWrap:{position:'absolute',left:0,right:0,alignItems:'center'},
+ toast:{paddingHorizontal:18,paddingVertical:12,borderRadius:24,backgroundColor:C.mint},toastText:{color:'#06231F',fontSize:15,fontWeight:'800'},
  footer:{position:'absolute',left:0,right:0,bottom:0,padding:16,paddingBottom:24,backgroundColor:'rgba(6,24,32,0.96)'},
 });
