@@ -15,7 +15,7 @@ test('Messages search also lists other people ("Mais contas") and opens a chat o
 
 test('organiser can cancel the game from the game summary',()=>{
  const view=read('src/components/SessionSummaryView.tsx');
- assert.match(view,/<Button danger title=\{t\('Cancelar jogo'\)\} onPress=\{onCancel\}\/>/);
+ assert.match(view,/onPress=\{onCancel\} style=\{styles\.cancelLink\}>/);
  assert.match(read('app/sessions/[id].tsx'),/onCancel=\{owner\?cancel:undefined\}/);
 });
 

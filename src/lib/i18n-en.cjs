@@ -1170,7 +1170,6 @@ const EN={
   "Candidaturas abertas": "Applications open",
   "Candidaturas de equipas": "Team applications",
   "Capa": "Cover",
-  "Capacidade total, incluindo organizador": "Total capacity, including the organiser",
   "Carrega as páginas seguintes para confirmar se já estás inscrito antes de pedir uma nova inscrição.": "Load the next pages to check whether you're already signed up before asking again.",
   "Carrega o catálogo de modalidades antes de guardar.": "Load the sports catalogue before saving.",
   "Carregar mais jogos": "Load more matches",
@@ -5326,5 +5325,7 @@ const EN={
 "1 pedido de mensagem":"1 message request","{n} pedidos de mensagem":"{n} message requests",
 "Filtrar conversas: ":"Filter conversations: ","Ver convites e pedidos":"See invites and requests","Ver reações e respostas privadas às minhas Stories":"See reactions and private replies to my Stories","Abrir conversas de grupo":"Open group chats",
 "Quantos jogadores?":"How many players?","Contigo incluído":"Including you","Menos um jogador":"One player fewer","Mais um jogador":"One more player",
+"Quem já pagou e quem falta":"Who has paid and who hasn't",
+"opcional":"optional",
 };
 module.exports={EN};

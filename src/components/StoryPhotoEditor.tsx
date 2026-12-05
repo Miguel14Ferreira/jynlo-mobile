@@ -107,12 +107,14 @@ const StoryPhotoEditor=forwardRef<StoryPhotoEditorHandle,{uri:string;disabled?:b
    <Tool label={t('Filtro: {name}',{name:t(STORY_FILTERS.find(f=>f.id===filter)!.label)})} on={filter!=='none'}
     onPress={()=>setFilter(current=>STORY_FILTERS[(STORY_FILTERS.findIndex(f=>f.id===current)+1)%STORY_FILTERS.length]!.id)} disabled={disabled}/>
    {mode==='move'&&(scale!==1||tx!==0||ty!==0)?<Tool label={t('Repor')} onPress={reset} disabled={disabled}/>:null}
-   {mode==='draw'&&strokes.length?<Tool label={t('Anular')} onPress={()=>setStrokes(list=>list.slice(0,-1))} disabled={disabled}/>:null}
   </View>
   {mode==='draw'?<View style={styles.colors}>
    {COLORS.map(c=><Pressable key={c} accessibilityRole="button" accessibilityLabel={t('Cor do desenho')}
      accessibilityState={{selected:c===color}} onPress={()=>setColor(c)}
      style={[styles.swatch,{backgroundColor:c},c===color&&styles.swatchOn]}/>)}
+   {/* Undo sits with the colours, so nothing is hidden behind them. */}
+   {strokes.length?<Pressable accessibilityRole="button" accessibilityLabel={t('Anular')} disabled={disabled} hitSlop={8}
+     onPress={()=>setStrokes(list=>list.slice(0,-1))} style={styles.undo}><Text style={styles.undoText}>↶</Text></Pressable>:null}
   </View>:null}
  </View>;
 });
@@ -135,6 +137,7 @@ const styles=StyleSheet.create({
  toolText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
  toolTextOn:{color:'#04211b'},
  colors:{position:'absolute',left:8,bottom:8,flexDirection:'row',gap:8,padding:6,borderRadius:19,backgroundColor:'rgba(0,0,0,.45)'},
+ undo:{width:30,height:30,borderRadius:15,backgroundColor:'rgba(255,255,255,.18)',alignItems:'center',justifyContent:'center'},undoText:{color:'#fff',fontSize:18,fontWeight:'800'},
  swatch:{width:26,height:26,borderRadius:13,borderWidth:2,borderColor:'rgba(255,255,255,.5)'},
  swatchOn:{borderColor:C.mint,borderWidth:3},
 });

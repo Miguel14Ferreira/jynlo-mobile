@@ -395,6 +395,7 @@ export default function CreateSessionScreen(){
  const [presets,setPresets]=useState<SessionPreset[]>([]);
  const [presetId,setPresetId]=useState<number|null>(null);
  const [presetName,setPresetName]=useState('');
+ const [presetOpen,setPresetOpen]=useState(false);
  // "Como se paga?" is asked when the game has a price, so players see the MB WAY number straight away.
  const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null>(null),[payPhone,setPayPhone]=useState('');
  const [payIban,setPayIban]=useState(''),[payIbanHolder,setPayIbanHolder]=useState('');
@@ -956,7 +957,6 @@ export default function CreateSessionScreen(){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Mais um jogador')} disabled={busy||Number(form.maxParticipants)>=100}
      onPress={()=>patch('maxParticipants',String(Math.min(100,(Number(form.maxParticipants)||10)+1)))} style={styles.stepperBtn}><Text style={styles.stepperBtnText}>+</Text></Pressable>
    </View>
-   {field(t('Capacidade total, incluindo organizador'),'maxParticipants','10','numeric')}
    {field(t('Preço por participante (€)'),'price','0','decimal-pad')}
    {paid?<View style={{gap:8}}>
     <Text style={styles.label}>{t('Como se paga?')}</Text>
@@ -1112,7 +1112,9 @@ export default function CreateSessionScreen(){
    <Button secondary title={t('Editar participação e inscrições')} disabled={busy} onPress={()=>setStep(2)}/>
    <Message>{t('O organizador ocupa uma vaga automaticamente. Depois de confirmares, consulta o jogo criado antes de tentares repetir a operação se houver uma falha de ligação.')}</Message>
   </View>:null}
-  {step===3&&auth.token&&!DEMO_MODE?<View style={styles.panel}>
+  {step===3&&auth.token&&!DEMO_MODE&&!presetOpen&&presetId===null?<Pressable accessibilityRole="button" onPress={()=>setPresetOpen(true)} style={styles.presetLink}>
+   <Text style={styles.presetLinkText}>{t('Guardar como perfil')} · <Text style={{color:C.muted,fontWeight:'600'}}>{t('opcional')}</Text></Text></Pressable>:null}
+  {step===3&&auth.token&&!DEMO_MODE&&(presetOpen||presetId!==null)?<View style={styles.panel}>
    <Text style={styles.heading}>{presetId!==null?t('Atualizar o perfil'):t('Guardar como perfil')}</Text>
    <Text style={styles.note}>{t('Guarda a modalidade, o recinto, os jogadores e as preferências para voltares a criar este jogo. Datas, horas e palavras-passe não são guardadas. Não cria um jogo.')}</Text>
    <TextInput style={styles.input} value={presetName} onChangeText={v=>{setPresetName(v);setPresetError('');}} maxLength={70}
@@ -1123,9 +1125,10 @@ export default function CreateSessionScreen(){
    <Button secondary title={presetBusy?t('A guardar…'):t('Guardar novo perfil')} disabled={busy||presetBusy||!presetName.trim()} onPress={()=>{void savePreset(false);}}/>
   </View>:null}
   <View style={styles.actions}>
-   {step>0?<Button secondary title={t('Anterior')} disabled={busy} onPress={()=>{setStep(current=>Math.max(0,current-1));setError('');}}/>:null}
-   {step<3?<Button title={t('Continuar')} disabled={busy} onPress={nextStep}/>:
-    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={confirm}/>}
+   {step>0?<Pressable accessibilityRole="button" accessibilityLabel={t('Anterior')} disabled={busy} hitSlop={6} onPress={()=>{setStep(current=>Math.max(0,current-1));setError('');}} style={styles.backBtn}>
+    <Text style={styles.backText}>‹ {t('Anterior')}</Text></Pressable>:null}
+   <View style={{flex:1}}>{step<3?<Button title={t('Continuar')} disabled={busy} onPress={nextStep}/>:
+    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={confirm}/>}</View>
   </View>
   {/* "+" opens this screen straight away; the other things to create are one tap below. */}
   <View style={styles.other}>
@@ -1201,9 +1204,11 @@ const styles=StyleSheet.create({
  stepActive:{borderColor:C.mint,backgroundColor:C.surface2},
  stepText:{color:C.muted,fontSize:13,fontWeight:'700'},
  stepTextActive:{color:C.mint},
- actions:{gap:10,marginTop:6},
+ actions:{flexDirection:'row',alignItems:'center',gap:10,marginTop:6},
+ backBtn:{minHeight:48,justifyContent:'center',paddingHorizontal:14,borderRadius:14,backgroundColor:C.surface2},backText:{color:C.white,fontSize:15,fontWeight:'800'},
+ presetLink:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:12},presetLinkText:{color:C.mint,fontSize:15,fontWeight:'800'},
  summaryTitle:{fontSize:14,fontWeight:'900',color:C.mint,marginTop:9},
  summaryValue:{fontSize:14,lineHeight:21,color:C.white},
- other:{marginTop:18,paddingTop:14,borderTopWidth:1,borderTopColor:C.border,gap:10},otherTitle:{color:C.muted,fontSize:15,fontWeight:'800'},
- otherRow:{flexDirection:'row',flexWrap:'wrap',gap:8},otherChip:{minHeight:44,paddingHorizontal:16,borderRadius:22,borderWidth:1,borderColor:C.border,justifyContent:'center'},otherChipText:{color:C.white,fontSize:15,fontWeight:'700'},
+ other:{marginTop:18,paddingTop:14,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:C.border,gap:10},otherTitle:{color:C.muted,fontSize:15,fontWeight:'800'},
+ otherRow:{flexDirection:'row',flexWrap:'wrap',gap:8},otherChip:{minHeight:44,paddingHorizontal:16,borderRadius:22,backgroundColor:C.surface2,justifyContent:'center'},otherChipText:{color:C.white,fontSize:15,fontWeight:'700'},
 });

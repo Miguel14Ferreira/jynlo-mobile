@@ -182,21 +182,22 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&(s.participantCount??0)>=4&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     <Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>:null}
    {open&&onShare?<Button title={full?t('Partilhar jogo'):t('Convidar jogadores')} secondary={full} onPress={onShare}/>:null}
-   {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<View style={{gap:4}}>
-    <Button secondary title={t('Tornar jogo público')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>
-    <Text style={styles.hint}>{t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')}</Text>
-   </View>:null}
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
     <Text style={styles.hint}>{t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
    {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
-   {s.priceAmount>0?<Button secondary title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} onPress={()=>setPayments(v=>!v)}/>:null}
+   {/* One main button (invite); everything else is a quiet list of options. */}
+   <View style={styles.linkList}>
+    {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<LinkRow title={t('Tornar jogo público')} hint={t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>:null}
+    {s.priceAmount>0?<LinkRow title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} hint={t('Quem já pagou e quem falta')} onPress={()=>setPayments(v=>!v)}/>:null}
+   </View>
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
    {started?null:<View style={styles.linkList}>
     <LinkRow title={t('Gerir jogo')} hint={t('Equipas, convites, lista de espera e regras')} onPress={()=>onManage()}/>
     <LinkRow title={t('Editar dados do jogo')} hint={t('Data, hora, local, preço e vagas')} onPress={()=>router.push({pathname:'/sessions/[id]/edit',params:{id:String(s.id)}})}/>
     <LinkRow title={t('Jogar outra vez')} hint={t('Copia o jogo e convida os mesmos')} onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(s.id),...(s.communityId?{communityId:String(s.communityId)}:{})}})}/>
    </View>}
-   {onCancel&&!started&&(s.status==='OPEN'||s.status==='FULL')?<Button danger title={t('Cancelar jogo')} onPress={onCancel}/>:null}
+   {onCancel&&!started&&(s.status==='OPEN'||s.status==='FULL')?<Pressable accessibilityRole="button" onPress={onCancel} style={styles.cancelLink}>
+    <Text style={styles.cancelText}>{t('Cancelar jogo')}</Text></Pressable>:null}
   </View>:s.joined?<View style={[styles.card,styles.cardIn]}>
    <Text style={styles.cardTitle}>✓ {t('Estás dentro')}</Text>
    <Text style={styles.hint}>{t('A tua vaga está confirmada.')}</Text>
@@ -241,7 +242,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
      </View>)}
      {s.maxParticipants>roster.length?<View style={[styles.face,styles.faceFree,roster.length>0&&{marginLeft:-9}]}><Text style={styles.faceFreeText}>+{s.maxParticipants-roster.length}</Text></View>:null}
     </View>
-    <View style={styles.playerGrid}>{roster.map(p=>playerRow(p))}</View>
+    <View style={styles.playerGrid}>{roster.map(p=>playerRow(p,roster.length===1))}</View>
    </>}
    {waitlist.length?<View style={styles.waitlist}>
     <Text style={styles.waitTitle}>{t('Lista de espera')} ({waitlist.length})</Text>
@@ -264,6 +265,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  </View>;
 }
 const styles=StyleSheet.create({
+ cancelLink:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:16},cancelText:{color:'#FF8A80',fontSize:15,fontWeight:'800'},
  hero:{backgroundColor:'#0F4F52',borderRadius:22,padding:16,gap:4,overflow:'hidden'},
  heroMark:{position:'absolute',right:-36,top:6},
  heroChips:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
@@ -286,7 +288,7 @@ const styles=StyleSheet.create({
  statValue:{color:C.white,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.6},
  statMax:{color:C.muted},
  statHint:{color:C.mint,fontSize:11,fontWeight:'600'},
- linkList:{borderRadius:12,borderWidth:1,borderColor:'#24485A',overflow:'hidden'},
+ linkList:{borderRadius:14,backgroundColor:'rgba(0,0,0,0.14)',overflow:'hidden'},
  wrap:{gap:12},
  status:{alignSelf:'flex-start',color:'#BBF7D0',fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:'rgba(0,230,118,0.12)'},
  statusClosed:{color:C.muted,backgroundColor:'rgba(148,163,184,0.14)'},

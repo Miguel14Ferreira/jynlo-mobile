@@ -38,12 +38,11 @@ export function StoryStickerPicker({stickers,onAdd,token,username,disabled}:{
  const add=(s:StorySticker)=>{onAdd(s);setOpen(null);setText('');};
  const y=30+(stickers.length%4)*12;
  return <View style={styles.wrap}>
-  <Text style={styles.title}>{t('Autocolantes')}</Text>
   <View style={styles.row}>
    {(['TEXT','POLL','QUESTION','COUNTDOWN','GAME','MENTION'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
      accessibilityState={{selected:open===kind,disabled:disabled||full}} disabled={disabled||full} onPress={()=>choose(kind)}
      style={[styles.chip,open===kind&&styles.chipOn]}>
-    <Text style={[styles.chipText,open===kind&&styles.chipTextOn]}>{kind==='TEXT'?'Aa '+t('Texto'):kind==='POLL'?''+t('Sondagem'):kind==='QUESTION'?'❓ '+t('Pergunta'):kind==='COUNTDOWN'?''+t('Contagem'):kind==='GAME'?''+t('Jogo'):'@ '+t('Menção')}</Text>
+    <Text style={[styles.chipText,open===kind&&styles.chipTextOn]}>{kind==='TEXT'?'Aa '+t('Texto'):kind==='POLL'?''+t('Sondagem'):kind==='QUESTION'?'? '+t('Pergunta'):kind==='COUNTDOWN'?''+t('Contagem'):kind==='GAME'?''+t('Jogo'):'@ '+t('Menção')}</Text>
    </Pressable>)}
   </View>
   {full?<Text style={styles.hint}>{t('Chegaste ao máximo de {n} autocolantes.',{n:MAX})}</Text>:null}
