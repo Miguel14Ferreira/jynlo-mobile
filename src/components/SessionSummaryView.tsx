@@ -113,10 +113,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  ];
  const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
  const [score,setScore]=useState<{a:number;b:number}|null>(null);
+ const [outcome,setOutcome]=useState<'A'|'B'|'DRAW'|null>(null);
  // Once the game has been played, the board shows the official score (when one was recorded).
  useEffect(()=>{
   if(!started||!token||!hasTeams||resultOpen)return;let live=true;
-  sessionOfficialResult(s.id,token).then(r=>{if(live&&r.scoreA!=null&&r.scoreB!=null)setScore({a:r.scoreA,b:r.scoreB});}).catch(()=>{});
+  sessionOfficialResult(s.id,token).then(r=>{if(!live)return;if(r.scoreA!=null&&r.scoreB!=null)setScore({a:r.scoreA,b:r.scoreB});
+   if(r.outcome==='A'||r.outcome==='B'||r.outcome==='DRAW')setOutcome(r.outcome);}).catch(()=>{});
   return()=>{live=false;};
  },[s.id,token,started,hasTeams,resultOpen,s.status]);
  const missing=Math.max(0,(s.minParticipants??s.maxParticipants)-s.participantCount);
@@ -252,7 +254,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
        {score?<Text maxFontSizeMultiplier={1.2} style={styles.boardCount}>{code==='A'?score.a:score.b}</Text>:null}
       </View>])}
     </View>
-    {!score&&started&&s.status!=='CANCELLED'?<Text style={[styles.hint,{textAlign:'center'}]}>{t('Resultado por apontar')}</Text>:null}
+    {!score&&started&&s.status!=='CANCELLED'?<Text style={[styles.hint,{textAlign:'center'}]}>{outcome==='A'?t('Ganhou a Equipa A · marcador não indicado'):outcome==='B'?t('Ganhou a Equipa B · marcador não indicado'):outcome==='DRAW'?t('Empate · marcador não indicado'):t('Resultado por apontar')}</Text>:null}
     <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:tc('#FFB547')}]}>
      {roster.filter(p=>p.team===code).map(p=>playerRow(p,true))}
     </View>)}</View>

@@ -60,7 +60,8 @@ export function SessionOfficialResultCard({sessionId,token,game}:{sessionId:numb
        if(message)void Share.share({message}).catch(()=>Alert.alert(t('Partilhar resultado'),t('Não foi possível abrir a partilha.')));
      }}/>:null}
    <Text style={styles.caption}>{result.scoreA===null||result.scoreB===null?
-    t('Jornada registada; o marcador oficial não foi indicado.'):
+    (result.outcome==='A'?t('Ganhou a Equipa A. O marcador não foi indicado.'):result.outcome==='B'?t('Ganhou a Equipa B. O marcador não foi indicado.'):
+     result.outcome==='DRAW'?t('Empate. O marcador não foi indicado.'):t('Jornada registada; o marcador oficial não foi indicado.')):
     t('Marcador confirmado na jornada da comunidade.')}</Text>
    {Array.isArray(result.contributions)&&result.contributions.length>0?<View style={styles.contributions}>
     <Text style={styles.contributionHeader}>{t('MARCADORES E ASSISTÊNCIAS')}</Text>
