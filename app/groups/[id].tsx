@@ -4,6 +4,7 @@ import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {ChatSticker} from '../../src/components/ChatSticker';
 import {readSticker} from '../../src/lib/chat-stickers.cjs';
+import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {useChatTyping} from '../../src/lib/chat-typing';
 import {ChatMentionText} from '../../src/components/ChatMentions';
@@ -260,6 +261,7 @@ export default function GroupChatScreen(){
     <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Glyph name="people" size={18} color="#5CE1D3"/>}</View>
     <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group&&auth.token&&groupId>0?<ConversationMembersLine kind="private" id={groupId} token={auth.token} me={auth.username??''}/>:group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
    </Pressable>
+   {group&&auth.token&&groupId>0?<CallButtons group={{kind:'private',id:groupId}} title={title}/>:null}
    {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('Ativar notificações'):t('Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
     <Glyph name={muted?'notifications-off-outline':'notifications-outline'} size={20} color="#D4F6F2"/></Pressable>:null}
    {group?<Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={styles.headerIcon}>

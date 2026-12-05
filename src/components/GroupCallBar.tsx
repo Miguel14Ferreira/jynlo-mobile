@@ -23,16 +23,13 @@ export function GroupCallBar({kind,id,title,token}:{kind:GroupCallKind;id:string
   const timer=setInterval(()=>{if(AppState.currentState==='active')load();},20000);
   return()=>clearInterval(timer);
  },[load]);
- if(!token)return null;
+ if(!token||!status?.active)return null;
  const open=(media:'voice'|'video')=>router.push({pathname:'/messages/call',params:{group:kind+':'+id,title,media}});
  return <View style={styles.wrap}>
   {status?.active?<Pressable accessibilityRole="button" onPress={()=>open(status.media??'voice')} style={styles.live}>
    <Text style={styles.liveText}><Glyph name={status.media==='video'?'videocam':'call'} size={13} color="#fff"/> {t('Chamada a decorrer')} · {status.participants===1?t('1 pessoa'):t('{n} pessoas',{n:status.participants})}</Text>
    <Text style={styles.join}>{t('Entrar')}</Text>
-  </Pressable>:<View style={styles.buttons}>
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Chamada de grupo')} onPress={()=>open('voice')} style={styles.btn}><JynloIcon name="microphone" size={17} color={C.mint}/><Text style={styles.btnText}>{t('Chamada')}</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Videochamada de grupo')} onPress={()=>open('video')} style={styles.btn}><JynloIcon name="video" size={17} color={C.mint}/><Text style={styles.btnText}>{t('Vídeo')}</Text></Pressable>
-  </View>}
+  </Pressable>:null}
  </View>;
 }
 const styles=StyleSheet.create({

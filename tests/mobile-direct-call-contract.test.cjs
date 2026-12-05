@@ -31,7 +31,7 @@ test('direct call credentials remain scoped to authenticated endpoints and IDs a
 test('call UI enters through an authenticated private conversation and uses the native LiveKit screen',()=>{
  const direct=read('app/messages/[peer].tsx');
  const screen=read('src/features/direct-call-screen.tsx');
- assert.ok(direct.includes("pathname:'/messages/call'"));
+ assert.ok(direct.includes('<CallButtons peer={peer}/>')&&read('src/components/CallButtons.tsx').includes("pathname:'/messages/call'"));
  assert.ok(direct.includes('!blocked'));
  assert.ok(screen.includes('<LiveKitRoom'));
  assert.ok(screen.includes('AudioSession.startAudioSession()'));
@@ -59,7 +59,7 @@ test('native call room uses server-issued credentials and manages microphone, ca
   "declineDirectCall(invitation.callId,auth.token)","endDirectCall(activeSession.callId,auth.token)"])
   assert.ok(screen.includes(item),item);
  assert.ok(route.includes('name="messages/call"'));
- assert.ok(direct.includes("pathname:'/messages/call'"));
+ assert.ok(direct.includes('<CallButtons peer={peer}/>')&&read('src/components/CallButtons.tsx').includes("pathname:'/messages/call'"));
  assert.ok(!screen.includes('LIVEKIT_API_SECRET'));
 });
 

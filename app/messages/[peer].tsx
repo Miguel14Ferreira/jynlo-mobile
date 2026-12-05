@@ -16,6 +16,7 @@ import SecureChatAttachment from '../../src/components/SecureChatAttachment';
 import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection} from '../../src/lib/chat-attachments-core.cjs';
 import {confirmedDirectChatSend} from '../../src/lib/chat-send-receipt.cjs';
 import {uncertainChatSend} from '../../src/lib/chat-send-uncertainty.cjs';
+import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,AppState,Image,Keyboard,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ScrollViewInstance} from 'react-native';
@@ -616,7 +617,7 @@ export default function DirectConversation(){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar às conversas')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
     <View style={styles.peerAvatar}>{peerPhoto?<Image source={{uri:peerPhoto}} style={styles.peerAvatarPhoto} onError={()=>setPeerPhoto(null)}/>:<JynloIcon name="profile" size={25} color={C.mint}/>}</View>
     <Text style={styles.peerTitle} numberOfLines={1}>{peer}</Text>
-    {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<Pressable accessibilityRole="button" accessibilityLabel={t('Iniciar chamada com este contacto')} style={styles.headerIcon} onPress={()=>router.push({pathname:'/messages/call',params:{peer}})}><JynloIcon name="video" size={23} color={C.mint}/></Pressable>:null}
+    {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<CallButtons peer={peer}/>:null}
   </View>
   {notFriend?<View style={styles.friendBanner}>
     <Text style={styles.friendBannerText}>{friendAsked?t('Pedido de amizade enviado.'):t('Ainda não são amigos.')}</Text>

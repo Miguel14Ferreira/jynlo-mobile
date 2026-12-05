@@ -2430,7 +2430,6 @@ const EN={
   "Inicia sessão primeiro.": "Sign in first.",
   "Iniciais (opcional)": "Initials (optional)",
   "Iniciante": "Beginner",
-  "Iniciar chamada com este contacto": "Start a call with this contact",
   "Iniciar direto": "Start live",
   "Iniciar pesquisa": "Start search",
   "Iniciar sessão": "Sign in",
@@ -5088,7 +5087,6 @@ const EN={
  "{n} pessoas":"{n} people",
  "Chamada de grupo":"Group call",
  "Videochamada de grupo":"Group video call",
- "Chamada":"Call",
  "{names} e mais {n}":"{names} and {n} more",
  "Ver membros":"See members",
  "Ordenar por {c}":"Sort by {c}",
@@ -5326,5 +5324,6 @@ const EN={
  "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet", "Toca em «Convidar» e a pessoa recebe o convite na Jynlo.":"Tap «Invite» and they get the invitation in Jynlo.", "Partilhar ligação do jogo":"Share game link", "Procurar ou escrever @utilizador":"Search or type @username", "Procurar jogadores":"Search players", "Ainda não há sugestões. Escreve o nome de utilizador de quem queres convidar.":"No suggestions yet. Type the username of who you want to invite.", "Da comunidade":"From the community", "Com quem falas":"People you chat with", "Joga connosco na Jynlo: {url}":"Play with us on Jynlo: {url}", "Jogo inválido.":"Invalid game.",
  "Adicionar emoji {e}":"Add emoji {e}", "Apagar texto":"Delete text", "Arrasta o texto com um dedo; leva-o ao caixote em baixo para o apagar. Usa dois dedos para rodar e ampliar.":"Drag the text with one finger; drop it on the bin at the bottom to delete it. Use two fingers to rotate and zoom.",
  "Emojis e autocolantes":"Emojis and stickers",
+ "Videochamada":"Video call",
 };
 module.exports={EN};

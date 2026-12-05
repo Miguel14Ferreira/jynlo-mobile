@@ -98,7 +98,7 @@ test('mobile UX: direct conversation keeps peer identity and authorized call act
  const screen=source('app/messages/[peer].tsx');
  assert.match(screen,/fixedChatHeader/);
  assert.match(screen,/accessibilityLabel="Voltar às conversas"/);
- assert.match(screen,/accessibilityLabel="Iniciar chamada com este contacto"/);
+ assert.match(screen,/<CallButtons peer=\{peer\}\/>/);
  assert.match(screen,/blockStatusKnown&&!blocked&&peer\.toLowerCase\(\)!==auth\.username\?\.toLowerCase\(\)/);
  assert.ok(screen.indexOf('<View style={styles.fixedChatHeader}>')<screen.indexOf('<ScrollView ref={conversationScroll}'));
  assert.match(screen,/historyViewportMeasured\.current/);

@@ -24,6 +24,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
 import {Button,DemoBanner,Loader,Message} from './UI';
 import {useAuth} from '../lib/auth';
@@ -684,6 +685,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     <Text style={styles.newMessagesText}>{t('Mensagens novas')}</Text></Pressable>:null;
  if(embedded)return <View style={styles.inline}>
    <ChatSearchPanel kind="community" conversationId={String(id)} token={auth.token} enabled={!accessRevoked}/>
+   {auth.token&&!accessRevoked&&id>0?<View style={{alignItems:'flex-end'}}><CallButtons group={{kind:'community',id}} title={name||t('Comunidade')}/></View>:null}
    {auth.token&&!accessRevoked&&id>0?<GroupCallBar kind="community" id={id} title={name||t('Comunidade')} token={auth.token}/>:null}
    {alerts}{history}{newMessagesPill}{footer}
   </View>;
@@ -698,6 +700,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
      {connection==='online'&&auth.token&&id>0?<ConversationMembersLine kind="community" id={id} token={auth.token} me={auth.username??''}/>
       :<Text maxFontSizeMultiplier={1.2} style={styles.headerStatus} numberOfLines={1}>{status}</Text>}
     </View>
+    {auth.token&&!accessRevoked&&id>0?<CallButtons group={{kind:'community',id}} title={name||t('Comunidade')}/>:null}
     <Pressable accessibilityRole="button" accessibilityState={{expanded:searchOpen}} accessibilityLabel={searchOpen?t('Fechar pesquisa'):t('Pesquisar no chat')}
       onPress={()=>setSearchOpen(value=>!value)} style={styles.headerIcon}><JynloIcon name={searchOpen?'close':'search'} size={22} color={C.mint}/></Pressable>
     {auth.token&&muteKnown&&!accessRevoked?<Pressable accessibilityRole="button" accessibilityLabel={muted?t('Ativar avisos deste chat'):t('Silenciar avisos deste chat')}

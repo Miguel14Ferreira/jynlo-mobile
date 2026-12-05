@@ -18,6 +18,7 @@ import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {GroupCallBar} from './GroupCallBar';
+import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from './UI';
 import {useAuth} from '../lib/auth';
@@ -474,11 +475,12 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   <View style={styles.headerRow}>
    <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
-   {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
+   {auth.token&&id>0&&!closed?<CallButtons group={{kind:'session',id}} title={t('Conversa do jogo')}/>:null}
    {!embedded&&auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.iconAction}
     accessibilityLabel={muteBusy?t('A guardar…'):muted?t('Ativar avisos'):t('Silenciar avisos')}>
     <JynloIcon name="notifications" size={20} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
   </View>
+  {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
   {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {muteError&&!closed?<Message tone="error">{muteError}</Message>:null}

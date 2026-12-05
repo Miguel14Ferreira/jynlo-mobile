@@ -1,3 +1,4 @@
+import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
 import TeamRosterImport from '../../src/components/TeamRosterImport';
@@ -744,7 +745,10 @@ export default function TeamDetail(){
    </View>:null}
    {activeTab==='CHAT'?<View style={styles.panel}><Text style={styles.heading}>{t('Mensagens da equipa')}</Text>
     {team.chatEnabled&&isMember&&auth.token&&teamId>0?<>
-     <ConversationMembersLine kind="team" id={teamId} token={auth.token} me={auth.username??''} style={{fontSize:13}}/>
+     <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
+      <View style={{flex:1}}><ConversationMembersLine kind="team" id={teamId} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>
+      <CallButtons group={{kind:'team',id:teamId}} title={team.name}/>
+     </View>
      <GroupCallBar kind="team" id={teamId} title={team.name} token={auth.token}/>
     </>:null}
     {team.chatEnabled&&isMember&&auth.token?<Pressable accessibilityRole="button" disabled={chatMuteBusy} onPress={()=>{void toggleChatMute();}}
