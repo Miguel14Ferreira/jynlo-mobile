@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -8,7 +9,7 @@ import {
 } from '../lib/sports-teams-api';
 
 type Props={team:SportsTeam;disabled:boolean;onSave:(primary:TeamKitDesign,variants:TeamKitVariant[])=>void};
-const COLORS=['#19CBB6','#FFFFFF','#0E3A52','#2554D9','#E74855','#F6C94B','#101820','#EF7B2D','#912FD2','#B3D6A2'];
+const COLORS=[tc('#19CBB6'),tc('#FFFFFF'),tc('#0E3A52'),tc('#2554D9'),tc('#E74855'),tc('#F6C94B'),tc('#101820'),tc('#EF7B2D'),tc('#912FD2'),tc('#B3D6A2')];
 const PATTERNS:ReadonlyArray<{id:TeamKitPattern;label:string}>=[
  {id:'PLAIN',label:'Liso'},{id:'STRIPES',label:'Riscas verticais'},
  {id:'DIAGONAL',label:'Diagonal'},{id:'HOOPS',label:'Riscas horizontais'},
@@ -32,9 +33,9 @@ function suggestedGarment(sport:string|null):TeamKitGarment{
 }
 export function primaryTeamKit(team:SportsTeam):TeamKitDesign{
  return {
-  primary:safeTeamKitColor(team.kitPrimary,'#19CBB6'),
-  secondary:safeTeamKitColor(team.kitSecondary,'#F0FAFB'),
-  accent:safeTeamKitColor(team.kitAccent,'#FFFFFF'),
+  primary:safeTeamKitColor(team.kitPrimary,tc('#19CBB6')),
+  secondary:safeTeamKitColor(team.kitSecondary,tc('#F0FAFB')),
+  accent:safeTeamKitColor(team.kitAccent,tc('#FFFFFF')),
   pattern:team.kitPattern||'PLAIN',garment:team.kitGarment||suggestedGarment(team.sport),
   playerName:team.kitPlayerName||'',playerNumber:team.kitPlayerNumber||''
  };
@@ -132,11 +133,11 @@ export default function TeamKitStudio({team,disabled,onSave}:Props){
   </View>)}
   <View style={styles.nameRow}>
    <View style={styles.nameField}><Text style={styles.label}>{t('Nome nas costas')}</Text>
-    <TextInput style={styles.input} placeholder={t('ATLETA')} placeholderTextColor="#8AADB3"
+    <TextInput style={styles.input} placeholder={t('ATLETA')} placeholderTextColor={tc('#8AADB3')}
       maxLength={14} autoCapitalize="characters" editable={!disabled}
       value={current.playerName} onChangeText={value=>update({playerName:value})}/></View>
    <View style={styles.numberField}><Text style={styles.label}>N.º</Text>
-    <TextInput style={styles.input} placeholder="10" placeholderTextColor="#8AADB3"
+    <TextInput style={styles.input} placeholder="10" placeholderTextColor={tc('#8AADB3')}
       keyboardType="number-pad" maxLength={2} editable={!disabled}
       value={current.playerNumber} onChangeText={value=>update({playerNumber:value})}/></View>
   </View>
@@ -151,23 +152,23 @@ export default function TeamKitStudio({team,disabled,onSave}:Props){
  </View>;
 }
 const styles=StyleSheet.create({
- studio:{backgroundColor:'#0B2938',borderRadius:17,padding:15,gap:12},
- title:{fontSize:20,fontWeight:'800',color:'#EEFFF8'},hint:{fontSize:12,color:'#B2D2D6',lineHeight:19},
- slotRow:{flexDirection:'row',gap:5},slot:{flex:1,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:'#377B82'},
- selected:{backgroundColor:'#43D9BE',borderColor:'#43D9BE'},slotText:{color:'#DBF9F4',fontWeight:'700',fontSize:12},selectedText:{color:'#092A32'},
- preview:{backgroundColor:'#123844',alignItems:'center',padding:13,gap:5,borderRadius:14},
- sideRow:{flexDirection:'row',gap:8,alignSelf:'stretch'},side:{flex:1,padding:10,alignItems:'center',borderRadius:9,borderWidth:1,borderColor:'#2F7781'},
- sideActive:{backgroundColor:'#27606B'},light:{color:'#E4FAF7',fontWeight:'600',fontSize:12},
- label:{fontWeight:'700',color:'#F1FFFA',fontSize:13,marginBottom:6},
- choices:{flexDirection:'row',flexWrap:'wrap',gap:7},choice:{padding:10,borderWidth:1,borderColor:'#376F76',borderRadius:10},
- choiceActive:{borderColor:'#4CE1C7',backgroundColor:'#194E54'},
- patterns:{gap:7,paddingBottom:5},pattern:{width:105,alignItems:'center',padding:8,borderWidth:1,borderColor:'#356D77',borderRadius:11,gap:4},
- colors:{flexDirection:'row',flexWrap:'wrap',gap:10},swatch:{width:36,height:36,borderRadius:10,borderWidth:1,borderColor:'#456B74'},
- swatchSelected:{borderColor:'#6EFFE0',borderWidth:4},
+ studio:{backgroundColor:tc('#0B2938'),borderRadius:17,padding:15,gap:12},
+ title:{fontSize:20,fontWeight:'800',color:tc('#EEFFF8')},hint:{fontSize:12,color:tc('#B2D2D6'),lineHeight:19},
+ slotRow:{flexDirection:'row',gap:5},slot:{flex:1,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:tc('#377B82')},
+ selected:{backgroundColor:tc('#43D9BE'),borderColor:tc('#43D9BE')},slotText:{color:tc('#DBF9F4'),fontWeight:'700',fontSize:12},selectedText:{color:tc('#092A32')},
+ preview:{backgroundColor:tc('#123844'),alignItems:'center',padding:13,gap:5,borderRadius:14},
+ sideRow:{flexDirection:'row',gap:8,alignSelf:'stretch'},side:{flex:1,padding:10,alignItems:'center',borderRadius:9,borderWidth:1,borderColor:tc('#2F7781')},
+ sideActive:{backgroundColor:tc('#27606B')},light:{color:tc('#E4FAF7'),fontWeight:'600',fontSize:12},
+ label:{fontWeight:'700',color:tc('#F1FFFA'),fontSize:13,marginBottom:6},
+ choices:{flexDirection:'row',flexWrap:'wrap',gap:7},choice:{padding:10,borderWidth:1,borderColor:tc('#376F76'),borderRadius:10},
+ choiceActive:{borderColor:tc('#4CE1C7'),backgroundColor:tc('#194E54')},
+ patterns:{gap:7,paddingBottom:5},pattern:{width:105,alignItems:'center',padding:8,borderWidth:1,borderColor:tc('#356D77'),borderRadius:11,gap:4},
+ colors:{flexDirection:'row',flexWrap:'wrap',gap:10},swatch:{width:36,height:36,borderRadius:10,borderWidth:1,borderColor:tc('#456B74')},
+ swatchSelected:{borderColor:tc('#6EFFE0'),borderWidth:4},
  nameRow:{flexDirection:'row',gap:9},nameField:{flex:1},numberField:{width:83},
- input:{borderWidth:1,borderColor:'#487D82',borderRadius:10,backgroundColor:'#102D3A',color:'#FFFFFF',padding:12,fontSize:15},
- remove:{alignItems:'center',padding:10,borderRadius:9,borderWidth:1,borderColor:'#AD6C7A'},
- removeText:{color:'#FFE3E4',fontWeight:'700'},warning:{color:'#FFD0B6',fontSize:13},
- save:{padding:14,backgroundColor:'#43D9BE',borderRadius:11,alignItems:'center'},
- saveText:{fontWeight:'800',color:'#082B33'},disabled:{opacity:.5}
+ input:{borderWidth:1,borderColor:tc('#487D82'),borderRadius:10,backgroundColor:tc('#102D3A'),color:tc('#FFFFFF'),padding:12,fontSize:15},
+ remove:{alignItems:'center',padding:10,borderRadius:9,borderWidth:1,borderColor:tc('#AD6C7A')},
+ removeText:{color:tc('#FFE3E4'),fontWeight:'700'},warning:{color:tc('#FFD0B6'),fontSize:13},
+ save:{padding:14,backgroundColor:tc('#43D9BE'),borderRadius:11,alignItems:'center'},
+ saveText:{fontWeight:'800',color:tc('#082B33')},disabled:{opacity:.5}
 });

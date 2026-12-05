@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -26,8 +27,8 @@ const SYMBOLS=[
  {id:'boxing',label:'Combate',glyph:'🥊'},{id:'target',label:'Precisão',glyph:'🎯'},
  {id:'mountain',label:'⛰ Montanha',glyph:'⛰'},{id:'wave',label:'≈ Ondas',glyph:'≈'}
 ] as const;
-const COLORS=['#0D7169','#FFFFFF','#F5FFFF','#0E3A52','#F6C94B','#EF7B2D','#EA435E',
- '#2554D9','#6F30BB','#101820','#4EDDA8','#000000'];
+const COLORS=[tc('#0D7169'),tc('#FFFFFF'),tc('#F5FFFF'),tc('#0E3A52'),tc('#F6C94B'),tc('#EF7B2D'),tc('#EA435E'),
+ tc('#2554D9'),tc('#6F30BB'),tc('#101820'),tc('#4EDDA8'),tc('#000000')];
 const PATTERNS=[
  {id:'none',label:'Liso'},{id:'stripes',label:'Riscas verticais'},
  {id:'hoops',label:'Riscas horizontais'},{id:'diagonal',label:'Diagonal'},
@@ -35,7 +36,7 @@ const PATTERNS=[
 ];
 function defaultCrest():TeamCrestDesign{
  return {version:2,shape:'shield',symbol:'none',pattern:'none',
- primary:'#0D7169',secondary:'#F5FFFF',textColor:'#FFFFFF',borderColor:'#F5FFFF',
+ primary:tc('#0D7169'),secondary:tc('#F5FFFF'),textColor:tc('#FFFFFF'),borderColor:tc('#F5FFFF'),
  patternOpacity:30,borderWidth:8,symbolSize:76,symbolY:145,showInitials:true,
  innerBorder:true,initialsSize:30,initialsY:225,customInitials:'',caption:'',layers:[]};
 }
@@ -92,7 +93,7 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
   const id='m-'+Date.now().toString(36)+'-'+seq;
   setSeq(n=>n+1);
   update({layers:[...layers,{id,kind,text:kind==='text'?'JYNLO':'',symbol:'star',
-   x:160,y:160,size:42,rotation:0,color:'#FFFFFF',opacity:100}]});
+   x:160,y:160,size:42,rotation:0,color:tc('#FFFFFF'),opacity:100}]});
   setSelected(id);setNotice('');
  };
  const removeLayer=()=>{
@@ -217,7 +218,7 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
     const base=defaultCrest();
     if(index===0){base.symbol='star';base.caption=t('DESDE 2026');}
     if(index===1){base.shape='circle';base.borderWidth=2;base.innerBorder=false;}
-    if(index===2){base.shape='hex';base.pattern='chevron';base.symbol='flame';base.primary='#142E60';}
+    if(index===2){base.shape='hex';base.pattern='chevron';base.symbol='flame';base.primary=tc('#142E60');}
     if(index===3){base.showInitials=false;base.innerBorder=false;base.borderWidth=0;}
     setProject(base);setSelected(null);
    }}><Text style={styles.controlText}>{name}</Text></Pressable>)}</View>
@@ -266,7 +267,7 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
   </View>
   {project.showInitials?<TextInput editable={!isDisabled} style={styles.input}
    value={project.customInitials} maxLength={5} placeholder={t('Iniciais (opcional)')}
-   placeholderTextColor="#A2C6CC" onChangeText={value=>update({customInitials:value})}/>:null}
+   placeholderTextColor={tc('#A2C6CC')} onChangeText={value=>update({customInitials:value})}/>:null}
   {project.showInitials?<View style={styles.numbers}>
    {numberControl(t('Tamanho das iniciais'),project.initialsSize,16,54,2,
      value=>update({initialsSize:value}))}
@@ -274,7 +275,7 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
      value=>update({initialsY:value}))}
   </View>:null}
   <TextInput editable={!isDisabled} style={styles.input} value={project.caption} maxLength={22}
-   placeholder={t('Texto inferior opcional')} placeholderTextColor="#A2C6CC"
+   placeholder={t('Texto inferior opcional')} placeholderTextColor={tc('#A2C6CC')}
    onChangeText={value=>update({caption:value})}/>
   <Text style={styles.section}>{t('Camadas livres ({a}/6)',{a:layers.length})}</Text>
   <View style={styles.choices}>
@@ -294,7 +295,7 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
   {selectedLayer?<View style={styles.layerEditor}>
    <Text style={styles.label}>{t('Editar camada selecionada')}</Text>
    {selectedLayer.kind==='text'?<TextInput style={styles.input} editable={!isDisabled}
-    maxLength={18} placeholder={t('Texto')} placeholderTextColor="#A2C6CC"
+    maxLength={18} placeholder={t('Texto')} placeholderTextColor={tc('#A2C6CC')}
     value={selectedLayer.text} onChangeText={value=>updateLayer(selectedLayer.id,{text:value})}/>
    :<View style={styles.choices}>{SYMBOLS.map(f=>({...f,label:t(f.label)})).map(icon=><Pressable key={icon.id}
       accessibilityRole="button" accessibilityState={{selected:selectedLayer.symbol===icon.id}}
@@ -329,24 +330,24 @@ export default function TeamCrestStudio({teamId,teamName,design,disabled,onSave}
  </View>;
 }
 const styles=StyleSheet.create({
- studio:{backgroundColor:'#0A2735',borderRadius:16,padding:13,gap:12},
- title:{color:'#F2FFF8',fontWeight:'800',fontSize:20},note:{fontSize:12,color:'#B7D7D7',lineHeight:18},
- previewBackground:{backgroundColor:'#123D47',borderRadius:14,alignItems:'center',padding:8,gap:5},
- preview:{width:'100%',maxWidth:300,aspectRatio:320/360},label:{fontWeight:'700',fontSize:13,color:'#E9FFF7'},
+ studio:{backgroundColor:tc('#0A2735'),borderRadius:16,padding:13,gap:12},
+ title:{color:tc('#F2FFF8'),fontWeight:'800',fontSize:20},note:{fontSize:12,color:tc('#B7D7D7'),lineHeight:18},
+ previewBackground:{backgroundColor:tc('#123D47'),borderRadius:14,alignItems:'center',padding:8,gap:5},
+ preview:{width:'100%',maxWidth:300,aspectRatio:320/360},label:{fontWeight:'700',fontSize:13,color:tc('#E9FFF7')},
  choices:{flexDirection:'row',flexWrap:'wrap',gap:7},
- option:{backgroundColor:'#14505A',borderColor:'#377F82',borderWidth:1,borderRadius:9,padding:9,minHeight:40,justifyContent:'center'},
- active:{borderColor:'#50F5D0',backgroundColor:'#207C78'},controlText:{color:'#F0FFFA',fontWeight:'600',fontSize:12},
+ option:{backgroundColor:tc('#14505A'),borderColor:tc('#377F82'),borderWidth:1,borderRadius:9,padding:9,minHeight:40,justifyContent:'center'},
+ active:{borderColor:tc('#50F5D0'),backgroundColor:tc('#207C78')},controlText:{color:tc('#F0FFFA'),fontWeight:'600',fontSize:12},
  palette:{gap:7},colors:{flexDirection:'row',flexWrap:'wrap',gap:8},
- color:{width:35,height:35,borderRadius:8,borderWidth:1,borderColor:'#397279'},
- colorSelected:{borderColor:'#4DF9CC',borderWidth:4},input:{borderWidth:1,borderColor:'#457B83',borderRadius:9,
-  backgroundColor:'#103A47',color:'#FFFFFF',padding:11,fontSize:14},
- row:{flexDirection:'row',flexWrap:'wrap',gap:7},section:{fontWeight:'800',color:'#E7FFF8',fontSize:16},
- layerStrip:{gap:8,paddingBottom:3},layerEditor:{gap:10,borderTopWidth:1,borderColor:'#39747C',paddingTop:12},
+ color:{width:35,height:35,borderRadius:8,borderWidth:1,borderColor:tc('#397279')},
+ colorSelected:{borderColor:tc('#4DF9CC'),borderWidth:4},input:{borderWidth:1,borderColor:tc('#457B83'),borderRadius:9,
+  backgroundColor:tc('#103A47'),color:tc('#FFFFFF'),padding:11,fontSize:14},
+ row:{flexDirection:'row',flexWrap:'wrap',gap:7},section:{fontWeight:'800',color:tc('#E7FFF8'),fontSize:16},
+ layerStrip:{gap:8,paddingBottom:3},layerEditor:{gap:10,borderTopWidth:1,borderColor:tc('#39747C'),paddingTop:12},
  numbers:{flexDirection:'row',flexWrap:'wrap',gap:10},numeric:{minWidth:98,flex:1},
- controls:{flexDirection:'row',gap:5,marginTop:7},step:{borderWidth:1,borderColor:'#4C9B96',minWidth:44,
+ controls:{flexDirection:'row',gap:5,marginTop:7},step:{borderWidth:1,borderColor:tc('#4C9B96'),minWidth:44,
   minHeight:42,borderRadius:8,alignItems:'center',justifyContent:'center'},
- deleteButton:{borderWidth:1,borderColor:'#B1798A',borderRadius:9,padding:10},
- save:{backgroundColor:'#45E4BE',padding:14,borderRadius:11,alignItems:'center'},
- saveLabel:{fontWeight:'800',color:'#062F30'},disabled:{opacity:.5},
- warning:{color:'#FFD0B6',fontSize:12}
+ deleteButton:{borderWidth:1,borderColor:tc('#B1798A'),borderRadius:9,padding:10},
+ save:{backgroundColor:tc('#45E4BE'),padding:14,borderRadius:11,alignItems:'center'},
+ saveLabel:{fontWeight:'800',color:tc('#062F30')},disabled:{opacity:.5},
+ warning:{color:tc('#FFD0B6'),fontSize:12}
 });

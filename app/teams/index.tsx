@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {AppState,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -251,24 +252,24 @@ const styles=StyleSheet.create({
  hero:{backgroundColor:C.surface,borderRadius:21,padding:19,gap:12,overflow:'hidden'},
  heroHeading:{flexDirection:'row',alignItems:'center',gap:12},
  heroCopy:{flex:1,gap:3},
- competitionsAction:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:9,minHeight:46,paddingHorizontal:13,borderRadius:12,backgroundColor:'#0C4648'},
+ competitionsAction:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:9,minHeight:46,paddingHorizontal:13,borderRadius:12,backgroundColor:tc('#0C4648')},
  competitionsLabel:{fontSize:13,fontWeight:'800',color:C.mint},
- heroEmblem:{backgroundColor:'#15514F',borderRadius:16,width:52,height:52,alignItems:'center',justifyContent:'center'},
+ heroEmblem:{backgroundColor:tc('#15514F'),borderRadius:16,width:52,height:52,alignItems:'center',justifyContent:'center'},
  heroEyebrow:{fontSize:10,color:C.mint,fontWeight:'900',letterSpacing:1.5},
- heroSub:{fontSize:14,color:'#C3DBE0',lineHeight:21},
+ heroSub:{fontSize:14,color:tc('#C3DBE0'),lineHeight:21},
  input:{backgroundColor:C.surface2,borderWidth:1,borderColor:C.border,borderRadius:14,
   color:C.white,paddingHorizontal:15,paddingVertical:13,minHeight:50},
  section:{gap:13,padding:16,backgroundColor:C.surface,borderRadius:19},
  sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:9},
- count:{backgroundColor:'#0E5B54',color:'#ADFFE9',fontWeight:'900',fontSize:12,borderRadius:15,
+ count:{backgroundColor:tc('#0E5B54'),color:tc('#ADFFE9'),fontWeight:'900',fontSize:12,borderRadius:15,
   paddingHorizontal:11,paddingVertical:5,overflow:'hidden'},
  card:{padding:16,borderRadius:17,backgroundColor:C.surface2,gap:10,minHeight:94,justifyContent:'center'},
  inviteIdentity:{flexDirection:'row',alignItems:'center',gap:11,minWidth:0},
- inviteSymbol:{width:46,height:46,borderRadius:14,backgroundColor:'#14514D',alignItems:'center',justifyContent:'center'},
+ inviteSymbol:{width:46,height:46,borderRadius:14,backgroundColor:tc('#14514D'),alignItems:'center',justifyContent:'center'},
  inviteActions:{flexDirection:'row',alignItems:'stretch',gap:8,flexWrap:'wrap'},
  inviteButton:{flex:1,minWidth:112},
  teamRow:{flexDirection:'row',alignItems:'center',gap:14,minWidth:0},
- teamIcon:{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:'#204639'},
+ teamIcon:{width:48,height:48,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:tc('#204639')},
  teamCopy:{flex:1,minWidth:0,gap:3},
  empty:{borderWidth:1,borderStyle:'dashed',borderColor:C.border,borderRadius:16,padding:19,gap:12,alignItems:'center'},
  pressed:{opacity:.76}

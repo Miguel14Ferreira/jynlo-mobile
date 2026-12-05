@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
@@ -24,8 +25,8 @@ export default function ChatReplyPreview({sender,body,onCancel,disabled=false}:{
 }
 const styles=StyleSheet.create({
  container:{flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:11,paddingVertical:9,
-  borderLeftWidth:3,borderLeftColor:C.mint,borderRadius:12,backgroundColor:'#103B45'},
- identity:{width:31,height:31,borderRadius:10,backgroundColor:'#16514F',alignItems:'center',justifyContent:'center'},
+  borderLeftWidth:3,borderLeftColor:C.mint,borderRadius:12,backgroundColor:tc('#103B45')},
+ identity:{width:31,height:31,borderRadius:10,backgroundColor:tc('#16514F'),alignItems:'center',justifyContent:'center'},
  copy:{flex:1,minWidth:0,gap:3},
  title:{fontSize:12,fontWeight:'900',color:C.mint},
  body:{fontSize:12,lineHeight:17,color:C.white},

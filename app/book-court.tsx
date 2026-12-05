@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -130,12 +131,12 @@ const styles=StyleSheet.create({
  venueName:{color:C.white,fontWeight:'900',fontSize:17},
  row:{gap:8,paddingVertical:6},
  chip:{minHeight:40,paddingHorizontal:14,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border},
- chipOn:{backgroundColor:'#62e6c4',borderColor:'#62e6c4'},
- chipText:{color:C.white,fontWeight:'700'},chipTextOn:{color:'#04212b'},
+ chipOn:{backgroundColor:tc('#62e6c4'),borderColor:tc('#62e6c4')},
+ chipText:{color:C.white,fontWeight:'700'},chipTextOn:{color:tc('#04212b')},
  input:{minHeight:46,borderRadius:12,borderWidth:1,borderColor:C.border,color:C.white,paddingHorizontal:12,marginVertical:6},
  card:{gap:8,padding:16,borderRadius:16,backgroundColor:C.surface,marginVertical:8},
- doneCard:{borderColor:'#62e6c4'},
+ doneCard:{borderColor:tc('#62e6c4')},
  court:{gap:8,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  slots:{flexDirection:'row',flexWrap:'wrap',gap:8},
- confirm:{gap:8,padding:12,borderRadius:14,backgroundColor:'rgba(98,230,196,0.08)'},
+ confirm:{gap:8,padding:12,borderRadius:14,backgroundColor:tc('rgba(98,230,196,0.08)')},
 });

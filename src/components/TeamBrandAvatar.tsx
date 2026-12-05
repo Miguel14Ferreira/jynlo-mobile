@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Image,StyleSheet,Text,View} from 'react-native';
@@ -5,8 +6,8 @@ import {safeTeamKitColor,teamLogoUri,type SportsTeam} from '../lib/sports-teams-
 
 type Props={team:SportsTeam;size?:number;rounded?:boolean};
 export default function TeamBrandAvatar({team,size=56,rounded=false}:Props){
- const primary=safeTeamKitColor(team.kitPrimary,'#19CBB6');
- const secondary=safeTeamKitColor(team.kitSecondary,'#F0FAFB');
+ const primary=safeTeamKitColor(team.kitPrimary,tc('#19CBB6'));
+ const secondary=safeTeamKitColor(team.kitSecondary,tc('#F0FAFB'));
  const source=teamLogoUri(team.logoUrl);
  const [imageFailed,setImageFailed]=useState(false);
  useEffect(()=>{setImageFailed(false);},[source]);
@@ -16,7 +17,7 @@ export default function TeamBrandAvatar({team,size=56,rounded=false}:Props){
   ]}>
   {source&&!imageFailed?<Image source={{uri:source}} style={styles.image} resizeMode="cover"
    onError={()=>setImageFailed(true)} accessibilityIgnoresInvertColors/>:
-   <Text style={[styles.initial,{color:'#052E35',fontSize:Math.round(size*.38)}]}>
+   <Text style={[styles.initial,{color:tc('#052E35'),fontSize:Math.round(size*.38)}]}>
     {(team.name||'E').charAt(0).toUpperCase()}
    </Text>}
  </View>;

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Glyph} from './Glyph';
 import {currentLocale,t} from '../lib/i18n';
@@ -164,7 +165,7 @@ export function SessionCard({session,onPress}:{session:SessionSummary;onPress:()
   </Pressable>;
 }
 const styles=StyleSheet.create({
-  missingPlayers:{color:'#FCD34D',fontSize:13,fontWeight:'800'},
+  missingPlayers:{color:tc('#FCD34D'),fontSize:13,fontWeight:'800'},
   cardLevel:{color:MobileTheme.colors.accent,fontSize:12,fontWeight:'800'},
   cardWhen:{alignItems:'flex-end',minWidth:72},cardDay:{color:MobileTheme.colors.muted,fontSize:12,fontWeight:'700'},
   cardTime:{color:MobileTheme.colors.text,fontSize:26,lineHeight:30,fontWeight:'800',letterSpacing:-0.8},
@@ -173,19 +174,19 @@ const styles=StyleSheet.create({
   page:{flex:1,backgroundColor:C.background},keyboardFrame:{flex:1},content:{paddingHorizontal:16,paddingTop:16,paddingBottom:88,gap:16},
   brandRow:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:4},logo:{width:34,height:34,borderRadius:10},
   brandTitle:{fontSize:20,fontWeight:'900',letterSpacing:2.4,color:C.white},brandSubtitle:{color:C.muted,fontSize:11,letterSpacing:1},
-  demoBanner:{padding:13,borderRadius:14,backgroundColor:'#15362F',gap:4},
-  demoText:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:0.8},demoSub:{fontSize:13,lineHeight:19,color:'#C0D9D1'},
+  demoBanner:{padding:13,borderRadius:14,backgroundColor:tc('#15362F'),gap:4},
+  demoText:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:0.8},demoSub:{fontSize:13,lineHeight:19,color:tc('#C0D9D1')},
   eyebrow:{fontSize:16,color:C.white,fontWeight:'800',letterSpacing:-0.2,marginTop:4},
   // Smaller and calmer than before (52/16): still above the 44 touch target, so screens don't fill with buttons.
   button:{minHeight:46,borderRadius:12,backgroundColor:C.mint,paddingVertical:11,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},
-  buttonSecondary:{minHeight:44,paddingVertical:10,backgroundColor:C.surface2},buttonDanger:{backgroundColor:'#61383A'},
+  buttonSecondary:{minHeight:44,paddingVertical:10,backgroundColor:C.surface2},buttonDanger:{backgroundColor:tc('#61383A')},
   buttonText:{color:C.background,fontSize:15,fontWeight:'800'},buttonTextSecondary:{color:C.white,fontSize:14,fontWeight:'700'},
   // Light text on the dark red background (dark text was unreadable).
-  buttonTextDanger:{color:'#FFE1DE'},
+  buttonTextDanger:{color:tc('#FFE1DE')},
   linkRow:{flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingVertical:10,paddingHorizontal:14,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border},
   linkRowTitle:{color:C.white,fontSize:15,fontWeight:'700'},linkRowHint:{color:C.muted,fontSize:12},
   linkRowChevron:{color:C.mint,fontSize:24,fontWeight:'700',marginTop:-2},
-  badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:'#1B473E'},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},
+  badge:{borderRadius:8,paddingHorizontal:10,paddingVertical:7,backgroundColor:tc('#1B473E')},badgeText:{color:C.mint,fontSize:12,fontWeight:'800'},
   message:{padding:16,borderRadius:12,backgroundColor:C.surface},
   messageText:{color:C.white,fontSize:14,lineHeight:21},
   card:{backgroundColor:MobileTheme.colors.surface,borderRadius:MobileTheme.radius.xl,padding:MobileTheme.spacing.lg,gap:12},
@@ -204,7 +205,7 @@ const styles=StyleSheet.create({
   participationHead:{flexDirection:'row',alignItems:'baseline',gap:6},
   participationLabel:{fontSize:13,color:MobileTheme.colors.muted,flexShrink:1},
   statusPill:{borderRadius:MobileTheme.radius.pill,paddingHorizontal:11,paddingVertical:7,backgroundColor:MobileTheme.colors.raised},
-  statusAvailable:{backgroundColor:'#10483F'},statusJoined:{backgroundColor:'#10483F'},
+  statusAvailable:{backgroundColor:tc('#10483F')},statusJoined:{backgroundColor:tc('#10483F')},
   statusText:{color:MobileTheme.colors.muted,fontSize:12,fontWeight:'800'},
   statusTextHighlight:{color:MobileTheme.colors.accent},
   capacityTrack:{width:'100%',height:5,backgroundColor:MobileTheme.colors.raised,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},

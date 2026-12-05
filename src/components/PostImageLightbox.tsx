@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Image,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -54,26 +55,26 @@ export default function PostImageLightbox({photos,onClose}:Props){
    {entries.length>1?<View style={styles.navigation}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fotografia anterior')}
      disabled={index===0} onPress={()=>moveTo(index-1)} style={[styles.arrow,index===0&&styles.disabled]}>
-     <JynloIcon name="back" size={23} color="#fff"/>
+     <JynloIcon name="back" size={23} color={tc('#fff')}/>
     </Pressable>
     <Text style={styles.hint}>{t('Desliza para ver outras fotografias')}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fotografia seguinte')}
      disabled={index===entries.length-1} onPress={()=>moveTo(index+1)} style={[styles.arrow,index===entries.length-1&&styles.disabled]}>
-     <JynloIcon name="chevron-right" size={23} color="#fff"/>
+     <JynloIcon name="chevron-right" size={23} color={tc('#fff')}/>
     </Pressable>
    </View>:<View style={styles.navigation}><Text style={styles.hint}>{t('Fotografia completa, sem cortes')}</Text></View>}
   </SafeAreaView>
  </Modal>;
 }
 const styles=StyleSheet.create({
- screen:{flex:1,backgroundColor:'#020A10'},
+ screen:{flex:1,backgroundColor:tc('#020A10')},
  header:{height:54,paddingHorizontal:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
- counter:{fontSize:14,color:'#fff',fontWeight:'800'},
+ counter:{fontSize:14,color:tc('#fff'),fontWeight:'800'},
  close:{height:44,width:44,alignItems:'center',justifyContent:'center'},
  photoArea:{flex:1,alignItems:'center',justifyContent:'center'},
 
  navigation:{minHeight:68,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:18,gap:12},
- arrow:{height:48,width:48,borderRadius:15,backgroundColor:'#173A43',alignItems:'center',justifyContent:'center'},
+ arrow:{height:48,width:48,borderRadius:15,backgroundColor:tc('#173A43'),alignItems:'center',justifyContent:'center'},
  disabled:{opacity:.3},
- hint:{color:'#B9D8DA',fontSize:12,textAlign:'center',flex:1}
+ hint:{color:tc('#B9D8DA'),fontSize:12,textAlign:'center',flex:1}
 });

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Image,PanResponder,Pressable,StyleSheet,View} from 'react-native';
 import type {GestureResponderEvent} from 'react-native';
@@ -77,7 +78,7 @@ export default function AdaptivePostPhoto({uri,width,label,onExpand,onDoubleTap}
    accessibilityHint={onDoubleTap?t('Toca duas vezes para gostar'):undefined} onPress={onPress}>
    <Animated.View style={{transform:[{scale:zoom}]}}>
     <Image source={mediaRequestSource(uri,token)} resizeMode="contain"
-      style={{width:'100%',height,backgroundColor:'#020A10',borderRadius:12}}
+      style={{width:'100%',height,backgroundColor:tc('#020A10'),borderRadius:12}}
       onLoad={event=>{
         const source=event.nativeEvent.source;
         if(source&&Number.isFinite(source.width)&&Number.isFinite(source.height)&&source.width>0&&source.height>0)
@@ -85,7 +86,7 @@ export default function AdaptivePostPhoto({uri,width,label,onExpand,onDoubleTap}
       }}/>
    </Animated.View>
    <Animated.View pointerEvents="none" style={[styles.heart,heartStyle]}>
-    <JynloIcon name="like" size={96} color="#FFFFFF" active/>
+    <JynloIcon name="like" size={96} color={tc('#FFFFFF')} active/>
    </Animated.View>
   </Pressable>
  </View>;

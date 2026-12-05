@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
@@ -79,16 +80,16 @@ export default function IndividualMatchesScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
- hero:{padding:17,backgroundColor:'#082D3C',borderRadius:19,gap:9},
- heroLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.2,color:'#8AF3D9'},
- heroSubtitle:{fontSize:13,color:'#ACD7DB',lineHeight:19},
+ hero:{padding:17,backgroundColor:tc('#082D3C'),borderRadius:19,gap:9},
+ heroLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.2,color:tc('#8AF3D9')},
+ heroSubtitle:{fontSize:13,color:tc('#ACD7DB'),lineHeight:19},
  title:{color:C.white,fontSize:27,lineHeight:33,fontWeight:'900',letterSpacing:-.5},
- card:{backgroundColor:'#0A3340',padding:15,borderRadius:17,gap:13},
+ card:{backgroundColor:tc('#0A3340'),padding:15,borderRadius:17,gap:13},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8},
  match:{flexDirection:'row',gap:8,alignItems:'center',minWidth:0},
  player:{flex:1,minWidth:0,fontSize:13,lineHeight:18,fontWeight:'800',color:C.white,textAlign:'right'},
  awayPlayer:{textAlign:'left'},
- scoreBox:{width:118,minHeight:51,paddingHorizontal:7,paddingVertical:9,justifyContent:'center',alignItems:'center',backgroundColor:'#153D48',borderRadius:12},
- scoreBoxFinal:{backgroundColor:'#115D55',borderColor:'#4CDAB66B'},
- score:{fontSize:14,lineHeight:19,textAlign:'center',fontWeight:'900',color:'#B4FFE7'}
+ scoreBox:{width:118,minHeight:51,paddingHorizontal:7,paddingVertical:9,justifyContent:'center',alignItems:'center',backgroundColor:tc('#153D48'),borderRadius:12},
+ scoreBoxFinal:{backgroundColor:tc('#115D55'),borderColor:tc('#4CDAB66B')},
+ score:{fontSize:14,lineHeight:19,textAlign:'center',fontWeight:'900',color:tc('#B4FFE7')}
 });

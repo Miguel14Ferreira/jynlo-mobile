@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -57,5 +58,5 @@ const styles=StyleSheet.create({
  total:{color:colors.muted,fontSize:15,fontWeight:'700',letterSpacing:0},
  copy:{flex:1,minWidth:0,gap:2},
  title:{color:colors.text,fontSize:14,fontWeight:'800'},
- sub:{color:'#FFB547',fontSize:12,fontWeight:'700'},
+ sub:{color:tc('#FFB547'),fontSize:12,fontWeight:'700'},
 });

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useState} from 'react';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {C} from '../lib/theme';
@@ -40,7 +41,7 @@ const styles=StyleSheet.create({
   pill:{minHeight:40,paddingHorizontal:14,borderRadius:20,borderWidth:1,borderColor:C.border,justifyContent:'center'},
   pillText:{color:C.white,fontWeight:'700'},
   primary:{backgroundColor:C.mint,borderColor:C.mint},
-  primaryText:{color:'#04211b'},
+  primaryText:{color:tc('#04211b')},
   edit:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,width:'100%'},
   input:{flexGrow:1,minWidth:150,minHeight:44,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2},
 });

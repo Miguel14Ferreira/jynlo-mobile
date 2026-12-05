@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
@@ -89,11 +90,11 @@ function BroadcastControls({publisher}:{publisher:boolean}){
  return <View style={styles.broadcastControls}>
   <Pressable accessibilityRole="button" accessibilityLabel={micOn?t('Desligar microfone'):t('Ligar microfone')}
    disabled={busy} style={[styles.round,!micOn&&styles.roundOff]} onPress={()=>void toggle('mic')}>
-    <JynloIcon name={micOn?'microphone':'microphone-off'} size={22} color={micOn?C.white:'#0B2530'}/>
+    <JynloIcon name={micOn?'microphone':'microphone-off'} size={22} color={micOn?C.white:tc('#0B2530')}/>
   </Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel={cameraOn?t('Desligar câmara'):t('Ligar câmara')}
    disabled={busy} style={[styles.round,!cameraOn&&styles.roundOff]} onPress={()=>void toggle('camera')}>
-    <JynloIcon name={cameraOn?'video':'video-off'} size={22} color={cameraOn?C.white:'#0B2530'}/>
+    <JynloIcon name={cameraOn?'video':'video-off'} size={22} color={cameraOn?C.white:tc('#0B2530')}/>
   </Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel={t('Virar a câmara')} disabled={busy||!cameraOn} style={styles.round} onPress={()=>void flip()}>
     <JynloIcon name="flip-camera" size={22} color={C.white}/>
@@ -298,7 +299,7 @@ export default function PersonalLiveRoom(){
   {/* Top: AO VIVO, how many are watching, and leave or end. */}
   <View style={[styles.topBar,{paddingTop:insets.top+10}]}>
    <View style={styles.livePill}><Text style={styles.livePillText}>{t('AO VIVO')}</Text></View>
-   {extras?<View style={styles.viewersPill}><Text style={styles.viewersText}><Glyph name="eye-outline" size={13} color="#fff"/> {extras.viewers}</Text></View>:null}
+   {extras?<View style={styles.viewersPill}><Text style={styles.viewersText}><Glyph name="eye-outline" size={13} color={tc('#fff')}/> {extras.viewers}</Text></View>:null}
    <View style={{flex:1}}/>
    {host?<Pressable accessibilityRole="button" accessibilityLabel={t('Gerir o direto')} onPress={()=>setManageOpen(v=>!v)} style={styles.topButton}>
     <JynloIcon name="settings" size={20} color={C.white}/></Pressable>:null}
@@ -373,43 +374,43 @@ export default function PersonalLiveRoom(){
  </KeyboardAvoidingView>;
 }
 const styles=StyleSheet.create({
- header:{gap:4},heading:{color:'#FF838C',fontWeight:'900',fontSize:19},
+ header:{gap:4},heading:{color:tc('#FF838C'),fontWeight:'900',fontSize:19},
  subtitle:{color:C.white,fontWeight:'900',fontSize:16},
- fullScreen:{flex:1,backgroundColor:'#020D12'},
- videoStage:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'#021017'},
+ fullScreen:{flex:1,backgroundColor:tc('#020D12')},
+ videoStage:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:tc('#021017')},
  videoMain:{width:'100%',height:'100%'},half:{width:'100%',height:'50%',overflow:'hidden'},
  video:{width:'100%',height:'100%'},
- videoPreview:{position:'absolute',right:12,top:120,width:110,height:150,overflow:'hidden',borderRadius:13,borderWidth:2,borderColor:C.white,backgroundColor:'#021017'},
- videoPreviewLabel:{position:'absolute',bottom:6,left:6,fontSize:11,fontWeight:'900',color:C.white,backgroundColor:'rgba(0,0,0,0.45)',paddingHorizontal:6,paddingVertical:3,borderRadius:6},
- remainingCount:{position:'absolute',right:12,top:12,backgroundColor:'#0B273BCF',borderRadius:9,paddingHorizontal:9,paddingVertical:5},
+ videoPreview:{position:'absolute',right:12,top:120,width:110,height:150,overflow:'hidden',borderRadius:13,borderWidth:2,borderColor:C.white,backgroundColor:tc('#021017')},
+ videoPreviewLabel:{position:'absolute',bottom:6,left:6,fontSize:11,fontWeight:'900',color:C.white,backgroundColor:tc('rgba(0,0,0,0.45)'),paddingHorizontal:6,paddingVertical:3,borderRadius:6},
+ remainingCount:{position:'absolute',right:12,top:12,backgroundColor:tc('#0B273BCF'),borderRadius:9,paddingHorizontal:9,paddingVertical:5},
  remainingCountText:{fontSize:11,color:C.white,fontWeight:'900'},
  videoPlaceholder:{flex:1,alignItems:'center',justifyContent:'center',padding:15},
  placeholderText:{color:C.muted,textAlign:'center',fontSize:14},
- topBar:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:14,paddingBottom:14,backgroundColor:'rgba(0,0,0,0.32)'},
- livePill:{backgroundColor:'#E24B4A',borderRadius:6,paddingHorizontal:9,paddingVertical:4},livePillText:{color:C.white,fontWeight:'900',fontSize:12,letterSpacing:.5},
- viewersPill:{backgroundColor:'rgba(0,0,0,0.45)',borderRadius:6,paddingHorizontal:9,paddingVertical:4},viewersText:{color:C.white,fontWeight:'800',fontSize:12},
- topButton:{minWidth:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.16)',paddingHorizontal:8},
- endButton:{backgroundColor:'#E24B4A',paddingHorizontal:14},endText:{color:C.white,fontWeight:'900',fontSize:13},
+ topBar:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:14,paddingBottom:14,backgroundColor:tc('rgba(0,0,0,0.32)')},
+ livePill:{backgroundColor:tc('#E24B4A'),borderRadius:6,paddingHorizontal:9,paddingVertical:4},livePillText:{color:C.white,fontWeight:'900',fontSize:12,letterSpacing:.5},
+ viewersPill:{backgroundColor:tc('rgba(0,0,0,0.45)'),borderRadius:6,paddingHorizontal:9,paddingVertical:4},viewersText:{color:C.white,fontWeight:'800',fontSize:12},
+ topButton:{minWidth:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(255,255,255,0.16)'),paddingHorizontal:8},
+ endButton:{backgroundColor:tc('#E24B4A'),paddingHorizontal:14},endText:{color:C.white,fontWeight:'900',fontSize:13},
  hostControls:{position:'absolute',left:12},
  broadcastControls:{gap:10},
- round:{width:46,height:46,borderRadius:23,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,0.42)'},roundOff:{backgroundColor:C.white},
- scoreboard:{position:'absolute',alignSelf:'center',flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingVertical:7,borderRadius:12,backgroundColor:'rgba(0,0,0,0.62)',maxWidth:'80%'},
+ round:{width:46,height:46,borderRadius:23,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(0,0,0,0.42)')},roundOff:{backgroundColor:C.white},
+ scoreboard:{position:'absolute',alignSelf:'center',flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingVertical:7,borderRadius:12,backgroundColor:tc('rgba(0,0,0,0.62)'),maxWidth:'80%'},
  scoreTeam:{color:C.white,fontWeight:'800',fontSize:13,maxWidth:110},scoreValue:{color:C.mint,fontWeight:'900',fontSize:20},
  errorBox:{position:'absolute',left:14,right:14},
- sheet:{position:'absolute',right:12,left:70,maxHeight:'60%',padding:14,borderRadius:16,backgroundColor:'rgba(4,22,30,0.96)'},
+ sheet:{position:'absolute',right:12,left:70,maxHeight:'60%',padding:14,borderRadius:16,backgroundColor:tc('rgba(4,22,30,0.96)')},
  scoreEditRow:{flexDirection:'row',gap:8,flexWrap:'wrap'},
  requestRow:{gap:8,paddingVertical:8,borderBottomWidth:1,borderColor:C.border},
  reactionLayer:{position:'absolute',right:0,bottom:150,width:90,height:340},
  reaction:{position:'absolute',bottom:0,fontSize:30},
  bottom:{position:'absolute',left:0,right:0,bottom:0,gap:8,paddingHorizontal:12,paddingTop:30},
  chatOverlay:{gap:4,maxWidth:'78%'},
- message:{flexDirection:'row',flexWrap:'wrap',gap:6,alignSelf:'flex-start',backgroundColor:'rgba(0,0,0,0.38)',borderRadius:12,paddingHorizontal:10,paddingVertical:5},
+ message:{flexDirection:'row',flexWrap:'wrap',gap:6,alignSelf:'flex-start',backgroundColor:tc('rgba(0,0,0,0.38)'),borderRadius:12,paddingHorizontal:10,paddingVertical:5},
  author:{color:C.mint,fontSize:13,fontWeight:'900'},messageText:{color:C.white,fontSize:13,flexShrink:1},
- note:{fontSize:12,lineHeight:18,color:'#CFE7EA'},chatError:{fontSize:12,color:'#FFB4B4'},
- askButton:{alignSelf:'flex-start',minHeight:36,paddingHorizontal:12,borderRadius:18,backgroundColor:'rgba(255,255,255,0.16)',justifyContent:'center'},askText:{color:C.white,fontWeight:'800',fontSize:12},
+ note:{fontSize:12,lineHeight:18,color:tc('#CFE7EA')},chatError:{fontSize:12,color:tc('#FFB4B4')},
+ askButton:{alignSelf:'flex-start',minHeight:36,paddingHorizontal:12,borderRadius:18,backgroundColor:tc('rgba(255,255,255,0.16)'),justifyContent:'center'},askText:{color:C.white,fontWeight:'800',fontSize:12},
  reactionRow:{flexDirection:'row',gap:6,justifyContent:'flex-end'},
- reactionButton:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,0.38)'},reactionEmoji:{fontSize:20},
+ reactionButton:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(0,0,0,0.38)')},reactionEmoji:{fontSize:20},
  compose:{flexDirection:'row',gap:8,alignItems:'center'},
- input:{color:C.white,backgroundColor:'rgba(0,0,0,0.45)',borderRadius:22,borderWidth:1,borderColor:'rgba(255,255,255,0.25)',paddingHorizontal:14,minHeight:44,flex:1},
+ input:{color:C.white,backgroundColor:tc('rgba(0,0,0,0.45)'),borderRadius:22,borderWidth:1,borderColor:tc('rgba(255,255,255,0.25)'),paddingHorizontal:14,minHeight:44,flex:1},
  send:{backgroundColor:C.mint,borderRadius:22,width:44,height:44,alignItems:'center',justifyContent:'center'},
 });

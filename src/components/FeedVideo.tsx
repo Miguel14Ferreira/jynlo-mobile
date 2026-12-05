@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {useAuth} from '../lib/auth';
@@ -49,8 +50,8 @@ export default function FeedVideo({uri,story=false,paused=false,muted=false,onEn
 }
 const styles=StyleSheet.create({
  videoFill:{width:'100%',height:'100%'},
- videoError:{...StyleSheet.absoluteFill,backgroundColor:'#06131D',alignItems:'center',justifyContent:'center',padding:20},
- videoErrorText:{color:'#fff',textAlign:'center',fontSize:14},
+ videoError:{...StyleSheet.absoluteFill,backgroundColor:tc('#06131D'),alignItems:'center',justifyContent:'center',padding:20},
+ videoErrorText:{color:tc('#fff'),textAlign:'center',fontSize:14},
  storyVideo:{width:'100%',height:'100%'},
- postVideo:{width:'100%',height:300,borderRadius:12,backgroundColor:'#020A10'}
+ postVideo:{width:'100%',height:300,borderRadius:12,backgroundColor:tc('#020A10')}
 });

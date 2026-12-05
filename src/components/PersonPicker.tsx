@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -43,7 +44,7 @@ const styles=StyleSheet.create({
  input:{minHeight:48,color:C.white,paddingHorizontal:14,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface},
  hint:{color:C.muted,fontSize:12},
  row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:6},
- avatar:{width:40,height:40,borderRadius:20,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ avatar:{width:40,height:40,borderRadius:20,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
  avatarImage:{width:40,height:40},avatarText:{color:C.mint,fontWeight:'900'},
  name:{color:C.white,fontWeight:'800',fontSize:14},handle:{color:C.muted,fontSize:12},
  action:{paddingHorizontal:14,minHeight:38,borderRadius:19,backgroundColor:C.mint,justifyContent:'center'},

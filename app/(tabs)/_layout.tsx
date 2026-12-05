@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {ActivityIndicator,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -93,7 +94,7 @@ export default function TabsLayout(){
     </Pressable>)}}/>
    <Tabs.Screen name="groups" options={{title:t('Comunidades'),tabBarLabel:({color})=><TabLabel text={t('Comunidades')} color={String(color)}/>,tabBarButtonTestID:'tab-communities',tabBarAccessibilityLabel:t('Comunidades'),tabBarIcon:({color,focused})=><TabSymbol name="community" color={String(color)} focused={focused}/>}}/>
    <Tabs.Screen name="messages" options={{title:t('Mensagens'),tabBarLabel:({color})=><TabLabel text={t('Mensagens')} color={String(color)}/>,tabBarButtonTestID:'tab-messages',tabBarAccessibilityLabel:badge?t('Mensagens, {count} por ler',{count:badge}):t('Mensagens'),
-    tabBarBadge:badge||undefined,tabBarBadgeStyle:{backgroundColor:'#FF5A5F',color:'#FFFFFF',fontSize:10,fontWeight:'800'},tabBarIcon:({color,focused})=><TabSymbol name="messages" color={String(color)} focused={focused}/>}}/>
+    tabBarBadge:badge||undefined,tabBarBadgeStyle:{backgroundColor:tc('#FF5A5F'),color:tc('#FFFFFF'),fontSize:10,fontWeight:'800'},tabBarIcon:({color,focused})=><TabSymbol name="messages" color={String(color)} focused={focused}/>}}/>
    {/* Perfil opens from the avatar at the top of Início; it keeps its screen but leaves the bar. */}
    <Tabs.Screen name="profile" options={{title:t('Perfil'),href:null}}/>
   </Tabs>
@@ -163,7 +164,7 @@ const styles=StyleSheet.create({
  createPlus:{fontSize:32,fontWeight:'800',color:colors.background,includeFontPadding:false},
  createLabel:{fontSize:11,fontWeight:'800',color:colors.accent},
  overlay:{flex:1,justifyContent:'flex-end'},
- scrim:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,.70)'},
+ scrim:{...StyleSheet.absoluteFill,backgroundColor:tc('rgba(0,0,0,.70)')},
  sheet:{maxHeight:'86%',backgroundColor:colors.background,borderTopLeftRadius:28,borderTopRightRadius:28,borderTopWidth:1,borderColor:colors.border,padding:18,gap:15},
  handle:{height:4,width:42,alignSelf:'center',borderRadius:4,backgroundColor:colors.border},
  sheetHeader:{flexDirection:'row',alignItems:'center',gap:12},

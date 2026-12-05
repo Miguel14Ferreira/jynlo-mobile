@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -15,7 +16,7 @@ export function MenuGroup({title,children}:{title?:string;children:React.ReactNo
 }
 
 export function MenuItem({icon,title,onPress,danger=false,disabled=false,last=false}:{icon:ComponentProps<typeof Ionicons>['name'];title:string;onPress:()=>void;danger?:boolean;disabled?:boolean;last?:boolean}){
- const tone=danger?'#FF8A80':colors.text;
+ const tone=danger?tc('#FF8A80'):colors.text;
  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
   style={({pressed})=>[styles.row,!last&&styles.divider,(pressed||disabled)&&{opacity:0.6}]}>
   <Ionicons name={icon} size={20} color={danger?tone:colors.accent}/>

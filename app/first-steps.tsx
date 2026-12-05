@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useEffect,useMemo,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -114,7 +115,7 @@ const styles=StyleSheet.create({
  input:{borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface,color:C.white,paddingHorizontal:14,minHeight:MobileTheme.touchTarget,fontSize:15},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:8},
  chip:{borderWidth:1,borderColor:C.border,borderRadius:999,paddingHorizontal:14,paddingVertical:10,minHeight:44,justifyContent:'center',backgroundColor:C.surface},
- chipOn:{borderColor:C.mint,backgroundColor:'rgba(42,224,202,0.16)'},
+ chipOn:{borderColor:C.mint,backgroundColor:tc('rgba(42,224,202,0.16)')},
  chipText:{color:C.white,fontWeight:'700'},
  chipTextOn:{color:C.mint},
  community:{flexDirection:'row',alignItems:'center',gap:12,padding:14,borderRadius:16,backgroundColor:C.surface},

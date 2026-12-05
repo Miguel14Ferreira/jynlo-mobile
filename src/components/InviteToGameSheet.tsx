@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -70,17 +71,17 @@ export function InviteToGameSheet({visible,onClose,username,token,me}:{visible:b
 }
 
 const styles=StyleSheet.create({
- backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.5)',justifyContent:'flex-end'},
- sheet:{backgroundColor:'#10283a',borderTopLeftRadius:20,borderTopRightRadius:20,padding:16,paddingBottom:28,gap:10,borderWidth:1,borderColor:'#2c5568'},
+ backdrop:{flex:1,backgroundColor:tc('rgba(0,0,0,.5)'),justifyContent:'flex-end'},
+ sheet:{backgroundColor:tc('#10283a'),borderTopLeftRadius:20,borderTopRightRadius:20,padding:16,paddingBottom:28,gap:10,borderWidth:1,borderColor:tc('#2c5568')},
  head:{color:C.white,fontSize:18,fontWeight:'900'},
- handle:{alignSelf:'center',width:40,height:4,borderRadius:2,backgroundColor:'#2c5568',marginBottom:4},
- rowIcon:{width:38,height:38,borderRadius:12,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ handle:{alignSelf:'center',width:40,height:4,borderRadius:2,backgroundColor:tc('#2c5568'),marginBottom:4},
+ rowIcon:{width:38,height:38,borderRadius:12,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center'},
  emptyGames:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,paddingVertical:4},
  createGame:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:12,minHeight:36,borderRadius:18,borderWidth:1,borderColor:C.mint},
  createGameText:{color:C.mint,fontWeight:'800',fontSize:13},label:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:.5},
- row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,borderTopWidth:1,borderTopColor:'#1c3a4a'},
+ row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,borderTopWidth:1,borderTopColor:tc('#1c3a4a')},
  title:{color:C.white,fontWeight:'800',fontSize:14},sub:{color:C.muted,fontSize:13},
  btn:{minHeight:34,paddingHorizontal:14,borderRadius:17,borderWidth:1,borderColor:C.mint,justifyContent:'center'},btnText:{color:C.mint,fontWeight:'800',fontSize:13},
  btnDone:{borderColor:C.border},btnDoneText:{color:C.mint},
- error:{color:'#ffb4b4',fontSize:13},close:{minHeight:44,alignItems:'center',justifyContent:'center'},closeText:{color:C.muted,fontWeight:'700'},
+ error:{color:tc('#ffb4b4'),fontSize:13},close:{minHeight:44,alignItems:'center',justifyContent:'center'},closeText:{color:C.muted,fontWeight:'700'},
 });

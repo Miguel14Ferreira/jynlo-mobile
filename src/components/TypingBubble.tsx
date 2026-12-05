@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef} from 'react';
 import {AccessibilityInfo,Animated,Easing,StyleSheet,Text,View} from 'react-native';
 
@@ -33,7 +34,7 @@ const styles=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:8,paddingVertical:4,minHeight:34},
  bubble:{flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:12,paddingVertical:10,
   borderTopLeftRadius:16,borderTopRightRadius:16,borderBottomRightRadius:16,borderBottomLeftRadius:4,
-  backgroundColor:'rgba(36,74,90,.92)',borderWidth:1,borderColor:'rgba(96,176,182,.25)'},
- dot:{width:7,height:7,borderRadius:4,backgroundColor:'#9fe8d6'},
- who:{color:'#8fd9c8',fontSize:12,fontWeight:'600',flexShrink:1},
+  backgroundColor:tc('rgba(36,74,90,.92)'),borderWidth:1,borderColor:tc('rgba(96,176,182,.25)')},
+ dot:{width:7,height:7,borderRadius:4,backgroundColor:tc('#9fe8d6')},
+ who:{color:tc('#8fd9c8'),fontSize:12,fontWeight:'600',flexShrink:1},
 });

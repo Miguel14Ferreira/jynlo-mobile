@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useRef,useState} from 'react';
 import {ActivityIndicator,Modal,Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -45,13 +46,13 @@ export function PostPhotoEditModal({uri,onDone,onClose}:{uri:string|null;onDone:
 }
 
 const styles=StyleSheet.create({
- screen:{flex:1,backgroundColor:'#020A10',alignItems:'center',gap:10},
+ screen:{flex:1,backgroundColor:tc('#020A10'),alignItems:'center',gap:10},
  bar:{width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,minHeight:48},
  title:{color:C.white,fontSize:17,fontWeight:'800'},
  cancel:{color:C.muted,fontSize:15,fontWeight:'700'},
  done:{backgroundColor:C.mint,borderRadius:12,paddingHorizontal:16,minHeight:40,justifyContent:'center'},
  doneText:{color:C.background,fontWeight:'800',fontSize:14},
  hint:{color:C.muted,fontSize:12},
- frame:{borderRadius:12,overflow:'hidden',backgroundColor:'#000'},
- error:{color:'#FCA5A5',fontSize:13},
+ frame:{borderRadius:12,overflow:'hidden',backgroundColor:tc('#000')},
+ error:{color:tc('#FCA5A5'),fontSize:13},
 });

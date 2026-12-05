@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {usePathname,useRouter} from 'expo-router';
@@ -33,7 +34,7 @@ export function ActiveCallBar(){
 }
 const styles=StyleSheet.create({
  bar:{flexDirection:'row',alignItems:'center',gap:8,
-  paddingHorizontal:16,paddingBottom:8,backgroundColor:'#0E7A5F'},
+  paddingHorizontal:16,paddingBottom:8,backgroundColor:tc('#0E7A5F')},
  dot:{width:9,height:9,borderRadius:5,backgroundColor:C.white},
  text:{color:C.white,fontWeight:'800',fontSize:13,flexShrink:1},
 });

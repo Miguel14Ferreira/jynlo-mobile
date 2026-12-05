@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useState} from 'react';
 import {Linking,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -208,7 +209,7 @@ export default function TeamRosterImport({teamId,token,members=[],onImported}:{t
  </View>;
 }
 const styles=StyleSheet.create({
- pasteInput:{minHeight:120,maxHeight:220,borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,textAlignVertical:'top',backgroundColor:'#061F2E'},
+ pasteInput:{minHeight:120,maxHeight:220,borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,textAlignVertical:'top',backgroundColor:tc('#061F2E')},
  box:{marginTop:14,padding:14,gap:10,borderRadius:14,borderWidth:1,borderStyle:'dashed',borderColor:C.border},
  heading:{color:C.white,fontSize:16,fontWeight:'900'},note:{color:C.muted,fontSize:12,lineHeight:18},
  link:{color:C.mint,fontWeight:'800',fontSize:13},preview:{gap:6},strong:{color:C.white,fontWeight:'800',fontSize:13},

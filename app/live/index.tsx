@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
@@ -92,11 +93,11 @@ const styles=StyleSheet.create({
  panel:{backgroundColor:C.surface,borderRadius:16,padding:15,gap:12},
  input:{minHeight:50,borderColor:C.border,borderWidth:1,borderRadius:12,backgroundColor:C.background,color:C.white,paddingHorizontal:13},
  liveItem:{flexDirection:'row',alignItems:'center',gap:10,padding:12,borderWidth:1,borderColor:C.border,borderRadius:12},
- liveBadge:{alignSelf:'flex-start',backgroundColor:'#e11d48',borderRadius:4,paddingHorizontal:6,paddingVertical:1},
- liveBadgeText:{color:'#fff',fontWeight:'900',fontSize:10,letterSpacing:.6},
- ring:{width:50,height:50,borderRadius:25,borderWidth:2,borderColor:'#fb4b5d',alignItems:'center',justifyContent:'center'},
- avatar:{width:42,height:42,borderRadius:21},avatarEmpty:{backgroundColor:'#1d4d5c',alignItems:'center',justifyContent:'center'},
- avatarLetter:{color:'#fff',fontWeight:'900',fontSize:17},
+ liveBadge:{alignSelf:'flex-start',backgroundColor:tc('#e11d48'),borderRadius:4,paddingHorizontal:6,paddingVertical:1},
+ liveBadgeText:{color:tc('#fff'),fontWeight:'900',fontSize:10,letterSpacing:.6},
+ ring:{width:50,height:50,borderRadius:25,borderWidth:2,borderColor:tc('#fb4b5d'),alignItems:'center',justifyContent:'center'},
+ avatar:{width:42,height:42,borderRadius:21},avatarEmpty:{backgroundColor:tc('#1d4d5c'),alignItems:'center',justifyContent:'center'},
+ avatarLetter:{color:tc('#fff'),fontWeight:'900',fontSize:17},
  watch:{backgroundColor:C.mint,borderRadius:10,paddingHorizontal:12,paddingVertical:8},
  liveTitle:{color:C.white,fontWeight:'900',fontSize:14},
  watchText:{color:C.background,fontWeight:'900',fontSize:13}

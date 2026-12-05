@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import {TypingBubble} from './TypingBubble';
 import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
@@ -778,7 +779,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
      onSent={async()=>{await refresh(true,version.current);}}/>
    </>:null}
    {kind==='chat'?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending||uploading}
-    onPress={()=>{setToolsOpen(false);setPollOpen(true);}} style={styles.attachmentButton}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/></Pressable>:null}
+    onPress={()=>{setToolsOpen(false);setPollOpen(true);}} style={styles.attachmentButton}><Glyph name="stats-chart-outline" size={20} color={tc('#D4F6F2')}/></Pressable>:null}
   </View>:null}
   {media.length?<View style={styles.selectedMedia}>
    <Text style={styles.sub}>{t('{a} ficheiro(s) selecionado(s) · A legenda é opcional.',{a:media.length})}</Text>
@@ -806,7 +807,7 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
     accessibilityState={{disabled:sending||uploading||(!media.length&&!draft.trim())}}
     disabled={sending||uploading||(!media.length&&!draft.trim())} onPress={()=>void send()}
     style={kind==='chat'?[chatLook.send,(sending||uploading||(!media.length&&!draft.trim()))&&{opacity:.5}]:styles.button}>
-    <JynloIcon name="send" size={kind==='chat'?22:20} color="#062A30"/>
+    <JynloIcon name="send" size={kind==='chat'?22:20} color={tc('#062A30')}/>
     {kind==='feed'?<Text style={styles.buttonText}>{sending?t('A publicar…'):t('Publicar')}</Text>:null}
    </Pressable>}
   </View>
@@ -978,75 +979,75 @@ export default function SportsTeamContentPanel({teamId,kind,token,username}:Prop
 }
 const styles=StyleSheet.create({
  pollButton:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},
- panel:{borderRadius:18,padding:14,gap:12,backgroundColor:'#082B39'},
- chatHistory:{height:470,maxHeight:470,minHeight:240,borderWidth:1,borderColor:'#3AAEAA55',borderRadius:14,backgroundColor:'#041D29'},
+ panel:{borderRadius:18,padding:14,gap:12,backgroundColor:tc('#082B39')},
+ chatHistory:{height:470,maxHeight:470,minHeight:240,borderWidth:1,borderColor:tc('#3AAEAA55'),borderRadius:14,backgroundColor:tc('#041D29')},
  chatHistoryKeyboard:{height:230,maxHeight:230,minHeight:120},
  feedHistory:{maxHeight:780},
  historyContent:{gap:11,paddingBottom:12,paddingHorizontal:5},
  newMessagesButton:{alignSelf:'center',paddingHorizontal:15,paddingVertical:10,
-   borderWidth:1,borderColor:C.mint,borderRadius:24,backgroundColor:'#124C50'},
+   borderWidth:1,borderColor:C.mint,borderRadius:24,backgroundColor:tc('#124C50')},
  newMessagesText:{color:C.mint,fontWeight:'800',fontSize:12},
- headingRow:{flexDirection:'row',alignItems:'center',gap:11,borderBottomColor:'#42BDAE40',borderBottomWidth:1,paddingBottom:12},
+ headingRow:{flexDirection:'row',alignItems:'center',gap:11,borderBottomColor:tc('#42BDAE40'),borderBottomWidth:1,paddingBottom:12},
  authorHeader:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:5},
- authorAvatar:{width:37,height:37,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:'#198B8C'},
+ authorAvatar:{width:37,height:37,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:tc('#198B8C')},
  authorAvatarPhoto:{width:37,height:37,borderRadius:19},
  authorLink:{alignSelf:'flex-start',minHeight:36,justifyContent:'center'},
- avatarLetter:{color:'#062A30',fontWeight:'900',fontSize:17},
+ avatarLetter:{color:tc('#062A30'),fontWeight:'900',fontSize:17},
  title:{fontSize:18,color:C.white,fontWeight:'800'},sub:{fontSize:12,color:C.muted,lineHeight:18},
  empty:{padding:18,textAlign:'center',color:C.muted},error:{color:C.danger,fontSize:12},
- entry:{borderRadius:17,padding:13,gap:9,backgroundColor:'#0D3945'},
+ entry:{borderRadius:17,padding:13,gap:9,backgroundColor:tc('#0D3945')},
  chatBubble:{...chatLook.message,gap:6},
  ownChatBubble:{...chatLook.mine},
- ownEntry:{backgroundColor:'#12554D',borderColor:'#3CBB9B80'},
- feedComment:{marginLeft:18,borderLeftWidth:3,borderLeftColor:C.mint,backgroundColor:'#0B303C'},
+ ownEntry:{backgroundColor:tc('#12554D'),borderColor:tc('#3CBB9B80')},
+ feedComment:{marginLeft:18,borderLeftWidth:3,borderLeftColor:C.mint,backgroundColor:tc('#0B303C')},
  historyLoadMore:{paddingVertical:12,alignItems:'center',gap:7},
  commentToggle:{alignSelf:'flex-start',minHeight:40,justifyContent:'center'},
  commentToggleText:{color:C.mint,fontSize:12,fontWeight:'800'},
- inlineCommentComposer:{gap:10,padding:12,borderRadius:12,backgroundColor:'#103D43'},
+ inlineCommentComposer:{gap:10,padding:12,borderRadius:12,backgroundColor:tc('#103D43')},
  commentContext:{color:C.mint,fontSize:12,fontWeight:'800'},author:{fontSize:11,fontWeight:'800',color:C.mint},
  body:{fontSize:14,lineHeight:20,color:C.white},
- input:{minHeight:78,borderWidth:1,borderColor:'#3BB6AA66',borderRadius:14,padding:12,color:C.white,textAlignVertical:'top',backgroundColor:'#061F2E'},
+ input:{minHeight:78,borderWidth:1,borderColor:tc('#3BB6AA66'),borderRadius:14,padding:12,color:C.white,textAlignVertical:'top',backgroundColor:tc('#061F2E')},
  chatInput:{...chatLook.input,minWidth:0,textAlignVertical:'center'},
  chatComposerRow:{flexDirection:'row',alignItems:'flex-end',gap:8},
  feedComposerColumn:{gap:9},
  chatSendButton:{width:48,minWidth:48,minHeight:48,paddingHorizontal:0},
  button:{backgroundColor:C.mint,borderRadius:11,padding:12,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,minHeight:48},
- buttonText:{color:'#062A30',fontWeight:'800'},
+ buttonText:{color:tc('#062A30'),fontWeight:'800'},
  actions:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:14,paddingTop:6},
  actionText:{color:C.mint,fontSize:12,fontWeight:'800'},
- entryAction:{minWidth:40,minHeight:40,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:'#153B45'},
- sharedGif:{width:'100%',height:190,borderRadius:12,backgroundColor:'#102E38'},
+ entryAction:{minWidth:40,minHeight:40,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:tc('#153B45')},
+ sharedGif:{width:'100%',height:190,borderRadius:12,backgroundColor:tc('#102E38')},
  mapLink:{flexDirection:'row',alignSelf:'flex-start',alignItems:'center',gap:8,padding:9,borderWidth:1,borderColor:C.border,borderRadius:11},
- editBox:{gap:10,borderRadius:12,padding:10,backgroundColor:'#0A323D'},
- editInput:{minHeight:70,maxHeight:170,borderWidth:1,borderColor:'#4B8987',borderRadius:10,
-  padding:11,color:C.white,textAlignVertical:'top',backgroundColor:'#061F2E',fontSize:14},
+ editBox:{gap:10,borderRadius:12,padding:10,backgroundColor:tc('#0A323D')},
+ editInput:{minHeight:70,maxHeight:170,borderWidth:1,borderColor:tc('#4B8987'),borderRadius:10,
+  padding:11,color:C.white,textAlignVertical:'top',backgroundColor:tc('#061F2E'),fontSize:14},
  editActions:{flexDirection:'row',justifyContent:'flex-end',gap:8,alignItems:'center'},
- editCancel:{minHeight:40,justifyContent:'center',paddingHorizontal:13,borderRadius:10,borderWidth:1,borderColor:'#3C7D86'},
- editCancelText:{color:'#CEE8E6',fontWeight:'700'},
+ editCancel:{minHeight:40,justifyContent:'center',paddingHorizontal:13,borderRadius:10,borderWidth:1,borderColor:tc('#3C7D86')},
+ editCancelText:{color:tc('#CEE8E6'),fontWeight:'700'},
  editSave:{minHeight:40,justifyContent:'center',paddingHorizontal:14,borderRadius:10,backgroundColor:C.mint},
- editSaveText:{color:'#06313B',fontWeight:'800'},
+ editSaveText:{color:tc('#06313B'),fontWeight:'800'},
  editDisabled:{opacity:.45},
  messageMore:{alignSelf:'flex-end',minHeight:36,minWidth:40,alignItems:'center',justifyContent:'center',
-  borderRadius:9,backgroundColor:'#103D49'},
- contextActions:{alignSelf:'flex-end',padding:5,backgroundColor:'#153E4C',borderRadius:12,gap:5},
+  borderRadius:9,backgroundColor:tc('#103D49')},
+ contextActions:{alignSelf:'flex-end',padding:5,backgroundColor:tc('#153E4C'),borderRadius:12,gap:5},
  replyQuote:{flexDirection:'row',alignItems:'center',gap:7,padding:8,borderLeftWidth:3,
-  borderLeftColor:C.mint,borderRadius:8,backgroundColor:'#092D39'},
- replyQuoteText:{flex:1,color:'#C5E7E5',fontSize:12,lineHeight:17},
+  borderLeftColor:C.mint,borderRadius:8,backgroundColor:tc('#092D39')},
+ replyQuoteText:{flex:1,color:tc('#C5E7E5'),fontSize:12,lineHeight:17},
  searchRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
  searchInput:{flexGrow:1,flexBasis:160,minWidth:0,borderWidth:1,borderColor:C.border,borderRadius:10,padding:9,color:C.white},
  searchButton:{minHeight:44,minWidth:44,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:11},
  reactionRow:{flexDirection:'row',flexWrap:'wrap',gap:6,marginTop:6},
  reactionButton:{borderWidth:1,borderColor:C.border,borderRadius:20,paddingHorizontal:9,paddingVertical:6},
- reactionToggle:{backgroundColor:'#103B46',borderColor:'#326A74',paddingHorizontal:11,minHeight:32},
- reactionSummary:{backgroundColor:'#163F4B',borderColor:'#468B8D',paddingHorizontal:8,paddingVertical:4},
- reactionSelected:{borderColor:C.mint,backgroundColor:'#104D50'},
+ reactionToggle:{backgroundColor:tc('#103B46'),borderColor:tc('#326A74'),paddingHorizontal:11,minHeight:32},
+ reactionSummary:{backgroundColor:tc('#163F4B'),borderColor:tc('#468B8D'),paddingHorizontal:8,paddingVertical:4},
+ reactionSelected:{borderColor:C.mint,backgroundColor:tc('#104D50')},
  reactionLabel:{color:C.white,fontSize:12},
  selectedMedia:{gap:8},
  mediaPreviews:{flexDirection:'row',flexWrap:'wrap',gap:8},
- mediaPreviewCard:{width:78,height:78,borderRadius:10,overflow:'hidden',backgroundColor:'#143A47',borderWidth:1,borderColor:C.border},
+ mediaPreviewCard:{width:78,height:78,borderRadius:10,overflow:'hidden',backgroundColor:tc('#143A47'),borderWidth:1,borderColor:C.border},
  mediaPreviewImage:{width:'100%',height:'100%'},
  mediaPreviewVideo:{flex:1,justifyContent:'center',alignItems:'center'},
- removeMedia:{position:'absolute',right:2,top:2,minWidth:30,minHeight:30,borderRadius:15,backgroundColor:'#092934DD',justifyContent:'center',alignItems:'center'},
+ removeMedia:{position:'absolute',right:2,top:2,minWidth:30,minHeight:30,borderRadius:15,backgroundColor:tc('#092934DD'),justifyContent:'center',alignItems:'center'},
  attachmentActions:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:10},
- attachmentButton:{padding:11,minHeight:44,minWidth:48,alignItems:'center',borderWidth:1,borderColor:C.border,borderRadius:12,justifyContent:'center',backgroundColor:'#143A47'}
+ attachmentButton:{padding:11,minHeight:44,minWidth:48,alignItems:'center',borderWidth:1,borderColor:C.border,borderRadius:12,justifyContent:'center',backgroundColor:tc('#143A47')}
 });

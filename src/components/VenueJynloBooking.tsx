@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -163,21 +164,21 @@ const styles=StyleSheet.create({
  panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  head:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8},
  title:{color:C.white,fontSize:18,fontWeight:'900'},
- badge:{color:'#063a35',backgroundColor:'#62e6c4',borderRadius:999,paddingHorizontal:10,paddingVertical:3,fontSize:12,fontWeight:'800',overflow:'hidden'},
+ badge:{color:tc('#063a35'),backgroundColor:tc('#62e6c4'),borderRadius:999,paddingHorizontal:10,paddingVertical:3,fontSize:12,fontWeight:'800',overflow:'hidden'},
  hint:{color:C.muted,fontSize:14,lineHeight:20},
  day:{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:12,borderWidth:1,borderColor:C.border},
- dayOn:{backgroundColor:'#62e6c4',borderColor:'#62e6c4'},
- dayText:{color:C.white,fontWeight:'800',fontSize:14},dayTextOn:{color:'#063a35'},
+ dayOn:{backgroundColor:tc('#62e6c4'),borderColor:tc('#62e6c4')},
+ dayText:{color:C.white,fontWeight:'800',fontSize:14},dayTextOn:{color:tc('#063a35')},
  court:{gap:6,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  courtName:{color:C.white,fontSize:16,fontWeight:'900'},
  slots:{flexDirection:'row',flexWrap:'wrap',gap:8},
- slot:{minWidth:68,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:'rgba(94,230,200,0.5)'},
- slotTaken:{opacity:0.35},slotOn:{backgroundColor:'#62e6c4'},
- slotText:{color:C.white,fontWeight:'800',fontSize:15},slotTextTaken:{textDecorationLine:'line-through'},slotTextOn:{color:'#063a35'},
+ slot:{minWidth:68,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:tc('rgba(94,230,200,0.5)')},
+ slotTaken:{opacity:0.35},slotOn:{backgroundColor:tc('#62e6c4')},
+ slotText:{color:C.white,fontWeight:'800',fontSize:15},slotTextTaken:{textDecorationLine:'line-through'},slotTextOn:{color:tc('#063a35')},
  confirm:{gap:10,padding:14,borderRadius:14,backgroundColor:C.background},
  input:{minHeight:46,paddingHorizontal:12,paddingVertical:10,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,color:C.white,fontSize:15,textAlignVertical:'top'},
- ok:{color:'#7ae5c5',fontWeight:'800',fontSize:15},
- error:{color:'#ffb4b4',fontSize:14},
+ ok:{color:tc('#7ae5c5'),fontWeight:'800',fontSize:15},
+ error:{color:tc('#ffb4b4'),fontSize:14},
  link:{minHeight:44,justifyContent:'center'},
- linkText:{color:'#7ae5c5',fontWeight:'800',fontSize:15,textDecorationLine:'underline'}
+ linkText:{color:tc('#7ae5c5'),fontWeight:'800',fontSize:15,textDecorationLine:'underline'}
 });

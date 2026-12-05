@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {JynloIcon} from '../../src/components/JynloIcon';
@@ -302,16 +303,16 @@ const styles=StyleSheet.create({
  listTitle:{fontSize:17,fontWeight:'900',color:T.text},listCount:{color:T.muted,fontSize:12},
  conversationTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  tile:{borderRadius:14,paddingVertical:10,paddingHorizontal:6,flexDirection:'row',alignItems:'center',gap:12,minHeight:70},
- unreadTile:{backgroundColor:'rgba(56,224,192,.07)'},pressedTile:{opacity:.78},
+ unreadTile:{backgroundColor:tc('rgba(56,224,192,.07)')},pressedTile:{opacity:.78},
  avatar:{width:52,height:52,borderRadius:26,backgroundColor:T.raised,alignItems:'center',justifyContent:'center',overflow:'hidden'},
  avatarPhoto:{width:'100%',height:'100%'},
- communityAvatar:{backgroundColor:'#0C4650',borderRadius:16},sessionAvatar:{backgroundColor:'#15453F',borderRadius:16},
+ communityAvatar:{backgroundColor:tc('#0C4650'),borderRadius:16},sessionAvatar:{backgroundColor:tc('#15453F'),borderRadius:16},
  avatarSymbol:{fontSize:21,fontWeight:'800',color:T.accent},
  conversationBody:{flex:1,gap:5},
  item:{flexShrink:1,fontWeight:'800',fontSize:15,color:T.text},itemUnread:{fontWeight:'900'},
  preview:{color:T.muted,fontSize:12,lineHeight:17},previewUnread:{color:T.text,fontWeight:'700'},
  tiny:{fontSize:12,color:T.muted},unreadTime:{color:T.accent,fontWeight:'800'},
- alert:{backgroundColor:'#27463D',borderRadius:MobileTheme.radius.md,padding:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+ alert:{backgroundColor:tc('#27463D'),borderRadius:MobileTheme.radius.md,padding:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
  alertText:{color:T.accent,fontWeight:'800',fontSize:13},
  unread:{fontWeight:'900',color:T.background,backgroundColor:T.accent,paddingHorizontal:9,paddingVertical:5,borderRadius:MobileTheme.radius.pill,overflow:'hidden'},
  arrow:{color:T.accent,fontSize:25},

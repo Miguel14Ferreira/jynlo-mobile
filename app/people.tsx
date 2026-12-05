@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useMemo,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -134,9 +135,9 @@ const styles=StyleSheet.create({title:{fontSize:26,fontWeight:'900',color:C.whit
   search:{color:C.white,borderWidth:1,borderColor:C.border,borderRadius:12,backgroundColor:C.surface,padding:13,minHeight:50},
   person:{flexDirection:'row',gap:10,padding:12,borderRadius:14,backgroundColor:C.surface,alignItems:'center'},
   who:{flex:1,flexDirection:'row',gap:12,alignItems:'center',minWidth:0},
-  avatar:{width:45,height:45,borderRadius:23,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  avatar:{width:45,height:45,borderRadius:23,backgroundColor:tc('#125C6B'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
   initial:{color:C.white,fontSize:20,fontWeight:'900'},name:{color:C.white,fontWeight:'900',fontSize:15},handle:{fontSize:12,color:C.muted,marginTop:2},
   reason:{fontSize:11,color:C.mint,marginTop:3,fontWeight:'700'},reasonMuted:{fontSize:11,color:C.muted,marginTop:3},
-  add:{minHeight:38,paddingHorizontal:12,borderRadius:10,backgroundColor:C.mint,justifyContent:'center'},addText:{color:'#032126',fontWeight:'900',fontSize:13},
+  add:{minHeight:38,paddingHorizontal:12,borderRadius:10,backgroundColor:C.mint,justifyContent:'center'},addText:{color:tc('#032126'),fontWeight:'900',fontSize:13},
   addSent:{backgroundColor:'transparent',borderWidth:1,borderColor:C.border},addSentText:{color:C.muted},
   dismiss:{width:32,height:44,alignItems:'center',justifyContent:'center'},dismissText:{color:C.muted,fontSize:16}});

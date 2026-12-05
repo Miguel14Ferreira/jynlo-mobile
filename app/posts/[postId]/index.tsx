@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {Glyph} from '../../../src/components/Glyph';
 import {KeyboardFrame,useKeyboardReveal} from '../../../src/components/KeyboardFrame';
@@ -240,7 +241,7 @@ export default function NotificationPost(){
 }
 const styles=StyleSheet.create({
  screen:{flex:1,backgroundColor:T.background},content:{padding:16,gap:14},
- photoOverlay:{flex:1,backgroundColor:'#020A10',padding:12,justifyContent:'center',gap:12},fullImage:{width:'100%',height:'85%'},closePhoto:{alignSelf:'center',minHeight:48,justifyContent:'center',paddingHorizontal:22,backgroundColor:T.surface,borderRadius:14},closePhotoText:{color:T.text,fontWeight:'800'},
+ photoOverlay:{flex:1,backgroundColor:tc('#020A10'),padding:12,justifyContent:'center',gap:12},fullImage:{width:'100%',height:'85%'},closePhoto:{alignSelf:'center',minHeight:48,justifyContent:'center',paddingHorizontal:22,backgroundColor:T.surface,borderRadius:14},closePhotoText:{color:T.text,fontWeight:'800'},
  post:{padding:16,gap:12,backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl},
  author:{color:T.text,fontSize:15,fontWeight:'900'},handle:{color:T.muted,fontSize:12},body:{color:T.text,fontSize:14,lineHeight:21},
  image:{width:'100%',height:260,backgroundColor:T.raised,borderRadius:MobileTheme.radius.lg},

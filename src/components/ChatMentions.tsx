@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useMemo,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Linking,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -61,13 +62,13 @@ export function ChatMentionSuggestions({draft,token,onChange,disabled=false}:{
  </View>;
 }
 const styles=StyleSheet.create({
- link:{color:'#8FF5FF',textDecorationLine:'underline'},
+ link:{color:tc('#8FF5FF'),textDecorationLine:'underline'},
  mention:{color:C.mint,fontWeight:'800',textDecorationLine:'underline'},
- box:{borderRadius:13,backgroundColor:'#092F3C',
+ box:{borderRadius:13,backgroundColor:tc('#092F3C'),
   padding:7,gap:2,maxHeight:245},
  loading:{color:C.muted,fontSize:12,padding:8},
  choice:{flexDirection:'row',alignItems:'center',gap:10,minHeight:44,
-  paddingVertical:9,paddingHorizontal:12,borderRadius:9,backgroundColor:'#124651'},
+  paddingVertical:9,paddingHorizontal:12,borderRadius:9,backgroundColor:tc('#124651')},
  handle:{color:C.mint,fontWeight:'800',fontSize:14},
  name:{color:C.white,fontSize:12,flexShrink:1}
 });

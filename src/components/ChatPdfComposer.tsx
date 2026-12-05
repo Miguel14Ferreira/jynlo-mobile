@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
@@ -114,5 +115,5 @@ const styles=StyleSheet.create({
  panel:{gap:8,padding:12,borderRadius:14,backgroundColor:C.surface},
  compactPanel:{gap:6},compactExpanded:{width:'100%',gap:8,padding:10,backgroundColor:C.surface,borderRadius:12},iconAction:{width:44,height:28,justifyContent:'center',alignItems:'center'},
  details:{gap:8},name:{fontSize:14,fontWeight:'700',color:C.white},
- note:{fontSize:12,color:C.muted},error:{fontSize:12,color:'#FF9898'}
+ note:{fontSize:12,color:C.muted},error:{fontSize:12,color:tc('#FF9898')}
 });

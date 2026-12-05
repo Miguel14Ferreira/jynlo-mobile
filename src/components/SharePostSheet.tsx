@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {KeyboardFrame} from './KeyboardFrame';
 import {ActivityIndicator,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -53,15 +54,15 @@ export function SharePostSheet({text,token,onClose}:{text:string|null;token:stri
 }
 
 const styles=StyleSheet.create({
- backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.55)'},
+ backdrop:{flex:1,backgroundColor:tc('rgba(0,0,0,.55)')},
  sheet:{backgroundColor:C.surface,borderTopLeftRadius:20,borderTopRightRadius:20,padding:16,gap:10},
  title:{color:C.white,fontWeight:'900',fontSize:18},
  row:{flexDirection:'row',gap:8},
  input:{flex:1,minHeight:44,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2},
  send:{minHeight:44,paddingHorizontal:16,borderRadius:22,backgroundColor:C.mint,justifyContent:'center'},
- sendText:{color:'#04211b',fontWeight:'900'},
+ sendText:{color:tc('#04211b'),fontWeight:'900'},
  hint:{color:C.muted,fontSize:13},
- error:{color:'#ffb4a8'},
+ error:{color:tc('#ffb4a8')},
  peer:{minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:C.border},
  peerText:{color:C.white,fontWeight:'800'},
  peerAction:{color:C.mint,fontWeight:'900'},

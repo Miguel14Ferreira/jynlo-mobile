@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -57,7 +58,7 @@ export default function ProfilePosts({username,token}:{username:string;token:str
        {preview&&first?.type==='image'?<ProtectedProfileImage src={first.url} token={token} style={styles.image} resizeMode="cover"/>:
         first?.type==='video'?<View style={styles.placeholder}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" size={23} color={T.accent}/><Text style={styles.metaText}>{t('Vídeo')}</Text></View><Text style={styles.content} numberOfLines={2}>{item.content}</Text></View>:
         <View style={styles.placeholder}><Text style={styles.content} numberOfLines={4}>{item.content}</Text></View>}
-       {album.length>1?<View style={styles.albumMark}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="gallery" size={15} color="#fff"/><Text style={styles.albumMarkText}>{album.length}</Text></View></View>:null}
+       {album.length>1?<View style={styles.albumMark}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="gallery" size={15} color={tc('#fff')}/><Text style={styles.albumMarkText}>{album.length}</Text></View></View>:null}
       </View>;
     })()}
    </Pressable>)}
@@ -70,11 +71,11 @@ export default function ProfilePosts({username,token}:{username:string;token:str
 }
 const T=MobileTheme.colors;
 const styles=StyleSheet.create({
- albumMark:{position:'absolute',top:7,right:7,paddingHorizontal:7,paddingVertical:3,backgroundColor:'rgba(0,0,0,.76)',borderRadius:9},
- albumMarkText:{fontSize:11,fontWeight:'800',color:'#fff'},
+ albumMark:{position:'absolute',top:7,right:7,paddingHorizontal:7,paddingVertical:3,backgroundColor:tc('rgba(0,0,0,.76)'),borderRadius:9},
+ albumMarkText:{fontSize:11,fontWeight:'800',color:tc('#fff')},
  section:{gap:13},title:{fontSize:19,fontWeight:'900',color:C.white},description:{color:T.muted,fontSize:12,lineHeight:18},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:3},post:{width:'32.6%',aspectRatio:1,borderRadius:6,overflow:'hidden',backgroundColor:T.surface},
- image:{width:'100%',height:'100%',backgroundColor:'#020A10'},placeholder:{height:'100%',backgroundColor:T.raised,justifyContent:'center',alignItems:'center',padding:10,gap:6},
+ image:{width:'100%',height:'100%',backgroundColor:tc('#020A10')},placeholder:{height:'100%',backgroundColor:T.raised,justifyContent:'center',alignItems:'center',padding:10,gap:6},
  mediaIcon:{fontSize:27,color:T.accent},content:{color:T.text,fontSize:12,lineHeight:18,textAlign:'center'},
  meta:{paddingHorizontal:10,paddingVertical:9},metaText:{fontSize:11,color:T.muted},empty:{fontSize:13,color:T.muted,paddingVertical:14}
 });

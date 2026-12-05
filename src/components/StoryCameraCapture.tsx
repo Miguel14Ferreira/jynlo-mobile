@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {launchJynloCamera} from './JynloCamera';
 import {t} from '../lib/i18n';
@@ -100,5 +101,5 @@ const styles=StyleSheet.create({
  primary:{backgroundColor:C.mint},secondary:{borderWidth:1,borderColor:C.border},
  primaryText:{color:C.background,fontWeight:'900'},secondaryText:{color:C.white,fontWeight:'800'},
  loading:{flexDirection:'row',alignItems:'center',gap:9},
- error:{fontSize:12,color:'#FF9F9F'},settingsAction:{minHeight:44,alignSelf:'flex-start',justifyContent:'center',paddingHorizontal:14,borderRadius:10,borderWidth:1,borderColor:C.mint},settingsText:{fontSize:13,color:C.mint,fontWeight:'800'},disabled:{opacity:.5}
+ error:{fontSize:12,color:tc('#FF9F9F')},settingsAction:{minHeight:44,alignSelf:'flex-start',justifyContent:'center',paddingHorizontal:14,borderRadius:10,borderWidth:1,borderColor:C.mint},settingsText:{fontSize:13,color:C.mint,fontWeight:'800'},disabled:{opacity:.5}
 });

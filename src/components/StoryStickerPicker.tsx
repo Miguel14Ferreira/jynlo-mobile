@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useState} from 'react';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -118,15 +119,15 @@ const styles=StyleSheet.create({
  chip:{minHeight:40,paddingHorizontal:12,borderRadius:20,borderWidth:1,borderColor:C.border,justifyContent:'center',backgroundColor:C.surface},
  chipOn:{backgroundColor:C.mint,borderColor:C.mint},
  chipText:{color:C.white,fontWeight:'800'},
- chipTextOn:{color:'#04211b'},
+ chipTextOn:{color:tc('#04211b')},
  form:{gap:8,padding:10,borderRadius:12,backgroundColor:C.surface},
  input:{minHeight:44,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2},
- swatch:{width:30,height:30,borderRadius:15,borderWidth:2,borderColor:'rgba(255,255,255,.4)'},
+ swatch:{width:30,height:30,borderRadius:15,borderWidth:2,borderColor:tc('rgba(255,255,255,.4)')},
  swatchOn:{borderColor:C.mint,borderWidth:3},
  add:{minHeight:42,borderRadius:21,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
- addText:{color:'#04211b',fontWeight:'900'},
+ addText:{color:tc('#04211b'),fontWeight:'900'},
  game:{minHeight:44,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  gameText:{color:C.white,fontWeight:'700'},
  hint:{color:C.muted,fontSize:13},
- error:{color:'#ffb4a8'},
+ error:{color:tc('#ffb4a8')},
 });

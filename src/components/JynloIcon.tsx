@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type {ComponentProps} from 'react';
@@ -59,7 +60,7 @@ const icons:Record<JynloIconName,{regular:ComponentProps<typeof Ionicons>['name'
  'person-add':{regular:'person-add-outline',active:'person-add'},
 };
 
-export function JynloIcon({name,size=24,color='#D4F6F2',active=false}:{
+export function JynloIcon({name,size=24,color=tc('#D4F6F2'),active=false}:{
  name:JynloIconName;
  size?:number;
  color?:string;

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useState} from 'react';
 import {Alert,Modal,Pressable,StyleSheet,Text,View,type StyleProp,type ViewStyle} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -36,11 +37,11 @@ export function AccountMenu({style,children}:{style?:StyleProp<ViewStyle>;childr
  </>;
 }
 const styles=StyleSheet.create({
- backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.35)'},
- menu:{position:'absolute',right:12,minWidth:220,paddingVertical:6,borderRadius:16,backgroundColor:'#072B35'},
+ backdrop:{flex:1,backgroundColor:tc('rgba(0,0,0,.35)')},
+ menu:{position:'absolute',right:12,minWidth:220,paddingVertical:6,borderRadius:16,backgroundColor:tc('#072B35')},
  user:{color:C.muted,fontSize:12,fontWeight:'700',paddingHorizontal:16,paddingTop:8,paddingBottom:4},
  item:{minHeight:46,justifyContent:'center',paddingHorizontal:16},
  itemText:{color:C.white,fontSize:15,fontWeight:'700'},
- logout:{color:'#FF9999',fontSize:15,fontWeight:'800'},
- divider:{height:1,backgroundColor:'rgba(255,255,255,.1)',marginVertical:4},
+ logout:{color:tc('#FF9999'),fontSize:15,fontWeight:'800'},
+ divider:{height:1,backgroundColor:tc('rgba(255,255,255,.1)'),marginVertical:4},
 });

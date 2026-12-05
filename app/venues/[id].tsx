@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Image,Linking,StyleSheet,Text,View} from 'react-native';
@@ -178,7 +179,7 @@ export default function VenueDetailScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
- adults:{color:'#b42318',fontWeight:'800',fontSize:16},
+ adults:{color:tc('#b42318'),fontWeight:'800',fontSize:16},
  card:{backgroundColor:C.surface,borderRadius:18,padding:16,gap:12},
  name:{color:C.white,fontSize:25,fontWeight:'900',lineHeight:32},
  meta:{color:C.muted,fontSize:15,lineHeight:22},
@@ -190,5 +191,5 @@ const styles=StyleSheet.create({
  conditionTitle:{color:C.white,fontSize:15,fontWeight:'800'},
  photoControls:{gap:10},
  bookRow:{gap:8},
- free:{alignSelf:'flex-start',paddingVertical:6,paddingHorizontal:12,borderRadius:999,backgroundColor:'rgba(94,230,200,0.14)',color:'#7ae5c5',fontWeight:'800',fontSize:14,overflow:'hidden'}
+ free:{alignSelf:'flex-start',paddingVertical:6,paddingHorizontal:12,borderRadius:999,backgroundColor:tc('rgba(94,230,200,0.14)'),color:tc('#7ae5c5'),fontWeight:'800',fontSize:14,overflow:'hidden'}
 });

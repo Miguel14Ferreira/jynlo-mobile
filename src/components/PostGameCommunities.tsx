@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
@@ -53,7 +54,7 @@ export function PostGameCommunities({sessionId,token,username}:{sessionId:number
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{gap:10,padding:16,borderRadius:18,backgroundColor:'#0D2A35'},
+ panel:{gap:10,padding:16,borderRadius:18,backgroundColor:tc('#0D2A35')},
  kicker:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:1.2},
  title:{color:C.white,fontSize:20,fontWeight:'900'},help:{color:C.muted,fontSize:14,lineHeight:20},
  option:{gap:8,padding:12,borderRadius:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},

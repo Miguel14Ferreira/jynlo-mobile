@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -190,9 +191,9 @@ const styles=StyleSheet.create({
  actions:{flexDirection:'row',gap:9,flexWrap:'wrap'},
  link:{gap:9},button:{borderRadius:11,paddingVertical:12,paddingHorizontal:14,borderWidth:1,
   borderColor:C.border,minHeight:44,justifyContent:'center'},
- primary:{backgroundColor:'#087F76',borderColor:'#18AD9A'},
- selected:{borderColor:C.mint,backgroundColor:'#195052'},
+ primary:{backgroundColor:tc('#087F76'),borderColor:tc('#18AD9A')},
+ selected:{borderColor:C.mint,backgroundColor:tc('#195052')},
  action:{color:C.white,fontWeight:'800',fontSize:13},
  input:{minHeight:46,borderRadius:11,borderWidth:1,borderColor:C.border,color:C.white,padding:12},
- message:{minHeight:68,textAlignVertical:'top'},feedback:{color:C.mint},error:{color:'#FFB4B4'}
+ message:{minHeight:68,textAlignVertical:'top'},feedback:{color:C.mint},error:{color:tc('#FFB4B4')}
 });

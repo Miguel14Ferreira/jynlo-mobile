@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {useRouter} from 'expo-router';
 import {acceptingVenues} from '../lib/venue-jynlo-api';
@@ -57,15 +58,15 @@ export default function SessionCourtBooking({sessionId,token,venueId,past=false}
 }
 const styles=StyleSheet.create({
  panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
- booked:{borderColor:'rgba(94,230,200,0.55)'},
+ booked:{borderColor:tc('rgba(94,230,200,0.55)')},
  check:{flexDirection:'row',alignItems:'center',gap:8,minHeight:36},
  box:{width:22,height:22,borderRadius:6,borderWidth:2,borderColor:C.mint,alignItems:'center',justifyContent:'center'},
  boxOn:{backgroundColor:C.mint},tick:{color:C.background,fontWeight:'900',fontSize:14},
  checkLabel:{color:C.white,fontWeight:'800',fontSize:15},
  head:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8},
  title:{color:C.white,fontSize:17,fontWeight:'900'},
- state:{color:'#fcd34d',fontWeight:'800',fontSize:14},stateOk:{color:'#7ae5c5'},
+ state:{color:tc('#fcd34d'),fontWeight:'800',fontSize:14},stateOk:{color:tc('#7ae5c5')},
  hint:{color:C.muted,fontSize:14,lineHeight:20},
  input:{minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background,color:C.white,fontSize:15},
- error:{color:'#ffb4b4',fontSize:14}
+ error:{color:tc('#ffb4b4'),fontSize:14}
 });

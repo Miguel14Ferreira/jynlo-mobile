@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useState} from 'react';
 import {t} from '../lib/i18n';
 import {FlatList,Modal,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -95,7 +96,7 @@ const styles=StyleSheet.create({
  fieldText:{color:C.white,fontWeight:'700',fontSize:14,flexShrink:1},placeholder:{color:C.muted},
  chevron:{fontSize:17,color:C.mint},disabled:{opacity:.55},
  error:{color:C.danger,fontSize:13,lineHeight:19,marginTop:6},
- overlay:{flex:1,justifyContent:'flex-end'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,.75)'},
+ overlay:{flex:1,justifyContent:'flex-end'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:tc('rgba(0,0,0,.75)')},
  sheet:{backgroundColor:C.background,borderTopLeftRadius:22,borderTopRightRadius:22,maxHeight:'70%',paddingHorizontal:16,paddingTop:14,paddingBottom:30,borderWidth:1,borderColor:C.border},
  heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:12},
  title:{fontSize:19,fontWeight:'900',color:C.white},

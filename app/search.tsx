@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {currentLocale,t} from '../src/lib/i18n';
 import {ActivityIndicator,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -83,7 +84,7 @@ const styles=StyleSheet.create({
  sectionHead:{flexDirection:'row',alignItems:'center',gap:8,marginTop:6},
  sectionTitle:{color:C.white,fontSize:16,fontWeight:'900'},
  row:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:14,backgroundColor:C.surface,minHeight:MobileTheme.touchTarget},
- avatar:{width:40,height:40,borderRadius:20,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center'},
+ avatar:{width:40,height:40,borderRadius:20,backgroundColor:tc('#125C6B'),alignItems:'center',justifyContent:'center'},
  initial:{color:C.white,fontWeight:'900'},
  title:{color:C.white,fontWeight:'800',fontSize:15},
  subtitle:{color:C.muted,fontSize:12,marginTop:2},

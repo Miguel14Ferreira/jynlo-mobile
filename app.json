@@ -5,7 +5,7 @@
     "scheme": "jynlo",
     "version": "1.6.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/jynlo-icon.png",
     "ios": {
       "supportsTablet": false,

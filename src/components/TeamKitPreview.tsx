@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {t} from '../lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
@@ -12,10 +13,10 @@ type Props={
 /** Deliberately image-free kit preview: identical saved colors and pattern on iOS/Android. */
 export default function TeamKitPreview({primary,secondary,pattern='PLAIN',
  accent,garment='jersey',side='front',playerName='',playerNumber='',size=64}:Props){
- const third=safeTeamKitColor(accent,'#FFFFFF');
+ const third=safeTeamKitColor(accent,tc('#FFFFFF'));
  const sleeveless=garment==='singlet'||garment==='vest';
- const main=safeTeamKitColor(primary,'#19CBB6');
- const contrast=safeTeamKitColor(secondary,'#F0FAFB');
+ const main=safeTeamKitColor(primary,tc('#19CBB6'));
+ const contrast=safeTeamKitColor(secondary,tc('#F0FAFB'));
  const choice:TeamKitPattern=['PLAIN','STRIPES','DIAGONAL','HOOPS','HALVES','CHEVRON'].includes(pattern||'')?(pattern||'PLAIN'):'PLAIN';
  const unit=size/64;
  const shirtStyle={width:38*unit,height:47*unit,left:13*unit,top:13*unit,
@@ -64,5 +65,5 @@ const styles=StyleSheet.create({
  torso:{position:'absolute',overflow:'hidden',borderBottomLeftRadius:4,borderBottomRightRadius:4},
  stripes:{flex:1,flexDirection:'row'},
  collar:{position:'absolute',borderBottomLeftRadius:8,borderBottomRightRadius:8,
-   borderTopWidth:0,backgroundColor:'#0B2A38'}
+   borderTopWidth:0,backgroundColor:tc('#0B2A38')}
 });

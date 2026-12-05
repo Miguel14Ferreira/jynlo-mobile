@@ -63,7 +63,8 @@ function once(source){
  return s;
 }
 module.exports=function untranslate(source){
- let s=String(source);
+ // Theme wrappers: tc('#123456') -> '#123456' and ={tc('#fff')} -> ="#fff" (colours as designed).
+ let s=String(source).replace(/=\{tc\('([^']*)'\)\}/g,'="$1"').replace(/\btc\('([^']*)'\)/g,"'$1'");
  for(let n=0;n<3;n++){const next=once(s);if(next===s)break;s=next;}
  return s;
 };

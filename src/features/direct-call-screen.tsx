@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import * as SecureStore from 'expo-secure-store';
 import {t} from '../lib/i18n';
@@ -78,7 +79,7 @@ function PeerAvatar({name,photo,size,ring=false}:{name:string;photo:string|null;
 function RoundAction({icon,label,onPress,active=true,danger=false,disabled=false}:{icon:React.ComponentProps<typeof JynloIcon>['name'];label:string;onPress:()=>void;active?:boolean;danger?:boolean;disabled?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} hitSlop={4}
   style={({pressed})=>[styles.round,!active&&styles.roundOff,danger&&styles.roundDanger,(pressed||disabled)&&{opacity:.7}]}>
-  <View style={danger?styles.hangupIcon:undefined}><JynloIcon name={icon} size={24} color={!active&&!danger?'#0B2530':C.white}/></View>
+  <View style={danger?styles.hangupIcon:undefined}><JynloIcon name={icon} size={24} color={!active&&!danger?tc('#0B2530'):C.white}/></View>
  </Pressable>;
 }
 /** WhatsApp-style call: the other person edge to edge, you in a corner, round buttons over the video. */
@@ -565,46 +566,46 @@ const styles=StyleSheet.create({
  heading:{fontSize:22,fontWeight:'900',color:C.white},
  note:{fontSize:13,color:C.muted,lineHeight:19},
  mediaPanel:{gap:12,padding:12,borderWidth:1,borderColor:C.border,borderRadius:18,backgroundColor:C.surface},
- fullScreen:{flex:1,backgroundColor:'#020D12'},
- callRoot:{flex:1,backgroundColor:'#06222C',overflow:'hidden'},
+ fullScreen:{flex:1,backgroundColor:tc('#020D12')},
+ callRoot:{flex:1,backgroundColor:tc('#06222C'),overflow:'hidden'},
  video:{width:'100%',height:'100%'},
  callCentre:{flex:1,alignItems:'center',justifyContent:'center',gap:12,paddingHorizontal:24},
- peerAvatar:{overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:'#125C6B'},
+ peerAvatar:{overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:tc('#125C6B')},
  peerAvatarRing:{borderWidth:3,borderColor:C.mint},
- peerAvatarText:{color:'#9FF5DC',fontWeight:'900'},
+ peerAvatarText:{color:tc('#9FF5DC'),fontWeight:'900'},
  callName:{color:C.white,fontSize:24,fontWeight:'900',textAlign:'center'},
- callStatus:{color:'#CFE7EA',fontSize:15,fontWeight:'700',textAlign:'center'},
- pip:{position:'absolute',borderRadius:14,overflow:'hidden',borderWidth:2,borderColor:C.white,backgroundColor:'#021017'},
- callTop:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingBottom:16,backgroundColor:'rgba(0,0,0,0.38)'},
+ callStatus:{color:tc('#CFE7EA'),fontSize:15,fontWeight:'700',textAlign:'center'},
+ pip:{position:'absolute',borderRadius:14,overflow:'hidden',borderWidth:2,borderColor:C.white,backgroundColor:tc('#021017')},
+ callTop:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingBottom:16,backgroundColor:tc('rgba(0,0,0,0.38)')},
  topIcon:{width:44,height:44,alignItems:'center',justifyContent:'center'},
  topName:{color:C.white,fontSize:16,fontWeight:'900'},
- topStatus:{color:'#CFE7EA',fontSize:12,fontWeight:'700',marginTop:1},
- callBar:{position:'absolute',left:0,right:0,bottom:0,flexDirection:'row',justifyContent:'center',alignItems:'center',gap:14,paddingTop:16,backgroundColor:'rgba(0,0,0,0.30)'},
- round:{width:56,height:56,borderRadius:28,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.18)'},
+ topStatus:{color:tc('#CFE7EA'),fontSize:12,fontWeight:'700',marginTop:1},
+ callBar:{position:'absolute',left:0,right:0,bottom:0,flexDirection:'row',justifyContent:'center',alignItems:'center',gap:14,paddingTop:16,backgroundColor:tc('rgba(0,0,0,0.30)')},
+ round:{width:56,height:56,borderRadius:28,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(255,255,255,0.18)')},
  roundOff:{backgroundColor:C.white},
- roundDanger:{backgroundColor:'#E24B4A'},
- roundAccept:{backgroundColor:'#1FB872'},
+ roundDanger:{backgroundColor:tc('#E24B4A')},
+ roundAccept:{backgroundColor:tc('#1FB872')},
  hangupIcon:{transform:[{rotate:'135deg'}]},
- roundBig:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.18)'},
+ roundBig:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(255,255,255,0.18)')},
  roundButtonCell:{alignItems:'center',gap:8,width:120},
  roundLabel:{color:C.white,fontSize:12,fontWeight:'700',textAlign:'center'},
  ringActions:{flexDirection:'row',justifyContent:'space-evenly',alignItems:'flex-start',paddingHorizontal:20},
- textAction:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:18,marginBottom:18,borderRadius:22,borderWidth:1,borderColor:'rgba(255,255,255,0.35)'},
+ textAction:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:18,marginBottom:18,borderRadius:22,borderWidth:1,borderColor:tc('rgba(255,255,255,0.35)')},
  textActionText:{color:C.white,fontWeight:'800',fontSize:14},
  callError:{position:'absolute',left:14,right:14},
  chatSheet:{position:'absolute',left:0,right:0,gap:6,paddingHorizontal:10,paddingTop:6,paddingBottom:10,
-  borderTopLeftRadius:22,borderTopRightRadius:22,backgroundColor:'rgba(4,22,30,0.97)'},
+  borderTopLeftRadius:22,borderTopRightRadius:22,backgroundColor:tc('rgba(4,22,30,0.97)')},
  sheetHead:{height:30,alignItems:'center',justifyContent:'center'},
- grabber:{width:44,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,0.35)'},
+ grabber:{width:44,height:5,borderRadius:3,backgroundColor:tc('rgba(255,255,255,0.35)')},
  sheetClose:{position:'absolute',right:4,top:0,width:36,height:36,alignItems:'center',justifyContent:'center'},
- grid:{flex:1,flexDirection:'row',flexWrap:'wrap',gap:2,backgroundColor:'#020D12'},
- tile:{overflow:'hidden',backgroundColor:'#0B2E38'},
+ grid:{flex:1,flexDirection:'row',flexWrap:'wrap',gap:2,backgroundColor:tc('#020D12')},
+ tile:{overflow:'hidden',backgroundColor:tc('#0B2E38')},
  tileEmpty:{flex:1,alignItems:'center',justifyContent:'center'},
- tileName:{position:'absolute',left:8,bottom:8,color:C.white,fontSize:12,fontWeight:'800',paddingHorizontal:7,paddingVertical:3,borderRadius:7,backgroundColor:'rgba(0,0,0,0.45)'},
+ tileName:{position:'absolute',left:8,bottom:8,color:C.white,fontSize:12,fontWeight:'800',paddingHorizontal:7,paddingVertical:3,borderRadius:7,backgroundColor:tc('rgba(0,0,0,0.45)')},
  addSheet:{paddingHorizontal:16,gap:10},
  addTitle:{color:C.white,fontSize:18,fontWeight:'900'},
- addHint:{color:'#A9C9CE',fontSize:12,lineHeight:17},
- typingBar:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,minHeight:40,borderRadius:12,backgroundColor:'#0B4147'},
+ addHint:{color:tc('#A9C9CE'),fontSize:12,lineHeight:17},
+ typingBar:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:12,minHeight:40,borderRadius:12,backgroundColor:tc('#0B4147')},
  typingDot:{width:8,height:8,borderRadius:4,backgroundColor:C.mint},
  typingBarText:{color:C.white,fontSize:12,fontWeight:'800',flexShrink:1},
 });

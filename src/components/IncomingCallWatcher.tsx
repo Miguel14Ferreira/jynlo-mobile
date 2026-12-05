@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Modal,Pressable,StyleSheet,Text,Vibration,View} from 'react-native';
 import {usePathname,useRouter} from 'expo-router';
@@ -126,17 +127,17 @@ export function IncomingCallWatcher(){
    <View style={styles.actions}>
     <View style={styles.action}>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Recusar chamada')} disabled={busy}
-      onPress={()=>void decline()} style={[styles.round,styles.decline]}><JynloIcon name="hangup" size={30} color="#fff"/></Pressable>
+      onPress={()=>void decline()} style={[styles.round,styles.decline]}><JynloIcon name="hangup" size={30} color={tc('#fff')}/></Pressable>
      <Text style={styles.label}>{t('Recusar')}</Text>
     </View>
     {video?<View style={styles.action}>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Atender com câmara')} disabled={busy}
-      onPress={()=>open('video')} style={[styles.round,styles.neutral]}><JynloIcon name="video" size={28} color="#fff"/></Pressable>
+      onPress={()=>open('video')} style={[styles.round,styles.neutral]}><JynloIcon name="video" size={28} color={tc('#fff')}/></Pressable>
      <Text style={styles.label}>{t('Com câmara')}</Text>
     </View>:null}
     <View style={styles.action}>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Atender chamada de {v}',{v:call.caller})} disabled={busy}
-      onPress={()=>open('voice')} style={[styles.round,styles.accept]}><JynloIcon name="microphone" size={30} color="#fff"/></Pressable>
+      onPress={()=>open('voice')} style={[styles.round,styles.accept]}><JynloIcon name="microphone" size={30} color={tc('#fff')}/></Pressable>
      <Text style={styles.label}>{t('Atender')}</Text>
     </View>
    </View>
@@ -145,15 +146,15 @@ export function IncomingCallWatcher(){
 }
 
 const styles=StyleSheet.create({
- screen:{flex:1,backgroundColor:'#06222B',justifyContent:'space-between',alignItems:'center'},
+ screen:{flex:1,backgroundColor:tc('#06222B'),justifyContent:'space-between',alignItems:'center'},
  who:{alignItems:'center',gap:10,marginTop:40},
- avatar:{width:128,height:128,borderRadius:64,backgroundColor:'#E0457B',alignItems:'center',justifyContent:'center',borderWidth:4,borderColor:'rgba(255,255,255,0.18)'},
- initial:{color:'#fff',fontSize:56,fontWeight:'800'},
- name:{color:'#fff',fontSize:26,fontWeight:'900'},
- kind:{color:'#BFE3E6',fontSize:15},
+ avatar:{width:128,height:128,borderRadius:64,backgroundColor:tc('#E0457B'),alignItems:'center',justifyContent:'center',borderWidth:4,borderColor:tc('rgba(255,255,255,0.18)')},
+ initial:{color:tc('#fff'),fontSize:56,fontWeight:'800'},
+ name:{color:tc('#fff'),fontSize:26,fontWeight:'900'},
+ kind:{color:tc('#BFE3E6'),fontSize:15},
  actions:{flexDirection:'row',gap:44,alignItems:'flex-start'},
  action:{alignItems:'center',gap:8},
  round:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center'},
- decline:{backgroundColor:'#E24B4A'},accept:{backgroundColor:'#23B26D'},neutral:{backgroundColor:'rgba(255,255,255,0.18)'},
- label:{color:'#fff',fontSize:13,fontWeight:'700'},
+ decline:{backgroundColor:tc('#E24B4A')},accept:{backgroundColor:tc('#23B26D')},neutral:{backgroundColor:tc('rgba(255,255,255,0.18)')},
+ label:{color:tc('#fff'),fontSize:13,fontWeight:'700'},
 });

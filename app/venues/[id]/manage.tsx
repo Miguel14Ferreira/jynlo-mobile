@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams} from 'expo-router';
@@ -190,7 +191,7 @@ export default function VenueManageScreen(){
     <Text style={styles.muted}>@{r.requesterUsername}{formatPrice(r.priceCents,language)?' · '+formatPrice(r.priceCents,language):''} · {bookingStatusLabel(r.status,true)}</Text>
     {r.playerNote?<Text style={styles.note}>“{r.playerNote}”</Text>:null}
     {r.status==='CONFIRMED'?<View style={styles.payRow}>
-     <Text style={[styles.muted,r.paidConfirmedAt?{color:'#7ae5c5',fontWeight:'800'}:r.paidClaimedAt?{color:'#fcd34d'}:null]}>
+     <Text style={[styles.muted,r.paidConfirmedAt?{color:tc('#7ae5c5'),fontWeight:'800'}:r.paidClaimedAt?{color:tc('#fcd34d')}:null]}>
       {r.paidConfirmedAt?t('Pago'):r.paidClaimedAt?t('Diz que pagou'):t('Por pagar')}</Text>
      <Button secondary={!!r.paidConfirmedAt} title={r.paidConfirmedAt?t('Anular'):t('Pagamento recebido')} disabled={busy}
       onPress={()=>{void paidReceived(r,!r.paidConfirmedAt);}}/>
@@ -312,10 +313,10 @@ export default function VenueManageScreen(){
 }
 
 const styles=StyleSheet.create({
- admin:{color:'#fde68a',fontWeight:'600',backgroundColor:'rgba(252,211,77,.12)',padding:12,borderRadius:14},
+ admin:{color:tc('#fde68a'),fontWeight:'600',backgroundColor:tc('rgba(252,211,77,.12)'),padding:12,borderRadius:14},
  h1:{color:C.white,fontSize:26,fontWeight:'900',marginBottom:6},
  h2:{color:C.white,fontSize:18,fontWeight:'900'},
- state:{color:'#fcd34d',fontWeight:'800',fontSize:14,lineHeight:20,marginBottom:10},stateOn:{color:'#7ae5c5'},
+ state:{color:tc('#fcd34d'),fontWeight:'800',fontSize:14,lineHeight:20,marginBottom:10},stateOn:{color:tc('#7ae5c5')},
  card:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface,marginBottom:14},
  row:{gap:8,paddingTop:10,borderTopWidth:1,borderTopColor:C.border},
  strong:{color:C.white,fontWeight:'900',fontSize:15},
@@ -324,18 +325,18 @@ const styles=StyleSheet.create({
  input:{minHeight:46,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background,color:C.white,fontSize:15},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:8},
  chip:{minHeight:44,paddingHorizontal:12,justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:C.border},
- chipOn:{backgroundColor:'#62e6c4',borderColor:'#62e6c4'},
- chipText:{color:C.white,fontWeight:'800'},chipTextOn:{color:'#063a35'},
+ chipOn:{backgroundColor:tc('#62e6c4'),borderColor:tc('#62e6c4')},
+ chipText:{color:C.white,fontWeight:'800'},chipTextOn:{color:tc('#063a35')},
  switchRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',minHeight:44},
  range:{flexDirection:'row',alignItems:'center',gap:8},
  time:{width:86,textAlign:'center'},
  remove:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:C.border},
  removeText:{color:C.white,fontSize:20,fontWeight:'800'},
  addRange:{minHeight:44,justifyContent:'center'},
- linkText:{color:'#7ae5c5',fontWeight:'800',fontSize:15},
- ok:{color:'#7ae5c5',fontWeight:'800'},
- block:{gap:8,padding:12,borderRadius:12,backgroundColor:'rgba(255,180,180,.08)'},
- blockLink:{minHeight:44,justifyContent:'center'},blockLinkText:{color:'#ffb4b4',fontWeight:'700',textDecorationLine:'underline'},
+ linkText:{color:tc('#7ae5c5'),fontWeight:'800',fontSize:15},
+ ok:{color:tc('#7ae5c5'),fontWeight:'800'},
+ block:{gap:8,padding:12,borderRadius:12,backgroundColor:tc('rgba(255,180,180,.08)')},
+ blockLink:{minHeight:44,justifyContent:'center'},blockLinkText:{color:tc('#ffb4b4'),fontWeight:'700',textDecorationLine:'underline'},
  payRow:{gap:8},
- error:{color:'#ffb4b4',fontSize:14}
+ error:{color:tc('#ffb4b4'),fontSize:14}
 });

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useMemo,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -71,20 +72,20 @@ const styles=StyleSheet.create({
  chip:{paddingHorizontal:12,minHeight:36,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border},
  chipOn:{backgroundColor:C.mint,borderColor:C.mint},
  chipText:{color:C.white,fontWeight:'700'},
- chipTextOn:{color:'#06201b'},
+ chipTextOn:{color:tc('#06201b')},
  lanesHead:{flexDirection:'row',gap:4},
  laneName:{flex:1,color:C.muted,fontSize:11,fontWeight:'700',textAlign:'center'},
  grid:{flexDirection:'row',gap:4},
  axis:{width:42},
  tick:{position:'absolute',right:4,fontSize:11,color:C.muted,transform:[{translateY:-7}]},
  day:{flex:1,borderRadius:10,borderWidth:1,borderColor:C.border,overflow:'hidden'},
- line:{position:'absolute',left:0,right:0,borderTopWidth:1,borderColor:'rgba(96,176,182,.15)'},
+ line:{position:'absolute',left:0,right:0,borderTopWidth:1,borderColor:tc('rgba(96,176,182,.15)')},
  block:{position:'absolute',padding:4,borderRadius:8,borderWidth:1,overflow:'hidden'},
- pending:{backgroundColor:'#fcd34d',borderColor:'#f59e0b',color:'#0b1d26'} as any,
- confirmed:{backgroundColor:'#7ae5c5',borderColor:'#2ce0c6',color:'#0b1d26'} as any,
- paid:{backgroundColor:'#34d399',borderColor:'#059669',color:'#0b1d26'} as any,
- selected:{borderColor:'#ffffff',borderWidth:3,zIndex:2},
- blockStrong:{color:'#0b1d26',fontWeight:'800',fontSize:12},
- blockText:{color:'#0b1d26',fontSize:11},
+ pending:{backgroundColor:tc('#fcd34d'),borderColor:tc('#f59e0b'),color:tc('#0b1d26')} as any,
+ confirmed:{backgroundColor:tc('#7ae5c5'),borderColor:tc('#2ce0c6'),color:tc('#0b1d26')} as any,
+ paid:{backgroundColor:tc('#34d399'),borderColor:tc('#059669'),color:tc('#0b1d26')} as any,
+ selected:{borderColor:tc('#ffffff'),borderWidth:3,zIndex:2},
+ blockStrong:{color:tc('#0b1d26'),fontWeight:'800',fontSize:12},
+ blockText:{color:tc('#0b1d26'),fontSize:11},
  key:{paddingHorizontal:10,paddingVertical:3,borderRadius:999,borderWidth:1,fontWeight:'700',fontSize:12,overflow:'hidden'},
 });

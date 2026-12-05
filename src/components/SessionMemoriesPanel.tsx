@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -85,18 +86,18 @@ export default function SessionMemoriesPanel({
  </View>;
 }
 const styles=StyleSheet.create({
- panel:{backgroundColor:'#0B303E',borderRadius:17,padding:16,gap:10},
+ panel:{backgroundColor:tc('#0B303E'),borderRadius:17,padding:16,gap:10},
  eyebrow:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1},
  heading:{color:C.white,fontSize:19,fontWeight:'900'},
  hint:{color:C.muted,fontSize:13,lineHeight:19},
- error:{color:'#FFB8B8',fontSize:13},
+ error:{color:tc('#FFB8B8'),fontSize:13},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:8},
  action:{minHeight:44,paddingHorizontal:13,paddingVertical:10,justifyContent:'center',borderRadius:11,borderColor:C.border,borderWidth:1},
  primary:{backgroundColor:C.mint,borderColor:C.mint},
  actionLabel:{color:C.white,fontWeight:'800',fontSize:12},
- primaryLabel:{color:'#062A30',fontWeight:'900',fontSize:12},
+ primaryLabel:{color:tc('#062A30'),fontWeight:'900',fontSize:12},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:10},
- card:{width:'47%',flexGrow:1,minWidth:135,borderRadius:12,backgroundColor:'#143B48',overflow:'hidden'},
+ card:{width:'47%',flexGrow:1,minWidth:135,borderRadius:12,backgroundColor:tc('#143B48'),overflow:'hidden'},
  photo:{width:'100%',height:130},
  mediaPlaceholder:{width:'100%',height:130,alignItems:'center',justifyContent:'center'},
  copy:{padding:9,gap:5},

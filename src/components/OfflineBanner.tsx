@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -23,7 +24,7 @@ export function OfflineBanner(){
  </View>;
 }
 const styles=StyleSheet.create({
- bar:{position:'absolute',left:16,right:16,zIndex:50,elevation:8,backgroundColor:'#61383A',paddingLeft:14,paddingRight:6,paddingVertical:6,borderRadius:14,flexDirection:'row',alignItems:'center',gap:6},
+ bar:{position:'absolute',left:16,right:16,zIndex:50,elevation:8,backgroundColor:tc('#61383A'),paddingLeft:14,paddingRight:6,paddingVertical:6,borderRadius:14,flexDirection:'row',alignItems:'center',gap:6},
  text:{flex:1,color:C.white,fontSize:13,fontWeight:'800',textAlign:'center'},
  close:{width:32,height:32,alignItems:'center',justifyContent:'center'},
 });

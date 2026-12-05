@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {Image,StyleSheet,Text,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -24,9 +25,9 @@ export function FriendsGoing({sessionId}:{sessionId:number}){
 const styles=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:6,marginTop:4},
  faces:{flexDirection:'row'},
- face:{width:22,height:22,borderRadius:11,borderWidth:2,borderColor:'#0b2533'},
+ face:{width:22,height:22,borderRadius:11,borderWidth:2,borderColor:tc('#0b2533')},
  overlap:{marginLeft:-6},
- initial:{backgroundColor:'#1d4d5c',alignItems:'center',justifyContent:'center'},
- initialText:{color:'#eafff9',fontSize:10,fontWeight:'800'},
- text:{color:'#7ae5c5',fontSize:13,fontWeight:'700',flexShrink:1},
+ initial:{backgroundColor:tc('#1d4d5c'),alignItems:'center',justifyContent:'center'},
+ initialText:{color:tc('#eafff9'),fontSize:10,fontWeight:'800'},
+ text:{color:tc('#7ae5c5'),fontSize:13,fontWeight:'700',flexShrink:1},
 });

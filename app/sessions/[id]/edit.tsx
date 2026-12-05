@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -192,9 +193,9 @@ const styles=StyleSheet.create({
  picker:{minHeight:50,backgroundColor:C.surface,borderRadius:12,padding:14},
  pickerText:{color:C.white,fontSize:14,fontWeight:'700'},option:{padding:12,borderBottomWidth:1,borderBottomColor:C.border},
  help:{color:C.muted,fontSize:12,lineHeight:19},
- payAsk:{gap:10,padding:14,borderRadius:14,backgroundColor:'rgba(44,224,198,0.07)'},
+ payAsk:{gap:10,padding:14,borderRadius:14,backgroundColor:tc('rgba(44,224,198,0.07)')},
  payTitle:{color:C.white,fontWeight:'900',fontSize:15},
  payRow:{flexDirection:'row',flexWrap:'wrap',gap:8},
  payChip:{minHeight:44,paddingHorizontal:14,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
- payChipOn:{backgroundColor:'#7cf6df',borderColor:'#7cf6df'}
+ payChipOn:{backgroundColor:tc('#7cf6df'),borderColor:tc('#7cf6df')}
 });

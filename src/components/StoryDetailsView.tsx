@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -12,7 +13,7 @@ export default function StoryDetailsView({locationLabel,taggedUsernames,showTime
  if(!locationLabel&&!tags.length&&!timestamp)return null;
  return <View pointerEvents="box-none" style={styles.wrap}>
   {timestamp?<View style={styles.timeBadge}><Text style={styles.locationText}>{timestamp}</Text></View>:null}
-  {locationLabel?<View style={styles.locationBadge}><JynloIcon name="location" size={15} color="#fff"/><Text style={styles.locationText} numberOfLines={2}>{locationLabel}</Text></View>:null}
+  {locationLabel?<View style={styles.locationBadge}><JynloIcon name="location" size={15} color={tc('#fff')}/><Text style={styles.locationText} numberOfLines={2}>{locationLabel}</Text></View>:null}
   {tags.length?<ScrollView horizontal showsHorizontalScrollIndicator={false}
    keyboardShouldPersistTaps="handled" style={styles.tagsStrip} contentContainerStyle={styles.tags}>
    {tags.map(username=>onOpenProfile?
@@ -26,10 +27,10 @@ const styles=StyleSheet.create({
  wrap:{position:'absolute',top:20,left:14,right:14,alignItems:'flex-start',gap:6},
  tagsStrip:{maxWidth:'100%',flexGrow:0},
  tags:{flexDirection:'row',alignItems:'center',gap:6,paddingRight:12},
- timeBadge:{backgroundColor:'rgba(0,0,0,.72)',borderRadius:13,paddingHorizontal:10,paddingVertical:6},
- locationBadge:{maxWidth:'100%',flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(0,0,0,.66)',borderRadius:14,paddingHorizontal:11,paddingVertical:7},
- locationText:{color:'#fff',fontWeight:'800',fontSize:13,flexShrink:1},
- label:{maxWidth:'100%',color:'#fff',fontWeight:'800',fontSize:13,backgroundColor:'rgba(0,0,0,.66)',borderRadius:14,overflow:'hidden',paddingHorizontal:11,paddingVertical:7},
- tag:{backgroundColor:'rgba(0,0,0,.72)',borderRadius:14,minHeight:40,justifyContent:'center',paddingHorizontal:10},
- labelText:{fontSize:13,color:'#fff',fontWeight:'800'}
+ timeBadge:{backgroundColor:tc('rgba(0,0,0,.72)'),borderRadius:13,paddingHorizontal:10,paddingVertical:6},
+ locationBadge:{maxWidth:'100%',flexDirection:'row',alignItems:'center',gap:5,backgroundColor:tc('rgba(0,0,0,.66)'),borderRadius:14,paddingHorizontal:11,paddingVertical:7},
+ locationText:{color:tc('#fff'),fontWeight:'800',fontSize:13,flexShrink:1},
+ label:{maxWidth:'100%',color:tc('#fff'),fontWeight:'800',fontSize:13,backgroundColor:tc('rgba(0,0,0,.66)'),borderRadius:14,overflow:'hidden',paddingHorizontal:11,paddingVertical:7},
+ tag:{backgroundColor:tc('rgba(0,0,0,.72)'),borderRadius:14,minHeight:40,justifyContent:'center',paddingHorizontal:10},
+ labelText:{fontSize:13,color:tc('#fff'),fontWeight:'800'}
 });

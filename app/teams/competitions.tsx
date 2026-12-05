@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../src/lib/i18n';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -191,11 +192,11 @@ const styles=StyleSheet.create({
  selectionHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10},
  selectionCount:{color:C.mint,fontWeight:'900',fontSize:12},
  resultHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:9},
- selectionHint:{fontSize:12,color:'#B3D3DB',lineHeight:19},
- choiceCheck:{height:27,width:27,borderRadius:14,borderWidth:1,borderColor:'#58848A',alignItems:'center',justifyContent:'center'},
- choiceCheckActive:{borderColor:C.mint,backgroundColor:'#0D5752'},
+ selectionHint:{fontSize:12,color:tc('#B3D3DB'),lineHeight:19},
+ choiceCheck:{height:27,width:27,borderRadius:14,borderWidth:1,borderColor:tc('#58848A'),alignItems:'center',justifyContent:'center'},
+ choiceCheckActive:{borderColor:C.mint,backgroundColor:tc('#0D5752')},
  intro:{padding:17,borderRadius:18,backgroundColor:C.surface,gap:8},
- introLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.5,color:'#6DEED3'},
+ introLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.5,color:tc('#6DEED3')},
  searchPanel:{padding:15,backgroundColor:C.surface,borderRadius:17,gap:11},
  title:{fontSize:27,fontWeight:'900',color:C.white,lineHeight:33},
  subtitle:{fontSize:17,fontWeight:'900',color:C.white},
@@ -205,17 +206,17 @@ const styles=StyleSheet.create({
  panel:{backgroundColor:C.surface,borderRadius:17,padding:16,gap:12},
  competitionCard:{backgroundColor:C.surface,borderRadius:18,padding:17,gap:12},
  competitionTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8},
- competitionType:{fontSize:11,fontWeight:'900',letterSpacing:1,color:'#80F4DD'},
- competitionStatus:{fontSize:11,fontWeight:'800',color:'#07362D',backgroundColor:'#56E3C0',overflow:'hidden',borderRadius:20,paddingVertical:6,paddingHorizontal:10},
- competitionStatusClosed:{backgroundColor:'#31434C',color:'#D2DFE4'},
+ competitionType:{fontSize:11,fontWeight:'900',letterSpacing:1,color:tc('#80F4DD')},
+ competitionStatus:{fontSize:11,fontWeight:'800',color:tc('#07362D'),backgroundColor:tc('#56E3C0'),overflow:'hidden',borderRadius:20,paddingVertical:6,paddingHorizontal:10},
+ competitionStatusClosed:{backgroundColor:tc('#31434C'),color:tc('#D2DFE4')},
  competitionTitle:{fontSize:18,fontWeight:'900',color:C.white,lineHeight:24},
- competitionCommunity:{color:'#B3D3DB',fontSize:13,lineHeight:20},
- applicationRow:{paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#4CBCA532',gap:4},
+ competitionCommunity:{color:tc('#B3D3DB'),fontSize:13,lineHeight:20},
+ applicationRow:{paddingVertical:10,borderBottomWidth:1,borderBottomColor:tc('#4CBCA532'),gap:4},
  applicationTeam:{fontWeight:'800',fontSize:14,color:C.white},
- applicationStatus:{color:'#9FE8D5',fontSize:12,lineHeight:19},
- choice:{borderRadius:14,borderWidth:1,borderColor:'#3FC4B54D',padding:12,backgroundColor:'#0D3542',minHeight:72},
+ applicationStatus:{color:tc('#9FE8D5'),fontSize:12,lineHeight:19},
+ choice:{borderRadius:14,borderWidth:1,borderColor:tc('#3FC4B54D'),padding:12,backgroundColor:tc('#0D3542'),minHeight:72},
  choiceState:{fontSize:22,fontWeight:'900',color:C.mint}, 
  teamIdentity:{flexDirection:'row',gap:11,alignItems:'center'},
  teamNameBlock:{flex:1,minWidth:0,gap:3},
- chosen:{borderColor:C.mint,backgroundColor:'#0C4A4D'}
+ chosen:{borderColor:C.mint,backgroundColor:tc('#0C4A4D')}
 });

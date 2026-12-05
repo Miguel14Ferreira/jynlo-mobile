@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {t,useLanguage} from '../lib/i18n';
@@ -73,18 +74,18 @@ export function VenueSlotPicker({venueId,disabled,selected,onPick}:{venueId:numb
 }
 
 const styles=StyleSheet.create({
- box:{gap:8,padding:14,borderRadius:16,backgroundColor:'rgba(98,230,196,0.06)',marginVertical:8},
+ box:{gap:8,padding:14,borderRadius:16,backgroundColor:tc('rgba(98,230,196,0.06)'),marginVertical:8},
  title:{color:C.white,fontWeight:'800',fontSize:15},
  muted:{color:C.muted,fontSize:13,lineHeight:19},
- error:{color:'#ffb4b4'},
+ error:{color:tc('#ffb4b4')},
  row:{gap:8,paddingVertical:4},
  wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},
  chip:{minHeight:38,paddingHorizontal:13,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border},
- chipOn:{backgroundColor:'#62e6c4',borderColor:'#62e6c4'},
- chipText:{color:C.white,fontWeight:'700'},chipTextOn:{color:'#04212b'},
+ chipOn:{backgroundColor:tc('#62e6c4'),borderColor:tc('#62e6c4')},
+ chipText:{color:C.white,fontWeight:'700'},chipTextOn:{color:tc('#04212b')},
  court:{gap:6},
  courtName:{color:C.white,fontWeight:'700'},
  picked:{gap:4},
  pickedText:{color:C.white},
- link:{color:'#62e6c4',textDecorationLine:'underline',fontWeight:'700'},
+ link:{color:tc('#62e6c4'),textDecorationLine:'underline',fontWeight:'700'},
 });

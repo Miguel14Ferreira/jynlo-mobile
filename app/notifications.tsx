@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {isServerNotificationText} from '../src/lib/server-notification-texts.cjs';
 import {currentLocale,t} from '../src/lib/i18n';
@@ -479,11 +480,11 @@ export default function NotificationsScreen(){
 }
 
 const TONES:Record<NotificationKind,{icon:JynloIconName;bg:string;fg:string}>={
- chat:{icon:'messages',bg:'#123a48',fg:'#62e6c4'},invite:{icon:'calendar',bg:'#3a2c10',fg:'#f2b84b'},
- session:{icon:'session',bg:'#12324a',fg:'#7cc4ff'},payment:{icon:'check',bg:'#123a2c',fg:'#7ee0a1'},
- social:{icon:'like',bg:'#2a1838',fg:'#c9a7ff'},tournament:{icon:'tournament',bg:'#3a2c10',fg:'#f2b84b'},
- community:{icon:'community',bg:'#12324a',fg:'#7cc4ff'},venue:{icon:'venue',bg:'#123a2c',fg:'#7ee0a1'},
- other:{icon:'notifications',bg:'#1d3644',fg:'#b9d4d6'},
+ chat:{icon:'messages',bg:tc('#123a48'),fg:tc('#62e6c4')},invite:{icon:'calendar',bg:tc('#3a2c10'),fg:tc('#f2b84b')},
+ session:{icon:'session',bg:tc('#12324a'),fg:tc('#7cc4ff')},payment:{icon:'check',bg:tc('#123a2c'),fg:tc('#7ee0a1')},
+ social:{icon:'like',bg:tc('#2a1838'),fg:tc('#c9a7ff')},tournament:{icon:'tournament',bg:tc('#3a2c10'),fg:tc('#f2b84b')},
+ community:{icon:'community',bg:tc('#12324a'),fg:tc('#7cc4ff')},venue:{icon:'venue',bg:tc('#123a2c'),fg:tc('#7ee0a1')},
+ other:{icon:'notifications',bg:tc('#1d3644'),fg:tc('#b9d4d6')},
 };
 
 /** Swipe left to reveal "Eliminar" (or long-press the row for the same option). */
@@ -502,7 +503,7 @@ function SwipeToDelete({children,open,onOpen,onClose,onDelete,label}:{children:R
  const onCloseRef=useRef(onClose);onCloseRef.current=onClose;
  return <View style={styles.swipe}>
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onDelete} style={styles.swipeAction}>
-   <JynloIcon name="remove" size={20} color="#fff"/><Text style={styles.swipeText}>{label}</Text>
+   <JynloIcon name="remove" size={20} color={tc('#fff')}/><Text style={styles.swipeText}>{label}</Text>
   </Pressable>
   <Animated.View style={{transform:[{translateX:x}]}} {...pan.panHandlers}>{children}</Animated.View>
  </View>;
@@ -519,26 +520,26 @@ const styles=StyleSheet.create({
  filters:{flexDirection:'row',gap:8},
  filter:{flexDirection:'row',alignItems:'center',gap:6,minHeight:38,paddingHorizontal:14,borderRadius:19,backgroundColor:C.surface},
  filterOn:{backgroundColor:C.mint,borderColor:C.mint},filterText:{color:C.white,fontWeight:'700',fontSize:14},filterTextOn:{color:C.background},
- count:{minWidth:20,height:20,lineHeight:20,borderRadius:10,backgroundColor:'#f2b84b',color:'#231500',fontSize:12,fontWeight:'800',textAlign:'center',paddingHorizontal:5,overflow:'hidden'},
+ count:{minWidth:20,height:20,lineHeight:20,borderRadius:10,backgroundColor:tc('#f2b84b'),color:tc('#231500'),fontSize:12,fontWeight:'800',textAlign:'center',paddingHorizontal:5,overflow:'hidden'},
  empty:{alignItems:'center',gap:8,paddingVertical:36},emptyText:{color:C.muted,fontSize:14},
  list:{marginHorizontal:-16},
  section:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:.6,paddingHorizontal:16,paddingTop:10,paddingBottom:4},
  swipe:{overflow:'hidden'},
- swipeAction:{position:'absolute',right:0,top:0,bottom:0,width:92,backgroundColor:'#b4232f',alignItems:'center',justifyContent:'center',gap:2},
- swipeText:{color:'#fff',fontSize:12,fontWeight:'800'},
+ swipeAction:{position:'absolute',right:0,top:0,bottom:0,width:92,backgroundColor:tc('#b4232f'),alignItems:'center',justifyContent:'center',gap:2},
+ swipeText:{color:tc('#fff'),fontSize:12,fontWeight:'800'},
  row:{flexDirection:'row',alignItems:'flex-start',gap:12,paddingHorizontal:16,paddingVertical:10,backgroundColor:C.background},
- rowUnread:{backgroundColor:'#0b1d2b'},
+ rowUnread:{backgroundColor:tc('#0b1d2b')},
  icon:{width:40,height:40,borderRadius:12,alignItems:'center',justifyContent:'center'},
  rowTop:{flexDirection:'row',alignItems:'baseline',gap:8},
- rowTitle:{flex:1,color:C.white,fontWeight:'800',fontSize:14},rowTitleRead:{fontWeight:'600',color:'#d7ecee'},
+ rowTitle:{flex:1,color:C.white,fontWeight:'800',fontSize:14},rowTitleRead:{fontWeight:'600',color:tc('#d7ecee')},
  time:{color:C.muted,fontSize:12},
- preview:{color:C.muted,fontSize:13,lineHeight:18,marginTop:2},previewUnread:{color:'#c9e3e6'},
+ preview:{color:C.muted,fontSize:13,lineHeight:18,marginTop:2},previewUnread:{color:tc('#c9e3e6')},
  dot:{width:9,height:9,borderRadius:5,backgroundColor:C.mint,marginTop:6},
  pushPanel:{padding:14,borderRadius:16,backgroundColor:C.surface,gap:10},
  heading:{fontSize:16,fontWeight:'800',color:C.white},note:{fontSize:12,color:C.muted,lineHeight:19},
- backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.45)',alignItems:'flex-end',paddingTop:56,paddingHorizontal:8},
- menu:{width:270,borderRadius:14,backgroundColor:'#10283a',overflow:'hidden'},
- sheet:{alignSelf:'stretch',borderTopLeftRadius:20,borderTopRightRadius:20,backgroundColor:'#10283a',borderWidth:1,borderColor:'#2c5568',paddingBottom:24,marginHorizontal:-8},
- menuItem:{minHeight:50,justifyContent:'center',paddingHorizontal:16},menuDivider:{borderTopWidth:1,borderTopColor:'#1c3a4a'},
- menuText:{color:C.white,fontSize:15,fontWeight:'600'},menuDanger:{color:'#ff8a8a'},
+ backdrop:{flex:1,backgroundColor:tc('rgba(0,0,0,.45)'),alignItems:'flex-end',paddingTop:56,paddingHorizontal:8},
+ menu:{width:270,borderRadius:14,backgroundColor:tc('#10283a'),overflow:'hidden'},
+ sheet:{alignSelf:'stretch',borderTopLeftRadius:20,borderTopRightRadius:20,backgroundColor:tc('#10283a'),borderWidth:1,borderColor:tc('#2c5568'),paddingBottom:24,marginHorizontal:-8},
+ menuItem:{minHeight:50,justifyContent:'center',paddingHorizontal:16},menuDivider:{borderTopWidth:1,borderTopColor:tc('#1c3a4a')},
+ menuText:{color:C.white,fontSize:15,fontWeight:'600'},menuDanger:{color:tc('#ff8a8a')},
 });

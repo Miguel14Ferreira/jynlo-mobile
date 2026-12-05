@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {AppState,Image,Modal,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -188,7 +189,7 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   {isVoice(mime)?<View style={styles.voice}>
    <Pressable accessibilityRole="button" accessibilityLabel={playback.playing?t('Pausar mensagem de voz'):t('Ouvir mensagem de voz')}
     disabled={busy||!token} onPress={()=>{void open();}} style={styles.voicePlay}>
-    {busy?<Text style={styles.voicePlayText}>…</Text>:<Glyph name={uri&&playback.playing?'pause':'play'} size={20} color="#06231F"/>}</Pressable>
+    {busy?<Text style={styles.voicePlayText}>…</Text>:<Glyph name={uri&&playback.playing?'pause':'play'} size={20} color={tc('#06231F')}/>}</Pressable>
    <View style={{flex:1,gap:4}}>
     <View style={styles.voiceTrack} onLayout={e=>{trackWidth.current=e.nativeEvent.layout.width;}}
      accessibilityRole="adjustable" accessibilityLabel={t('Posição da mensagem de voz')}
@@ -234,15 +235,15 @@ const VOICE_BARS=[8,14,20,12,24,16,10,22,28,18,12,26,20,14,24,10,18,26,16,12,22,
 const styles=StyleSheet.create({
  voice:{flexDirection:'row',alignItems:'center',gap:10,minWidth:230,paddingVertical:4},
  voicePlay:{width:42,height:42,borderRadius:21,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
- voicePlayText:{color:'#06231F',fontWeight:'900'},
+ voicePlayText:{color:tc('#06231F'),fontWeight:'900'},
  voiceTrack:{height:30,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
- voiceBar:{width:3,borderRadius:2,backgroundColor:'rgba(255,255,255,0.35)'},voiceBarOn:{backgroundColor:C.mint},
+ voiceBar:{width:3,borderRadius:2,backgroundColor:tc('rgba(255,255,255,0.35)')},voiceBarOn:{backgroundColor:C.mint},
  voiceMeta:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  voiceTime:{color:C.muted,fontSize:12,fontVariant:['tabular-nums']},
- voiceRate:{paddingHorizontal:8,paddingVertical:2,borderRadius:10,backgroundColor:'rgba(255,255,255,0.12)'},voiceRateText:{color:C.white,fontSize:12,fontWeight:'800'},
+ voiceRate:{paddingHorizontal:8,paddingVertical:2,borderRadius:10,backgroundColor:tc('rgba(255,255,255,0.12)')},voiceRateText:{color:C.white,fontSize:12,fontWeight:'800'},
  container:{gap:5},inlineImage:{width:240,height:200,maxWidth:'100%',borderRadius:12,backgroundColor:C.surface},note:{color:C.muted,fontSize:12},
  button:{padding:11,borderWidth:1,borderColor:C.border,borderRadius:12},
- action:{color:C.mint,fontWeight:'700'},error:{color:'#FF9898',fontSize:12},
- overlay:{flex:1,backgroundColor:'#080B0DEE',justifyContent:'center',padding:14,gap:16},
+ action:{color:C.mint,fontWeight:'700'},error:{color:tc('#FF9898'),fontSize:12},
+ overlay:{flex:1,backgroundColor:tc('#080B0DEE'),justifyContent:'center',padding:14,gap:16},
  image:{height:'78%',width:'100%'},close:{alignSelf:'center',padding:15}
 });

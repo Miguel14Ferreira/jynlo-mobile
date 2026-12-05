@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,AppState,Linking,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t,useLanguage} from '../lib/i18n';
@@ -193,9 +194,9 @@ const styles=StyleSheet.create({
  text:{color:C.white,fontSize:15},
  muted:{color:C.muted,fontSize:12},
  ok:{color:C.mint,fontSize:15,fontWeight:'900'},
- error:{color:'#ffb4a8',fontSize:13},
- fee:{color:'#ffd88a',fontSize:12,lineHeight:18},
- warn:{color:'#ffc2c2',fontSize:13,fontWeight:'700'},
+ error:{color:tc('#ffb4a8'),fontSize:13},
+ fee:{color:tc('#ffd88a'),fontSize:12,lineHeight:18},
+ warn:{color:tc('#ffc2c2'),fontSize:13,fontWeight:'700'},
  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
  phone:{color:C.white,fontSize:22,fontWeight:'900',letterSpacing:1},
  input:{minHeight:48,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.background,color:C.white,fontSize:16},
@@ -203,11 +204,11 @@ const styles=StyleSheet.create({
  choiceSelected:{backgroundColor:C.mint,borderColor:C.mint},
  choiceText:{color:C.white,fontSize:14,fontWeight:'800'},
  choiceTextSelected:{color:C.background},
- player:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:8,paddingHorizontal:10,borderRadius:12,backgroundColor:'rgba(255,255,255,.04)'},
+ player:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:8,paddingHorizontal:10,borderRadius:12,backgroundColor:tc('rgba(255,255,255,.04)')},
  name:{flex:1,color:C.white,fontSize:15,fontWeight:'800'},
  state:{color:C.muted,fontSize:12},
  paid:{color:C.mint,fontWeight:'900'},
- claimed:{color:'#ffd27a'},
+ claimed:{color:tc('#ffd27a')},
  small:{minHeight:44,paddingHorizontal:12,borderRadius:22,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  smallPrimary:{backgroundColor:C.mint,borderColor:C.mint},
  smallText:{color:C.white,fontSize:13,fontWeight:'800'},

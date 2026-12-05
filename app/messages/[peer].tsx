@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {tapFeedback} from '../../src/lib/haptics';
 import {Glyph} from '../../src/components/Glyph';
@@ -770,7 +771,7 @@ export default function DirectConversation(){
       const remaining=[photo,...extraPhotos].filter((_,i)=>i!==index);
       setPhoto(remaining[0]||null);setExtraPhotos(remaining.slice(1));
      }} style={{width:85,gap:3}}>
-      {file.type==='video'?<View style={{width:85,height:85,borderRadius:10,backgroundColor:'#173039',justifyContent:'center',alignItems:'center'}}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" color={C.white} size={19}/><Text style={{color:C.white,fontSize:12}}>{t('Vídeo')}</Text></View></View>:<Image source={{uri:file.uri}} style={{width:85,height:85,borderRadius:10}}/>}
+      {file.type==='video'?<View style={{width:85,height:85,borderRadius:10,backgroundColor:tc('#173039'),justifyContent:'center',alignItems:'center'}}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" color={C.white} size={19}/><Text style={{color:C.white,fontSize:12}}>{t('Vídeo')}</Text></View></View>:<Image source={{uri:file.uri}} style={{width:85,height:85,borderRadius:10}}/>}
       <View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="remove" size={16} color={C.mint}/><Text style={styles.note}>{t('Remover')}</Text></View>
      </Pressable>)}
     </View>
@@ -830,7 +831,7 @@ export default function DirectConversation(){
      onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={23} color={C.mint}/></Pressable>:null}
   {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
      style={styles.iconAction} disabled={sending||photoBusy}
-     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="pricetag-outline" size={21} color="#D4F6F2"/></Pressable>:null}
+     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="pricetag-outline" size={21} color={tc('#D4F6F2')}/></Pressable>:null}
   <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={id=>void sendSticker(id)}/>
   <CallUpPicker visible={callUpOpen} token={auth.token} username={auth.username} onClose={()=>setCallUpOpen(false)} onPick={id=>void sendCallUp(id)}/>
 
@@ -865,12 +866,12 @@ export default function DirectConversation(){
 }
 const styles=StyleSheet.create({
  emptyChat:{alignItems:'center',gap:8,marginTop:48,paddingHorizontal:24},
- emptyChatIcon:{width:60,height:60,borderRadius:30,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyChatIcon:{width:60,height:60,borderRadius:30,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center'},
  emptyChatTitle:{color:C.white,fontSize:17,fontWeight:'800'},
  friendBanner:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,marginHorizontal:12,marginTop:6,paddingHorizontal:12,paddingVertical:8,borderRadius:12,backgroundColor:C.surface2},
  friendBannerText:{flex:1,color:C.white,fontSize:13},
  friendBannerButton:{minHeight:36,paddingHorizontal:12,borderRadius:10,justifyContent:'center',backgroundColor:C.mint},
- friendBannerButtonText:{color:'#062126',fontWeight:'800',fontSize:13},
+ friendBannerButtonText:{color:tc('#062126'),fontWeight:'800',fontSize:13},
  ...chatLook,
  storyRepliesSection:{padding:12,gap:8,borderRadius:15,backgroundColor:C.surface,borderWidth:1,borderColor:C.border},
  storyRepliesHeading:{fontSize:15,fontWeight:'900',color:C.white},

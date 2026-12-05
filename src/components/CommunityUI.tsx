@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {t} from '../lib/i18n';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -58,7 +59,7 @@ const styles=StyleSheet.create({
  visibility:{backgroundColor:T.raised,paddingHorizontal:9,paddingVertical:6,borderRadius:MobileTheme.radius.pill},
  visibilityText:{fontSize:11,fontWeight:'800',color:T.muted},
  small:{color:T.muted,fontSize:11},
- pill:{paddingHorizontal:9,paddingVertical:6,borderRadius:MobileTheme.radius.pill,backgroundColor:'#10483F'},
+ pill:{paddingHorizontal:9,paddingVertical:6,borderRadius:MobileTheme.radius.pill,backgroundColor:tc('#10483F')},
  pillText:{fontSize:11,color:T.accent,fontWeight:'800'},
  openText:{fontSize:11,fontWeight:'800',color:T.accent},
 });

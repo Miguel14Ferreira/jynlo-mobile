@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useState} from 'react';
 import {ActivityIndicator,Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -43,13 +44,13 @@ export default function FollowRequestsList({token}:{token:string|null}){
 }
 const styles=StyleSheet.create({
  wrap:{gap:10,padding:14,borderRadius:18,backgroundColor:C.surface},
- title:{color:C.white,fontSize:17,fontWeight:'800'},count:{color:'#FFB547'},
- error:{color:'#FF8A80',fontSize:14},
+ title:{color:C.white,fontSize:17,fontWeight:'800'},count:{color:tc('#FFB547')},
+ error:{color:tc('#FF8A80'),fontSize:14},
  row:{flexDirection:'row',alignItems:'center',gap:8,minHeight:56},
  who:{flex:1,flexDirection:'row',alignItems:'center',gap:10},
  avatar:{width:44,height:44,borderRadius:22,backgroundColor:C.surface2,alignItems:'center',justifyContent:'center',overflow:'hidden'},
  initial:{color:C.white,fontSize:17,fontWeight:'800'},
  name:{color:C.white,fontSize:16,fontWeight:'700'},user:{color:C.muted,fontSize:13},
  no:{minHeight:38,paddingHorizontal:12,borderRadius:19,backgroundColor:C.surface2,justifyContent:'center'},noText:{color:C.white,fontWeight:'700',fontSize:14},
- yes:{minHeight:38,paddingHorizontal:14,borderRadius:19,backgroundColor:C.mint,justifyContent:'center'},yesText:{color:'#06231F',fontWeight:'800',fontSize:14},
+ yes:{minHeight:38,paddingHorizontal:14,borderRadius:19,backgroundColor:C.mint,justifyContent:'center'},yesText:{color:tc('#06231F'),fontWeight:'800',fontSize:14},
 });

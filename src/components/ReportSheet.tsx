@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {KeyboardFrame} from './KeyboardFrame';
 import {t} from '../lib/i18n';
@@ -55,13 +56,13 @@ export function ReportSheet({visible,title,subject,onSubmit,onClose,inline=false
  return <Modal visible transparent animationType="fade" onRequestClose={busy?()=>{}:onClose}>{body}</Modal>;
 }
 const styles=StyleSheet.create({
- backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.7)'},
- sheet:{maxHeight:'88%',backgroundColor:'#06212C',borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18,gap:12},
+ backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:tc('rgba(0,0,0,0.7)')},
+ sheet:{maxHeight:'88%',backgroundColor:tc('#06212C'),borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18,gap:12},
  title:{color:C.white,fontSize:19,fontWeight:'900'},
  text:{color:C.muted,fontSize:14,lineHeight:20},
  label:{color:C.white,fontSize:14,fontWeight:'800'},
  option:{minHeight:46,justifyContent:'center',paddingHorizontal:14,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
- optionSelected:{borderColor:C.mint,backgroundColor:'#124B48'},
+ optionSelected:{borderColor:C.mint,backgroundColor:tc('#124B48')},
  optionText:{color:C.white,fontSize:14,fontWeight:'700'},optionTextSelected:{color:C.mint},
  input:{minHeight:70,borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,backgroundColor:C.surface,textAlignVertical:'top'},
  error:{color:C.danger,fontSize:13},

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useState} from 'react';
 import {StyleSheet,Text,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -33,5 +34,5 @@ export function ProfileMessageAction({username,token}:{username:string;token:str
 }
 const styles=StyleSheet.create({
  box:{gap:8},
- note:{color:'#9FD9CB',fontSize:12,lineHeight:17},
+ note:{color:tc('#9FD9CB'),fontSize:12,lineHeight:17},
 });

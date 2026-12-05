@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useState} from 'react';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -85,7 +86,7 @@ const styles=StyleSheet.create({
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  chip:{paddingHorizontal:12,minHeight:36,justifyContent:'center',borderRadius:18,borderWidth:1,borderColor:C.border},
  chipOn:{backgroundColor:C.mint,borderColor:C.mint},
- chipText:{color:C.white,fontSize:12,fontWeight:'700'},chipTextOn:{color:'#062B2E'},
+ chipText:{color:C.white,fontSize:12,fontWeight:'700'},chipTextOn:{color:tc('#062B2E')},
  card:{gap:10,padding:12,borderRadius:16,backgroundColor:C.surface},
  head:{flexDirection:'row',alignItems:'center',gap:10},
  avatar:{width:44,height:44,borderRadius:22,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:C.surface2},

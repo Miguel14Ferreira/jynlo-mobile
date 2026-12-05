@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
@@ -259,12 +260,12 @@ export default function GroupChatScreen(){
   <View style={styles.header}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:10}}>
-    <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Glyph name="people" size={18} color="#5CE1D3"/>}</View>
+    <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Glyph name="people" size={18} color={tc('#5CE1D3')}/>}</View>
     <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group&&auth.token&&groupId>0?<ConversationMembersLine kind="private" id={groupId} token={auth.token} me={auth.username??''}/>:group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
    </Pressable>
    {group&&auth.token&&groupId>0?<CallButtons group={{kind:'private',id:groupId}} title={title}/>:null}
    {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('Ativar notificações'):t('Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
-    <Glyph name={muted?'notifications-off-outline':'notifications-outline'} size={20} color="#D4F6F2"/></Pressable>:null}
+    <Glyph name={muted?'notifications-off-outline':'notifications-outline'} size={20} color={tc('#D4F6F2')}/></Pressable>:null}
    {group?<Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={styles.headerIcon}>
     <JynloIcon name="more" size={22} color={C.mint}/></Pressable>:null}
   </View>
@@ -374,7 +375,7 @@ export default function GroupChatScreen(){
     <Pressable accessibilityRole="button" accessibilityLabel={locationBusy?t('A obter localização…'):t('Partilhar localização atual')} disabled={locationBusy||sending}
      onPress={prepareLocation} style={styles.tool}><JynloIcon name="location" size={23} color={C.mint}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending}
-     onPress={()=>setPollOpen(true)} style={styles.tool}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/></Pressable>
+     onPress={()=>setPollOpen(true)} style={styles.tool}><Glyph name="stats-chart-outline" size={20} color={tc('#D4F6F2')}/></Pressable>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>{void sendPoll(text);}}/>
    </View>
    {typing.label?<TypingBubble label={typing.label} showName/>:null}
@@ -408,8 +409,8 @@ const styles=StyleSheet.create({
  msgActionText:{color:C.mint,fontSize:12,fontWeight:'800'},
  tools:{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'},
  tool:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},
- videoThumb:{width:80,height:80,borderRadius:10,backgroundColor:'#173039',alignItems:'center',justifyContent:'center'},
- avatar:{width:52,height:52,borderRadius:26,backgroundColor:'#124B48',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ videoThumb:{width:80,height:80,borderRadius:10,backgroundColor:tc('#173039'),alignItems:'center',justifyContent:'center'},
+ avatar:{width:52,height:52,borderRadius:26,backgroundColor:tc('#124B48'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
  avatarImg:{width:52,height:52},title:{color:C.white,fontSize:22,fontWeight:'900'},muted:{color:C.muted,fontSize:13,lineHeight:19},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:8},
  action:{minHeight:40,justifyContent:'center',paddingHorizontal:12,borderRadius:12,backgroundColor:C.surface},
@@ -417,7 +418,7 @@ const styles=StyleSheet.create({
  chips:{flexDirection:'row',flexWrap:'wrap',gap:6},
  chip:{flexDirection:'row',alignItems:'center',gap:6,maxWidth:'100%',paddingHorizontal:10,minHeight:32,borderRadius:999,borderWidth:1,borderColor:C.border},
  chipText:{color:C.white,fontSize:13,fontWeight:'700'},chipX:{color:C.muted,fontSize:18,fontWeight:'800'},
- panel:{gap:10,padding:14,borderRadius:16,backgroundColor:'#0D2A35'},
+ panel:{gap:10,padding:14,borderRadius:16,backgroundColor:tc('#0D2A35')},
  label:{color:C.white,fontWeight:'800',fontSize:14},
  photoPreview:{width:140,height:140,borderRadius:70,alignSelf:'center',backgroundColor:C.border},
  input:{minHeight:48,borderWidth:1,borderColor:C.border,borderRadius:12,paddingHorizontal:12,color:C.white,backgroundColor:C.surface},

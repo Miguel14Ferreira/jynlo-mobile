@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useLanguage} from '../lib/i18n';
@@ -24,7 +25,7 @@ const styles=StyleSheet.create({
  label:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:0.6},
  row:{flexDirection:'row',gap:8,flexWrap:'wrap'},
  chip:{minHeight:MobileTheme.touchTarget,paddingHorizontal:16,borderRadius:999,borderWidth:1,borderColor:C.border,justifyContent:'center'},
- chipOn:{borderColor:C.mint,backgroundColor:'rgba(42,224,202,0.16)'},
+ chipOn:{borderColor:C.mint,backgroundColor:tc('rgba(42,224,202,0.16)')},
  chipText:{color:C.white,fontWeight:'800'},
  chipTextOn:{color:C.mint},
 });

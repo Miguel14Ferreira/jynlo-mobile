@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,Linking,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -125,11 +126,11 @@ const styles=StyleSheet.create({
  mapContainer:{gap:8,overflow:'hidden',borderRadius:13},
  map:{width:'100%',height:225,borderRadius:13},
  mapButton:{backgroundColor:C.mint,borderRadius:11,minHeight:42,paddingHorizontal:13,paddingVertical:10,alignItems:'center',justifyContent:'center'},
- mapButtonText:{color:'#062b30',fontWeight:'800'},
+ mapButtonText:{color:tc('#062b30'),fontWeight:'800'},
  secondary:{borderColor:C.border,borderWidth:1,borderRadius:11,minHeight:40,padding:10,alignItems:'center',justifyContent:'center'},
  secondaryText:{color:C.white,fontWeight:'700'},
  editor:{gap:9},
  input:{borderColor:C.border,borderWidth:1,borderRadius:10,padding:11,color:C.white,backgroundColor:C.background},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:9},
- error:{color:'#ffa2ad',fontSize:12}
+ error:{color:tc('#ffa2ad'),fontSize:12}
 });

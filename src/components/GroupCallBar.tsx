@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
 import {AppState,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -27,7 +28,7 @@ export function GroupCallBar({kind,id,title,token}:{kind:GroupCallKind;id:string
  const open=(media:'voice'|'video')=>router.push({pathname:'/messages/call',params:{group:kind+':'+id,title,media}});
  return <View style={styles.wrap}>
   {status?.active?<Pressable accessibilityRole="button" onPress={()=>open(status.media??'voice')} style={styles.live}>
-   <Text style={styles.liveText}><Glyph name={status.media==='video'?'videocam':'call'} size={13} color="#fff"/> {t('Chamada a decorrer')} · {status.participants===1?t('1 pessoa'):t('{n} pessoas',{n:status.participants})}</Text>
+   <Text style={styles.liveText}><Glyph name={status.media==='video'?'videocam':'call'} size={13} color={tc('#fff')}/> {t('Chamada a decorrer')} · {status.participants===1?t('1 pessoa'):t('{n} pessoas',{n:status.participants})}</Text>
    <Text style={styles.join}>{t('Entrar')}</Text>
   </Pressable>:null}
  </View>;
@@ -37,7 +38,7 @@ const styles=StyleSheet.create({
  buttons:{flexDirection:'row',gap:8,justifyContent:'flex-end'},
  btn:{minHeight:36,paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:C.border,flexDirection:'row',alignItems:'center',gap:6},
  btnText:{color:C.white,fontWeight:'700',fontSize:13},
- live:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,padding:10,borderRadius:12,backgroundColor:'rgba(98,230,196,.1)'},
+ live:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,padding:10,borderRadius:12,backgroundColor:tc('rgba(98,230,196,.1)')},
  liveText:{color:C.mint,fontWeight:'800',flex:1},
- join:{color:'#06201b',backgroundColor:C.mint,fontWeight:'800',paddingHorizontal:14,paddingVertical:6,borderRadius:999,overflow:'hidden'},
+ join:{color:tc('#06201b'),backgroundColor:C.mint,fontWeight:'800',paddingHorizontal:14,paddingVertical:6,borderRadius:999,overflow:'hidden'},
 });

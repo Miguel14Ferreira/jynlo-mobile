@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {File as FSFile,Paths} from 'expo-file-system';
 import {tableToImportCsv} from '../../../src/lib/ranking-image-core.cjs';
@@ -337,8 +338,8 @@ const styles=StyleSheet.create({
  imgRow:{flexDirection:'row',gap:4,alignItems:'center'},
  imgHead:{width:96,color:C.muted,fontSize:11,fontWeight:'800'},
  imgCell:{width:96,minHeight:38,color:C.white,fontSize:13,paddingHorizontal:6,borderWidth:1,borderColor:C.border,borderRadius:8},
- imgCellDoubt:{borderColor:'#F5C542',backgroundColor:'#F5C54222'},
- imgRemove:{width:34,height:38,alignItems:'center',justifyContent:'center'},imgRemoveText:{color:'#FF9999',fontSize:20,fontWeight:'900'},
+ imgCellDoubt:{borderColor:tc('#F5C542'),backgroundColor:tc('#F5C54222')},
+ imgRemove:{width:34,height:38,alignItems:'center',justifyContent:'center'},imgRemoveText:{color:tc('#FF9999'),fontSize:20,fontWeight:'900'},
  venueNow:{gap:6,padding:12,borderRadius:12,borderWidth:1,borderColor:C.mint},
  venueName:{color:C.white,fontWeight:'800',fontSize:15},
  venueOption:{gap:2,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},
@@ -348,7 +349,7 @@ const styles=StyleSheet.create({
  chev:{color:C.mint,fontSize:24,fontWeight:'900',width:24,textAlign:'center'},cardBody:{padding:15,paddingTop:0,gap:12},
  colRow:{gap:6,paddingVertical:6,borderBottomWidth:1,borderBottomColor:C.border},colHead:{color:C.white,fontSize:14,fontWeight:'800'},
  chips:{gap:6,paddingRight:8},colChip:{minHeight:36,paddingHorizontal:12,justifyContent:'center',borderRadius:999,borderWidth:1,borderColor:C.border},
- colChipOn:{backgroundColor:C.mint,borderColor:C.mint},colChipText:{color:C.muted,fontSize:13,fontWeight:'700'},colChipTextOn:{color:'#04212a'},
+ colChipOn:{backgroundColor:C.mint,borderColor:C.mint},colChipText:{color:C.muted,fontSize:13,fontWeight:'700'},colChipTextOn:{color:tc('#04212a')},
  rule:{gap:8,paddingTop:12,borderTopWidth:1,borderTopColor:C.border},ruleTitle:{color:C.white,fontSize:14,fontWeight:'800'},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8},numBox:{gap:4,minWidth:84},numLabel:{color:C.muted,fontSize:11,fontWeight:'700'},
  num:{minHeight:44,width:84,borderColor:C.border,borderWidth:1,borderRadius:12,paddingHorizontal:12,color:C.white,backgroundColor:C.surface2,fontSize:16,fontWeight:'800'},

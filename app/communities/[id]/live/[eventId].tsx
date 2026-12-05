@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,AppState,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -128,7 +129,7 @@ export default function CommunityLiveRoom(){
 }
 const styles=StyleSheet.create({
  heading:{fontSize:20,fontWeight:'900',color:C.mint},
- stage:{borderRadius:14,backgroundColor:'#021017',minHeight:260,overflow:'hidden',justifyContent:'center',alignItems:'center',gap:8},
+ stage:{borderRadius:14,backgroundColor:tc('#021017'),minHeight:260,overflow:'hidden',justifyContent:'center',alignItems:'center',gap:8},
  tile:{width:'100%',height:280},
  video:{width:'100%',height:'100%'},
  tileLabel:{position:'absolute',left:10,bottom:8,color:C.white,backgroundColor:C.surface,padding:7,borderRadius:9},

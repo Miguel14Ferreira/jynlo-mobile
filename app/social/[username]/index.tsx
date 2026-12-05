@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
 import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {Glyph} from '../../../src/components/Glyph';
@@ -253,8 +254,8 @@ export default function PublicSocialProfile(){
 }
 const styles=StyleSheet.create({
  safetyRow:{flexDirection:'row',gap:10,flexWrap:'wrap'},
- safetyAction:{minHeight:40,paddingHorizontal:14,justifyContent:'center',borderRadius:12,backgroundColor:'#2A161A'},
- safetyText:{color:'#FFB8B8',fontWeight:'800',fontSize:13},
+ safetyAction:{minHeight:40,paddingHorizontal:14,justifyContent:'center',borderRadius:12,backgroundColor:tc('#2A161A')},
+ safetyText:{color:tc('#FFB8B8'),fontWeight:'800',fontSize:13},
  discovery:{padding:16,gap:8,backgroundColor:T.surface,borderRadius:MobileTheme.radius.xl},
  activityGrid:{flexDirection:'row',flexWrap:'wrap',gap:9},
  activityCard:{width:'47%',minWidth:120,flexGrow:1,minHeight:83,justifyContent:'center',gap:5,padding:12,borderRadius:12,backgroundColor:T.raised},

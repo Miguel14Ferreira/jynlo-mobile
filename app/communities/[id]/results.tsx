@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import {HistoricalArchives} from '../../../src/components/HistoricalArchives';
 import React,{useCallback,useMemo,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
@@ -16,7 +17,7 @@ import {sportName} from '../../../src/lib/sport-names.cjs';
 import {nextSort,sortRowsBy,winRate,type ListSort} from '../../../src/lib/list-sort.cjs';
 
 /** Gold, silver and bronze for the top three places. */
-const PODIUM=['#FFD166','#C9D6DF','#E0A270'];
+const PODIUM=[tc('#FFD166'),tc('#C9D6DF'),tc('#E0A270')];
 
 export default function CommunityResultsScreen(){
  const {id:rawId}=useLocalSearchParams<{id:string}>();
@@ -264,7 +265,7 @@ function PlayerAccount({username}:{username?:string|null}){
   <Text style={styles.account} numberOfLines={1}>@{username}</Text></Pressable>;
 }
 const styles=StyleSheet.create({
- badge:{width:34,height:34,borderRadius:17,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ badge:{width:34,height:34,borderRadius:17,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
  badgeImg:{width:34,height:34},
  badgeText:{color:C.mint,fontWeight:'900',fontSize:12},
  account:{color:C.mint,fontSize:12,fontWeight:'700'},

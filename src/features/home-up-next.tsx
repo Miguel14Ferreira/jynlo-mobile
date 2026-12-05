@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t,currentLocale} from '../lib/i18n';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
@@ -114,7 +115,7 @@ const styles=StyleSheet.create({
  heroTime:{color:colors.text,fontSize:46,lineHeight:50,fontWeight:'800',letterSpacing:-1.5,fontVariant:['tabular-nums']},
  heroCount:{color:colors.text,fontSize:30,lineHeight:34,fontWeight:'800',letterSpacing:-0.8},
  heroCountMax:{color:colors.muted},
- heroMissing:{color:'#FFB547',fontSize:12,fontWeight:'700'},
+ heroMissing:{color:tc('#FFB547'),fontSize:12,fontWeight:'700'},
  heroFoot:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingTop:12,borderTopWidth:1,borderTopColor:colors.border},
  heroPlace:{flex:1,color:colors.muted,fontSize:14},
  heroSport:{color:colors.text,fontWeight:'700'},

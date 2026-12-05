@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
@@ -136,22 +137,22 @@ export default function TournamentDetailScreen(){
 }
 const styles=StyleSheet.create({
  linkList:{borderRadius:14,backgroundColor:C.surface,overflow:'hidden'},
- hero:{gap:12,padding:19,borderRadius:20,backgroundColor:'#0A303D'},
- heroEyebrow:{fontSize:11,color:'#72F2D8',letterSpacing:1.4,fontWeight:'900'},
+ hero:{gap:12,padding:19,borderRadius:20,backgroundColor:tc('#0A303D')},
+ heroEyebrow:{fontSize:11,color:tc('#72F2D8'),letterSpacing:1.4,fontWeight:'900'},
  title:{color:C.white,fontSize:28,lineHeight:34,fontWeight:'900',letterSpacing:-0.6},
- line:{flexDirection:'row',gap:8,flexWrap:'wrap'},heroKind:{color:'#BBE2E1',fontSize:14,fontWeight:'700'},
+ line:{flexDirection:'row',gap:8,flexWrap:'wrap'},heroKind:{color:tc('#BBE2E1'),fontSize:14,fontWeight:'700'},
  sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'},
- sectionCount:{color:'#99DDCE',fontSize:12,fontWeight:'800'},
+ sectionCount:{color:tc('#99DDCE'),fontSize:12,fontWeight:'800'},
  heading:{color:C.white,fontSize:19,fontWeight:'900'},
- panel:{backgroundColor:'#082B3A',borderRadius:18,padding:16,gap:12},
- columns:{fontSize:11,color:'#98E6D6',fontWeight:'800',lineHeight:17},
- standing:{flexDirection:'row',alignItems:'center',borderTopColor:'#3BAEAB34',borderTopWidth:1,paddingVertical:12,gap:11,minWidth:0},
- positionBox:{width:34,height:34,borderRadius:11,backgroundColor:'#135E59',alignItems:'center',justifyContent:'center'},
- position:{color:'#A0FFE3',fontWeight:'900',fontSize:15},
+ panel:{backgroundColor:tc('#082B3A'),borderRadius:18,padding:16,gap:12},
+ columns:{fontSize:11,color:tc('#98E6D6'),fontWeight:'800',lineHeight:17},
+ standing:{flexDirection:'row',alignItems:'center',borderTopColor:tc('#3BAEAB34'),borderTopWidth:1,paddingVertical:12,gap:11,minWidth:0},
+ positionBox:{width:34,height:34,borderRadius:11,backgroundColor:tc('#135E59'),alignItems:'center',justifyContent:'center'},
+ position:{color:tc('#A0FFE3'),fontWeight:'900',fontSize:15},
  standingIdentity:{flex:1,minWidth:0,gap:4},name:{color:C.white,fontWeight:'800',fontSize:14,lineHeight:19},
- meta:{fontSize:11,color:'#ACCAD2',lineHeight:16},
+ meta:{fontSize:11,color:tc('#ACCAD2'),lineHeight:16},
  pointsBox:{minWidth:50,paddingHorizontal:7,alignItems:'center',gap:3},
- points:{color:'#7FF5D6',fontWeight:'900',fontSize:18},
- pointsLabel:{color:'#B5D2DA',fontSize:10,fontWeight:'800'},
+ points:{color:tc('#7FF5D6'),fontWeight:'900',fontSize:18},
+ pointsLabel:{color:tc('#B5D2DA'),fontSize:10,fontWeight:'800'},
  source:{color:C.muted,fontSize:10,marginTop:10,lineHeight:16}
 });

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import {ChatLocationCard} from './ChatLocationCard';
 import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
@@ -594,7 +595,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
      const remaining=[photo,...extraPhotos].filter((_,i)=>i!==index);
      setPhoto(remaining[0]||null);setExtraPhotos(remaining.slice(1));
     }} style={{gap:4}}>
-     {file.type==='video'?<View style={{width:90,height:90,borderRadius:10,backgroundColor:'#173039',justifyContent:'center',alignItems:'center'}}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" size={20} color={C.white}/><Text style={{color:C.white,fontSize:12}}>{t('Vídeo')}</Text></View></View>:<Image source={{uri:file.uri}} style={{width:90,height:90,borderRadius:10}}/>}
+     {file.type==='video'?<View style={{width:90,height:90,borderRadius:10,backgroundColor:tc('#173039'),justifyContent:'center',alignItems:'center'}}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" size={20} color={C.white}/><Text style={{color:C.white,fontSize:12}}>{t('Vídeo')}</Text></View></View>:<Image source={{uri:file.uri}} style={{width:90,height:90,borderRadius:10}}/>}
      <View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="remove" size={16} color={C.mint}/><Text style={styles.note}>{t('Remover')}</Text></View>
     </Pressable>)}
    </View>
@@ -635,12 +636,12 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
 const styles=StyleSheet.create({
  muteIcon:{width:42,height:44,alignItems:'center',justifyContent:'center'},
  emptyBox:{alignItems:'center',gap:8,paddingVertical:24,paddingHorizontal:20},
- emptyIcon:{width:58,height:58,borderRadius:29,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyIcon:{width:58,height:58,borderRadius:29,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center'},
  emptyTitle:{color:C.white,fontSize:16,fontWeight:'800'},
  emptyText:{color:C.muted,fontSize:13,textAlign:'center',lineHeight:19},
  ...chatLook,
  inline:{gap:10,padding:12,borderRadius:16,backgroundColor:C.surface},
- inlineHistory:{height:470,maxHeight:470,minHeight:240,borderWidth:1,borderColor:'#3AAEAA55',borderRadius:14,backgroundColor:'#041D29'},
+ inlineHistory:{height:470,maxHeight:470,minHeight:240,borderWidth:1,borderColor:tc('#3AAEAA55'),borderRadius:14,backgroundColor:tc('#041D29')},
  inlineHistoryKeyboard:{height:230,maxHeight:230,minHeight:120},
  olderMessages:{padding:10,alignItems:'center'},
  newMessages:{alignSelf:'center',flexDirection:'row',gap:6,alignItems:'center',paddingHorizontal:14,paddingVertical:9,borderRadius:20,backgroundColor:C.mint},

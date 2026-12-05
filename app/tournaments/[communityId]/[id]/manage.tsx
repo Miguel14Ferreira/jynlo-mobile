@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -263,21 +264,21 @@ export default function TournamentManagerScreen(){
 const styles=StyleSheet.create({
  title:{fontSize:27,lineHeight:34,fontWeight:'900',color:C.white,letterSpacing:-.4},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center',justifyContent:'space-between'},
- panel:{borderRadius:18,padding:17,backgroundColor:'#082C39',gap:13},
- heading:{fontSize:18,fontWeight:'900',color:C.white},helper:{fontSize:12,lineHeight:19,color:'#B0CED4'},
- round:{fontSize:12,fontWeight:'900',color:'#86F3D8'},
- match:{borderRadius:15,padding:14,backgroundColor:'#0B3541',gap:13},
+ panel:{borderRadius:18,padding:17,backgroundColor:tc('#082C39'),gap:13},
+ heading:{fontSize:18,fontWeight:'900',color:C.white},helper:{fontSize:12,lineHeight:19,color:tc('#B0CED4')},
+ round:{fontSize:12,fontWeight:'900',color:tc('#86F3D8')},
+ match:{borderRadius:15,padding:14,backgroundColor:tc('#0B3541'),gap:13},
  fixtureScoreRow:{flexDirection:'row',alignItems:'center',gap:9,minWidth:0},
  fixtureTeam:{flex:1,minWidth:0,color:C.white,fontSize:14,lineHeight:19,fontWeight:'800'},
  awayTeam:{textAlign:'right'},
- scorePill:{minWidth:68,paddingHorizontal:10,paddingVertical:10,backgroundColor:'#153A46',borderColor:'#4A9F9D66',borderWidth:1,borderRadius:12,alignItems:'center'},
- scorePillFinal:{backgroundColor:'#12645A',borderColor:'#53E9BB66'},
- scoreText:{color:'#DCFFF5',fontSize:16,fontWeight:'900',fontVariant:['tabular-nums']},
- standing:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:10,borderTopWidth:1,borderColor:'#3FB7AA30'},
+ scorePill:{minWidth:68,paddingHorizontal:10,paddingVertical:10,backgroundColor:tc('#153A46'),borderColor:tc('#4A9F9D66'),borderWidth:1,borderRadius:12,alignItems:'center'},
+ scorePillFinal:{backgroundColor:tc('#12645A'),borderColor:tc('#53E9BB66')},
+ scoreText:{color:tc('#DCFFF5'),fontSize:16,fontWeight:'900',fontVariant:['tabular-nums']},
+ standing:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:10,borderTopWidth:1,borderColor:tc('#3FB7AA30')},
  rank:{minWidth:28,color:C.mint,fontWeight:'900'},standingName:{flex:1,minWidth:0,color:C.white,fontWeight:'800',fontSize:13},
  standingPoints:{color:C.mint,fontWeight:'900',fontSize:13},group:{gap:10},
- editor:{gap:11,paddingTop:10,borderTopWidth:1,borderTopColor:'#42BDB03A'},
+ editor:{gap:11,paddingTop:10,borderTopWidth:1,borderTopColor:tc('#42BDB03A')},
  scoreRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
- scoreInput:{minWidth:76,minHeight:48,borderRadius:11,borderColor:'#41BCAF66',borderWidth:1,color:C.white,backgroundColor:'#082C3C',padding:10,textAlign:'center',fontSize:17},
+ scoreInput:{minWidth:76,minHeight:48,borderRadius:11,borderColor:tc('#41BCAF66'),borderWidth:1,color:C.white,backgroundColor:tc('#082C3C'),padding:10,textAlign:'center',fontSize:17},
  dash:{fontSize:20,color:C.mint,fontWeight:'800'}
 });

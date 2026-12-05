@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Linking,StyleSheet,Text} from 'react-native';
@@ -36,5 +37,5 @@ export default function OnlinePaymentsScreen(){
 const styles=StyleSheet.create({
  title:{color:C.white,fontSize:28,fontWeight:'900'},
  hint:{color:C.muted,fontSize:14,lineHeight:20},
- ok:{color:'#7cf6df',fontSize:15,fontWeight:'800',lineHeight:21}
+ ok:{color:tc('#7cf6df'),fontSize:15,fontWeight:'800',lineHeight:21}
 });

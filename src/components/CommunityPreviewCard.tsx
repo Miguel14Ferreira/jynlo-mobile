@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -113,7 +114,7 @@ const styles=StyleSheet.create({
   fact:{color:C.white,fontSize:12,paddingHorizontal:10,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:C.border,overflow:'hidden'},
   block:{gap:8},h:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1.2,textTransform:'uppercase'},
   faces:{flexDirection:'row',flexWrap:'wrap',alignItems:'center'},
-  face:{width:40,height:40,borderRadius:20,marginRight:-8,borderWidth:2,borderColor:C.background,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  face:{width:40,height:40,borderRadius:20,marginRight:-8,borderWidth:2,borderColor:C.background,backgroundColor:tc('#125C6B'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
   faceFriend:{borderColor:C.mint},faceImg:{width:'100%',height:'100%'},faceInitial:{color:C.white,fontWeight:'900'},
   more:{marginLeft:16,color:C.white,fontWeight:'800'},
   muted:{color:C.muted,fontSize:12,lineHeight:18},small:{color:C.muted,fontSize:11},
@@ -121,6 +122,6 @@ const styles=StyleSheet.create({
   gameWhen:{color:C.white,fontWeight:'900',fontSize:13},spots:{marginLeft:'auto',color:C.mint,fontWeight:'800',fontSize:12},
   admins:{flexDirection:'row',flexWrap:'wrap',gap:8},
   admin:{flexDirection:'row',alignItems:'center',gap:8,minHeight:44,paddingVertical:4,paddingLeft:4,paddingRight:12,borderRadius:999,borderWidth:1,borderColor:C.border},
-  mini:{width:32,height:32,borderRadius:16,backgroundColor:'#125C6B',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  mini:{width:32,height:32,borderRadius:16,backgroundColor:tc('#125C6B'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
   adminName:{color:C.white,fontWeight:'800',fontSize:13},
 });

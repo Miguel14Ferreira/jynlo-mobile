@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import {ChatLocationCard} from './ChatLocationCard';
 import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
@@ -626,7 +627,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
     <Pressable accessibilityRole="button" accessibilityLabel={t('Convocatória: convocar para um dos teus jogos')}
      style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={22} color={C.mint}/><Text style={styles.attachLabel}>{t('Convocatória')}</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')}
-     style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setPollOpen(true);}}><Glyph name="stats-chart-outline" size={20} color="#D4F6F2"/><Text style={styles.attachLabel}>{t('Sondagem')}</Text></Pressable>
+     style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setPollOpen(true);}}><Glyph name="stats-chart-outline" size={20} color={tc('#D4F6F2')}/><Text style={styles.attachLabel}>{t('Sondagem')}</Text></Pressable>
    </View>:null;
  const footer=<View style={styles.footer}>
    {uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Text accessibilityRole="alert" style={{color:C.muted,fontSize:12}}>{t('Envio sem confirmação. Confirma no histórico antes de repetir esta mensagem.')}</Text>:null}
@@ -638,7 +639,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
       const remaining=[photo,...extraPhotos].filter((_,i)=>i!==index);
       setPhoto(remaining[0]||null);setExtraPhotos(remaining.slice(1));
      }} style={{gap:4}}>
-      {file.type==='video'?<View style={{width:72,height:72,borderRadius:10,backgroundColor:'#173039',justifyContent:'center',alignItems:'center'}}><JynloIcon name="video" size={20} color={C.white}/><Text style={{color:C.white,fontSize:11}}>{t('Vídeo')}</Text></View>:<Image source={{uri:file.uri}} style={{width:72,height:72,borderRadius:10}}/>}
+      {file.type==='video'?<View style={{width:72,height:72,borderRadius:10,backgroundColor:tc('#173039'),justifyContent:'center',alignItems:'center'}}><JynloIcon name="video" size={20} color={C.white}/><Text style={{color:C.white,fontSize:11}}>{t('Vídeo')}</Text></View>:<Image source={{uri:file.uri}} style={{width:72,height:72,borderRadius:10}}/>}
       <View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="remove" size={14} color={C.mint}/><Text style={styles.note}>{t('Remover')}</Text></View>
      </Pressable>)}
     </View>
@@ -726,14 +727,14 @@ const styles=StyleSheet.create({
  headerAvatar:{width:36,height:36,borderRadius:18,backgroundColor:C.surface,alignItems:'center',justifyContent:'center'},
  headerTitle:{fontSize:17,fontWeight:'900',color:C.white},headerStatus:{fontSize:11,color:C.muted},
  searchWrap:{paddingHorizontal:12,paddingTop:8},
- inline:{gap:10,padding:10,borderRadius:18,backgroundColor:'#082B39'},
- inlineHistory:{height:470,maxHeight:470,minHeight:240,borderRadius:14,backgroundColor:'#041D29'},
+ inline:{gap:10,padding:10,borderRadius:18,backgroundColor:tc('#082B39')},
+ inlineHistory:{height:470,maxHeight:470,minHeight:240,borderRadius:14,backgroundColor:tc('#041D29')},
  inlineHistoryKeyboard:{height:230,maxHeight:230,minHeight:120},
  historyScroll:{flex:1},
  history:{paddingHorizontal:10,paddingTop:10,paddingBottom:12,gap:6,flexGrow:1},
  empty:{color:C.muted,fontSize:13,textAlign:'center',lineHeight:19},
  emptyBox:{alignItems:'center',gap:8,marginTop:'30%',paddingHorizontal:28},
- emptyIcon:{width:64,height:64,borderRadius:32,backgroundColor:'#123D3B',alignItems:'center',justifyContent:'center'},
+ emptyIcon:{width:64,height:64,borderRadius:32,backgroundColor:tc('#123D3B'),alignItems:'center',justifyContent:'center'},
  emptyTitle:{color:C.white,fontSize:17,fontWeight:'800'},
  olderMessages:{padding:10,alignItems:'center'},
  newMessages:{alignSelf:'center',flexDirection:'row',gap:6,alignItems:'center',paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:C.mint,marginBottom:6},
@@ -745,17 +746,17 @@ const styles=StyleSheet.create({
  plus:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:C.surface},
  editPanel:{gap:9,padding:12,borderRadius:14,backgroundColor:C.surface},
  editInput:{borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,minHeight:48,maxHeight:150},
- contextActions:{gap:6,marginTop:4,paddingTop:6,borderTopWidth:1,borderTopColor:'#3BB2AE40'},
+ contextActions:{gap:6,marginTop:4,paddingTop:6,borderTopWidth:1,borderTopColor:tc('#3BB2AE40')},
  quickReactions:{flexDirection:'row',flexWrap:'wrap',gap:4},
- quickReaction:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:'#0A2A35'},
+ quickReaction:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:tc('#0A2A35')},
  quickReactionOn:{borderWidth:1,borderColor:C.mint},
  quickReactionText:{fontSize:19},
  contextRow:{flexDirection:'row',flexWrap:'wrap',gap:6},
  replyAction:{minHeight:36,flexDirection:'row',alignItems:'center',gap:5,justifyContent:'center',paddingHorizontal:8},
  quote:{borderLeftWidth:3,borderLeftColor:C.mint,paddingLeft:8,gap:2,marginBottom:2},quoteTitle:{fontSize:12,color:C.mint,fontWeight:'800'},quoteBody:{fontSize:12,color:C.muted},
  note:{color:C.muted,fontSize:12},
- message:{paddingHorizontal:11,paddingTop:7,paddingBottom:5,borderRadius:16,backgroundColor:'#0D3945',gap:3,maxWidth:'84%',alignSelf:'flex-start',borderBottomLeftRadius:5},
- mine:{backgroundColor:'#12554D',alignSelf:'flex-end',borderBottomLeftRadius:16,borderBottomRightRadius:5},
+ message:{paddingHorizontal:11,paddingTop:7,paddingBottom:5,borderRadius:16,backgroundColor:tc('#0D3945'),gap:3,maxWidth:'84%',alignSelf:'flex-start',borderBottomLeftRadius:5},
+ mine:{backgroundColor:tc('#12554D'),alignSelf:'flex-end',borderBottomLeftRadius:16,borderBottomRightRadius:5},
  sender:{fontSize:12,color:C.mint,fontWeight:'800'},body:{fontSize:15,color:C.white,lineHeight:21},deleted:{fontStyle:'italic',color:C.muted},
  metaRow:{flexDirection:'row',alignItems:'flex-end',gap:6},metaReactions:{flexShrink:1},
  time:{fontSize:10,color:C.muted,marginLeft:'auto'},
@@ -763,5 +764,5 @@ const styles=StyleSheet.create({
  gif:{width:220,height:180,maxWidth:'100%',borderRadius:12,backgroundColor:C.surface},
  mapLink:{color:C.mint,fontSize:13,fontWeight:'800',paddingVertical:6},
  composer:{flexDirection:'row',alignItems:'flex-end',gap:8},
- input:{flex:1,minHeight:MobileTheme.touchTarget,maxHeight:130,backgroundColor:'#061F2E',borderColor:'#3BB6AA66',borderWidth:1,color:MobileTheme.colors.text,paddingHorizontal:14,paddingVertical:11,borderRadius:22},
+ input:{flex:1,minHeight:MobileTheme.touchTarget,maxHeight:130,backgroundColor:tc('#061F2E'),borderColor:tc('#3BB6AA66'),borderWidth:1,color:MobileTheme.colors.text,paddingHorizontal:14,paddingVertical:11,borderRadius:22},
  send:{backgroundColor:MobileTheme.colors.accent,borderRadius:22,width:46,minHeight:MobileTheme.touchTarget,justifyContent:'center',alignItems:'center'}});

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -118,14 +119,14 @@ export function ChatReactionRow({id,summary,disabled=false,busy=false,onReact,on
 const styles=StyleSheet.create({
  container:{gap:5,marginTop:5,alignSelf:'flex-start'},
  row:{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'},
- chip:{borderWidth:1,borderColor:'#478681',backgroundColor:'#163E49',borderRadius:20,paddingVertical:4,paddingHorizontal:10,minHeight:30,justifyContent:'center'},
- selected:{borderColor:C.mint,backgroundColor:'#195A53'},
+ chip:{borderWidth:1,borderColor:tc('#478681'),backgroundColor:tc('#163E49'),borderRadius:20,paddingVertical:4,paddingHorizontal:10,minHeight:30,justifyContent:'center'},
+ selected:{borderColor:C.mint,backgroundColor:tc('#195A53')},
  chipText:{fontSize:12,color:C.white,fontWeight:'700'},
  add:{minWidth:36,minHeight:30,paddingHorizontal:8,flexDirection:'row',alignItems:'center',
-  justifyContent:'center',borderRadius:18,backgroundColor:'#123D49'},
+  justifyContent:'center',borderRadius:18,backgroundColor:tc('#123D49')},
  addLabel:{fontSize:12,color:C.mint,fontWeight:'800'},
- picker:{flexDirection:'row',gap:5,flexWrap:'wrap',backgroundColor:'#0D3441',borderRadius:16,padding:7},
+ picker:{flexDirection:'row',gap:5,flexWrap:'wrap',backgroundColor:tc('#0D3441'),borderRadius:16,padding:7},
  choice:{minWidth:38,height:38,justifyContent:'center',alignItems:'center',
-  borderWidth:1,borderColor:'#4A8386',borderRadius:12,backgroundColor:'#153F4B'},
+  borderWidth:1,borderColor:tc('#4A8386'),borderRadius:12,backgroundColor:tc('#153F4B')},
  choiceText:{fontSize:20}
 });

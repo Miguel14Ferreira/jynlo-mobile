@@ -1,3 +1,4 @@
+import {IS_LIGHT} from '../src/lib/theme-mode';
 import React,{useEffect,useRef} from 'react';
 import {IncomingCallWatcher} from '../src/components/IncomingCallWatcher';
 import {JynloCameraHost} from '../src/components/JynloCamera';
@@ -145,7 +146,7 @@ function CallAwareInsets({children}:{children:React.ReactNode}){
   </View>;
 }
 function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCallWatcher/><JynloCameraHost/><PushLanguageSync/><PushAutoOptIn/><ErrorRouteTracker/><OfflineBanner/>
-  <StatusBar style="light"/>
+  <StatusBar style={IS_LIGHT?'dark':'light'}/>
   <CallAwareInsets>
   <Stack key={auth.username||"visitor"} screenOptions={{headerStyle:{backgroundColor:C.background},headerTintColor:C.white,
     headerShadowVisible:false,contentStyle:{backgroundColor:C.background}}}>

@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
@@ -96,15 +97,15 @@ export default function TournamentsScreen(){
   </Pressable>):null}
  </Page>;
 }
-const styles=StyleSheet.create({recovery:{gap:10},sub:{fontSize:13,lineHeight:18,color:'#B6D8DC'},
+const styles=StyleSheet.create({recovery:{gap:10},sub:{fontSize:13,lineHeight:18,color:tc('#B6D8DC')},
  headerAction:{minHeight:44,paddingHorizontal:8,justifyContent:'center'},headerActionText:{color:C.mint,fontWeight:'900',fontSize:15},
  empty:{alignItems:'center',gap:8,paddingVertical:24,paddingHorizontal:8},emptyIcon:{fontSize:36},
  emptyTitle:{color:C.white,fontWeight:'900',fontSize:17,textAlign:'center'},emptyText:{color:C.muted,fontSize:14,lineHeight:20,textAlign:'center'},
  emptyActions:{alignSelf:'stretch',gap:10,marginTop:6},
- card:{backgroundColor:'#092D3A',borderRadius:16,padding:13,gap:10,minWidth:0},
- row:{flexDirection:'row',alignItems:'center',gap:12},sportMark:{width:44,height:44,borderRadius:13,backgroundColor:'#114C54',borderColor:'#48DBBD55',borderWidth:1,alignItems:'center',justifyContent:'center'},sport:{fontSize:22},cardCopy:{flex:1,minWidth:0,gap:4},name:{fontSize:16,fontWeight:'900',color:C.white,lineHeight:22},arrow:{fontSize:28,color:C.mint},
- cardMeta:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8,paddingTop:11,borderTopWidth:1,borderTopColor:'#3CB4A53A'},
- classification:{color:'#9AF7DF',fontWeight:'800',fontSize:12,flexShrink:1},status:{color:'#C4DDE0',backgroundColor:'#17414B',borderRadius:20,paddingHorizontal:10,paddingVertical:6,fontWeight:'800',fontSize:11,overflow:'hidden'},statusActive:{color:'#072D2C',backgroundColor:'#5BE7C0'},sportDetail:{color:'#93BDC6',fontSize:12,fontWeight:'700'},
+ card:{backgroundColor:tc('#092D3A'),borderRadius:16,padding:13,gap:10,minWidth:0},
+ row:{flexDirection:'row',alignItems:'center',gap:12},sportMark:{width:44,height:44,borderRadius:13,backgroundColor:tc('#114C54'),borderColor:tc('#48DBBD55'),borderWidth:1,alignItems:'center',justifyContent:'center'},sport:{fontSize:22},cardCopy:{flex:1,minWidth:0,gap:4},name:{fontSize:16,fontWeight:'900',color:C.white,lineHeight:22},arrow:{fontSize:28,color:C.mint},
+ cardMeta:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8,paddingTop:11,borderTopWidth:1,borderTopColor:tc('#3CB4A53A')},
+ classification:{color:tc('#9AF7DF'),fontWeight:'800',fontSize:12,flexShrink:1},status:{color:tc('#C4DDE0'),backgroundColor:tc('#17414B'),borderRadius:20,paddingHorizontal:10,paddingVertical:6,fontWeight:'800',fontSize:11,overflow:'hidden'},statusActive:{color:tc('#072D2C'),backgroundColor:tc('#5BE7C0')},sportDetail:{color:tc('#93BDC6'),fontSize:12,fontWeight:'700'},
  filters:{gap:8},
  search:{minHeight:44,paddingHorizontal:14,borderWidth:1,borderColor:C.border,backgroundColor:C.surface,color:C.white,borderRadius:22,fontSize:14},
  filterLabel:{color:C.muted,fontWeight:'800',fontSize:12,letterSpacing:1.1},

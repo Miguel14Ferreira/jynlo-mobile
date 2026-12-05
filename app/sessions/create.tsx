@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {SportIcon} from '../../src/components/SportIcon';
 import {Glyph} from '../../src/components/Glyph';
@@ -99,7 +100,7 @@ function SessionDateCalendar({value,onSelect,disabled=false}:CalendarProps){
        disabled={disabled||past} onPress={()=>onSelect(key)}
        style={{height:38,alignItems:'center',justifyContent:'center',borderRadius:9,
         backgroundColor:selected?C.green:'transparent',opacity:past?0.35:1}}>
-       <Text style={{color:selected?'#fff':C.white,fontWeight:selected?'700':'400'}}>{day}</Text>
+       <Text style={{color:selected?tc('#fff'):C.white,fontWeight:selected?'700':'400'}}>{day}</Text>
       </Pressable>:<View style={{height:38}}/>}
     </View>;
    })}
@@ -1142,11 +1143,11 @@ export default function CreateSessionScreen(){
 const styles=StyleSheet.create({
  sportGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
  sportTile:{width:'31.5%',alignItems:'center',gap:6,paddingVertical:14,borderRadius:16,backgroundColor:C.surface2},
- sportTileOn:{backgroundColor:'rgba(92,225,211,0.16)',borderWidth:2,borderColor:C.mint},
+ sportTileOn:{backgroundColor:tc('rgba(92,225,211,0.16)'),borderWidth:2,borderColor:C.mint},
  sportTileText:{color:C.white,fontSize:13,fontWeight:'700'},
  dayRow:{gap:8,paddingVertical:2},
  dayChip:{width:62,alignItems:'center',paddingVertical:9,borderRadius:16,backgroundColor:C.surface2},
- dayChipOn:{backgroundColor:C.mint},dayTextOn:{color:'#04202A'},
+ dayChipOn:{backgroundColor:C.mint},dayTextOn:{color:tc('#04202A')},
  dayWeek:{color:C.muted,fontSize:11,fontWeight:'700'},dayNum:{color:C.white,fontSize:22,fontWeight:'800'},
  timeChip:{paddingHorizontal:14,paddingVertical:10,borderRadius:14,backgroundColor:C.surface2},
  timeText:{color:C.white,fontSize:16,fontWeight:'800'},
@@ -1157,18 +1158,18 @@ const styles=StyleSheet.create({
  stepperValue:{color:C.white,fontSize:30,fontWeight:'800',minWidth:44,textAlign:'center'},presetKicker:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:1.2},
  presetChips:{flexDirection:'row',flexWrap:'wrap',gap:8},
  presetChip:{minHeight:40,maxWidth:'100%',justifyContent:'center',paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
- presetChipOn:{borderColor:C.mint,backgroundColor:'#124B48'},presetChipText:{color:C.white,fontWeight:'800',fontSize:14},presetChipTextOn:{color:C.mint},
+ presetChipOn:{borderColor:C.mint,backgroundColor:tc('#124B48')},presetChipText:{color:C.white,fontWeight:'800',fontSize:14},presetChipTextOn:{color:C.mint},
 
  locationOptions:{gap:12,padding:12,borderRadius:15,backgroundColor:C.surface2,borderColor:C.border,borderWidth:1},
  locationModes:{gap:8},
  locationModeButton:{minHeight:48,paddingHorizontal:12,borderRadius:12,borderWidth:1,borderColor:C.border,justifyContent:'center',alignItems:'center'},
- locationModeActive:{borderColor:C.mint,backgroundColor:'#10483F'},
+ locationModeActive:{borderColor:C.mint,backgroundColor:tc('#10483F')},
  locationModeText:{color:C.white,fontSize:13,fontWeight:'800'},
  locationModePanel:{gap:10,padding:12,borderRadius:12,borderColor:C.border,borderWidth:1},
- locationConfirm:{minHeight:56,justifyContent:'center',padding:10,backgroundColor:'#10483F',borderRadius:10},
+ locationConfirm:{minHeight:56,justifyContent:'center',padding:10,backgroundColor:tc('#10483F'),borderRadius:10},
 
  helpOverlay:{flex:1,justifyContent:'center',padding:22},
- helpBackdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,0.78)'},
+ helpBackdrop:{...StyleSheet.absoluteFill,backgroundColor:tc('rgba(0,0,0,0.78)')},
  helpDialog:{backgroundColor:C.surface,borderRadius:20,padding:20,gap:15,maxHeight:'80%'},
  helpTitle:{fontSize:21,lineHeight:28,fontWeight:'900',color:C.white},
  helpScroll:{flexShrink:1},
@@ -1198,7 +1199,7 @@ const styles=StyleSheet.create({
  option:{gap:12,padding:12,minHeight:44,justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:12},
  chosen:{borderColor:C.mint,backgroundColor:C.surface2},optionText:{color:C.white,fontSize:14,fontWeight:'700'},
  // One row of 4 numbered steps; the current step's name is in the line below.
- steps:{flexDirection:'row',gap:7},stepDone:{borderColor:'#2B6170'},
+ steps:{flexDirection:'row',gap:7},stepDone:{borderColor:tc('#2B6170')},
  stepChip:{minHeight:44,justifyContent:'center',paddingVertical:10,paddingHorizontal:11,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
  stepActive:{borderColor:C.mint,backgroundColor:C.surface2},
  stepText:{color:C.muted,fontSize:13,fontWeight:'700'},

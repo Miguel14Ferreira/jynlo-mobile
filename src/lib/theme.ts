@@ -1,4 +1,6 @@
-export const C = {
+import {tc,IS_LIGHT} from './theme-mode';
+import {lightPalette} from './theme-light';
+export const C = IS_LIGHT ? lightPalette() : {
   background: '#061820', surface: '#102932', surface2: '#15343D',
   surface3: '#20434A', mint: '#7AE5C5', green: '#3DCDA5',
   white: '#F4FAF9', muted: '#C5D8DA', border: '#1A3840',
@@ -10,16 +12,16 @@ export const C = {
  */
 export const MobileTheme = {
   colors: {
-    background:'#051824',
-    surface:'#082635',
-    raised:'#092D3A',
-    border:'#123A45',
-    accent:'#22DFCB',
-    text:'#F6FCFE',
-    muted:'#A6C6CD',
-    danger:'#FF7797',
-    tabBackground:'#06121D',
-    tabInactive:'#85A8B0',
+    background:tc('#051824'),
+    surface:tc('#082635'),
+    raised:tc('#092D3A'),
+    border:IS_LIGHT?'#D5E0E2':'#123A45',
+    accent:tc('#22DFCB'),
+    text:tc('#F6FCFE'),
+    muted:tc('#A6C6CD'),
+    danger:tc('#FF7797'),
+    tabBackground:tc('#06121D'),
+    tabInactive:tc('#85A8B0'),
   },
   spacing:{xs:4,sm:8,md:12,lg:16,xl:24,xxl:32},
   radius:{sm:10,md:14,lg:18,xl:24,pill:999},

@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Linking,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -155,8 +156,8 @@ const styles=StyleSheet.create({
  strong:{color:C.white,fontWeight:'900',fontSize:15},
  muted:{color:C.muted,fontSize:14,lineHeight:20},
  note:{color:C.white,fontStyle:'italic'},
- chip:{color:'#7ae5c5',fontWeight:'800',fontSize:12},chipAlert:{color:'#fcd34d'},
- status:{color:'#fcd34d',fontWeight:'800'},
- ask:{gap:8,padding:12,borderRadius:12,backgroundColor:'rgba(252,211,77,.12)'},
- phone:{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:1},statusOk:{color:'#7ae5c5'},statusOff:{color:'#ffb4b4'}
+ chip:{color:tc('#7ae5c5'),fontWeight:'800',fontSize:12},chipAlert:{color:tc('#fcd34d')},
+ status:{color:tc('#fcd34d'),fontWeight:'800'},
+ ask:{gap:8,padding:12,borderRadius:12,backgroundColor:tc('rgba(252,211,77,.12)')},
+ phone:{color:C.white,fontSize:20,fontWeight:'900',letterSpacing:1},statusOk:{color:tc('#7ae5c5')},statusOff:{color:tc('#ffb4b4')}
 });

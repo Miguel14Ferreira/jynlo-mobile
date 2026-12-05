@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Pressable,StyleSheet,Text} from 'react-native';
@@ -22,7 +23,7 @@ export default function PreviousUnpaidWarning({sessionId,token}:{sessionId:numbe
  </Pressable>;
 }
 const styles=StyleSheet.create({
- box:{gap:4,padding:12,borderRadius:12,backgroundColor:'rgba(255,210,122,.12)'},
- text:{color:'#ffe3a8',fontSize:14},
- link:{color:'#ffe3a8',fontSize:13,fontWeight:'900'},
+ box:{gap:4,padding:12,borderRadius:12,backgroundColor:tc('rgba(255,210,122,.12)')},
+ text:{color:tc('#ffe3a8'),fontSize:14},
+ link:{color:tc('#ffe3a8'),fontSize:13,fontWeight:'900'},
 });

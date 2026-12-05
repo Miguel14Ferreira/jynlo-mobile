@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useState} from 'react';
 import {Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect} from 'expo-router';
@@ -58,12 +59,12 @@ export function PushOffBanner(){
 }
 
 const styles=StyleSheet.create({
- box:{gap:8,padding:14,borderRadius:16,backgroundColor:'rgba(252,211,77,.1)',marginHorizontal:16,marginVertical:8},
- title:{color:'#fde68a',fontWeight:'900',fontSize:15},
- text:{color:'#e5e7eb',fontSize:14,lineHeight:20},
+ box:{gap:8,padding:14,borderRadius:16,backgroundColor:tc('rgba(252,211,77,.1)'),marginHorizontal:16,marginVertical:8},
+ title:{color:tc('#fde68a'),fontWeight:'900',fontSize:15},
+ text:{color:tc('#e5e7eb'),fontSize:14,lineHeight:20},
  row:{flexDirection:'row',gap:10,flexWrap:'wrap'},
- primary:{minHeight:44,paddingHorizontal:16,borderRadius:12,backgroundColor:'#62e6c4',justifyContent:'center'},
- primaryText:{color:'#06231c',fontWeight:'900'},
+ primary:{minHeight:44,paddingHorizontal:16,borderRadius:12,backgroundColor:tc('#62e6c4'),justifyContent:'center'},
+ primaryText:{color:tc('#06231c'),fontWeight:'900'},
  secondary:{minHeight:44,paddingHorizontal:12,justifyContent:'center'},
- secondaryText:{color:'#b9d4d6',fontWeight:'700'},
+ secondaryText:{color:tc('#b9d4d6'),fontWeight:'700'},
 });

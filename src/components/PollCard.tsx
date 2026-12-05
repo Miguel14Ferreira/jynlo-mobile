@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -60,14 +61,14 @@ const styles=StyleSheet.create({
  option:{minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,paddingHorizontal:12,
   borderRadius:12,borderWidth:1,borderColor:C.border,overflow:'hidden'},
  optionMine:{borderColor:C.mint},
- bar:{position:'absolute',left:0,top:0,bottom:0,backgroundColor:'rgba(34,197,94,.22)'},
+ bar:{position:'absolute',left:0,top:0,bottom:0,backgroundColor:tc('rgba(34,197,94,.22)')},
  label:{flex:1,color:C.white,fontSize:14},
  labelMine:{fontWeight:'900'},
  count:{color:C.muted,fontSize:13,fontWeight:'800'},
  meta:{color:C.muted,fontSize:12},
  faces:{flexDirection:'row'},
- face:{width:22,height:22,borderRadius:11,marginLeft:-6,borderWidth:2,borderColor:C.surface,backgroundColor:'#163F4D',alignItems:'center',justifyContent:'center',overflow:'hidden'},
- faceLetter:{color:'#BFF7E9',fontSize:10,fontWeight:'900'},
+ face:{width:22,height:22,borderRadius:11,marginLeft:-6,borderWidth:2,borderColor:C.surface,backgroundColor:tc('#163F4D'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ faceLetter:{color:tc('#BFF7E9'),fontSize:10,fontWeight:'900'},
  see:{alignSelf:'center',paddingVertical:6,paddingHorizontal:10},
  seeText:{color:C.mint,fontWeight:'800',fontSize:13},
  votes:{gap:6,borderTopWidth:1,borderTopColor:C.border,paddingTop:6},

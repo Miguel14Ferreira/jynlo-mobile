@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -174,7 +175,7 @@ const styles=StyleSheet.create({
  panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  editBox:{gap:10,padding:10,borderRadius:12,backgroundColor:C.surface2},
  heading:{fontSize:17,fontWeight:'900',color:C.white},hint:{color:C.muted,fontSize:12,lineHeight:19},
- error:{color:'#FF9999',fontSize:13,lineHeight:19},ok:{color:C.mint,fontSize:16,fontWeight:'900'},
+ error:{color:tc('#FF9999'),fontSize:13,lineHeight:19},ok:{color:C.mint,fontSize:16,fontWeight:'900'},
  input:{backgroundColor:C.surface2,color:C.white,borderWidth:1,borderColor:C.border,borderRadius:11,padding:12,minHeight:47},
  secondary:{padding:12,borderWidth:1,borderColor:C.border,borderRadius:11,minHeight:44,justifyContent:'center'},
  selected:{borderColor:C.mint},buttonText:{color:C.white,fontWeight:'700'},

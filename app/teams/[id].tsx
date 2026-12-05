@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
@@ -47,7 +48,7 @@ export default function TeamDetail(){
  const trophiesVersion=useRef(0),trophiesRequested=useRef(false);
  const [championshipHonours,setChampionshipHonours]=useState<TeamChampionshipHonour[]>([]),[honoursError,setHonoursError]=useState('');
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState('');
- const [kitPrimary,setKitPrimary]=useState('#19CBB6'),[kitSecondary,setKitSecondary]=useState('#F0FAFB');
+ const [kitPrimary,setKitPrimary]=useState(tc('#19CBB6')),[kitSecondary,setKitSecondary]=useState(tc('#F0FAFB'));
  const [kitPattern,setKitPattern]=useState<TeamKitPattern>('PLAIN');
  const [brandingVerified,setBrandingVerified]=useState(false);
  const kitEditedRef=useRef(false);
@@ -97,7 +98,7 @@ export default function TeamDetail(){
   setHistory([]);setChampionshipHonours([]);setHistoryError('');setHonoursError('');
   setRosterVerified(false);setPendingVerified(false);setCommunitiesVerified(false);
   setBrandingVerified(false);setActiveTab('OVERVIEW');
-  setKitPrimary('#19CBB6');setKitSecondary('#F0FAFB');setKitPattern('PLAIN');
+  setKitPrimary(tc('#19CBB6'));setKitSecondary(tc('#F0FAFB'));setKitPattern('PLAIN');
   setFollowerState(null);setFollowError('');setFollowBusy(false);
   setNotice('');setMembershipNote('');setError('');setLoading(true);
  },[teamId,auth.token]);
@@ -117,8 +118,8 @@ export default function TeamDetail(){
    if(version!==requestVersion.current)return;
    setTeam(identity);setBrandingVerified(true);
    if(!kitEditedRef.current){
-    setKitPrimary(safeTeamKitColor(identity.kitPrimary,'#19CBB6'));
-    setKitSecondary(safeTeamKitColor(identity.kitSecondary,'#F0FAFB'));
+    setKitPrimary(safeTeamKitColor(identity.kitPrimary,tc('#19CBB6')));
+    setKitSecondary(safeTeamKitColor(identity.kitSecondary,tc('#F0FAFB')));
     setKitPattern(identity.kitPattern||'PLAIN');
    }
    if(!silent)setLoading(false);
@@ -134,8 +135,8 @@ export default function TeamDetail(){
   if(details.status==='fulfilled'){
    setTeam(details.value);setBrandingVerified(true);
    if(!kitEditedRef.current){
-    setKitPrimary(safeTeamKitColor(details.value.kitPrimary,'#19CBB6'));
-    setKitSecondary(safeTeamKitColor(details.value.kitSecondary,'#F0FAFB'));
+    setKitPrimary(safeTeamKitColor(details.value.kitPrimary,tc('#19CBB6')));
+    setKitSecondary(safeTeamKitColor(details.value.kitSecondary,tc('#F0FAFB')));
     setKitPattern(details.value.kitPattern||'PLAIN');
    }
   }else {setBrandingVerified(false);if(!silent)setTeam(null);failed.push(t('o perfil da equipa'));}
@@ -429,7 +430,7 @@ export default function TeamDetail(){
    {id:'PLAIN',label:t('Lisa')},{id:'STRIPES',label:t('Riscas verticais')},{id:'DIAGONAL',label:t('Faixa diagonal')},
     {id:'HOOPS',label:t('Riscas horizontais')},{id:'HALVES',label:t('Metades')},{id:'CHEVRON',label:t('V frontal')}
   ];
- const kitOptions=['#19CBB6','#FFFFFF','#0E3A52','#2554D9','#E74855','#F6C94B','#101820','#EF7B2D'];
+ const kitOptions=[tc('#19CBB6'),tc('#FFFFFF'),tc('#0E3A52'),tc('#2554D9'),tc('#E74855'),tc('#F6C94B'),tc('#101820'),tc('#EF7B2D')];
  const updateBranding=async(mode:'KIT'|'LOGO'|'REMOVE',
   asset?:ImagePicker.ImagePickerAsset|GeneratedTeamCrestImage,
   selectedKit?:{primary:TeamKitDesign;variants:TeamKitVariant[]},crestDesign?:string)=>{
@@ -453,8 +454,8 @@ export default function TeamDetail(){
    // Changing the crest must not silently discard unsaved kit choices.
    if(mode==='KIT'||!kitEditedRef.current){
     kitEditedRef.current=false;
-    setKitPrimary(safeTeamKitColor(result.kitPrimary,'#19CBB6'));
-    setKitSecondary(safeTeamKitColor(result.kitSecondary,'#F0FAFB'));
+    setKitPrimary(safeTeamKitColor(result.kitPrimary,tc('#19CBB6')));
+    setKitSecondary(safeTeamKitColor(result.kitSecondary,tc('#F0FAFB')));
     setKitPattern(result.kitPattern||'PLAIN');
    }
    setNotice(mode==='KIT'?t('Equipamento guardado.'):mode==='REMOVE'?t('Logótipo removido.'):t('Logótipo atualizado.'));
@@ -563,7 +564,7 @@ export default function TeamDetail(){
       onLayout={event=>{tabPositions.current[tab.id]=event.nativeEvent.layout.x;}}
       onPress={()=>setActiveTab(tab.id)} style={[styles.tab,activeTab===tab.id&&styles.tabSelected]}>
       <JynloIcon name={tab.icon} size={17} active={activeTab===tab.id}
-       color={activeTab===tab.id?'#BCFFF0':'#B4D6DE'}/>
+       color={activeTab===tab.id?tc('#BCFFF0'):tc('#B4D6DE')}/>
       <Text style={[styles.tabText,activeTab===tab.id&&styles.tabTextSelected]}>{tab.label}</Text>
      </Pressable>)}
    </ScrollView>
@@ -636,7 +637,7 @@ export default function TeamDetail(){
          style={styles.playerProfileAction}><JynloIcon name="chevron-right" size={18} color={C.mint}/></Pressable>
         {isOwner&&m.role!=='OWNER'?<Pressable accessibilityRole="button" accessibilityLabel={`Remover @${m.username} da equipa`}
          disabled={saving} onPress={()=>removePlayer(m)} style={styles.playerRemoveAction}>
-         <JynloIcon name="remove" size={17} color="#FFBFC6"/>
+         <JynloIcon name="remove" size={17} color={tc('#FFBFC6')}/>
         </Pressable>:null}
        </View>
       </View>
@@ -720,7 +721,7 @@ export default function TeamDetail(){
     {membershipNote?<Message>{membershipNote}</Message>:null}
     {isOwner?<Button title={t('Procurar comunidades')} secondary onPress={()=>router.push('/communities')}/>:null}
    </View>:null}
-   {activeTab==='OVERVIEW'&&isOwner?<View style={[styles.panel,{borderColor:'#A95D63',gap:10}]}>
+   {activeTab==='OVERVIEW'&&isOwner?<View style={[styles.panel,{borderColor:tc('#A95D63'),gap:10}]}>
     <Text style={styles.heading}>{t('Administração da equipa')}</Text>
     <Text style={styles.note}>{t('A eliminação é definitiva e apenas permitida a equipas sem jogadores convidados, mensagens, competições ou ligações históricas.')}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Eliminar definitivamente esta equipa')}
@@ -766,7 +767,7 @@ export default function TeamDetail(){
 const styles=StyleSheet.create({
  muteChip:{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:14,borderRadius:999,borderWidth:1,borderColor:C.border},
  muteText:{color:C.white,fontWeight:'800'},
- header:{padding:22,backgroundColor:'#082D3B',borderRadius:23,gap:15,overflow:'hidden'},
+ header:{padding:22,backgroundColor:tc('#082D3B'),borderRadius:23,gap:15,overflow:'hidden'},
  followSection:{gap:8},
  followRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12},
  followCount:{fontSize:14,fontWeight:'800',color:C.mint},
@@ -776,70 +777,70 @@ const styles=StyleSheet.create({
  backContext:{fontSize:10,color:C.muted,fontWeight:'800',letterSpacing:1.2}, 
  kitPreview:{flexDirection:'row',alignItems:'center',gap:9},
  kitFocus:{alignItems:'center',justifyContent:'center',gap:8,paddingVertical:18,
-  paddingHorizontal:12,borderRadius:18,borderWidth:1,borderColor:'#328d8f',
-  backgroundColor:'#092A39'},
+  paddingHorizontal:12,borderRadius:18,borderWidth:1,borderColor:tc('#328d8f'),
+  backgroundColor:tc('#092A39')},
  kitFocusEyebrow:{color:C.mint,fontSize:11,letterSpacing:1.1,fontWeight:'800',textAlign:'center'},
  kitFocusTitle:{fontSize:17,color:C.white,fontWeight:'900'},
  kitFocusSubtitle:{fontSize:12,color:C.muted,textAlign:'center'},
  kitPatternRow:{flexDirection:'row',flexWrap:'wrap',gap:8},
  kitPatternCard:{flexBasis:'46%',flexGrow:1,minWidth:0,minHeight:112,alignItems:'center',justifyContent:'center',padding:8,gap:7,borderRadius:14,backgroundColor:C.surface},
- kitPatternSelected:{borderColor:C.mint,borderWidth:2,backgroundColor:'#123C42'},
+ kitPatternSelected:{borderColor:C.mint,borderWidth:2,backgroundColor:tc('#123C42')},
  kitPatternText:{fontSize:13,fontWeight:'800',color:C.white,textAlign:'center'},
  kitCircle:{height:19,width:19,borderWidth:4,borderRadius:10},
  kitLabel:{fontSize:13,fontWeight:'800',color:C.white,marginTop:4},
  swatchRow:{flexDirection:'row',flexWrap:'wrap',gap:10},
- swatch:{width:44,height:44,borderWidth:2,borderColor:'#578891',borderRadius:12},
+ swatch:{width:44,height:44,borderWidth:2,borderColor:tc('#578891'),borderRadius:12},
  swatchSelected:{borderWidth:4,borderColor:C.mint},
 
  eyebrow:{fontSize:12,fontWeight:'900',letterSpacing:1.1,color:C.mint},
  heroIdentity:{flexDirection:'row',alignItems:'center',gap:17,paddingVertical:10,paddingHorizontal:2},
- heroCrest:{width:74,height:74,borderRadius:19,backgroundColor:'#168D86',alignItems:'center',justifyContent:'center'},
- heroCrestText:{color:'#052C32',fontSize:32,fontWeight:'900'},
+ heroCrest:{width:74,height:74,borderRadius:19,backgroundColor:tc('#168D86'),alignItems:'center',justifyContent:'center'},
+ heroCrestText:{color:tc('#052C32'),fontSize:32,fontWeight:'900'},
  heroCopy:{flex:1,gap:5},
- heroSubtitle:{color:'#C5F4E9',fontWeight:'700',fontSize:14,lineHeight:21},
- description:{color:'#D1E4E8',fontSize:14,lineHeight:21},
+ heroSubtitle:{color:tc('#C5F4E9'),fontWeight:'700',fontSize:14,lineHeight:21},
+ description:{color:tc('#D1E4E8'),fontSize:14,lineHeight:21},
  statsRow:{flexDirection:'row',flexWrap:'nowrap',gap:8},
- statCard:{flex:1,minWidth:0,alignItems:'center',paddingVertical:12,paddingHorizontal:5,backgroundColor:'#0A3640',borderRadius:14,gap:4},
+ statCard:{flex:1,minWidth:0,alignItems:'center',paddingVertical:12,paddingHorizontal:5,backgroundColor:tc('#0A3640'),borderRadius:14,gap:4},
  statNumber:{color:C.white,fontSize:22,fontWeight:'900'},
- statLabel:{color:'#C9E4E8',fontSize:12,fontWeight:'700',textAlign:'center'},
+ statLabel:{color:tc('#C9E4E8'),fontSize:12,fontWeight:'700',textAlign:'center'},
  heroActions:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:9},
  heroAction:{backgroundColor:C.mint,padding:13,borderRadius:12,alignItems:'center',justifyContent:'center',minHeight:46},
- heroSecondaryAction:{minHeight:46,justifyContent:'center',alignItems:'center',paddingHorizontal:15,borderRadius:12,borderColor:'#5CE6D3',borderWidth:1,backgroundColor:'#0B3943'},
- heroSecondaryText:{color:'#B2FFE8',fontSize:13,fontWeight:'900'},
- heroActionLabel:{color:'#053039',fontWeight:'900'},
+ heroSecondaryAction:{minHeight:46,justifyContent:'center',alignItems:'center',paddingHorizontal:15,borderRadius:12,borderColor:tc('#5CE6D3'),borderWidth:1,backgroundColor:tc('#0B3943')},
+ heroSecondaryText:{color:tc('#B2FFE8'),fontSize:13,fontWeight:'900'},
+ heroActionLabel:{color:tc('#053039'),fontWeight:'900'},
  quickLinks:{flexDirection:'row',flexWrap:'wrap',gap:9},
- quickLink:{flexGrow:1,flexBasis:'42%',minWidth:132,minHeight:122,padding:13,borderRadius:14,backgroundColor:'#0D3A43',gap:6},
- quickLinkIcon:{width:38,height:38,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:'#14514D'},
+ quickLink:{flexGrow:1,flexBasis:'42%',minWidth:132,minHeight:122,padding:13,borderRadius:14,backgroundColor:tc('#0D3A43'),gap:6},
+ quickLinkIcon:{width:38,height:38,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:tc('#14514D')},
  quickLinkSymbol:{fontSize:23,color:C.mint,fontWeight:'900'},
  quickLinkText:{fontSize:13,color:C.white,fontWeight:'900'},
- quickLinkMeta:{fontSize:11,lineHeight:16,color:'#B8D9DB'},
+ quickLinkMeta:{fontSize:11,lineHeight:16,color:tc('#B8D9DB')},
  roster:{gap:8},
- playerCard:{backgroundColor:'#103B47',borderRadius:16,padding:13,flexDirection:'row',alignItems:'center',gap:12,minHeight:98},
- playerAvatar:{height:54,width:54,borderRadius:27,backgroundColor:'#167A7D',borderWidth:2,borderColor:'#55D9BD7C',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ playerCard:{backgroundColor:tc('#103B47'),borderRadius:16,padding:13,flexDirection:'row',alignItems:'center',gap:12,minHeight:98},
+ playerAvatar:{height:54,width:54,borderRadius:27,backgroundColor:tc('#167A7D'),borderWidth:2,borderColor:tc('#55D9BD7C'),alignItems:'center',justifyContent:'center',overflow:'hidden'},
  playerAvatarPhoto:{width:42,height:42,borderRadius:21},
  playerAvatarText:{color:C.white,fontWeight:'900',fontSize:17},
  playerInfo:{flex:1,gap:2},
  playerName:{color:C.white,fontSize:15,fontWeight:'900'},
- playerHandle:{color:'#8EDACB',fontSize:12},
- playerBio:{color:'#BBD3D7',fontSize:12,lineHeight:17,marginTop:2},
+ playerHandle:{color:tc('#8EDACB'),fontSize:12},
+ playerBio:{color:tc('#BBD3D7'),fontSize:12,lineHeight:17,marginTop:2},
  playerTrailing:{alignItems:'flex-end',justifyContent:'space-between',alignSelf:'stretch',gap:10},
- playerRole:{color:'#C6E5E7',fontSize:10,fontWeight:'800',borderRadius:20,overflow:'hidden',
-  borderWidth:1,borderColor:'#3978847E',backgroundColor:'#184652',paddingHorizontal:8,paddingVertical:4},
- playerOwner:{backgroundColor:'#155B53',borderColor:'#46CBA6',color:'#BCFBEA'},
+ playerRole:{color:tc('#C6E5E7'),fontSize:10,fontWeight:'800',borderRadius:20,overflow:'hidden',
+  borderWidth:1,borderColor:tc('#3978847E'),backgroundColor:tc('#184652'),paddingHorizontal:8,paddingVertical:4},
+ playerOwner:{backgroundColor:tc('#155B53'),borderColor:tc('#46CBA6'),color:tc('#BCFBEA')},
  playerActions:{flexDirection:'row',gap:6,alignItems:'center'},
  playerProfileAction:{height:38,width:38,borderRadius:10,alignItems:'center',justifyContent:'center',
-  backgroundColor:'#164853'},
- playerRemoveAction:{height:38,width:38,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:'#3A2630'},
+  backgroundColor:tc('#164853')},
+ playerRemoveAction:{height:38,width:38,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:tc('#3A2630')},
  empty:{padding:16,alignItems:'center',borderWidth:1,borderStyle:'dashed',borderColor:C.border,borderRadius:12},
- tabBar:{flexDirection:'row',alignItems:'center',gap:7,padding:8,borderWidth:1,borderColor:'#31CCC952',borderRadius:14,backgroundColor:'#082D3D'},
+ tabBar:{flexDirection:'row',alignItems:'center',gap:7,padding:8,borderWidth:1,borderColor:tc('#31CCC952'),borderRadius:14,backgroundColor:tc('#082D3D')},
  tab:{minHeight:44,paddingHorizontal:14,paddingVertical:9,borderWidth:1,borderColor:'transparent',borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7,backgroundColor:'transparent'},
- tabSelected:{borderColor:'#27E7CCB0',backgroundColor:'#126D73'},tabText:{fontSize:13,fontWeight:'800',color:'#B4D6DE'},tabTextSelected:{color:'#BCFFF0'},
+ tabSelected:{borderColor:tc('#27E7CCB0'),backgroundColor:tc('#126D73')},tabText:{fontSize:13,fontWeight:'800',color:tc('#B4D6DE')},tabTextSelected:{color:tc('#BCFFF0')},
  communityLink:{flex:1,gap:3,minHeight:44,justifyContent:'center'},historyLink:{padding:12,borderRadius:11,borderWidth:1,borderColor:C.border,gap:4},
  removeAction:{minHeight:44,justifyContent:'center',paddingHorizontal:8,borderRadius:8,borderWidth:1,borderColor:C.border},removeText:{fontSize:13,fontWeight:'800',color:C.white},
  title:{fontSize:27,lineHeight:33,fontWeight:'900',color:C.white,letterSpacing:-.6},
  note:{fontSize:13,color:C.muted,lineHeight:20},
  heading:{fontSize:17,fontWeight:'800',color:C.white},
- panel:{padding:16,backgroundColor:'#082C3B',borderRadius:17,gap:12},
+ panel:{padding:16,backgroundColor:tc('#082C3B'),borderRadius:17,gap:12},
  input:{backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:12,color:C.white,padding:12,minHeight:48,fontSize:15},
  candidate:{padding:10,borderColor:C.border,borderWidth:1,borderRadius:10,gap:5}
 });

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {KeyboardFrame} from './KeyboardFrame';
 import {t} from '../lib/i18n';
@@ -54,7 +55,7 @@ const styles=StyleSheet.create({
  template:{borderWidth:1,borderColor:C.border,borderRadius:999,paddingHorizontal:10,paddingVertical:6},
  templateText:{color:C.white,fontSize:12,fontWeight:'700'},
  visible:{color:C.muted,fontSize:12},
- overlay:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.6)'},
+ overlay:{flex:1,justifyContent:'flex-end',backgroundColor:tc('rgba(0,0,0,.6)')},
  sheet:{gap:12,padding:18,paddingBottom:30,borderTopLeftRadius:24,borderTopRightRadius:24,backgroundColor:C.background,borderWidth:1,borderColor:C.border},
  title:{color:C.white,fontSize:20,fontWeight:'900'},
  label:{color:C.muted,fontSize:13,fontWeight:'800'},
@@ -64,7 +65,7 @@ const styles=StyleSheet.create({
  removeText:{color:C.white,fontSize:16},
  add:{minHeight:40,justifyContent:'center'},
  addText:{color:C.mint,fontSize:14,fontWeight:'900'},
- error:{color:'#ffb4a8',fontSize:13},
+ error:{color:tc('#ffb4a8'),fontSize:13},
  send:{minHeight:48,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:C.mint},
  sendText:{color:C.background,fontSize:16,fontWeight:'900'},
 });

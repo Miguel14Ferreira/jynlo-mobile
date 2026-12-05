@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -102,8 +103,8 @@ export default function LoginScreen(){
      {facebookReady?<Pressable accessibilityRole="button" accessibilityLabel={t('Continuar com Facebook')}
        disabled={busy} onPress={()=>{void doFacebookLogin();}}
        style={({pressed})=>[styles.googleButton,styles.facebookButton,(busy||pressed)&&{opacity:0.65}]}>
-       <Svg width={24} height={24} viewBox="0 0 24 24" accessible={false}><Path fill="#FFFFFF" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></Svg>
-       <Text style={[styles.googleLabel,{color:'#FFFFFF'}]}>{busy?t('A autenticar…'):t('Continuar com Facebook')}</Text>
+       <Svg width={24} height={24} viewBox="0 0 24 24" accessible={false}><Path fill={tc('#FFFFFF')} d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></Svg>
+       <Text style={[styles.googleLabel,{color:tc('#FFFFFF')}]}>{busy?t('A autenticar…'):t('Continuar com Facebook')}</Text>
      </Pressable>:null}
      <Text style={styles.separator}>{t('ou entra com utilizador e palavra-passe')}</Text>
      <TextInput style={styles.input} placeholder={t('Nome de utilizador')} placeholderTextColor={C.muted}
@@ -122,10 +123,10 @@ export default function LoginScreen(){
 const styles=StyleSheet.create({
  appleButton:{width:'100%',height:52},
  headline:{color:C.white,fontSize:31,fontWeight:'900',lineHeight:38},
- googleButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,minHeight:54,borderRadius:15,backgroundColor:'#FFFFFF',paddingHorizontal:16},
+ googleButton:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,minHeight:54,borderRadius:15,backgroundColor:tc('#FFFFFF'),paddingHorizontal:16},
  googleLogo:{height:24,width:24},
- facebookButton:{backgroundColor:'#1877F2'},
- googleLabel:{fontSize:15,fontWeight:'800',color:'#202124'},
+ facebookButton:{backgroundColor:tc('#1877F2')},
+ googleLabel:{fontSize:15,fontWeight:'800',color:tc('#202124')},
  sub:{color:C.muted,fontSize:14,lineHeight:21},separator:{textAlign:'center',color:C.muted,fontSize:12,marginVertical:3},
  demoPanel:{padding:20,backgroundColor:C.surface,borderRadius:20,gap:16},
  panelTitle:{fontSize:19,color:C.white,fontWeight:'800'},

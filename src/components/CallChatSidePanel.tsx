@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import {ChatMentionText} from './ChatMentions';
 import {Glyph} from './Glyph';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -253,7 +254,7 @@ export default function CallChatSidePanel({peer,self,token,visible,wide,typing=f
    <Pressable accessibilityRole="button" accessibilityLabel={t('Anexar fotografia ou vídeo na chamada')}
     disabled={!sameConversation||attaching||sending||accessRevoked} onPress={()=>{void attach();}}
     style={[styles.attach,(!sameConversation||attaching||sending||accessRevoked)&&styles.disabled]}>
-    {attaching?<ActivityIndicator color={C.mint} size="small"/>:<Glyph name="attach-outline" size={20} color="#D4F6F2"/>}
+    {attaching?<ActivityIndicator color={C.mint} size="small"/>:<Glyph name="attach-outline" size={20} color={tc('#D4F6F2')}/>}
    </Pressable>
    <TextInput value={visibleDraft} onChangeText={setDraft} editable={sameConversation&&!sending&&!accessRevoked}
     placeholder={t('Mensagem para o chat…')} placeholderTextColor={C.muted}
@@ -273,7 +274,7 @@ const styles=StyleSheet.create({
  // While typing, the panel may shrink to the space above the keyboard: messages give way, the composer stays.
  narrowTyping:{minHeight:0},
  header:{flexDirection:'row',alignItems:'center',gap:10,flexWrap:'wrap'},
- liveBadge:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:8,paddingVertical:6,borderRadius:12,backgroundColor:'#123D3B'},
+ liveBadge:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:8,paddingVertical:6,borderRadius:12,backgroundColor:tc('#123D3B')},
  liveDot:{width:7,height:7,borderRadius:4,backgroundColor:C.mint},
  liveLabel:{color:C.mint,fontSize:10,fontWeight:'800'},
  avatar:{height:38,width:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:C.surface2,borderWidth:1,borderColor:C.mint},
@@ -285,12 +286,12 @@ const styles=StyleSheet.create({
  historyContent:{gap:8,paddingVertical:5},
  empty:{color:C.muted,fontSize:12,textAlign:'center',padding:12},
  bubble:{maxWidth:'89%',paddingHorizontal:11,paddingVertical:8,borderRadius:13,gap:3},
- mine:{backgroundColor:'#0E5458',alignSelf:'flex-end'},theirs:{backgroundColor:C.surface2,alignSelf:'flex-start'},
+ mine:{backgroundColor:tc('#0E5458'),alignSelf:'flex-end'},theirs:{backgroundColor:C.surface2,alignSelf:'flex-start'},
  sender:{color:C.mint,fontSize:10,fontWeight:'800'},
  body:{color:C.white,fontSize:13,lineHeight:19},
  reply:{color:C.muted,fontSize:11,borderLeftWidth:2,borderLeftColor:C.mint,paddingLeft:6},
  time:{color:C.muted,fontSize:10,textAlign:'right'},
- warning:{color:'#FFC3C3',fontSize:11,lineHeight:17},
+ warning:{color:tc('#FFC3C3'),fontSize:11,lineHeight:17},
  newMessagesAction:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,alignItems:'center',backgroundColor:C.surface2},
  newMessagesText:{color:C.mint,fontSize:12,fontWeight:'800'},
  retryNotice:{gap:6,padding:9,borderRadius:10,backgroundColor:C.surface2},
@@ -301,6 +302,6 @@ const styles=StyleSheet.create({
  send:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:11,borderRadius:11,backgroundColor:C.mint},
  attach:{minHeight:44,minWidth:40,justifyContent:'center',alignItems:'center',borderRadius:11,borderWidth:1,borderColor:C.border},
  attachIcon:{fontSize:18},
- sendText:{color:'#082B31',fontWeight:'900',fontSize:12},
+ sendText:{color:tc('#082B31'),fontWeight:'900',fontSize:12},
  disabled:{opacity:.45}
 });

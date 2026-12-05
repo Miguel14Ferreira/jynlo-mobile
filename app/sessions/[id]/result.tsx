@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -341,10 +342,10 @@ const styles=StyleSheet.create({
  player:{flexDirection:'row',gap:9,alignItems:'center',minHeight:48,paddingVertical:6,borderBottomWidth:1,borderBottomColor:C.border},
  checkbox:{flex:1,minHeight:44,justifyContent:'center'},playerName:{color:C.white,fontSize:13,fontWeight:'700'},
  cols:{flexDirection:'row',gap:8},col:{flex:1,gap:6,padding:8,borderRadius:12,borderWidth:1,borderStyle:'dashed',minHeight:90},
- colA:{borderColor:C.mint},colB:{borderColor:'#82AAFF'},colTitle:{color:C.white,fontWeight:'900',fontSize:13},
+ colA:{borderColor:C.mint},colB:{borderColor:tc('#82AAFF')},colTitle:{color:C.white,fontWeight:'900',fontSize:13},
  card:{flexDirection:'row',alignItems:'center',gap:4,paddingLeft:8,borderRadius:10,backgroundColor:C.surface2},
- absentBtn:{minHeight:32,paddingHorizontal:8,borderRadius:8,borderWidth:1,borderColor:'#7A3B45',justifyContent:'center',marginRight:4},absentText:{color:'#FFC2C2',fontSize:11,fontWeight:'800'},
- zone:{gap:6,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:C.border},zoneAbsent:{borderColor:'#7A3B45'},
+ absentBtn:{minHeight:32,paddingHorizontal:8,borderRadius:8,borderWidth:1,borderColor:tc('#7A3B45'),justifyContent:'center',marginRight:4},absentText:{color:tc('#FFC2C2'),fontSize:11,fontWeight:'800'},
+ zone:{gap:6,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:C.border},zoneAbsent:{borderColor:tc('#7A3B45')},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:6},chip:{minHeight:36,paddingHorizontal:12,borderRadius:18,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  shuffle:{alignSelf:'flex-end',minHeight:40,paddingHorizontal:12,borderRadius:10,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  teamButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.border,borderRadius:10},
@@ -352,6 +353,6 @@ const styles=StyleSheet.create({
  statsRow:{gap:9,paddingVertical:9,borderBottomWidth:1,borderBottomColor:C.border},statsName:{fontSize:13,color:C.white,fontWeight:'800'},statFields:{flexDirection:'row',gap:10},statField:{flex:1,gap:5},statLabel:{fontSize:11,color:C.muted,fontWeight:'800'},statInput:{minHeight:46,backgroundColor:C.surface2,color:C.white,borderRadius:10,borderWidth:1,borderColor:C.border,paddingHorizontal:12,fontSize:15},
  place:{color:C.mint,fontWeight:'900',fontSize:13,minWidth:30},
  timeInput:{width:78,minHeight:38,backgroundColor:C.surface,color:C.white,borderRadius:8,borderWidth:1,borderColor:C.border,paddingHorizontal:8,fontSize:13},
- timeBad:{borderColor:'#FF8F8F'},
+ timeBad:{borderColor:tc('#FF8F8F')},
  scorePanel:{gap:12},scoreRow:{flexDirection:'row',alignItems:'center',gap:12},scoreField:{flex:1,gap:6},scoreDivider:{color:C.white,fontSize:24,fontWeight:'900'},scoreInput:{minHeight:64,backgroundColor:C.surface2,borderRadius:12,borderWidth:1,borderColor:C.border,color:C.white,textAlign:'center',fontSize:30,fontWeight:'900'}
 });

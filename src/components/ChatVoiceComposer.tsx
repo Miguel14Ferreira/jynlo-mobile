@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {RecordingPresets,requestRecordingPermissionsAsync,setAudioModeAsync,useAudioRecorder,useAudioRecorderState,type RecordingOptions} from 'expo-audio';
@@ -72,7 +73,7 @@ export default function ChatVoiceComposer({target,token,enabled,replyId,onSent,o
    <Glyph name="mic" size={23} color={C.background}/></Pressable>
   {recording||busy?<View style={styles.bar} accessibilityLiveRegion="polite">
    <Pressable accessibilityRole="button" accessibilityLabel={t('Descartar gravação')} disabled={busy} onPress={()=>{void finish(false);}} style={styles.round}>
-    <Glyph name="trash-outline" size={21} color="#FF8A80"/></Pressable>
+    <Glyph name="trash-outline" size={21} color={tc('#FF8A80')}/></Pressable>
    <View style={styles.middle}>
     <View style={styles.dot}/>
     <Text style={styles.time}>{clock(state.durationMillis||0)}</Text>
@@ -84,11 +85,11 @@ export default function ChatVoiceComposer({target,token,enabled,replyId,onSent,o
  </>;
 }
 const styles=StyleSheet.create({
- mic:{width:48,height:48,borderRadius:24,backgroundColor:'#22D3C5',alignItems:'center',justifyContent:'center'},
+ mic:{width:48,height:48,borderRadius:24,backgroundColor:tc('#22D3C5'),alignItems:'center',justifyContent:'center'},
  bar:{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:5,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.background},
  round:{width:48,height:48,borderRadius:24,backgroundColor:C.surface2,alignItems:'center',justifyContent:'center'},
  middle:{flex:1,minHeight:48,borderRadius:24,backgroundColor:C.surface2,flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:16},
- dot:{width:10,height:10,borderRadius:5,backgroundColor:'#FF5A5F'},
+ dot:{width:10,height:10,borderRadius:5,backgroundColor:tc('#FF5A5F')},
  time:{color:C.white,fontSize:16,fontWeight:'800',fontVariant:['tabular-nums']},
  hint:{color:C.muted,fontSize:13,flex:1},
 });

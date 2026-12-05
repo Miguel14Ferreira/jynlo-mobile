@@ -5308,5 +5308,6 @@ const EN={
  "Anexar documento":"Attach document", "Selecionar documento":"Choose document", "Confirmar envio do documento":"Confirm sending the document", "Cancelar documento":"Cancel document", "Não foi possível selecionar o documento.":"Couldn't choose the document.", "Abrir documento · {v}":"Open document · {v}", "Limpar documento temporário":"Clear temporary document", "Não existe uma app para abrir este documento neste telemóvel.":"No app on this phone can open this document.",
  "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet",
  "Menos filtros":"Fewer filters", "Cidade, nível e vagas":"City, level and spots",
+ "Aparência":"Appearance", "O tema muda quando voltares a abrir a app.":"The theme changes when you open the app again.", "«Automático» segue o modo claro ou escuro do telemóvel.":"«Automatic» follows your phone's light or dark mode.",
 };
 module.exports={EN};

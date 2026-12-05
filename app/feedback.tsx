@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useState} from 'react';
 import {Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {t} from '../src/lib/i18n';
@@ -60,10 +61,10 @@ const styles=StyleSheet.create({
  title:{color:C.white,fontSize:24,fontWeight:'900'},
  muted:{color:C.muted,fontSize:14,lineHeight:20},
  label:{color:C.white,fontSize:14,fontWeight:'800',marginTop:4},
- input:{minHeight:48,borderRadius:14,borderWidth:1,borderColor:'#45B9AE55',backgroundColor:C.surface2,color:C.white,paddingHorizontal:14,fontSize:16},
+ input:{minHeight:48,borderRadius:14,borderWidth:1,borderColor:tc('#45B9AE55'),backgroundColor:C.surface2,color:C.white,paddingHorizontal:14,fontSize:16},
  area:{minHeight:140,paddingTop:12},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:8},
- chip:{paddingHorizontal:14,paddingVertical:9,borderRadius:999,borderWidth:1,borderColor:'#45B9AE55'},
+ chip:{paddingHorizontal:14,paddingVertical:9,borderRadius:999,borderWidth:1,borderColor:tc('#45B9AE55')},
  chipOn:{backgroundColor:C.mint,borderColor:C.mint},
  chipText:{color:C.white,fontWeight:'800'},chipTextOn:{color:C.background}
 });

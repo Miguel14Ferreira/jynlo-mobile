@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {KeyboardFrame} from './KeyboardFrame';
 import {t} from '../lib/i18n';
@@ -116,14 +117,14 @@ const styles=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',gap:10},
  sport:{color:C.white,fontSize:16,fontWeight:'800'},date:{color:C.muted,fontSize:13},
  badge:{color:C.white,fontSize:12,fontWeight:'900',paddingHorizontal:10,paddingVertical:5,borderRadius:999,borderWidth:1,borderColor:C.border,overflow:'hidden'},
- ok:{color:C.mint,borderColor:C.mint},bad:{color:C.danger,borderColor:C.danger},warn:{color:'#F5C26B',borderColor:'#F5C26B'},
- dispute:{color:'#F5C26B',fontSize:13,fontWeight:'800'},
+ ok:{color:C.mint,borderColor:C.mint},bad:{color:C.danger,borderColor:C.danger},warn:{color:tc('#F5C26B'),borderColor:tc('#F5C26B')},
+ dispute:{color:tc('#F5C26B'),fontSize:13,fontWeight:'800'},
  actions:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  link:{minHeight:40,justifyContent:'center',paddingHorizontal:4},linkText:{color:C.mint,fontWeight:'800'},
  outline:{minHeight:40,justifyContent:'center',paddingHorizontal:14,borderRadius:12,borderWidth:1,borderColor:C.border},
  outlineText:{color:C.white,fontWeight:'800'},
- backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.7)'},
- sheet:{maxHeight:'88%',backgroundColor:'#06212C',borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18},
+ backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:tc('rgba(0,0,0,0.7)')},
+ sheet:{maxHeight:'88%',backgroundColor:tc('#06212C'),borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18},
  sheetTitle:{color:C.white,fontSize:19,fontWeight:'900'},text:{color:C.muted,fontSize:14,lineHeight:20},
  input:{minHeight:110,borderWidth:1,borderColor:C.border,borderRadius:12,padding:12,color:C.white,backgroundColor:C.surface,textAlignVertical:'top'},
  error:{color:C.danger,fontSize:13},

@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {Alert,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
@@ -219,33 +220,33 @@ export default function EventRankingScreen(){
 }
 const styles=StyleSheet.create({
  title:{fontSize:27,fontWeight:'900',color:C.white},
- panel:{backgroundColor:'#082B3A',borderRadius:18,padding:16,gap:12},
+ panel:{backgroundColor:tc('#082B3A'),borderRadius:18,padding:16,gap:12},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  between:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'},
- heading:{color:C.white,fontSize:19,fontWeight:'900'},count:{color:'#99DDCE',fontSize:12,fontWeight:'800'},
- meta:{fontSize:12,color:'#ACCAD2',lineHeight:17},
- best:{fontSize:12,color:'#DDF4EF',fontWeight:'700'},strong:{color:C.white,fontWeight:'800'},
- label:{fontSize:11,color:'#98E6D6',fontWeight:'800',letterSpacing:1},
+ heading:{color:C.white,fontSize:19,fontWeight:'900'},count:{color:tc('#99DDCE'),fontSize:12,fontWeight:'800'},
+ meta:{fontSize:12,color:tc('#ACCAD2'),lineHeight:17},
+ best:{fontSize:12,color:tc('#DDF4EF'),fontWeight:'700'},strong:{color:C.white,fontWeight:'800'},
+ label:{fontSize:11,color:tc('#98E6D6'),fontWeight:'800',letterSpacing:1},
  form:{gap:10},
- input:{minHeight:44,borderWidth:1,borderColor:'#3DC4B066',borderRadius:12,paddingHorizontal:12,color:C.white,backgroundColor:'#0A3340',fontSize:15},
+ input:{minHeight:44,borderWidth:1,borderColor:tc('#3DC4B066'),borderRadius:12,paddingHorizontal:12,color:C.white,backgroundColor:tc('#0A3340'),fontSize:15},
  disabledInput:{opacity:0.45},
  choice:{borderWidth:1,borderColor:C.border,borderRadius:14,padding:13,backgroundColor:C.surface},
- choiceActive:{borderColor:C.mint,backgroundColor:'#124B48'},
+ choiceActive:{borderColor:C.mint,backgroundColor:tc('#124B48')},
  choiceText:{color:C.muted,fontWeight:'800',fontSize:14},choiceTextActive:{color:C.white},
- standing:{flexDirection:'row',alignItems:'center',borderTopColor:'#3BAEAB34',borderTopWidth:1,paddingVertical:12,gap:11},
- positionBox:{width:34,height:34,borderRadius:11,backgroundColor:'#135E59',alignItems:'center',justifyContent:'center'},
- leaderBox:{backgroundColor:'#8A6A1F'},
- position:{color:'#A0FFE3',fontWeight:'900',fontSize:15},
+ standing:{flexDirection:'row',alignItems:'center',borderTopColor:tc('#3BAEAB34'),borderTopWidth:1,paddingVertical:12,gap:11},
+ positionBox:{width:34,height:34,borderRadius:11,backgroundColor:tc('#135E59'),alignItems:'center',justifyContent:'center'},
+ leaderBox:{backgroundColor:tc('#8A6A1F')},
+ position:{color:tc('#A0FFE3'),fontWeight:'900',fontSize:15},
  identity:{flex:1,minWidth:0,gap:4},name:{color:C.white,fontWeight:'800',fontSize:14,lineHeight:19},
- pointsBox:{minWidth:50,alignItems:'center',gap:3},points:{color:'#7FF5D6',fontWeight:'900',fontSize:18},
- pointsLabel:{color:'#B5D2DA',fontSize:10,fontWeight:'800'},
- entry:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,borderTopWidth:1,borderTopColor:'#3BAEAB34',paddingTop:10},
+ pointsBox:{minWidth:50,alignItems:'center',gap:3},points:{color:tc('#7FF5D6'),fontWeight:'900',fontSize:18},
+ pointsLabel:{color:tc('#B5D2DA'),fontSize:10,fontWeight:'800'},
+ entry:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,borderTopWidth:1,borderTopColor:tc('#3BAEAB34'),paddingTop:10},
  entryName:{flexBasis:'100%'},entryInput:{flex:1,minWidth:120},
  dnf:{flexDirection:'row',alignItems:'center',gap:4},dnfText:{color:C.muted,fontSize:12,fontWeight:'700'},
- event:{borderTopWidth:1,borderTopColor:'#3BAEAB34',paddingTop:10,gap:8},
+ event:{borderTopWidth:1,borderTopColor:tc('#3BAEAB34'),paddingTop:10,gap:8},
  eventHead:{gap:3,paddingVertical:4},
  chevron:{color:C.mint,fontSize:18,fontWeight:'900'},
  result:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:4},
- resultPlace:{width:34,color:'#A0FFE3',fontWeight:'900'},
- resultPoints:{minWidth:52,textAlign:'right',color:'#7FF5D6',fontWeight:'900'}
+ resultPlace:{width:34,color:tc('#A0FFE3'),fontWeight:'900'},
+ resultPoints:{minWidth:52,textAlign:'right',color:tc('#7FF5D6'),fontWeight:'900'}
 });

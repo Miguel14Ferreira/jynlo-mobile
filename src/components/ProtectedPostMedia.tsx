@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{Suspense,lazy,useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Pressable,Text,View} from 'react-native';
@@ -34,11 +35,11 @@ export default function ProtectedPostMedia({src,type,token,width,label,onExpand}
    if(privateFile)releasePrivateProfileMedia(privateFile);
   };
  },[src,token,attempt]);
- if(!uri)return <View style={{height:type==='image'?220:300,backgroundColor:'#020A10',alignItems:'center',justifyContent:'center',gap:12,paddingHorizontal:15}}>
-   {error?<><Text style={{color:'#B9D8DA',textAlign:'center'}}>{t('Não foi possível carregar este conteúdo. Verifica a ligação ou as permissões.')}</Text>
+ if(!uri)return <View style={{height:type==='image'?220:300,backgroundColor:tc('#020A10'),alignItems:'center',justifyContent:'center',gap:12,paddingHorizontal:15}}>
+   {error?<><Text style={{color:tc('#B9D8DA'),textAlign:'center'}}>{t('Não foi possível carregar este conteúdo. Verifica a ligação ou as permissões.')}</Text>
      <Pressable accessibilityRole="button" accessibilityLabel={t('Tentar carregar multimédia novamente')}
-       onPress={()=>setAttempt(n=>n+1)} style={{paddingVertical:9,paddingHorizontal:15,borderRadius:10,backgroundColor:'#173A43'}}>
-       <Text style={{color:'#fff',fontWeight:'700'}}>{t('Tentar novamente')}</Text>
+       onPress={()=>setAttempt(n=>n+1)} style={{paddingVertical:9,paddingHorizontal:15,borderRadius:10,backgroundColor:tc('#173A43')}}>
+       <Text style={{color:tc('#fff'),fontWeight:'700'}}>{t('Tentar novamente')}</Text>
      </Pressable></>:<ActivityIndicator color={MobileTheme.colors.accent}/>}
   </View>;
  return type==='video'

@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -64,7 +65,7 @@ const styles=StyleSheet.create({
  kind:{color:C.mint,fontSize:11,fontWeight:'900',letterSpacing:1},
  title:{color:C.white,fontSize:16,fontWeight:'900'},
  meta:{color:C.muted,fontSize:13},
- bar:{height:6,borderRadius:3,backgroundColor:'#ffffff22',overflow:'hidden'},
+ bar:{height:6,borderRadius:3,backgroundColor:tc('#ffffff22'),overflow:'hidden'},
  fill:{height:6,borderRadius:3,backgroundColor:C.mint},
  state:{color:C.white,fontSize:14,fontWeight:'800',marginTop:4},
  join:{minHeight:44,marginTop:4,borderRadius:22,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},

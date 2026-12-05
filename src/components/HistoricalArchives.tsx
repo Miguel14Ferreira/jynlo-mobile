@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -63,7 +64,7 @@ const styles=StyleSheet.create({
  sectionTitle:{fontSize:18,fontWeight:'900',color:C.white},label:{color:C.muted,fontSize:12,fontWeight:'800',letterSpacing:.6,marginTop:4},
  item:{flexDirection:'row',alignItems:'center',gap:10,minHeight:52,paddingVertical:8,borderTopWidth:1,borderTopColor:C.border},
  itemTitle:{color:C.white,fontWeight:'800',fontSize:14},chev:{color:C.mint,fontSize:22,fontWeight:'900',width:24,textAlign:'center'},
- hint:{color:C.muted,fontSize:12,lineHeight:18},error:{color:'#ffb4b4',fontSize:13},detail:{paddingBottom:8,gap:2},
+ hint:{color:C.muted,fontSize:12,lineHeight:18},error:{color:tc('#ffb4b4'),fontSize:13},detail:{paddingBottom:8,gap:2},
  standing:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:6,borderBottomWidth:1,borderBottomColor:C.border},
  position:{color:C.mint,fontWeight:'900',width:28},name:{color:C.white,fontWeight:'800',fontSize:13},points:{color:C.white,fontWeight:'900',fontSize:14},
  match:{paddingVertical:7,borderBottomWidth:1,borderBottomColor:C.border,gap:2},

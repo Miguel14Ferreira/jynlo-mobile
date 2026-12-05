@@ -1,3 +1,4 @@
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -121,13 +122,13 @@ const styles=StyleSheet.create({
  tabs:{flexDirection:'row',gap:8},
  tab:{flex:1,minHeight:40,borderRadius:12,borderWidth:1,borderColor:C.border,alignItems:'center',justifyContent:'center'},
  tabOn:{backgroundColor:C.mint,borderColor:C.mint},
- tabText:{color:C.white,fontWeight:'800',fontSize:12},tabTextOn:{color:'#062B2E'},
+ tabText:{color:C.white,fontWeight:'800',fontSize:12},tabTextOn:{color:tc('#062B2E')},
  card:{gap:6,padding:12,borderRadius:14,backgroundColor:C.surface},
- cardStrong:{borderColor:'#C9874A',backgroundColor:'#2A2219'},
+ cardStrong:{borderColor:tc('#C9874A'),backgroundColor:tc('#2A2219')},
  row:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
  flags:{flexDirection:'row',flexWrap:'wrap',gap:6},
- flag:{fontSize:11,color:'#BFE9DF',backgroundColor:'#163F4D',borderRadius:999,paddingHorizontal:8,paddingVertical:3,overflow:'hidden'},
- flagStrong:{backgroundColor:'#6B3D16',color:'#FFE2C4'},
+ flag:{fontSize:11,color:tc('#BFE9DF'),backgroundColor:tc('#163F4D'),borderRadius:999,paddingHorizontal:8,paddingVertical:3,overflow:'hidden'},
+ flagStrong:{backgroundColor:tc('#6B3D16'),color:tc('#FFE2C4')},
  confirm:{gap:8},
  input:{minHeight:44,borderRadius:11,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2,paddingHorizontal:11},
 });

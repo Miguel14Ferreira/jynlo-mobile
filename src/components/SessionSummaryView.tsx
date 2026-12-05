@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
 import {SportIcon} from './SportIcon';
@@ -143,19 +144,19 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Image source={{uri:communityPhoto}} style={StyleSheet.absoluteFill} resizeMode="cover"/>
     <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100">
      <Defs><LinearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <Stop offset="0" stopColor="#0F4F52" stopOpacity="1"/><Stop offset="0.55" stopColor="#0F4F52" stopOpacity="0.55"/><Stop offset="1" stopColor="#0F4F52" stopOpacity="0.15"/>
+      <Stop offset="0" stopColor={tc('#0F4F52')} stopOpacity="1"/><Stop offset="0.55" stopColor={tc('#0F4F52')} stopOpacity="0.55"/><Stop offset="1" stopColor={tc('#0F4F52')} stopOpacity="0.15"/>
      </LinearGradient></Defs>
      <Rect x="0" y="0" width="100" height="100" fill="url(#fade)"/>
     </Svg>
-   </View>:<View style={styles.heroMark} pointerEvents="none"><SportIcon sport={s.sport} size={210} color="rgba(255,255,255,0.07)"/></View>}
+   </View>:<View style={styles.heroMark} pointerEvents="none"><SportIcon sport={s.sport} size={210} color={tc('rgba(255,255,255,0.07)')}/></View>}
    <View style={styles.heroChips}>
     <View style={styles.heroChip}><SportIcon sport={s.sport} size={14} color={C.white}/><Text style={styles.heroChipText}>{sportName(s.sport)}</Text></View>
-    <View style={[styles.heroChip,!open&&{backgroundColor:'rgba(255,255,255,0.08)'}]}><Text style={styles.heroChipText}>{status}</Text></View>
-    {open&&missing>0?<View style={[styles.heroChip,{backgroundColor:'#FFB547'}]}><Text style={[styles.heroChipText,{color:'#3A2400'}]}>{missing===1?t('Falta 1'):t('Faltam {n}',{n:missing})}</Text></View>:null}
+    <View style={[styles.heroChip,!open&&{backgroundColor:tc('rgba(255,255,255,0.08)')}]}><Text style={styles.heroChipText}>{status}</Text></View>
+    {open&&missing>0?<View style={[styles.heroChip,{backgroundColor:tc('#FFB547')}]}><Text style={[styles.heroChipText,{color:tc('#3A2400')}]}>{missing===1?t('Falta 1'):t('Faltam {n}',{n:missing})}</Text></View>:null}
    </View>
    <Text style={styles.heroDay}>{[when?.date,when?.relative].filter(Boolean).join(' · ')||t('Data a confirmar')}</Text>
    <Text maxFontSizeMultiplier={1.15} style={styles.heroTime}>{when?.time||'—'}</Text>
-   {place?<View style={styles.heroPlace}><Glyph name="location-outline" size={15} color="#D4F6F2"/><Text style={styles.heroPlaceText} numberOfLines={2}>{place}{s.canSeeExactAddress&&s.address&&s.address!==place?' · '+s.address:''}</Text></View>:null}
+   {place?<View style={styles.heroPlace}><Glyph name="location-outline" size={15} color={tc('#D4F6F2')}/><Text style={styles.heroPlaceText} numberOfLines={2}>{place}{s.canSeeExactAddress&&s.address&&s.address!==place?' · '+s.address:''}</Text></View>:null}
    {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.heroLink}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
   </View>
   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
@@ -204,7 +205,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     :<Text style={styles.hint}>{t('Faltam {n} para fazer equipas',{n:String(s.maxParticipants-(s.participantCount??0))})}</Text>):null}
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
     <Text style={styles.hint}>{t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
-   {audienceError?<Text style={[styles.hint,{color:'#FCA5A5'}]}>{audienceError}</Text>:null}
+   {audienceError?<Text style={[styles.hint,{color:tc('#FCA5A5')}]}>{audienceError}</Text>:null}
    {/* One main button (invite); everything else is a quiet list of options. */}
    <View style={styles.linkList}>
     {open&&onShare?<LinkRow title={t('Partilhar jogo')} hint={t('Envia a ligação a quem ainda não tem a Jynlo')} onPress={onShare}/>:null}
@@ -247,12 +248,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <View style={styles.board}>
      {(['A','B'] as const).map((code,i)=>[i===1?<Text key="vs" style={styles.boardVs}>{score?'–':t('vs')}</Text>:null,
       <View key={code} style={styles.boardSide}>
-       <Text style={[styles.boardLabel,{color:code==='A'?C.mint:'#FFB547'}]}>{code==='A'?t('EQUIPA A'):t('EQUIPA B')}</Text>
+       <Text style={[styles.boardLabel,{color:code==='A'?C.mint:tc('#FFB547')}]}>{code==='A'?t('EQUIPA A'):t('EQUIPA B')}</Text>
        {score?<Text maxFontSizeMultiplier={1.2} style={styles.boardCount}>{code==='A'?score.a:score.b}</Text>:null}
       </View>])}
     </View>
     {!score&&started&&s.status!=='CANCELLED'?<Text style={[styles.hint,{textAlign:'center'}]}>{t('Resultado por apontar')}</Text>:null}
-    <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:'#FFB547'}]}>
+    <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:tc('#FFB547')}]}>
      {roster.filter(p=>p.team===code).map(p=>playerRow(p,true))}
     </View>)}</View>
    </>:<>
@@ -292,16 +293,16 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  </View>;
 }
 const styles=StyleSheet.create({
- cancelLink:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:16},cancelText:{color:'#FF8A80',fontSize:15,fontWeight:'800'},
- hero:{backgroundColor:'#0F4F52',borderRadius:22,padding:16,gap:4,overflow:'hidden'},
+ cancelLink:{alignSelf:'center',minHeight:44,justifyContent:'center',paddingHorizontal:16},cancelText:{color:tc('#FF8A80'),fontSize:15,fontWeight:'800'},
+ hero:{backgroundColor:tc('#0F4F52'),borderRadius:22,padding:16,gap:4,overflow:'hidden'},
  heroMark:{position:'absolute',right:-36,top:6},
  heroPhoto:{position:'absolute',top:0,right:0,bottom:0,width:'58%'},
  heroChips:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
- heroChip:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(255,255,255,0.12)',borderRadius:999,paddingHorizontal:10,paddingVertical:5},
+ heroChip:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:tc('rgba(255,255,255,0.12)'),borderRadius:999,paddingHorizontal:10,paddingVertical:5},
  heroChipText:{color:C.white,fontSize:12,fontWeight:'800'},
- heroDay:{color:'#D4F6F2',fontSize:14,fontWeight:'600'},
+ heroDay:{color:tc('#D4F6F2'),fontSize:14,fontWeight:'600'},
  heroTime:{color:C.white,fontSize:64,lineHeight:70,fontWeight:'800',letterSpacing:-2.5},
- heroPlace:{flexDirection:'row',alignItems:'center',gap:5},heroPlaceText:{color:'#D4F6F2',fontSize:13,flex:1},
+ heroPlace:{flexDirection:'row',alignItems:'center',gap:5},heroPlaceText:{color:tc('#D4F6F2'),fontSize:13,flex:1},
  heroLink:{color:C.white,fontSize:13,fontWeight:'800',marginTop:4,textDecorationLine:'underline'},
  board:{flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingVertical:6},
  boardSide:{alignItems:'center',flex:1},boardLabel:{fontSize:12,fontWeight:'900',letterSpacing:1},
@@ -309,53 +310,53 @@ const styles=StyleSheet.create({
  teamsRow:{flexDirection:'row',gap:8},teamCol:{flex:1,minWidth:0,gap:4,borderTopWidth:3,paddingTop:6},teamPlayer:{width:'100%'},
  faces:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',rowGap:6},
  face:{width:38,height:38,borderRadius:19,backgroundColor:C.surface2,borderWidth:2,borderColor:C.background,alignItems:'center',justifyContent:'center',overflow:'hidden'},
- facesInvite:{marginLeft:10,color:'#FFB547',fontSize:14,fontWeight:'800',alignSelf:'center'},
- faceFree:{borderStyle:'dashed',borderColor:'#FFB547',backgroundColor:'transparent'},faceFreeText:{color:'#FFB547',fontSize:12,fontWeight:'800'},
+ facesInvite:{marginLeft:10,color:tc('#FFB547'),fontSize:14,fontWeight:'800',alignSelf:'center'},
+ faceFree:{borderStyle:'dashed',borderColor:tc('#FFB547'),backgroundColor:'transparent'},faceFreeText:{color:tc('#FFB547'),fontSize:12,fontWeight:'800'},
  stats:{flexDirection:'row',gap:8},
  stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:10,paddingHorizontal:12,gap:2},
  statLabel:{color:C.muted,fontSize:11,fontWeight:'600'},
  statValue:{color:C.white,fontSize:24,lineHeight:28,fontWeight:'800',letterSpacing:-0.6},
  statMax:{color:C.muted},
  statHint:{color:C.mint,fontSize:11,fontWeight:'600'},
- linkList:{borderRadius:14,backgroundColor:'rgba(0,0,0,0.14)',overflow:'hidden'},
+ linkList:{borderRadius:14,backgroundColor:tc('rgba(0,0,0,0.14)'),overflow:'hidden'},
  wrap:{gap:12},
- status:{alignSelf:'flex-start',color:'#BBF7D0',fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:'rgba(0,230,118,0.12)'},
- statusClosed:{color:C.muted,backgroundColor:'rgba(148,163,184,0.14)'},
- eyebrow:{color:'#7DD3FC',fontWeight:'800',fontSize:12,letterSpacing:0.6},
+ status:{alignSelf:'flex-start',color:tc('#BBF7D0'),fontWeight:'800',fontSize:12,paddingHorizontal:12,paddingVertical:4,borderRadius:999,backgroundColor:tc('rgba(0,230,118,0.12)')},
+ statusClosed:{color:C.muted,backgroundColor:tc('rgba(148,163,184,0.14)')},
+ eyebrow:{color:tc('#7DD3FC'),fontWeight:'800',fontSize:12,letterSpacing:0.6},
  title:{color:C.white,fontSize:34,fontWeight:'900'},
  seasonRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
- season:{color:'#FFE08A',fontWeight:'800',fontSize:12,paddingHorizontal:10,paddingVertical:3,borderRadius:999,borderWidth:1,borderColor:'rgba(255,216,77,0.45)'},
+ season:{color:tc('#FFE08A'),fontWeight:'800',fontSize:12,paddingHorizontal:10,paddingVertical:3,borderRadius:999,borderWidth:1,borderColor:tc('rgba(255,216,77,0.45)')},
  factRow:{flexDirection:'row',gap:10},
- fact:{gap:4,padding:12,borderRadius:14,backgroundColor:'rgba(125,211,252,0.05)'},
+ fact:{gap:4,padding:12,borderRadius:14,backgroundColor:tc('rgba(125,211,252,0.05)')},
  factHalf:{flex:1},
- label:{color:'#94A3B8',fontSize:12},
+ label:{color:tc('#94A3B8'),fontSize:12},
  value:{color:C.white,fontWeight:'800',fontSize:15},
  time:{color:C.mint,fontWeight:'900'},
- chip:{alignSelf:'flex-start',color:C.mint,fontSize:11,fontWeight:'800',paddingHorizontal:8,paddingVertical:2,borderRadius:999,borderWidth:1,borderColor:'rgba(124,246,223,0.4)'},
+ chip:{alignSelf:'flex-start',color:C.mint,fontSize:11,fontWeight:'800',paddingHorizontal:8,paddingVertical:2,borderRadius:999,borderWidth:1,borderColor:tc('rgba(124,246,223,0.4)')},
  hint:{color:C.muted,fontSize:13,lineHeight:19},
- link:{color:'#7DD3FC',fontWeight:'800',fontSize:13},
- meeting:{color:'#FFE08A',fontSize:13},
+ link:{color:tc('#7DD3FC'),fontWeight:'800',fontSize:13},
+ meeting:{color:tc('#FFE08A'),fontSize:13},
  description:{color:C.white,fontSize:14,lineHeight:21},
- card:{gap:8,padding:14,borderRadius:16,backgroundColor:'rgba(10,60,70,0.45)'},
- cardIn:{borderColor:'rgba(94,230,200,0.6)'},
+ card:{gap:8,padding:14,borderRadius:16,backgroundColor:tc('rgba(10,60,70,0.45)')},
+ cardIn:{borderColor:tc('rgba(94,230,200,0.6)')},
  cardTitle:{color:C.white,fontSize:17,fontWeight:'900'},
  box:{gap:8,padding:14,borderRadius:16,backgroundColor:C.surface},
- removeBtn:{width:30,height:30,borderRadius:15,borderWidth:1,borderColor:'rgba(148,163,184,0.3)',alignItems:'center',justifyContent:'center'},
+ removeBtn:{width:30,height:30,borderRadius:15,borderWidth:1,borderColor:tc('rgba(148,163,184,0.3)'),alignItems:'center',justifyContent:'center'},
  removeText:{color:C.muted,fontSize:13,fontWeight:'800'},
  boxHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
- headLink:{color:'#7cf6df',fontWeight:'800',fontSize:13},
+ headLink:{color:tc('#7cf6df'),fontWeight:'800',fontSize:13},
  boxTitle:{color:C.white,fontSize:16,fontWeight:'900'},
  team:{gap:6,marginTop:4},
  teamTitle:{color:C.mint,fontWeight:'800',fontSize:13},
  // Two players per row: a full 10-player game fits on one screen.
  playerGrid:{flexDirection:'row',flexWrap:'wrap',gap:6},
- player:{width:'48.9%',flexDirection:'row',alignItems:'center',gap:8,minHeight:46,padding:6,borderRadius:12,backgroundColor:'rgba(18,59,74,0.7)'},
- avatar:{width:32,height:32,borderRadius:16,overflow:'hidden',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#2B6170'},
+ player:{width:'48.9%',flexDirection:'row',alignItems:'center',gap:8,minHeight:46,padding:6,borderRadius:12,backgroundColor:tc('rgba(18,59,74,0.7)')},
+ avatar:{width:32,height:32,borderRadius:16,overflow:'hidden',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:tc('#2B6170')},
  avatarPhoto:{width:32,height:32},
  avatarText:{color:C.white,fontWeight:'800'},
  playerName:{color:C.white,fontWeight:'800',fontSize:14},
- handle:{color:'#9FC4C9',fontSize:12},
- waitlist:{marginTop:6,gap:4,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:'rgba(255,216,77,0.45)'},
- waitTitle:{color:'#FFE08A',fontWeight:'800'},
+ handle:{color:tc('#9FC4C9'),fontSize:12},
+ waitlist:{marginTop:6,gap:4,padding:10,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:tc('rgba(255,216,77,0.45)')},
+ waitTitle:{color:tc('#FFE08A'),fontWeight:'800'},
  chatHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
 });

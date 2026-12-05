@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -64,23 +65,23 @@ export function CommunityMonthLeaders({communityId,token,canManage}:{communityId
  </View>;
 }
 const styles=StyleSheet.create({
- playerCard:{backgroundColor:'#0F4F52',borderRadius:20,padding:16,gap:8},
+ playerCard:{backgroundColor:tc('#0F4F52'),borderRadius:20,padding:16,gap:8},
  playerCardTitle:{color:C.mint,fontSize:11,fontWeight:'800',letterSpacing:1.2},
  stats:{flexDirection:'row',gap:4},
  cell:{flex:1,alignItems:'flex-start',gap:2,minWidth:0},
  num:{color:C.white,fontSize:28,lineHeight:32,fontWeight:'800',letterSpacing:-0.6},
- cellLabel:{color:'#D4F6F2',fontSize:12,fontWeight:'600'},
+ cellLabel:{color:tc('#D4F6F2'),fontSize:12,fontWeight:'600'},
  card:{gap:8,padding:14,borderRadius:18,backgroundColor:C.surface},
  title:{color:C.white,fontSize:16,fontWeight:'900'},
- row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,paddingHorizontal:10,borderRadius:12,backgroundColor:'#0B2A38'},
- pos:{width:26,height:26,borderRadius:13,backgroundColor:'#163F4D',alignItems:'center',justifyContent:'center'},
- posFirst:{backgroundColor:'#FCD34D'},
- posText:{color:'#BFF7E9',fontWeight:'900',fontSize:12},
- posTextFirst:{color:'#3B2A00'},
+ row:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:8,paddingHorizontal:10,borderRadius:12,backgroundColor:tc('#0B2A38')},
+ pos:{width:26,height:26,borderRadius:13,backgroundColor:tc('#163F4D'),alignItems:'center',justifyContent:'center'},
+ posFirst:{backgroundColor:tc('#FCD34D')},
+ posText:{color:tc('#BFF7E9'),fontWeight:'900',fontSize:12},
+ posTextFirst:{color:tc('#3B2A00')},
  name:{flex:1,color:C.white,fontWeight:'800'},
  nums:{color:C.muted,fontSize:12},
  vote:{alignSelf:'flex-start',backgroundColor:C.mint,borderRadius:999,paddingHorizontal:14,paddingVertical:9},
- voteText:{color:'#062B2E',fontWeight:'900'},
+ voteText:{color:tc('#062B2E'),fontWeight:'900'},
  note:{color:C.muted,fontSize:12},
  off:{borderWidth:1,borderColor:C.border,borderRadius:999,paddingHorizontal:14,paddingVertical:9},
  offText:{color:C.white,fontWeight:'800'},

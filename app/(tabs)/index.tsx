@@ -1,3 +1,4 @@
+import {tc} from '../../src/lib/theme-mode';
 import {SportIcon} from '../../src/components/SportIcon';
 import {tapFeedback} from '../../src/lib/haptics';
 import {AccountMenu} from '../../src/components/AccountMenu';
@@ -386,7 +387,7 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           <JynloIcon name={storyMuted?'volume-off':'volume'} color={WHITE} size={21}/>
         </Pressable>:null}
         <Pressable accessibilityRole="button" accessibilityLabel={story.likedByMe?t('Retirar gosto da Story'):t('Gostar da Story')} disabled={storyBusy} onPress={()=>void toggleLike()} style={styles.storyEngagementAction}>
-          <JynloIcon name="like" size={20} color={story.likedByMe?'#FF778C':WHITE} active={story.likedByMe}/><Text style={styles.storyEngagementText}>{story.likeCount||0}</Text>
+          <JynloIcon name="like" size={20} color={story.likedByMe?tc('#FF778C'):WHITE} active={story.likedByMe}/><Text style={styles.storyEngagementText}>{story.likeCount||0}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar Story')} disabled={storyBusy} onPress={()=>void shareStory()} style={[styles.storyEngagementAction,styles.storyActionWithIcon]}><JynloIcon name="share" color={WHITE} size={21}/></Pressable>
       </View>
@@ -1532,7 +1533,7 @@ export default function JynloFeedHome(){
         </Pressable>
         {mine?<Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar o meu jogo')} style={styles.attendanceButton}
           disabled={sessionCancelBusyId!==null} onPress={()=>void requestCancelFeedSession(item)}>
-          <Text style={{color:'#FF9292',fontWeight:'700'}}>
+          <Text style={{color:tc('#FF9292'),fontWeight:'700'}}>
             {sessionCancelBusyId===id?t('A verificar…'):t('Cancelar jogo')}
           </Text>
         </Pressable>:null}
@@ -1563,7 +1564,7 @@ export default function JynloFeedHome(){
           <Pressable onPress={()=>{void toggleLike(item);}} disabled={likeBusy} style={styles.postPrimaryAction} hitSlop={6}
             accessibilityRole="button" accessibilityState={{selected:Boolean(item.likedByMe),disabled:likeBusy}}
             accessibilityLabel={item.likedByMe?t('Retirar gosto'):t('Gostar')}>
-            <JynloIcon name="like" color={item.likedByMe?'#FF7797':WHITE} size={25} active={item.likedByMe}/>
+            <JynloIcon name="like" color={item.likedByMe?tc('#FF7797'):WHITE} size={25} active={item.likedByMe}/>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={Boolean(item.hideLikers&&item.authorUsername.toLowerCase()!==auth.username?.toLowerCase())?t('Gostos privados'):t('{a} gostos',{a:item.likeCount})} accessibilityHint={t('Ver quem gostou desta publicação')}
             disabled={Boolean(item.hideLikers&&item.authorUsername.toLowerCase()!==auth.username?.toLowerCase())||!Number.isSafeInteger(item.postId)||!item.postId||item.postId<=0}
@@ -1628,7 +1629,7 @@ export default function JynloFeedHome(){
       {recentlyHidden?.startsWith('post:')?<Pressable accessibilityRole="button" accessibilityLabel={t('Gerir publicações ocultas')} onPress={()=>router.push('/feed-hidden')} style={styles.hiddenUndo}><Text style={styles.link}>{t('Gerir')}</Text></Pressable>:null}
       <Pressable accessibilityRole="button" accessibilityLabel={t('Desfazer ocultação')} onPress={undoHide} style={styles.hiddenUndo}><Text style={styles.link}>{t('Desfazer')}</Text></Pressable>
     </View>:null}
-    {error?<View style={styles.errorBox}><Text style={{color:'#FFB8B8'}}>{error}</Text><Pressable onPress={()=>void load()}><Text style={styles.link}>{t('Tentar novamente')}</Text></Pressable></View>:null}
+    {error?<View style={styles.errorBox}><Text style={{color:tc('#FFB8B8')}}>{error}</Text><Pressable onPress={()=>void load()}><Text style={styles.link}>{t('Tentar novamente')}</Text></Pressable></View>:null}
     {(loading||!identityMatches)&&visiblePosts.length===0?<ActivityIndicator color={TEAL} style={{margin:20}}/>:null}
     {!loading&&!error&&identityMatches&&auth.token&&normalPosts.length===0&&attendanceGroups.length===0?<Text style={styles.mutedText}>{t('Ainda não há publicações. Partilha o teu primeiro momento!')}</Text>:null}
   </View>;
@@ -1740,10 +1741,10 @@ export default function JynloFeedHome(){
             <Pressable accessibilityRole="button" accessibilityLabel={t('Denunciar publicação')} style={styles.postMenuAction} onPress={()=>{
               const post=postMenuItem;setPostMenuItem(null);
               if(post.postId)setReportTarget({kind:'post',postId:post.postId,author:post.authorUsername});
-            }}><Text style={[styles.postMenuText,{color:'#FF8C8C'}]}>{t('Denunciar publicação')}</Text></Pressable>
+            }}><Text style={[styles.postMenuText,{color:tc('#FF8C8C')}]}>{t('Denunciar publicação')}</Text></Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={t('Bloquear @{v}',{v:postMenuItem.authorUsername})} style={styles.postMenuAction} onPress={()=>{
               const post=postMenuItem;setPostMenuItem(null);confirmBlockAuthor(post);
-            }}><Text style={[styles.postMenuText,{color:'#FF8C8C'}]}>{t('Bloquear @{v}',{v:postMenuItem.authorUsername})}</Text></Pressable>
+            }}><Text style={[styles.postMenuText,{color:tc('#FF8C8C')}]}>{t('Bloquear @{v}',{v:postMenuItem.authorUsername})}</Text></Pressable>
           </>:null}
           {postMenuItem&&auth.username&&postMenuItem.authorUsername.toLowerCase()===auth.username.toLowerCase()&&postMenuItem.type==='POST'&&postMenuItem.postId?
             <Pressable accessibilityRole="button" accessibilityLabel={t('Editar publicação')} style={styles.postMenuAction} onPress={()=>{
@@ -1751,11 +1752,11 @@ export default function JynloFeedHome(){
             }}><Text style={styles.postMenuText}>{t('Editar publicação e multimédia')}</Text></Pressable>:null}
           {postMenuItem&&auth.username&&postMenuItem.authorUsername.toLowerCase()===auth.username.toLowerCase()&&postMenuItem.type==='POST'&&postMenuItem.postId?
             <Pressable accessibilityRole="button" accessibilityLabel={t('Eliminar publicação')} style={styles.postMenuAction} onPress={()=>deleteOwnedPost(postMenuItem)}>
-              <Text style={[styles.postMenuText,{color:'#FF8C8C'}]}>{t('Eliminar publicação')}</Text>
+              <Text style={[styles.postMenuText,{color:tc('#FF8C8C')}]}>{t('Eliminar publicação')}</Text>
             </Pressable>:null}
           {postMenuItem&&auth.username&&postMenuItem.authorUsername.toLowerCase()===auth.username.toLowerCase()&&postMenuItem.type==='SESSION_ATTENDED'&&postMenuItem.sessionId?
             <Pressable accessibilityRole="button" accessibilityLabel={t('Ocultar esta atividade para todos')} style={styles.postMenuAction} onPress={()=>hideOwnAttendance(postMenuItem)}>
-              <Text style={[styles.postMenuText,{color:'#FF8C8C'}]}>{t('Ocultar atividade para todos')}</Text>
+              <Text style={[styles.postMenuText,{color:tc('#FF8C8C')}]}>{t('Ocultar atividade para todos')}</Text>
             </Pressable>:null}
           <Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar opções da publicação')} style={styles.postMenuAction} onPress={()=>setPostMenuItem(null)}>
             <Text style={styles.postMenuText}>{t('Cancelar')}</Text>
@@ -1811,7 +1812,7 @@ export default function JynloFeedHome(){
                 {media.type==='image'?<Image source={{uri:media.uri}} resizeMode="contain" style={styles.postMediaPreviewImage}/>:<MediaVideo key={media.uri} uri={media.uri}/>}
                 {media.type==='image'?<Pressable accessibilityRole="button" accessibilityLabel={t('Editar fotografia {n}',{n:i+1})} disabled={publishing}
                   onPress={()=>setEditingPostPhoto(media.uri)} style={styles.composerEditPhoto}>
-                  <JynloIcon name="edit" size={15} color="#FFFFFF"/><Text style={styles.composerEditPhotoText}>{t('Editar')}</Text></Pressable>:null}
+                  <JynloIcon name="edit" size={15} color={tc('#FFFFFF')}/><Text style={styles.composerEditPhotoText}>{t('Editar')}</Text></Pressable>:null}
                 <View style={styles.composerMediaBadge}><Text style={styles.postMediaPosition}>{composerMedia.length>1?t('{n} de {total}',{n:i+1,total:composerMedia.length})+(i===0?' · '+t('Capa'):''):(media.type==='video'?t('Vídeo'):t('Fotografia'))}</Text></View>
                 <Pressable accessibilityRole="button" accessibilityLabel={t('Remover ficheiro {n}',{n:i+1})} disabled={publishing} onPress={()=>changeComposerMedia(prev=>prev.filter(x=>x.uri!==media.uri))} style={styles.composerMediaRemove} hitSlop={6}><JynloIcon name="close" color={WHITE} size={18}/></Pressable>
                 {composerMedia.length>1?<View style={styles.composerMediaMove}>
@@ -1942,7 +1943,7 @@ export default function JynloFeedHome(){
              placeholder={t('Escreve sobre o momento (opcional)…')} placeholderTextColor={MUTED} accessibilityLabel={t('Legenda da Story')} style={styles.storyCaptionInput}/>
             <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
              {storyCaption?<Pressable accessibilityRole="button" accessibilityLabel={t('Apagar texto')} hitSlop={8} disabled={storyPublishing}
-              onPress={()=>{storyCaptionRef.current='';setStoryCaption('');}}><Text style={{color:'#FF8A80',fontSize:15,fontWeight:'800'}}>{t('Apagar texto')}</Text></Pressable>:<View/>}
+              onPress={()=>{storyCaptionRef.current='';setStoryCaption('');}}><Text style={{color:tc('#FF8A80'),fontSize:15,fontWeight:'800'}}>{t('Apagar texto')}</Text></Pressable>:<View/>}
              <Text style={styles.countText}>{storyCaption.length}/180</Text></View>
             {storyCaption.trim()?<Text style={styles.storiesIntro}>{t('Arrasta o texto com um dedo; leva-o ao caixote em baixo para o apagar. Usa dois dedos para rodar e ampliar.')}</Text>:null}
           </View>:null}
@@ -2100,7 +2101,7 @@ export default function JynloFeedHome(){
         </View>}
         {!storyMedia?<Text style={styles.storyUploadHint}>{t('Escolhe uma fotografia ou um vídeo para publicares a Story.')}</Text>:null}
         {storyPublishError?<View style={styles.errorBox} accessibilityRole="alert">
-          <Text style={{color:'#FFB8B8'}}>{storyPublishError}</Text>
+          <Text style={{color:tc('#FFB8B8')}}>{storyPublishError}</Text>
           <Text style={styles.mutedText}>{t('O rascunho continua aqui. Verifica as tuas Stories antes de repetires o envio.')}</Text>
           {!storyRetryAcknowledged?<Pressable accessibilityRole="button" accessibilityLabel={t('Já confirmei as minhas Stories, permitir novo envio')}
             onPress={()=>setStoryRetryAcknowledged(true)} style={styles.postRetryConfirmAction}>
@@ -2118,30 +2119,30 @@ export default function JynloFeedHome(){
 }
 const styles=StyleSheet.create({
  storyCaptionBlock:{gap:8,paddingVertical:5},
- storyEditorSummary:{paddingHorizontal:12,paddingVertical:9,borderLeftWidth:3,borderLeftColor:TEAL,backgroundColor:'#0A3540',borderRadius:10},
+ storyEditorSummary:{paddingHorizontal:12,paddingVertical:9,borderLeftWidth:3,borderLeftColor:TEAL,backgroundColor:tc('#0A3540'),borderRadius:10},
  storyUploadHint:{fontSize:12,color:MUTED,textAlign:'center',paddingVertical:5},
  storyEditorDisclosure:{minHeight:52,paddingHorizontal:13,paddingVertical:10,borderRadius:14,borderWidth:1,
-  borderColor:'#3FC6B077',backgroundColor:'#0C3541',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+  borderColor:tc('#3FC6B077'),backgroundColor:tc('#0C3541'),flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
  storyEditorDisclosureCopy:{flexDirection:'row',alignItems:'center',gap:9,flex:1,minWidth:0},
  storyEditorDisclosureTitle:{fontSize:14,fontWeight:'800',color:WHITE,flexShrink:1},
- storyEditorAdvanced:{gap:12,padding:12,borderRadius:14,borderWidth:1,borderColor:'#3FC6B044',backgroundColor:'#082A36'},
- jynloDiscoverPanel:{marginTop:11,marginBottom:14,padding:20,borderRadius:24,backgroundColor:'#07303A',gap:9},
+ storyEditorAdvanced:{gap:12,padding:12,borderRadius:14,borderWidth:1,borderColor:tc('#3FC6B044'),backgroundColor:tc('#082A36')},
+ jynloDiscoverPanel:{marginTop:11,marginBottom:14,padding:20,borderRadius:24,backgroundColor:tc('#07303A'),gap:9},
  jynloDiscoverEyebrow:{fontSize:11,fontWeight:'900',letterSpacing:1.5,color:TEAL},
  jynloDiscoverTitle:{fontSize:25,fontWeight:'900',letterSpacing:-.5,color:WHITE,lineHeight:31},
- jynloDiscoverSub:{fontSize:13,lineHeight:20,color:'#C3DEE0',maxWidth:360},
+ jynloDiscoverSub:{fontSize:13,lineHeight:20,color:tc('#C3DEE0'),maxWidth:360},
  jynloDiscoverPrimary:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,
   minHeight:48,backgroundColor:TEAL,borderRadius:14,marginTop:5,paddingHorizontal:16},
  jynloDiscoverPrimaryText:{fontSize:14,color:INDIGO,fontWeight:'900'},
  jynloActionRail:{gap:9,paddingBottom:14,paddingRight:12},
- jynloActionTile:{minWidth:90,minHeight:91,backgroundColor:'#0B2D3B',borderRadius:17,padding:9,
+ jynloActionTile:{minWidth:90,minHeight:91,backgroundColor:tc('#0B2D3B'),borderRadius:17,padding:9,
   alignItems:'center',justifyContent:'center',gap:8},
- jynloActionIcon:{width:38,height:38,borderRadius:13,backgroundColor:'#104451',
+ jynloActionIcon:{width:38,height:38,borderRadius:13,backgroundColor:tc('#104451'),
   justifyContent:'center',alignItems:'center'},
  jynloActionText:{fontSize:12,fontWeight:'800',color:WHITE,textAlign:'center'},
 
  feedComposerPrompt:{flexDirection:'row',alignItems:'center',gap:10,minHeight:56,
-  paddingHorizontal:4,paddingTop:6,paddingBottom:12,marginTop:6,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#1A3A45'},
- feedComposerPill:{flex:1,minWidth:0,backgroundColor:'#0D3340',borderRadius:999,paddingHorizontal:16,paddingVertical:11},
+  paddingHorizontal:4,paddingTop:6,paddingBottom:12,marginTop:6,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:tc('#1A3A45')},
+ feedComposerPill:{flex:1,minWidth:0,backgroundColor:tc('#0D3340'),borderRadius:999,paddingHorizontal:16,paddingVertical:11},
  feedComposerCopy:{flex:1,minWidth:0,gap:4},
  feedComposerTitle:{fontSize:14,fontWeight:'600',color:MUTED},
  feedComposerHint:{fontSize:12,lineHeight:17,color:MUTED},
@@ -2150,19 +2151,19 @@ const styles=StyleSheet.create({
  storyStyleLabel:{fontSize:12,fontWeight:'800',color:MUTED},
  storyStyleRow:{flexDirection:'row',flexWrap:'wrap',gap:7},
  storyStyleChoice:{borderWidth:1,borderColor:BORDER,borderRadius:9,minHeight:40,paddingHorizontal:10,paddingVertical:9,justifyContent:'center'},
- storyStyleSelected:{borderColor:TEAL,backgroundColor:'#10483F'},
+ storyStyleSelected:{borderColor:TEAL,backgroundColor:tc('#10483F')},
  storyStyleChoiceText:{fontSize:12,fontWeight:'800',color:WHITE},
   attendanceDigest:{gap:8,marginVertical:4},
-  attendanceRow:{flexDirection:'row',gap:11,alignItems:'flex-start',borderRadius:13,backgroundColor:'#062C3A',padding:12},
-  attendanceCheck:{width:27,height:27,borderRadius:14,backgroundColor:'#0B5260',alignItems:'center',justifyContent:'center',marginTop:1},
+  attendanceRow:{flexDirection:'row',gap:11,alignItems:'flex-start',borderRadius:13,backgroundColor:tc('#062C3A'),padding:12},
+  attendanceCheck:{width:27,height:27,borderRadius:14,backgroundColor:tc('#0B5260'),alignItems:'center',justifyContent:'center',marginTop:1},
   attendanceCheckText:{color:TEAL,fontSize:16,fontWeight:'900'},
   attendanceDetails:{flex:1,minWidth:0,gap:4},
   attendanceTitle:{color:WHITE,fontSize:12,fontWeight:'800',lineHeight:17},
-  attendanceMeta:{color:'#C0D7DE',fontSize:13,lineHeight:19},
+  attendanceMeta:{color:tc('#C0D7DE'),fontSize:13,lineHeight:19},
   attendanceActions:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,marginTop:4},
   attendanceButton:{minHeight:44,justifyContent:'center',paddingHorizontal:9,paddingVertical:8},
   attendanceActionText:{color:TEAL,fontWeight:'800',fontSize:12},
-  attendanceHideText:{color:'#D8E9ED',fontWeight:'700',fontSize:12},
+  attendanceHideText:{color:tc('#D8E9ED'),fontWeight:'700',fontSize:12},
   attendanceMore:{alignSelf:'flex-start',paddingVertical:9,paddingHorizontal:12,minHeight:44,justifyContent:'center'},
   postMenuSafeArea:{width:'100%',backgroundColor:INDIGO,borderTopLeftRadius:24,borderTopRightRadius:24,borderWidth:1,borderColor:BORDER},
   postMenuContainer:{minHeight:220,paddingTop:12,paddingHorizontal:16,paddingBottom:12},
@@ -2171,78 +2172,78 @@ const styles=StyleSheet.create({
   postMenuClose:{width:48,height:48,alignItems:'center',justifyContent:'center'},
   postMenuAction:{padding:14,minHeight:48,justifyContent:'center',borderRadius:12,backgroundColor:PANEL},
   postMenuText:{fontSize:14,fontWeight:'800',color:WHITE},
-  albumCounter:{position:'absolute',right:10,top:10,paddingHorizontal:9,paddingVertical:4,borderRadius:12,backgroundColor:'rgba(0,0,0,.72)'},
-  albumCounterText:{color:'#fff',fontWeight:'800',fontSize:12},
+  albumCounter:{position:'absolute',right:10,top:10,paddingHorizontal:9,paddingVertical:4,borderRadius:12,backgroundColor:tc('rgba(0,0,0,.72)')},
+  albumCounterText:{color:tc('#fff'),fontWeight:'800',fontSize:12},
   composerTopBar:{flexDirection:'row',alignItems:'center',gap:8},composerTopTitle:{color:WHITE,fontSize:17,fontWeight:'900'},
-  composerShare:{minHeight:40,paddingHorizontal:16,borderRadius:20,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},composerShareText:{color:'#03242A',fontSize:14,fontWeight:'900'},
-  composerMediaItem:{borderRadius:16,overflow:'hidden',backgroundColor:'#020A10'},
-  composerEditPhoto:{position:'absolute',left:10,top:10,flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:12,minHeight:34,borderRadius:17,backgroundColor:'rgba(2,10,16,.78)'},
-  composerEditPhotoText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
-  composerMediaBadge:{position:'absolute',left:10,bottom:10,paddingHorizontal:10,paddingVertical:5,borderRadius:12,backgroundColor:'rgba(2,10,16,.72)'},
-  composerMediaRemove:{position:'absolute',top:10,right:10,width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(2,10,16,.72)'},
+  composerShare:{minHeight:40,paddingHorizontal:16,borderRadius:20,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},composerShareText:{color:tc('#03242A'),fontSize:14,fontWeight:'900'},
+  composerMediaItem:{borderRadius:16,overflow:'hidden',backgroundColor:tc('#020A10')},
+  composerEditPhoto:{position:'absolute',left:10,top:10,flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:12,minHeight:34,borderRadius:17,backgroundColor:tc('rgba(2,10,16,.78)')},
+  composerEditPhotoText:{color:tc('#FFFFFF'),fontWeight:'800',fontSize:13},
+  composerMediaBadge:{position:'absolute',left:10,bottom:10,paddingHorizontal:10,paddingVertical:5,borderRadius:12,backgroundColor:tc('rgba(2,10,16,.72)')},
+  composerMediaRemove:{position:'absolute',top:10,right:10,width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(2,10,16,.72)')},
   composerMediaMove:{position:'absolute',right:10,bottom:10,flexDirection:'row',gap:8},
-  composerMediaRound:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(2,10,16,.72)'},
+  composerMediaRound:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(2,10,16,.72)')},
   composerMediaTools:{flexDirection:'row',alignItems:'center',gap:8,paddingTop:10},
   composerChipSelected:{backgroundColor:TEAL,borderColor:TEAL},
-  composerChip:{flexDirection:'row',alignItems:'center',gap:6,minHeight:38,paddingHorizontal:12,borderRadius:19,borderWidth:1,borderColor:'#2C6A73',backgroundColor:PANEL},
-  publishToast:{position:'absolute',top:8,left:12,right:12,flexDirection:'row',alignItems:'center',gap:10,paddingLeft:14,paddingRight:6,paddingVertical:6,borderRadius:16,backgroundColor:'#0C3442',borderWidth:1,borderColor:TEAL,shadowColor:'#000',shadowOpacity:.35,shadowRadius:12,shadowOffset:{width:0,height:6},elevation:10},
+  composerChip:{flexDirection:'row',alignItems:'center',gap:6,minHeight:38,paddingHorizontal:12,borderRadius:19,borderWidth:1,borderColor:tc('#2C6A73'),backgroundColor:PANEL},
+  publishToast:{position:'absolute',top:8,left:12,right:12,flexDirection:'row',alignItems:'center',gap:10,paddingLeft:14,paddingRight:6,paddingVertical:6,borderRadius:16,backgroundColor:tc('#0C3442'),borderWidth:1,borderColor:TEAL,shadowColor:tc('#000'),shadowOpacity:.35,shadowRadius:12,shadowOffset:{width:0,height:6},elevation:10},
   publishToastText:{flex:1,color:WHITE,fontSize:13,fontWeight:'700'},publishToastAction:{minHeight:44,minWidth:40,alignItems:'center',justifyContent:'center',paddingHorizontal:6},
   postCaptionAuthor:{fontWeight:'900'},
   hiddenNotice:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:12,backgroundColor:PANEL,marginBottom:14},
   hiddenNoticeText:{flex:1,color:WHITE,fontSize:12},hiddenUndo:{minHeight:44,justifyContent:'center',paddingHorizontal:10},
-  screenPad:{paddingHorizontal:16,gap:9},navHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:11,paddingBottom:3},brand:{flexDirection:'row',alignItems:'center',gap:9},brandLogo:{width:32,height:32,borderRadius:9},brandName:{color:WHITE,fontSize:19,fontWeight:'900',letterSpacing:2.2},headerRight:{flexDirection:'row',alignItems:'center',gap:9},headerCircle:{borderRadius:22,width:44,height:44,alignItems:'center',justifyContent:'center'},headerAvatar:{borderRadius:22,padding:2,borderWidth:2,borderColor:TEAL,marginLeft:4},greeting:{flex:1,minWidth:0,gap:1},greetingDay:{color:MUTED,fontSize:13,fontWeight:'600'},greetingHello:{color:WHITE,fontSize:24,lineHeight:30,fontWeight:'800',letterSpacing:-0.4},headerIcon:{color:WHITE,fontSize:24},pulse:{position:'absolute',width:9,height:9,right:8,top:9,borderRadius:5,backgroundColor:'#FFB547',borderWidth:2,borderColor:INDIGO},headerUser:{flexDirection:'row',alignItems:'center',gap:6,borderRadius:22,paddingRight:10,paddingLeft:3,paddingVertical:3,backgroundColor:'#072B35',maxWidth:128},headerName:{color:WHITE,fontSize:12,fontWeight:'800',maxWidth:65},
-  avatar:{justifyContent:'center',alignItems:'center',backgroundColor:'#10536A',borderWidth:1,borderColor:'#28849B',overflow:'hidden'},avatarLetter:{color:WHITE,fontWeight:'900'},
-  demoRibbon:{marginTop:1,backgroundColor:'#082B31',borderRadius:9,paddingVertical:5,paddingHorizontal:9,alignSelf:'flex-start'},demoRibbonText:{fontSize:12,fontWeight:'800',letterSpacing:.9,color:'#72D5CC'},
-  hero:{padding:19,minHeight:140,borderRadius:18,backgroundColor:'#052332',justifyContent:'center',gap:9},heroEyebrow:{fontSize:12,color:TEAL,fontWeight:'900',letterSpacing:1.1},heroTitle:{fontSize:31,color:WHITE,fontWeight:'900',letterSpacing:-0.8,lineHeight:37},heroSub:{fontSize:13,color:'#C2DFE5',lineHeight:20,maxWidth:460},
-  storiesCard:{paddingVertical:10,gap:8},sectionHead:{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'space-between'},eyebrow:{fontSize:12,color:TEAL,fontWeight:'900',letterSpacing:1.4},sectionTitle:{color:WHITE,fontSize:18,fontWeight:'900',letterSpacing:-.25},ghostButton:{minHeight:44,justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:'#145664',paddingHorizontal:10,paddingVertical:9},ghostButtonText:{fontSize:12,color:TEAL,fontWeight:'800'},storiesIntro:{fontSize:13,color:'#B7D6DB',lineHeight:19},storyRail:{gap:11,paddingTop:2,paddingBottom:2},storyItem:{width:64,alignItems:'center',gap:4},storyRing:{padding:3,borderRadius:39,borderWidth:2,borderColor:TEAL,backgroundColor:'#0B3B47'},storyCreateRing:{padding:2,position:'relative'},storyRingLive:{borderColor:'#E24B4A',position:'relative'},storyLiveTag:{position:'absolute',bottom:-8,alignSelf:'center',backgroundColor:'#E24B4A',borderRadius:4,paddingHorizontal:5,paddingVertical:1,borderWidth:2,borderColor:INDIGO},storyLiveTagText:{color:WHITE,fontSize:9,fontWeight:'900',letterSpacing:.4},storyCreateBadge:{position:'absolute',right:0,bottom:0,width:21,height:21,borderRadius:11,backgroundColor:TEAL,borderWidth:2,borderColor:INDIGO,alignItems:'center',justifyContent:'center'},storyCreatePlus:{color:INDIGO,fontSize:14,fontWeight:'900',lineHeight:17},storyItemName:{fontSize:12,color:WHITE,fontWeight:'700',textAlign:'center'},emptyStories:{flexDirection:'row',gap:11,alignItems:'center',paddingVertical:7},storyEmptyIcon:{width:45,height:45,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:TEAL,backgroundColor:'#06464A'},storiesEmptyTitle:{fontSize:13,color:WHITE,fontWeight:'800'},storiesEmptyText:{fontSize:13,color:MUTED,marginTop:3},
-  weekPanel:{backgroundColor:'#052635',borderRadius:17,padding:13,gap:12},weekRail:{gap:9,paddingRight:5},weekCard:{width:220,minHeight:165,backgroundColor:'#062D3D',borderRadius:13,padding:13,gap:8},weekIcon:{width:31,height:31,borderRadius:9,backgroundColor:'#034858',alignItems:'center',justifyContent:'center'},weekIconText:{color:TEAL,fontSize:18,fontWeight:'900'},weekTitle:{fontSize:12,fontWeight:'900',color:'#5DFFF2'},weekDetail:{color:'#D1E7ED',fontSize:13,lineHeight:19,minHeight:32},weekFooter:{fontSize:12,fontWeight:'900',color:TEAL},
-  visitorCard:{backgroundColor:'#082D3D',borderRadius:18,padding:16,gap:12},
+  screenPad:{paddingHorizontal:16,gap:9},navHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:11,paddingBottom:3},brand:{flexDirection:'row',alignItems:'center',gap:9},brandLogo:{width:32,height:32,borderRadius:9},brandName:{color:WHITE,fontSize:19,fontWeight:'900',letterSpacing:2.2},headerRight:{flexDirection:'row',alignItems:'center',gap:9},headerCircle:{borderRadius:22,width:44,height:44,alignItems:'center',justifyContent:'center'},headerAvatar:{borderRadius:22,padding:2,borderWidth:2,borderColor:TEAL,marginLeft:4},greeting:{flex:1,minWidth:0,gap:1},greetingDay:{color:MUTED,fontSize:13,fontWeight:'600'},greetingHello:{color:WHITE,fontSize:24,lineHeight:30,fontWeight:'800',letterSpacing:-0.4},headerIcon:{color:WHITE,fontSize:24},pulse:{position:'absolute',width:9,height:9,right:8,top:9,borderRadius:5,backgroundColor:tc('#FFB547'),borderWidth:2,borderColor:INDIGO},headerUser:{flexDirection:'row',alignItems:'center',gap:6,borderRadius:22,paddingRight:10,paddingLeft:3,paddingVertical:3,backgroundColor:tc('#072B35'),maxWidth:128},headerName:{color:WHITE,fontSize:12,fontWeight:'800',maxWidth:65},
+  avatar:{justifyContent:'center',alignItems:'center',backgroundColor:tc('#10536A'),borderWidth:1,borderColor:tc('#28849B'),overflow:'hidden'},avatarLetter:{color:WHITE,fontWeight:'900'},
+  demoRibbon:{marginTop:1,backgroundColor:tc('#082B31'),borderRadius:9,paddingVertical:5,paddingHorizontal:9,alignSelf:'flex-start'},demoRibbonText:{fontSize:12,fontWeight:'800',letterSpacing:.9,color:tc('#72D5CC')},
+  hero:{padding:19,minHeight:140,borderRadius:18,backgroundColor:tc('#052332'),justifyContent:'center',gap:9},heroEyebrow:{fontSize:12,color:TEAL,fontWeight:'900',letterSpacing:1.1},heroTitle:{fontSize:31,color:WHITE,fontWeight:'900',letterSpacing:-0.8,lineHeight:37},heroSub:{fontSize:13,color:tc('#C2DFE5'),lineHeight:20,maxWidth:460},
+  storiesCard:{paddingVertical:10,gap:8},sectionHead:{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'space-between'},eyebrow:{fontSize:12,color:TEAL,fontWeight:'900',letterSpacing:1.4},sectionTitle:{color:WHITE,fontSize:18,fontWeight:'900',letterSpacing:-.25},ghostButton:{minHeight:44,justifyContent:'center',borderRadius:10,borderWidth:1,borderColor:tc('#145664'),paddingHorizontal:10,paddingVertical:9},ghostButtonText:{fontSize:12,color:TEAL,fontWeight:'800'},storiesIntro:{fontSize:13,color:tc('#B7D6DB'),lineHeight:19},storyRail:{gap:11,paddingTop:2,paddingBottom:2},storyItem:{width:64,alignItems:'center',gap:4},storyRing:{padding:3,borderRadius:39,borderWidth:2,borderColor:TEAL,backgroundColor:tc('#0B3B47')},storyCreateRing:{padding:2,position:'relative'},storyRingLive:{borderColor:tc('#E24B4A'),position:'relative'},storyLiveTag:{position:'absolute',bottom:-8,alignSelf:'center',backgroundColor:tc('#E24B4A'),borderRadius:4,paddingHorizontal:5,paddingVertical:1,borderWidth:2,borderColor:INDIGO},storyLiveTagText:{color:WHITE,fontSize:9,fontWeight:'900',letterSpacing:.4},storyCreateBadge:{position:'absolute',right:0,bottom:0,width:21,height:21,borderRadius:11,backgroundColor:TEAL,borderWidth:2,borderColor:INDIGO,alignItems:'center',justifyContent:'center'},storyCreatePlus:{color:INDIGO,fontSize:14,fontWeight:'900',lineHeight:17},storyItemName:{fontSize:12,color:WHITE,fontWeight:'700',textAlign:'center'},emptyStories:{flexDirection:'row',gap:11,alignItems:'center',paddingVertical:7},storyEmptyIcon:{width:45,height:45,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:TEAL,backgroundColor:tc('#06464A')},storiesEmptyTitle:{fontSize:13,color:WHITE,fontWeight:'800'},storiesEmptyText:{fontSize:13,color:MUTED,marginTop:3},
+  weekPanel:{backgroundColor:tc('#052635'),borderRadius:17,padding:13,gap:12},weekRail:{gap:9,paddingRight:5},weekCard:{width:220,minHeight:165,backgroundColor:tc('#062D3D'),borderRadius:13,padding:13,gap:8},weekIcon:{width:31,height:31,borderRadius:9,backgroundColor:tc('#034858'),alignItems:'center',justifyContent:'center'},weekIconText:{color:TEAL,fontSize:18,fontWeight:'900'},weekTitle:{fontSize:12,fontWeight:'900',color:tc('#5DFFF2')},weekDetail:{color:tc('#D1E7ED'),fontSize:13,lineHeight:19,minHeight:32},weekFooter:{fontSize:12,fontWeight:'900',color:TEAL},
+  visitorCard:{backgroundColor:tc('#082D3D'),borderRadius:18,padding:16,gap:12},
   visitorTitle:{color:WHITE,fontSize:19,fontWeight:'900'},
   visitorDescription:{color:MUTED,fontSize:12,lineHeight:19},
-  visitorSession:{backgroundColor:'#062635',borderRadius:12,padding:13,gap:5},
+  visitorSession:{backgroundColor:tc('#062635'),borderRadius:12,padding:13,gap:5},
   visitorSessionSport:{color:WHITE,fontSize:14,fontWeight:'900'},
   visitorSessionMeta:{color:MUTED,fontSize:13,lineHeight:19},
   visitorPrimary:{padding:13,alignItems:'center',borderRadius:12,backgroundColor:TEAL},
   visitorPrimaryText:{color:INDIGO,fontSize:13,fontWeight:'900'},
   visitorSecondary:{padding:12,alignItems:'center'},
   visitorSecondaryText:{color:TEAL,fontSize:12,fontWeight:'800'},
-  postPhotoBackdrop:{flex:1,backgroundColor:'#020A10',justifyContent:'center',padding:12},postPhotoFull:{width:'100%',height:'86%'},postPhotoClose:{alignSelf:'center',minHeight:48,paddingHorizontal:24,justifyContent:'center',borderRadius:16,backgroundColor:PANEL},postPhotoCloseText:{color:WHITE,fontWeight:'900'},
+  postPhotoBackdrop:{flex:1,backgroundColor:tc('#020A10'),justifyContent:'center',padding:12},postPhotoFull:{width:'100%',height:'86%'},postPhotoClose:{alignSelf:'center',minHeight:48,paddingHorizontal:24,justifyContent:'center',borderRadius:16,backgroundColor:PANEL},postPhotoCloseText:{color:WHITE,fontWeight:'900'},
    publishButtonContent:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},
    postCaptionBlock:{gap:4},
    postCaptionLabel:{fontSize:13,fontWeight:'900',color:WHITE},postCaptionOptional:{fontSize:11,fontWeight:'500',color:MUTED},
    postCaptionCount:{fontSize:11,color:MUTED,textAlign:'right'},
    postAlbumHint:{fontSize:12,lineHeight:18,color:MUTED},
    postMediaPosition:{fontSize:12,color:WHITE,fontWeight:'800'},
-   postInlineError:{borderRadius:12,backgroundColor:'#351B26',padding:13,gap:6},
-   postInlineErrorTitle:{fontSize:13,fontWeight:'900',color:'#FFD4D4'},
-   postInlineErrorBody:{fontSize:13,lineHeight:20,color:'#FFD4D4'},
-   postInlineErrorHelp:{fontSize:12,lineHeight:18,color:'#E1C9CE'},
+   postInlineError:{borderRadius:12,backgroundColor:tc('#351B26'),padding:13,gap:6},
+   postInlineErrorTitle:{fontSize:13,fontWeight:'900',color:tc('#FFD4D4')},
+   postInlineErrorBody:{fontSize:13,lineHeight:20,color:tc('#FFD4D4')},
+   postInlineErrorHelp:{fontSize:12,lineHeight:18,color:tc('#E1C9CE')},
    postVerifyAction:{minHeight:44,borderRadius:10,backgroundColor:TEAL,paddingHorizontal:12,justifyContent:'center',alignItems:'center',alignSelf:'stretch'},
    postVerifyActionText:{fontSize:13,color:INDIGO,fontWeight:'900'},
-   postRetryConfirmAction:{minHeight:44,borderRadius:10,borderColor:'#DDA7A7',borderWidth:1,paddingHorizontal:10,justifyContent:'center',alignItems:'center'},
-   postRetryConfirmText:{fontSize:12,color:'#FFE2E2',fontWeight:'800',textAlign:'center'},
+   postRetryConfirmAction:{minHeight:44,borderRadius:10,borderColor:tc('#DDA7A7'),borderWidth:1,paddingHorizontal:10,justifyContent:'center',alignItems:'center'},
+   postRetryConfirmText:{fontSize:12,color:tc('#FFE2E2'),fontWeight:'800',textAlign:'center'},
    postVerifyList:{gap:8,marginTop:5},postVerifyHeading:{fontSize:12,fontWeight:'900',color:WHITE},
    postVerifyItem:{backgroundColor:PANEL,padding:10,borderRadius:10,gap:3},
    postVerifyItemTitle:{fontSize:13,fontWeight:'800',color:WHITE},
    publishProgressHint:{color:MUTED,fontSize:13,lineHeight:20,textAlign:'center',paddingHorizontal:8},
-   composerCard:{backgroundColor:'#082D3D',borderRadius:14,padding:10,gap:10},composerHeading:{fontSize:14,color:WHITE,fontWeight:'900'},composerInput:{minHeight:96,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:14,padding:14,color:WHITE,fontSize:15,textAlignVertical:'top'},composerBottom:{flexDirection:'row',alignItems:'center',gap:9},attachButton:{flexDirection:'row',gap:6,alignItems:'center',paddingVertical:6},attachIcon:{fontSize:19,color:TEAL},attachText:{color:WHITE,fontWeight:'800',fontSize:13},countText:{color:MUTED,fontSize:12},primaryButton:{marginLeft:'auto',paddingVertical:10,paddingHorizontal:15,borderRadius:10,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},primaryButtonText:{color:'#03242A',fontSize:12,fontWeight:'900'},postMediaPreview:{gap:0},postMediaPreviewImage:{width:'100%',aspectRatio:4/5,maxHeight:460,backgroundColor:'#020A10'},postMediaPreviewFooter:{gap:8,paddingHorizontal:10,paddingVertical:9,backgroundColor:PANEL},removeMediaButton:{paddingVertical:7,paddingHorizontal:10,borderRadius:9,borderWidth:1,borderColor:'#3F7D88'},removeMediaText:{color:TEAL,fontSize:12,fontWeight:'800'},attachedText:{color:MUTED,fontSize:13,flex:1},
-  latestTitle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:4,paddingBottom:1},link:{color:TEAL,fontWeight:'800',fontSize:13},feedCardWrap:{borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#1A3A45'},postCard:{paddingHorizontal:16,paddingVertical:14,gap:10},postCardCompact:{paddingHorizontal:12,paddingVertical:13,gap:11},postTop:{flexDirection:'row',alignItems:'center',gap:12,paddingBottom:2},postName:{color:WHITE,fontSize:15,fontWeight:'900'},postMeta:{color:MUTED,fontSize:12,lineHeight:18},postBody:{color:WHITE,fontSize:14,lineHeight:21},postTextOnly:{color:WHITE,fontSize:17,lineHeight:25,fontWeight:'600'},postImage:{width:'100%',height:350,borderRadius:12,backgroundColor:'#020A10'},postVideo:{width:'100%',height:300,borderRadius:12},postActions:{flexDirection:'row',alignItems:'center',gap:2,marginTop:-4},postPrimaryAction:{minWidth:40,minHeight:44,alignItems:'center',justifyContent:'center',paddingHorizontal:4},postPrimaryLabel:{color:'#D2E5E6',fontSize:12,fontWeight:'800',flexShrink:1},postLikedLabel:{color:'#FF90AA'},postEngagementSummary:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:11},postSummaryAction:{minHeight:44,minWidth:22,justifyContent:'center',paddingRight:10},postDetailAction:{minHeight:44,justifyContent:'center',marginLeft:'auto',paddingHorizontal:7},postDetailLabel:{color:TEAL,fontWeight:'900',fontSize:12},postSessionCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:'#06333F',borderRadius:14,padding:12},postSessionIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#0D5060',alignItems:'center',justifyContent:'center'},postSessionIconText:{fontSize:24,color:TEAL,fontWeight:'900'},postSessionTitle:{fontSize:14,fontWeight:'900',color:WHITE},postSessionMeta:{fontSize:13,color:MUTED},postSessionLink:{fontSize:12,fontWeight:'800',color:TEAL},postAction:{flexDirection:'row',gap:5,alignItems:'center',minHeight:44},actionIcon:{fontSize:21,color:TEAL},actionCount:{fontSize:14,color:WHITE,fontWeight:'800'},activityBox:{flexDirection:'row',padding:12,borderRadius:12,backgroundColor:'#062C3A',alignItems:'center',gap:10},activityTitle:{color:WHITE,fontSize:13,fontWeight:'800'},activityMeta:{color:MUTED,fontSize:12,marginTop:2},viewSession:{color:TEAL,fontSize:12,fontWeight:'800'},commentsModal:{flex:1,justifyContent:'flex-end'},commentsBackdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(0,0,0,0.7)'},commentsSheet:{height:'74%',backgroundColor:INDIGO,borderTopLeftRadius:24,borderTopRightRadius:24,borderWidth:1,borderColor:BORDER,paddingHorizontal:16,paddingTop:9},commentsHandle:{alignSelf:'center',width:42,height:4,borderRadius:2,backgroundColor:'#587A85',marginBottom:15},commentsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:14,borderBottomWidth:1,borderBottomColor:BORDER},commentsTitle:{color:WHITE,fontSize:17,fontWeight:'900'},commentsClose:{color:WHITE,fontSize:20,paddingHorizontal:8},commentsList:{flex:1},commentsListContent:{paddingVertical:13,gap:10,flexGrow:1},commentsEmpty:{color:MUTED,fontSize:13,textAlign:'center',marginTop:26},comment:{flexDirection:'row',gap:10,padding:11,backgroundColor:'#06232F',borderRadius:11},commentReport:{color:'#FF9C9C',fontSize:12,fontWeight:'800'},commentAuthor:{color:TEAL,fontSize:13,fontWeight:'800'},commentBody:{fontSize:14,color:WHITE,lineHeight:20},commentCompose:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,borderTopWidth:1,borderTopColor:BORDER},commentInput:{flex:1,minHeight:44,color:WHITE,backgroundColor:'#06232F',borderColor:BORDER,borderWidth:1,paddingHorizontal:12,borderRadius:10},sendComment:{backgroundColor:TEAL,width:44,height:44,borderRadius:11,alignItems:'center',justifyContent:'center'},sendText:{color:INDIGO,fontSize:20},errorBox:{borderColor:'#C87575',borderWidth:1,padding:12,borderRadius:10,gap:6},mutedText:{fontSize:13,color:MUTED,lineHeight:19},discoveryCard:{borderRadius:16,backgroundColor:PANEL,padding:15,gap:12},personRow:{flexDirection:'row',gap:9,alignItems:'center'},personName:{fontWeight:'900',fontSize:12,color:WHITE},
-  storyMediaStatus:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:12,backgroundColor:'#03131DBB'},
+   composerCard:{backgroundColor:tc('#082D3D'),borderRadius:14,padding:10,gap:10},composerHeading:{fontSize:14,color:WHITE,fontWeight:'900'},composerInput:{minHeight:96,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,borderRadius:14,padding:14,color:WHITE,fontSize:15,textAlignVertical:'top'},composerBottom:{flexDirection:'row',alignItems:'center',gap:9},attachButton:{flexDirection:'row',gap:6,alignItems:'center',paddingVertical:6},attachIcon:{fontSize:19,color:TEAL},attachText:{color:WHITE,fontWeight:'800',fontSize:13},countText:{color:MUTED,fontSize:12},primaryButton:{marginLeft:'auto',paddingVertical:10,paddingHorizontal:15,borderRadius:10,backgroundColor:TEAL,alignItems:'center',justifyContent:'center'},primaryButtonText:{color:tc('#03242A'),fontSize:12,fontWeight:'900'},postMediaPreview:{gap:0},postMediaPreviewImage:{width:'100%',aspectRatio:4/5,maxHeight:460,backgroundColor:tc('#020A10')},postMediaPreviewFooter:{gap:8,paddingHorizontal:10,paddingVertical:9,backgroundColor:PANEL},removeMediaButton:{paddingVertical:7,paddingHorizontal:10,borderRadius:9,borderWidth:1,borderColor:tc('#3F7D88')},removeMediaText:{color:TEAL,fontSize:12,fontWeight:'800'},attachedText:{color:MUTED,fontSize:13,flex:1},
+  latestTitle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:4,paddingBottom:1},link:{color:TEAL,fontWeight:'800',fontSize:13},feedCardWrap:{borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:tc('#1A3A45')},postCard:{paddingHorizontal:16,paddingVertical:14,gap:10},postCardCompact:{paddingHorizontal:12,paddingVertical:13,gap:11},postTop:{flexDirection:'row',alignItems:'center',gap:12,paddingBottom:2},postName:{color:WHITE,fontSize:15,fontWeight:'900'},postMeta:{color:MUTED,fontSize:12,lineHeight:18},postBody:{color:WHITE,fontSize:14,lineHeight:21},postTextOnly:{color:WHITE,fontSize:17,lineHeight:25,fontWeight:'600'},postImage:{width:'100%',height:350,borderRadius:12,backgroundColor:tc('#020A10')},postVideo:{width:'100%',height:300,borderRadius:12},postActions:{flexDirection:'row',alignItems:'center',gap:2,marginTop:-4},postPrimaryAction:{minWidth:40,minHeight:44,alignItems:'center',justifyContent:'center',paddingHorizontal:4},postPrimaryLabel:{color:tc('#D2E5E6'),fontSize:12,fontWeight:'800',flexShrink:1},postLikedLabel:{color:tc('#FF90AA')},postEngagementSummary:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:11},postSummaryAction:{minHeight:44,minWidth:22,justifyContent:'center',paddingRight:10},postDetailAction:{minHeight:44,justifyContent:'center',marginLeft:'auto',paddingHorizontal:7},postDetailLabel:{color:TEAL,fontWeight:'900',fontSize:12},postSessionCard:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:tc('#06333F'),borderRadius:14,padding:12},postSessionIcon:{width:42,height:42,borderRadius:12,backgroundColor:tc('#0D5060'),alignItems:'center',justifyContent:'center'},postSessionIconText:{fontSize:24,color:TEAL,fontWeight:'900'},postSessionTitle:{fontSize:14,fontWeight:'900',color:WHITE},postSessionMeta:{fontSize:13,color:MUTED},postSessionLink:{fontSize:12,fontWeight:'800',color:TEAL},postAction:{flexDirection:'row',gap:5,alignItems:'center',minHeight:44},actionIcon:{fontSize:21,color:TEAL},actionCount:{fontSize:14,color:WHITE,fontWeight:'800'},activityBox:{flexDirection:'row',padding:12,borderRadius:12,backgroundColor:tc('#062C3A'),alignItems:'center',gap:10},activityTitle:{color:WHITE,fontSize:13,fontWeight:'800'},activityMeta:{color:MUTED,fontSize:12,marginTop:2},viewSession:{color:TEAL,fontSize:12,fontWeight:'800'},commentsModal:{flex:1,justifyContent:'flex-end'},commentsBackdrop:{...StyleSheet.absoluteFill,backgroundColor:tc('rgba(0,0,0,0.7)')},commentsSheet:{height:'74%',backgroundColor:INDIGO,borderTopLeftRadius:24,borderTopRightRadius:24,borderWidth:1,borderColor:BORDER,paddingHorizontal:16,paddingTop:9},commentsHandle:{alignSelf:'center',width:42,height:4,borderRadius:2,backgroundColor:tc('#587A85'),marginBottom:15},commentsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingBottom:14,borderBottomWidth:1,borderBottomColor:BORDER},commentsTitle:{color:WHITE,fontSize:17,fontWeight:'900'},commentsClose:{color:WHITE,fontSize:20,paddingHorizontal:8},commentsList:{flex:1},commentsListContent:{paddingVertical:13,gap:10,flexGrow:1},commentsEmpty:{color:MUTED,fontSize:13,textAlign:'center',marginTop:26},comment:{flexDirection:'row',gap:10,padding:11,backgroundColor:tc('#06232F'),borderRadius:11},commentReport:{color:tc('#FF9C9C'),fontSize:12,fontWeight:'800'},commentAuthor:{color:TEAL,fontSize:13,fontWeight:'800'},commentBody:{fontSize:14,color:WHITE,lineHeight:20},commentCompose:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,borderTopWidth:1,borderTopColor:BORDER},commentInput:{flex:1,minHeight:44,color:WHITE,backgroundColor:tc('#06232F'),borderColor:BORDER,borderWidth:1,paddingHorizontal:12,borderRadius:10},sendComment:{backgroundColor:TEAL,width:44,height:44,borderRadius:11,alignItems:'center',justifyContent:'center'},sendText:{color:INDIGO,fontSize:20},errorBox:{borderColor:tc('#C87575'),borderWidth:1,padding:12,borderRadius:10,gap:6},mutedText:{fontSize:13,color:MUTED,lineHeight:19},discoveryCard:{borderRadius:16,backgroundColor:PANEL,padding:15,gap:12},personRow:{flexDirection:'row',gap:9,alignItems:'center'},personName:{fontWeight:'900',fontSize:12,color:WHITE},
+  storyMediaStatus:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:12,backgroundColor:tc('#03131DBB')},
   storyMediaStatusText:{color:MUTED,textAlign:'center',fontSize:13,lineHeight:19},
-  storyMediaFailure:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:13,padding:24,backgroundColor:'#061620'},
+  storyMediaFailure:{...StyleSheet.absoluteFill,justifyContent:'center',alignItems:'center',gap:13,padding:24,backgroundColor:tc('#061620')},
   storyMediaFailureTitle:{color:WHITE,fontSize:17,fontWeight:'900',textAlign:'center'},
   storyMediaRetry:{paddingHorizontal:22,paddingVertical:12,borderRadius:14,backgroundColor:TEAL,minHeight:44,justifyContent:'center'},
   storyMediaRetryText:{color:INDIGO,fontWeight:'900'},
-  storyViewsAction:{flexDirection:'row',alignItems:'center',gap:7,backgroundColor:'#123641',marginRight:'auto'},
+  storyViewsAction:{flexDirection:'row',alignItems:'center',gap:7,backgroundColor:tc('#123641'),marginRight:'auto'},
   storyReactions:{gap:8,paddingVertical:4},
   storyReactionDisclosure:{flexDirection:'row',alignItems:'center',gap:8,alignSelf:'flex-start',minHeight:44,paddingHorizontal:12,borderWidth:1,borderColor:BORDER,borderRadius:17},
   storyActionWithIcon:{flexDirection:'row',alignItems:'center',gap:7},
   storyReactionsTitle:{color:MUTED,fontSize:12,fontWeight:'800'},
   storyReactionRow:{flexDirection:'row',justifyContent:'space-between',gap:5},
-  storyReactionButton:{minWidth:44,minHeight:44,borderRadius:16,backgroundColor:'#12313B',borderWidth:1,borderColor:BORDER,alignItems:'center',justifyContent:'center'},
+  storyReactionButton:{minWidth:44,minHeight:44,borderRadius:16,backgroundColor:tc('#12313B'),borderWidth:1,borderColor:BORDER,alignItems:'center',justifyContent:'center'},
   storyReactionEmoji:{fontSize:22},
   storyAudiencePanel:{position:'absolute',left:0,right:0,bottom:0,maxHeight:'70%',minHeight:240,zIndex:30,
-    backgroundColor:'#102733',borderTopWidth:1,borderColor:TEAL,borderTopLeftRadius:24,borderTopRightRadius:24,padding:16,gap:12},
+    backgroundColor:tc('#102733'),borderTopWidth:1,borderColor:TEAL,borderTopLeftRadius:24,borderTopRightRadius:24,padding:16,gap:12},
   storyAudienceHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   storyAudienceTitle:{color:WHITE,fontSize:18,fontWeight:'900'},
   storyAudienceClose:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},
@@ -2252,21 +2253,21 @@ const styles=StyleSheet.create({
   storyViewerRow:{flexDirection:'row',alignItems:'center',gap:10,minHeight:57,paddingVertical:8,borderBottomWidth:1,borderBottomColor:BORDER},
   storyViewerName:{color:WHITE,fontSize:14,fontWeight:'800'},
   storyViewerTime:{color:MUTED,fontSize:12},
-  storyOverlay:{flex:1,backgroundColor:'#020A10',paddingHorizontal:12,paddingTop:5},storyEngagement:{flexDirection:'row',flexWrap:'wrap',gap:9,alignItems:'center',paddingVertical:7},storyEngagementAction:{minHeight:44,paddingHorizontal:13,justifyContent:'center',borderColor:BORDER,borderWidth:1,borderRadius:18},storyEngagementText:{color:WHITE,fontSize:15,fontWeight:'800'},storyReplyRow:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:6},storyReplyInput:{flex:1,color:WHITE,borderColor:BORDER,borderWidth:1,borderRadius:23,minHeight:46,paddingHorizontal:15,backgroundColor:PANEL},storyReplySend:{minHeight:46,paddingHorizontal:13,backgroundColor:TEAL,borderRadius:23,justifyContent:'center'},storyReplySendText:{color:INDIGO,fontWeight:'800'},storyReplyHint:{fontSize:13,color:MUTED,paddingBottom:8},storyDeleteAction:{minHeight:44,alignSelf:'center',justifyContent:'center',paddingHorizontal:15},storyProgress:{flexDirection:'row',gap:4,height:4},progressPart:{flex:1,backgroundColor:'#557781',borderRadius:3,overflow:'hidden'},storyProgressFill:{height:'100%',width:'100%',backgroundColor:WHITE},storyTop:{flexDirection:'row',alignItems:'center',gap:9,marginTop:12},storyUser:{flex:1,color:WHITE,fontWeight:'900'},closeStory:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',padding:9},closeStoryText:{color:WHITE,fontSize:20},storyMedia:{flex:1,justifyContent:'center',alignItems:'center',paddingVertical:12},storyTapZones:{...StyleSheet.absoluteFill,flexDirection:'row'},storyTapZone:{flex:1},storyImage:{width:'100%',height:'100%'},storyVideo:{width:'100%',height:'100%'},storyCaption:{color:WHITE,textAlign:'center',fontSize:16,fontWeight:'800',paddingVertical:10},storyCaptionLayer:{position:'absolute',bottom:24,left:15,right:15,alignItems:'center',justifyContent:'center'},storyCaptionOverlay:{color:WHITE,fontSize:20,fontWeight:'900',textAlign:'center',backgroundColor:'rgba(0,0,0,0.64)',paddingHorizontal:14,paddingVertical:9,borderRadius:13,overflow:'hidden'},storyBottom:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:14},storyNav:{padding:11},storyNavText:{color:TEAL,fontWeight:'800'},storyCount:{color:MUTED,fontSize:12},storyOwnHint:{color:MUTED,fontSize:12,textAlign:'center',paddingBottom:5},
-  modalClose:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},modalCloseText:{fontSize:22,color:WHITE,fontWeight:'800'},mediaComposeBody:{gap:14,paddingBottom:24},mediaChooseRow:{flexDirection:'row',gap:12},mediaChooseButton:{flex:1,minHeight:120,borderRadius:18,borderWidth:1,borderStyle:'dashed',borderColor:'#2C6A73',backgroundColor:PANEL,alignItems:'center',justifyContent:'center',gap:8,padding:12},mediaChooseIcon:{fontSize:25,color:TEAL},mediaChooseText:{fontSize:14,fontWeight:'800',color:WHITE},mediaEmptyState:{minHeight:155,borderRadius:16,borderWidth:1,borderColor:BORDER,backgroundColor:'#072B39',justifyContent:'center',alignItems:'center',gap:9,padding:20},mediaEmptyTitle:{fontSize:15,fontWeight:'800',color:WHITE,textAlign:'center'},storyComposerOverlay:{flex:1,backgroundColor:INDIGO,padding:18,gap:17},storyComposerCompact:{padding:12,gap:10},storyComposerHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},storyComposerTitle:{color:WHITE,fontSize:22,fontWeight:'900'},mediaPicker:{minHeight:115,borderRadius:15,backgroundColor:PANEL,alignItems:'center',justifyContent:'center',gap:9,padding:12},storyFriendOption:{flexDirection:'row',alignItems:'center',gap:12,padding:10,borderRadius:12,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,minHeight:56},
+  storyOverlay:{flex:1,backgroundColor:tc('#020A10'),paddingHorizontal:12,paddingTop:5},storyEngagement:{flexDirection:'row',flexWrap:'wrap',gap:9,alignItems:'center',paddingVertical:7},storyEngagementAction:{minHeight:44,paddingHorizontal:13,justifyContent:'center',borderColor:BORDER,borderWidth:1,borderRadius:18},storyEngagementText:{color:WHITE,fontSize:15,fontWeight:'800'},storyReplyRow:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:6},storyReplyInput:{flex:1,color:WHITE,borderColor:BORDER,borderWidth:1,borderRadius:23,minHeight:46,paddingHorizontal:15,backgroundColor:PANEL},storyReplySend:{minHeight:46,paddingHorizontal:13,backgroundColor:TEAL,borderRadius:23,justifyContent:'center'},storyReplySendText:{color:INDIGO,fontWeight:'800'},storyReplyHint:{fontSize:13,color:MUTED,paddingBottom:8},storyDeleteAction:{minHeight:44,alignSelf:'center',justifyContent:'center',paddingHorizontal:15},storyProgress:{flexDirection:'row',gap:4,height:4},progressPart:{flex:1,backgroundColor:tc('#557781'),borderRadius:3,overflow:'hidden'},storyProgressFill:{height:'100%',width:'100%',backgroundColor:WHITE},storyTop:{flexDirection:'row',alignItems:'center',gap:9,marginTop:12},storyUser:{flex:1,color:WHITE,fontWeight:'900'},closeStory:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',padding:9},closeStoryText:{color:WHITE,fontSize:20},storyMedia:{flex:1,justifyContent:'center',alignItems:'center',paddingVertical:12},storyTapZones:{...StyleSheet.absoluteFill,flexDirection:'row'},storyTapZone:{flex:1},storyImage:{width:'100%',height:'100%'},storyVideo:{width:'100%',height:'100%'},storyCaption:{color:WHITE,textAlign:'center',fontSize:16,fontWeight:'800',paddingVertical:10},storyCaptionLayer:{position:'absolute',bottom:24,left:15,right:15,alignItems:'center',justifyContent:'center'},storyCaptionOverlay:{color:WHITE,fontSize:20,fontWeight:'900',textAlign:'center',backgroundColor:tc('rgba(0,0,0,0.64)'),paddingHorizontal:14,paddingVertical:9,borderRadius:13,overflow:'hidden'},storyBottom:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:14},storyNav:{padding:11},storyNavText:{color:TEAL,fontWeight:'800'},storyCount:{color:MUTED,fontSize:12},storyOwnHint:{color:MUTED,fontSize:12,textAlign:'center',paddingBottom:5},
+  modalClose:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center'},modalCloseText:{fontSize:22,color:WHITE,fontWeight:'800'},mediaComposeBody:{gap:14,paddingBottom:24},mediaChooseRow:{flexDirection:'row',gap:12},mediaChooseButton:{flex:1,minHeight:120,borderRadius:18,borderWidth:1,borderStyle:'dashed',borderColor:tc('#2C6A73'),backgroundColor:PANEL,alignItems:'center',justifyContent:'center',gap:8,padding:12},mediaChooseIcon:{fontSize:25,color:TEAL},mediaChooseText:{fontSize:14,fontWeight:'800',color:WHITE},mediaEmptyState:{minHeight:155,borderRadius:16,borderWidth:1,borderColor:BORDER,backgroundColor:tc('#072B39'),justifyContent:'center',alignItems:'center',gap:9,padding:20},mediaEmptyTitle:{fontSize:15,fontWeight:'800',color:WHITE,textAlign:'center'},storyComposerOverlay:{flex:1,backgroundColor:INDIGO,padding:18,gap:17},storyComposerCompact:{padding:12,gap:10},storyComposerHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},storyComposerTitle:{color:WHITE,fontSize:22,fontWeight:'900'},mediaPicker:{minHeight:115,borderRadius:15,backgroundColor:PANEL,alignItems:'center',justifyContent:'center',gap:9,padding:12},storyFriendOption:{flexDirection:'row',alignItems:'center',gap:12,padding:10,borderRadius:12,backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,minHeight:56},
  storyFriendAvatar:{width:38,height:38,borderRadius:19},
- storyFriendAvatarPlaceholder:{width:38,height:38,borderRadius:19,backgroundColor:'#24545D',alignItems:'center',justifyContent:'center'},
+ storyFriendAvatarPlaceholder:{width:38,height:38,borderRadius:19,backgroundColor:tc('#24545D'),alignItems:'center',justifyContent:'center'},
  storyFriendName:{color:WHITE,fontWeight:'800',fontSize:13},
  storyMediaActions:{flexDirection:'row',flexWrap:'wrap',gap:8},storyMediaAction:{flexGrow:1,flexDirection:'row',gap:6,alignItems:'center',justifyContent:'center',minHeight:46,paddingHorizontal:10,borderRadius:11,borderWidth:1,borderColor:BORDER,backgroundColor:PANEL},
-  storyStage:{flex:1,borderRadius:18,overflow:'hidden',backgroundColor:'#000'},
+  storyStage:{flex:1,borderRadius:18,overflow:'hidden',backgroundColor:tc('#000')},
   storyPreviewFull:{flex:1,height:undefined,borderRadius:18},
   storyTopBar:{position:'absolute',top:6,left:6,right:6,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'},
   storyToolRail:{gap:10,alignItems:'center'},
-  storyRailButton:{width:44,height:44,borderRadius:22,backgroundColor:'rgba(2,10,16,.6)',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,.25)'},
+  storyRailButton:{width:44,height:44,borderRadius:22,backgroundColor:tc('rgba(2,10,16,.6)'),alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:tc('rgba(255,255,255,.25)')},
   storyRailButtonOn:{backgroundColor:TEAL,borderColor:TEAL},
-  storyRailIcon:{color:'#FFFFFF',fontSize:18,fontWeight:'900'},
-  storySheet:{position:'absolute',left:0,right:0,bottom:0,maxHeight:'62%',backgroundColor:'#0B1C26',borderTopLeftRadius:20,borderTopRightRadius:20,padding:14,gap:10,borderWidth:1,borderColor:'#24485A'},
+  storyRailIcon:{color:tc('#FFFFFF'),fontSize:18,fontWeight:'900'},
+  storySheet:{position:'absolute',left:0,right:0,bottom:0,maxHeight:'62%',backgroundColor:tc('#0B1C26'),borderTopLeftRadius:20,borderTopRightRadius:20,padding:14,gap:10,borderWidth:1,borderColor:tc('#24485A')},
   storySheetHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   storySheetDone:{color:TEAL,fontWeight:'800',fontSize:15},
-  storyPreview:{width:'100%',height:320,backgroundColor:'#020A10',borderRadius:16,overflow:'hidden',justifyContent:'center'},storyPreviewMedia:{width:'100%',height:'100%'},storyCaptionInput:{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,color:WHITE,padding:13,borderRadius:12,minHeight:50}
+  storyPreview:{width:'100%',height:320,backgroundColor:tc('#020A10'),borderRadius:16,overflow:'hidden',justifyContent:'center'},storyPreviewMedia:{width:'100%',height:'100%'},storyCaptionInput:{backgroundColor:PANEL,borderWidth:1,borderColor:BORDER,color:WHITE,padding:13,borderRadius:12,minHeight:50}
 });

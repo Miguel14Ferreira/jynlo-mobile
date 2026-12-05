@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -45,7 +46,7 @@ export function CallUpPicker({visible,token,username,onClose,onPick}:{visible:bo
  </Modal>;
 }
 const styles=StyleSheet.create({
- overlay:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.6)'},
+ overlay:{flex:1,justifyContent:'flex-end',backgroundColor:tc('rgba(0,0,0,.6)')},
  sheet:{gap:12,padding:18,paddingBottom:30,borderTopLeftRadius:24,borderTopRightRadius:24,backgroundColor:C.background,borderWidth:1,borderColor:C.border},
  title:{color:C.white,fontSize:20,fontWeight:'900'},
  help:{color:C.muted,fontSize:13,lineHeight:19},

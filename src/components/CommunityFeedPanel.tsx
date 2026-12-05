@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {launchJynloCamera} from './JynloCamera';
 import {t} from '../lib/i18n';
@@ -157,8 +158,8 @@ export function CommunityFeedPanel({communityId,token,username,canManage}:{commu
      <Pressable accessibilityRole="button" accessibilityState={{selected:likeOf(post.id).likedByMe,disabled:likeBusy===post.id}}
       accessibilityLabel={likeOf(post.id).likedByMe?t('Retirar gosto'):t('Gostar')} disabled={likeBusy===post.id}
       onPress={()=>{void toggleLike(post);}} hitSlop={6} style={[styles.like,likeOf(post.id).likedByMe&&styles.liked]}>
-      <JynloIcon name="like" size={20} color={likeOf(post.id).likedByMe?'#FF5C7A':C.mint} active={likeOf(post.id).likedByMe}/>
-      {likeOf(post.id).likeCount>0?<Text style={[styles.likeCount,likeOf(post.id).likedByMe&&{color:'#FF5C7A'}]}>{likeOf(post.id).likeCount}</Text>:null}
+      <JynloIcon name="like" size={20} color={likeOf(post.id).likedByMe?tc('#FF5C7A'):C.mint} active={likeOf(post.id).likedByMe}/>
+      {likeOf(post.id).likeCount>0?<Text style={[styles.likeCount,likeOf(post.id).likedByMe&&{color:tc('#FF5C7A')}]}>{likeOf(post.id).likeCount}</Text>:null}
      </Pressable>
     </View>
    </View>;})}
@@ -175,12 +176,12 @@ const styles=StyleSheet.create({
  tool:{minWidth:MobileTheme.touchTarget,minHeight:MobileTheme.touchTarget,alignItems:'center',justifyContent:'center'},
  thumbs:{flexDirection:'row',flexWrap:'wrap',gap:8},
  thumb:{width:72,height:72,borderRadius:10},
- videoThumb:{width:72,height:72,borderRadius:10,backgroundColor:'#173039',alignItems:'center',justifyContent:'center'},
+ videoThumb:{width:72,height:72,borderRadius:10,backgroundColor:tc('#173039'),alignItems:'center',justifyContent:'center'},
  card:{gap:10,paddingVertical:14,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border},
  author:{color:C.white,fontWeight:'900',fontSize:15},
  meta:{color:C.muted,fontSize:12},
  body:{color:C.white,fontSize:15,lineHeight:21},
  like:{flexDirection:'row',alignItems:'center',gap:6,minHeight:MobileTheme.touchTarget,paddingHorizontal:12,borderRadius:999,borderWidth:1,borderColor:C.border},
- liked:{borderColor:'#FF5C7A'},
+ liked:{borderColor:tc('#FF5C7A')},
  likeCount:{color:C.mint,fontWeight:'800',fontSize:14},
 });

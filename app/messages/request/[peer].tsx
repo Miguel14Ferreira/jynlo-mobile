@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
@@ -67,7 +68,7 @@ export default function MessageRequestCompose(){
     style={styles.input} accessibilityLabel={t('Mensagem')}/>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar')} disabled={busy||!text.trim()} onPress={()=>{void send();}}
     style={[styles.send,(busy||!text.trim())&&{opacity:.45}]}>
-    <JynloIcon name="send" size={20} color="#062B2E"/>
+    <JynloIcon name="send" size={20} color={tc('#062B2E')}/>
    </Pressable>
   </View>:null}
  </Page>;
@@ -75,15 +76,15 @@ export default function MessageRequestCompose(){
 const styles=StyleSheet.create({
  body:{flexGrow:1,justifyContent:'flex-end',gap:10,paddingVertical:12},
  intro:{alignItems:'center',gap:6,marginBottom:8},
- bigAvatar:{width:84,height:84,borderRadius:42,backgroundColor:'#163F4D',alignItems:'center',justifyContent:'center'},
- bigLetter:{color:'#BFF7E9',fontSize:28,fontWeight:'800'},
+ bigAvatar:{width:84,height:84,borderRadius:42,backgroundColor:tc('#163F4D'),alignItems:'center',justifyContent:'center'},
+ bigLetter:{color:tc('#BFF7E9'),fontSize:28,fontWeight:'800'},
  name:{color:C.white,fontSize:18,fontWeight:'800'},
  muted:{color:C.muted,fontSize:13},
- hint:{color:'#9FD9CB',fontSize:13,textAlign:'center',maxWidth:280,lineHeight:18},
- bubble:{alignSelf:'flex-end',maxWidth:'80%',paddingHorizontal:13,paddingVertical:9,borderRadius:18,borderBottomRightRadius:4,backgroundColor:'#0E5458'},
+ hint:{color:tc('#9FD9CB'),fontSize:13,textAlign:'center',maxWidth:280,lineHeight:18},
+ bubble:{alignSelf:'flex-end',maxWidth:'80%',paddingHorizontal:13,paddingVertical:9,borderRadius:18,borderBottomRightRadius:4,backgroundColor:tc('#0E5458')},
  bubbleText:{color:C.white,fontSize:15,lineHeight:20},
  status:{alignSelf:'flex-end',color:C.muted,fontSize:12},
- warn:{alignSelf:'center',color:'#FFD2A8',fontSize:13,textAlign:'center'},
+ warn:{alignSelf:'center',color:tc('#FFD2A8'),fontSize:13,textAlign:'center'},
  composer:{flexDirection:'row',alignItems:'flex-end',gap:8,paddingTop:8},
  input:{flex:1,minHeight:44,maxHeight:120,borderRadius:22,borderWidth:1,borderColor:C.border,color:C.white,backgroundColor:C.surface2,paddingHorizontal:14,paddingVertical:10},
  send:{width:44,height:44,borderRadius:22,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},

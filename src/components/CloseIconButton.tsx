@@ -1,9 +1,10 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {Pressable,StyleSheet} from 'react-native';
 import {JynloIcon} from './JynloIcon';
 
 /** Accessible close action with an invisible touch target and no circular chrome. */
-export function CloseIconButton({onPress,label='Fechar',disabled=false,color='#FFFFFF'}:{
+export function CloseIconButton({onPress,label='Fechar',disabled=false,color=tc('#FFFFFF')}:{
  onPress:()=>void;
  label?:string;
  disabled?:boolean;

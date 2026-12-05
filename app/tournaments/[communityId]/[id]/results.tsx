@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../../src/lib/i18n';
 import {StyleSheet,Text,View} from 'react-native';
@@ -125,18 +126,18 @@ export default function TournamentResultsScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
- hero:{padding:18,gap:10,borderRadius:19,backgroundColor:'#082D3B'},
- heroLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.3,color:'#7EF1D6'},
+ hero:{padding:18,gap:10,borderRadius:19,backgroundColor:tc('#082D3B')},
+ heroLabel:{fontSize:11,fontWeight:'900',letterSpacing:1.3,color:tc('#7EF1D6')},
  title:{color:C.white,fontSize:27,fontWeight:'900',lineHeight:33,letterSpacing:-.4},
  badges:{flexDirection:'row',flexWrap:'wrap',gap:8},
- panel:{backgroundColor:'#092C3A',padding:16,borderRadius:18,gap:13},
+ panel:{backgroundColor:tc('#092C3A'),padding:16,borderRadius:18,gap:13},
  heading:{color:C.white,fontSize:18,fontWeight:'900'},
- ranking:{flexDirection:'row',alignItems:'center',borderTopColor:'#43B6AB38',borderTopWidth:1,paddingVertical:12,gap:11,minWidth:0},
- positionBox:{width:35,height:35,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:'#105B55'},
- position:{fontSize:15,fontWeight:'900',color:'#A1FFE1'},
+ ranking:{flexDirection:'row',alignItems:'center',borderTopColor:tc('#43B6AB38'),borderTopWidth:1,paddingVertical:12,gap:11,minWidth:0},
+ positionBox:{width:35,height:35,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:tc('#105B55')},
+ position:{fontSize:15,fontWeight:'900',color:tc('#A1FFE1')},
  athlete:{flex:1,minWidth:0,gap:4},
  name:{fontSize:14,lineHeight:19,color:C.white,fontWeight:'800'},
- performance:{maxWidth:103,flexShrink:1,fontSize:14,textAlign:'right',lineHeight:19,color:'#79F3D4',fontWeight:'900',fontVariant:['tabular-nums']},
- note:{fontSize:12,color:'#A9C8D0',lineHeight:18},
- round:{paddingTop:12,borderTopWidth:1,borderTopColor:'#3FB8AA38',gap:5}
+ performance:{maxWidth:103,flexShrink:1,fontSize:14,textAlign:'right',lineHeight:19,color:tc('#79F3D4'),fontWeight:'900',fontVariant:['tabular-nums']},
+ note:{fontSize:12,color:tc('#A9C8D0'),lineHeight:18},
+ round:{paddingTop:12,borderTopWidth:1,borderTopColor:tc('#3FB8AA38'),gap:5}
 });

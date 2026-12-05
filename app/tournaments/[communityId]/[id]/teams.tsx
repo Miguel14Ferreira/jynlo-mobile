@@ -1,3 +1,4 @@
+import {tc} from '../../../../src/lib/theme-mode';
 import React,{useCallback,useRef,useState} from 'react';
 import {t as tr} from '../../../../src/lib/i18n';
 import {StyleSheet,Text,TextInput,View} from 'react-native';
@@ -109,17 +110,17 @@ export default function TeamsScreen(){
 const styles=StyleSheet.create({
  title:{color:C.white,fontSize:28,fontWeight:'900',letterSpacing:-.5,lineHeight:35},
  note:{color:C.muted,fontSize:12,lineHeight:19},
- hero:{backgroundColor:'#153A30',padding:21,borderRadius:23,gap:13},
+ hero:{backgroundColor:tc('#153A30'),padding:21,borderRadius:23,gap:13},
  heroHead:{flexDirection:'row',alignItems:'center',gap:11},
- heroIcon:{width:48,height:48,borderRadius:15,backgroundColor:'#225243',alignItems:'center',justifyContent:'center'},
+ heroIcon:{width:48,height:48,borderRadius:15,backgroundColor:tc('#225243'),alignItems:'center',justifyContent:'center'},
  heroTag:{fontSize:11,fontWeight:'900',letterSpacing:1.1,color:C.mint,flexShrink:1},
- heroSub:{fontSize:14,color:'#D6E6DD',lineHeight:21},
+ heroSub:{fontSize:14,color:tc('#D6E6DD'),lineHeight:21},
  summary:{flexDirection:'row',alignItems:'baseline',gap:8,paddingTop:6},
  summaryCount:{color:C.mint,fontSize:30,fontWeight:'900'},
- summaryLabel:{color:'#D6E6DD',fontSize:13,fontWeight:'700'},
+ summaryLabel:{color:tc('#D6E6DD'),fontSize:13,fontWeight:'700'},
  team:{padding:16,borderRadius:18,backgroundColor:C.surface,gap:13},
  teamTop:{flexDirection:'row',alignItems:'center',gap:12},
- teamIcon:{width:49,height:49,backgroundColor:'#1D4538',borderRadius:14,alignItems:'center',justifyContent:'center'},
+ teamIcon:{width:49,height:49,backgroundColor:tc('#1D4538'),borderRadius:14,alignItems:'center',justifyContent:'center'},
  teamCopy:{flex:1,gap:5},
  teamName:{color:C.white,fontSize:18,fontWeight:'900'},
  progressTrack:{height:5,backgroundColor:C.surface2,borderRadius:9,overflow:'hidden'},

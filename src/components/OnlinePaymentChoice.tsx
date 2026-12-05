@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {AppState,Linking,StyleSheet,Text,View} from 'react-native';
 import {Button} from './UI';
@@ -62,4 +63,4 @@ export function OnlinePaymentNote({status,token,returnPath,price}:{status:Online
     {error?<Text style={[styles.text,{color:C.danger}]}>{error}</Text>:null}
   </View>;
 }
-const styles=StyleSheet.create({box:{gap:8},warn:{color:'#ffc2c2',fontSize:13,lineHeight:19,fontWeight:'700',padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,120,120,0.4)',backgroundColor:'rgba(255,120,120,0.08)'},fee:{color:'#ffd88a',fontSize:12,lineHeight:18,padding:8,borderRadius:10,borderWidth:1,borderColor:'rgba(255,196,77,0.35)',backgroundColor:'rgba(255,196,77,0.08)'},text:{color:C.muted,fontSize:12,lineHeight:18}});
+const styles=StyleSheet.create({box:{gap:8},warn:{color:tc('#ffc2c2'),fontSize:13,lineHeight:19,fontWeight:'700',padding:8,borderRadius:10,borderWidth:1,borderColor:tc('rgba(255,120,120,0.4)'),backgroundColor:tc('rgba(255,120,120,0.08)')},fee:{color:tc('#ffd88a'),fontSize:12,lineHeight:18,padding:8,borderRadius:10,borderWidth:1,borderColor:tc('rgba(255,196,77,0.35)'),backgroundColor:tc('rgba(255,196,77,0.08)')},text:{color:C.muted,fontSize:12,lineHeight:18}});

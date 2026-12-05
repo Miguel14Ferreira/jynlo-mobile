@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
@@ -67,14 +68,14 @@ export function FutureExclusionSheet({sessionId,participant,token,onClose}:{
  </Modal>;
 }
 const styles=StyleSheet.create({
- backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.7)'},
- sheet:{maxHeight:'88%',backgroundColor:'#06212C',borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18},
+ backdrop:{flex:1,justifyContent:'flex-end',backgroundColor:tc('rgba(0,0,0,0.7)')},
+ sheet:{maxHeight:'88%',backgroundColor:tc('#06212C'),borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:1,borderColor:C.border,padding:18},
  kicker:{color:C.mint,fontSize:12,fontWeight:'900',letterSpacing:1.2},title:{color:C.white,fontSize:20,fontWeight:'900'},
- text:{color:C.muted,fontSize:14,lineHeight:20},state:{color:'#FFB8B8',fontSize:14,fontWeight:'800'},done:{color:C.mint,fontSize:14,fontWeight:'800'},
+ text:{color:C.muted,fontSize:14,lineHeight:20},state:{color:tc('#FFB8B8'),fontSize:14,fontWeight:'800'},done:{color:C.mint,fontSize:14,fontWeight:'800'},
  label:{color:C.white,fontWeight:'800',fontSize:14},
  option:{minHeight:46,justifyContent:'center',paddingHorizontal:14,borderRadius:12,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},
- optionOn:{borderColor:C.mint,backgroundColor:'#124B48'},optionText:{color:C.white,fontWeight:'700'},
- dangerBtn:{minHeight:50,borderRadius:14,backgroundColor:'#61383A',alignItems:'center',justifyContent:'center'},dangerText:{color:'#FFE1DE',fontWeight:'900',fontSize:15},
+ optionOn:{borderColor:C.mint,backgroundColor:tc('#124B48')},optionText:{color:C.white,fontWeight:'700'},
+ dangerBtn:{minHeight:50,borderRadius:14,backgroundColor:tc('#61383A'),alignItems:'center',justifyContent:'center'},dangerText:{color:tc('#FFE1DE'),fontWeight:'900',fontSize:15},
  secondaryBtn:{minHeight:48,borderRadius:14,borderWidth:1,borderColor:C.border,alignItems:'center',justifyContent:'center'},
  secondaryText:{color:C.white,fontWeight:'800'},close:{minHeight:46,alignItems:'center',justifyContent:'center'},
  error:{color:C.danger,fontSize:13}

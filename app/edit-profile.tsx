@@ -1,3 +1,5 @@
+import {THEME_CHOICE,saveThemeChoice,type ThemeChoice} from '../src/lib/theme-mode';
+import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -57,6 +59,7 @@ export default function EditProfileScreen(){
  const auth=useAuth(),router=useRouter();
  // The save bar sits above the phone's navigation bar (Android gesture/3-button bar, iPhone home indicator).
  const insets=useSafeAreaInsets();
+ const [themeChoice,setThemeChoice]=useState<ThemeChoice>(THEME_CHOICE);
  const [original,setOriginal]=useState<Profile|null>(null);
  const [values,setValues]=useState<Editable>({});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
@@ -162,7 +165,7 @@ export default function EditProfileScreen(){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Escolher fotografia')} disabled={busy||photoBusy} onPress={()=>{void choosePhoto();}}>
      {selectedPhoto?.uri||original.profilePicUrl?<Image source={{uri:selectedPhoto?.uri||original.profilePicUrl||''}} style={styles.photo}/>
       :<View style={[styles.photo,{alignItems:'center',justifyContent:'center'}]}><Text maxFontSizeMultiplier={1.2} style={styles.photoInitial}>{(original.fullName||original.username).charAt(0).toUpperCase()}</Text></View>}
-     <View style={styles.photoBadge}><Glyph name="camera" size={15} color="#06231F"/></View>
+     <View style={styles.photoBadge}><Glyph name="camera" size={15} color={tc('#06231F')}/></View>
     </Pressable>
     <Text style={styles.handle}>@{original.username}</Text>
     {selectedPhoto?<View style={styles.photoActions}>
@@ -235,6 +238,13 @@ export default function EditProfileScreen(){
    </View>:null}
 
    <View style={styles.group}>
+    <Text style={styles.groupTitle}>{t('Aparência')}</Text>
+    <View style={styles.options}>{([['system',t('Automático')],['light',t('Claro')],['dark',t('Escuro')]] as const).map(([v,label])=>
+     chip(themeChoice===v,label,()=>{setThemeChoice(v);void saveThemeChoice(v);},'t'+v))}</View>
+    <Text style={styles.identity}>{themeChoice!==THEME_CHOICE?t('O tema muda quando voltares a abrir a app.'):t('«Automático» segue o modo claro ou escuro do telemóvel.')}</Text>
+   </View>
+
+   <View style={styles.group}>
     <Text style={styles.groupTitle}>{t('Conta e segurança')}</Text>
     <MenuGroup>
      <MenuItem icon="key-outline" title={t('Palavra-passe')} onPress={()=>router.push('/change-password')}/>
@@ -261,7 +271,7 @@ const styles=StyleSheet.create({
  identity:{color:C.muted,fontSize:13},link:{color:C.mint,fontSize:15,fontWeight:'800'},
  options:{flexDirection:'row',flexWrap:'wrap',gap:8},
  chip:{minHeight:40,flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:14,borderRadius:20,backgroundColor:C.surface2},
- chipOn:{backgroundColor:'rgba(122,229,197,0.18)'},chipText:{color:C.white,fontSize:15,fontWeight:'700'},chipTextOn:{color:C.mint},
+ chipOn:{backgroundColor:tc('rgba(122,229,197,0.18)')},chipText:{color:C.white,fontSize:15,fontWeight:'700'},chipTextOn:{color:C.mint},
  chipAdd:{backgroundColor:'transparent',borderWidth:StyleSheet.hairlineWidth,borderColor:C.mint},chipAddText:{color:C.mint,fontSize:15,fontWeight:'800'},
  photoHead:{alignItems:'center',gap:8},
  photo:{height:104,width:104,borderRadius:52,backgroundColor:C.surface2},photoInitial:{color:C.white,fontSize:38,fontWeight:'800'},
@@ -270,6 +280,6 @@ const styles=StyleSheet.create({
  photoActions:{flexDirection:'row',gap:8},
  sportsSearchBox:{gap:10,padding:12,borderRadius:16,backgroundColor:C.surface},
  toastWrap:{position:'absolute',left:0,right:0,alignItems:'center'},
- toast:{paddingHorizontal:18,paddingVertical:12,borderRadius:24,backgroundColor:C.mint},toastText:{color:'#06231F',fontSize:15,fontWeight:'800'},
- footer:{position:'absolute',left:0,right:0,bottom:0,padding:16,paddingBottom:24,backgroundColor:'rgba(6,24,32,0.96)'},
+ toast:{paddingHorizontal:18,paddingVertical:12,borderRadius:24,backgroundColor:C.mint},toastText:{color:tc('#06231F'),fontSize:15,fontWeight:'800'},
+ footer:{position:'absolute',left:0,right:0,bottom:0,padding:16,paddingBottom:24,backgroundColor:tc('rgba(6,24,32,0.96)')},
 });

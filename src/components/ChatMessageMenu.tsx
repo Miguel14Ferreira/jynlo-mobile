@@ -1,3 +1,4 @@
+import {tc} from '../lib/theme-mode';
 import React from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {t} from '../lib/i18n';
@@ -42,10 +43,10 @@ export function ChatMessageMenu({emojis=CHAT_REACTION_EMOJIS,myEmoji,busy=false,
 }
 
 const styles=StyleSheet.create({
- menu:{marginTop:8,paddingTop:8,borderTopWidth:1,borderTopColor:'rgba(255,255,255,.1)',gap:8},
+ menu:{marginTop:8,paddingTop:8,borderTopWidth:1,borderTopColor:tc('rgba(255,255,255,.1)'),gap:8},
  reactions:{flexDirection:'row',flexWrap:'wrap',gap:6},
- reaction:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,.06)'},
- reactionOn:{backgroundColor:'rgba(56,224,192,.22)',borderWidth:1,borderColor:C.mint},
+ reaction:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:tc('rgba(255,255,255,.06)')},
+ reactionOn:{backgroundColor:tc('rgba(56,224,192,.22)'),borderWidth:1,borderColor:C.mint},
  reactionText:{fontSize:19},
  row:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:14},
  action:{flexDirection:'row',alignItems:'center',gap:5,minHeight:36},

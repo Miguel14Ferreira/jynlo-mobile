@@ -1,3 +1,4 @@
+import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams} from 'expo-router';
@@ -81,12 +82,12 @@ export default function SessionInviteScreen(){
     {p.name!==p.username&&p.name!=='@'+p.username?<Text style={styles.user} numberOfLines={1}>@{p.username}</Text>:null}</View>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Convidar @{u}',{u:p.username})} disabled={!!state} onPress={()=>invite(p.username)}
     style={[styles.btn,state==='ok'&&styles.btnDone]}>
-    {state==='busy'?<ActivityIndicator color={'#06231F'}/>:<Text style={[styles.btnText,state==='ok'&&styles.btnDoneText]}>{state==='ok'?'✓ '+t('Convidado'):t('Convidar')}</Text>}
+    {state==='busy'?<ActivityIndicator color={tc('#06231F')}/>:<Text style={[styles.btnText,state==='ok'&&styles.btnDoneText]}>{state==='ok'?'✓ '+t('Convidado'):t('Convidar')}</Text>}
    </Pressable>
   </View>;}
 }
 const styles=StyleSheet.create({
- big:{color:'#FFB547',fontSize:30,fontWeight:'900'},
+ big:{color:tc('#FFB547'),fontSize:30,fontWeight:'900'},
  sub:{color:C.muted,fontSize:15,lineHeight:21},
  search:{minHeight:48,borderRadius:14,paddingHorizontal:14,color:C.white,fontSize:16,backgroundColor:C.surface2},
  group:{color:C.white,fontSize:16,fontWeight:'800',marginTop:8},
@@ -95,6 +96,6 @@ const styles=StyleSheet.create({
  photo:{width:44,height:44},initial:{color:C.white,fontSize:17,fontWeight:'800'},
  name:{color:C.white,fontSize:16,fontWeight:'700'},user:{color:C.muted,fontSize:13},
  btn:{minHeight:38,minWidth:96,paddingHorizontal:14,borderRadius:19,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
- btnText:{color:'#06231F',fontSize:14,fontWeight:'800'},
+ btnText:{color:tc('#06231F'),fontSize:14,fontWeight:'800'},
  btnDone:{backgroundColor:C.surface2},btnDoneText:{color:C.mint},
 });
