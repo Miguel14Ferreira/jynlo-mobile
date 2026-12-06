@@ -210,7 +210,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {audienceError?<Text style={[styles.hint,{color:tc('#FCA5A5')}]}>{audienceError}</Text>:null}
    {/* One main button (invite); everything else is a quiet list of options. */}
    <View style={styles.linkList}>
-    {open&&onShare?<LinkRow title={t('Partilhar jogo')} hint={t('Envia a ligação a quem ainda não tem a Jynlo')} onPress={onShare}/>:null}
+    {/* Sharing the link lives in «Convidar» (next to «Quem vai»): one place, one link. */}
     {open&&s.communityId&&audience==='COMMUNITY_ONLY'&&!full?<LinkRow title={t('Tornar jogo público')} hint={t('Faltam jogadores? Abre o jogo a quem não é da comunidade.')} disabled={audienceBusy} onPress={()=>changeAudience(true)}/>:null}
     {s.priceAmount>0?<LinkRow title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} hint={t('Quem já pagou e quem falta')} onPress={()=>setPayments(v=>!v)}/>:null}
    </View>

@@ -5278,7 +5278,7 @@ const EN={
  "Documento":"Document",
  "Alterar fotografia da comunidade":"Change community photo", "Fotografia da comunidade atualizada.":"Community photo updated.", "Não foi possível mudar a fotografia.":"Couldn't change the photo.", "Não foi possível remover a fotografia.":"Couldn't remove the photo.", "Fotografia da comunidade":"Community photo", "Remover fotografia":"Remove photo",
  "Anexar documento":"Attach document", "Selecionar documento":"Choose document", "Confirmar envio do documento":"Confirm sending the document", "Cancelar documento":"Cancel document", "Não foi possível selecionar o documento.":"Couldn't choose the document.", "Abrir documento · {v}":"Open document · {v}", "Limpar documento temporário":"Clear temporary document", "Não existe uma app para abrir este documento neste telemóvel.":"No app on this phone can open this document.",
- "Envia a ligação a quem ainda não tem a Jynlo":"Send the link to people who don't have Jynlo yet",
+
  "Menos filtros":"Fewer filters", "Cidade, nível e vagas":"City, level and spots",
  "Aparência":"Appearance", "Já segues. Quando te seguir de volta, ficam amigos.":"You're following. When they follow back, you're friends.", "Ainda não se seguem.":"You don't follow each other yet.",
  "Precisam de ti":"They need you", "Ver mais":"See more", "{sport} em {city}, faltam {n}":"{sport} in {city}, {n} needed",
