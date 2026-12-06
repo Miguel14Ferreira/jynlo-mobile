@@ -7,6 +7,9 @@ function safeRedirect(target){
  if(target==='/sessions/create')return target;
  let match=target.match(/^\/sessions\/([1-9]\d*)$/);
  if(match)return validId(match[1])?target:'/(tabs)';
+ // Back to an invitation after signing in (the signed token stays in the link).
+ match=target.match(/^\/sessions\/([1-9]\d*)\?guest=[A-Za-z0-9_-]{43}$/);
+ if(match)return validId(match[1])?target:'/(tabs)';
  match=target.match(/^\/communities\/([1-9]\d*)$/);
  if(match)return validId(match[1])?target:'/(tabs)';
  if(target==='/communities/create'||target==='/communities/invites')return target;

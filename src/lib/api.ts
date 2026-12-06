@@ -89,6 +89,11 @@ export async function sessionPreview(id:number):Promise<PublicSessionPreview>{
   if(DEMO_MODE)return demoPreview(id);
   return request<PublicSessionPreview>(`/api/sessions/${id}/public-preview`);
 }
+/** What the invitation link itself may show (works for members-only games, with or without an account). */
+export async function sessionInvitePreview(id:number,guestToken:string):Promise<PublicSessionPreview>{
+  if(DEMO_MODE)return demoPreview(id);
+  return request<PublicSessionPreview>(`/api/sessions/${id}/guest-preview`,{method:'POST',body:{token:guestToken}});
+}
 export async function sessionDetail(id:number,token:string,username?:string):Promise<SessionDetail>{
   if(DEMO_MODE)return demoDetail(id,username||'');
   return request<SessionDetail>(`/api/sessions/${id}`,{token});

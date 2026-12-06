@@ -1372,7 +1372,7 @@ const EN={
   "Continuar como André": "Continue as André",
   "Continuar como Tiago": "Continue as Tiago",
   "Continuar em direto": "Stay live",
-  "Continuar no browser": "Continue in the browser",
+ 
   "Continuar para a equipa do convite": "Continue to the invited team",
   "Controla quem pode seguir-te e ver os teus conteúdos.": "Control who can follow you and see your content.",
   "Conversa com": "Chat with",
@@ -1394,7 +1394,7 @@ const EN={
   "Convidar para a competição": "Invite to the competition",
   "Convidar participantes": "Invite players",
   "Convidar pessoas": "Invite people",
-  "Convite": "Invitation",
+ 
   "Convite aceite.": "Invitation accepted.",
   "Convite aceite. Bem-vindo à comunidade!": "Invitation accepted. Welcome to the community!",
   "Convite aceite: presença confirmada pelo servidor.": "Invitation accepted: place confirmed by the server.",
@@ -1402,7 +1402,7 @@ const EN={
   "Convite cancelado.": "Invitation cancelled.",
   "Convite confirmado.": "Invitation confirmed.",
   "Convite criado para {name}. Um link novo anula o anterior.": "Invite created for {name}. A new link cancels the previous one.",
-  "Convite de participação recebido": "Game invitation received",
+ 
   "Convite de {a}": "Invitation from {a}",
   "Convite enviado": "Invitation sent",
   "Convite enviado a @{u}. Fica associado quando aceitar.": "Invite sent to @{u}. Linked once they accept.",
@@ -2839,7 +2839,7 @@ const EN={
   "Não foi possível abrir a galeria de fotografias.": "Couldn't open the photo gallery.",
   "Não foi possível abrir a galeria do dispositivo.": "Couldn't open the device's gallery.",
   "Não foi possível abrir a galeria.": "Couldn't open the gallery.",
-  "Não foi possível abrir a ligação no browser.": "Couldn't open the link in the browser.",
+ 
   "Não foi possível abrir a localização.": "Couldn't open the location.",
   "Não foi possível abrir a mensagem.": "Couldn't open the message.",
   "Não foi possível abrir a partilha.": "Couldn't open sharing.",
@@ -3126,7 +3126,7 @@ const EN={
   "Não foi possível obter os participantes.": "Couldn't get the participants.",
   "Não foi possível obter os resultados.": "Couldn't get the results.",
   "Não foi possível ocultar a atividade no servidor.": "Couldn't hide the activity on the server.",
-  "Não foi possível partilhar a ligação.": "Couldn't share the link.",
+ 
   "Não foi possível partilhar o jogo.": "Couldn't share the game.",
   "Não foi possível partilhar o aviso. Podes copiar o texto apresentado.": "Couldn't share the notice. You can copy the text shown.",
   "Não foi possível partilhar.": "Couldn't share.",
@@ -3239,7 +3239,7 @@ const EN={
   "O conteúdo ficará identificado como removido na conversa.": "The content will be marked as removed in the conversation.",
   "O conteúdo será removido da conversa. A mensagem ficará identificada como removida.": "The content will be removed from the conversation. The message will be marked as removed.",
   "O convite foi tratado, mas não foi possível confirmar as associações. Consulta os dados antes de repetir.": "The invitation was handled, but the memberships couldn't be confirmed. Check the data before trying again.",
-  "O convite mantém-se associado o este jogo. Se não tens conta Jynlo, podes confirmar diretamente abaixo, ou continuar no browser pela ligação original.": "The invitation stays linked to this game. If you don't have a Jynlo account, you can confirm below or continue in the browser with the original link.",
+ 
   "O convite não adiciona automaticamente jogadores à competição.": "The invitation doesn't add players to the competition automatically.",
   "O convite pode ter sido entregue. Pesquisa novamente para confirmar antes de repetir.": "The invitation may have been delivered. Search again to check before trying again.",
   "O direto termina para todos os membros.": "The live stream ends for all members.",
@@ -3532,7 +3532,7 @@ const EN={
   "Partilhar este jogo": "Share this game",
   "Partilhar ligação": "Share link",
   "Partilhar ligação da comunidade": "Share community link",
-  "Partilhar ligação de confirmação": "Share confirmation link",
+ 
   "Partilhar localização atual": "Share current location",
   "Partilhar localização atual?": "Share current location?",
   "Partilhar localização?": "Share location?",
@@ -5287,7 +5287,7 @@ const EN={
  "Jogo aberto a todos os jogadores da Jynlo, sem comunidade.":"Game open to all Jynlo players, no community.",
  "«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.":"«Automatic» uses Light or Normal following your phone. «Dark» is almost black.",
  "{n} jogos":"{n} games",
- "Mudar o tema":"Change theme", "Tema":"Theme", "A app vai reiniciar para aplicar o tema. As alterações que ainda não guardaste perdem-se.":"The app will restart to apply the theme. Unsaved changes will be lost.", "A app vai reiniciar para aplicar o tema.":"The app will restart to apply the theme.", "Reiniciar":"Restart", "Tema guardado. Fecha e volta a abrir a app para o ver.":"Theme saved. Close and reopen the app to see it.",
+ "Mudar o tema":"Change theme", "Foste convidado para este jogo":"You have been invited to this game", "Confirma a presença só com o teu nome, ou inicia sessão se já tens conta.":"Confirm with just your name, or sign in if you have an account.", "Tema":"Theme", "A app vai reiniciar para aplicar o tema. As alterações que ainda não guardaste perdem-se.":"The app will restart to apply the theme. Unsaved changes will be lost.", "A app vai reiniciar para aplicar o tema.":"The app will restart to apply the theme.", "Reiniciar":"Restart", "Tema guardado. Fecha e volta a abrir a app para o ver.":"Theme saved. Close and reopen the app to see it.",
  "Fotografia {v}":"Photo {v}", "Trocar fotografias":"Replace photos", "Adicionar fotografias":"Add photos", "Manter as atuais":"Keep current ones", "Escreve uma legenda…":"Write a caption…", "Adicionar localização":"Add location", "Remover localização":"Remove location", "As fotografias atuais são substituídas pelas novas quando guardares. Os gostos e comentários mantêm-se.":"Current photos are replaced by the new ones when you save. Likes and comments are kept.",
  "Fora do mapa · {n}":"Off the map · {n}", "Estes jogos não têm um local exato para o mapa.":"These games have no exact place for the map.", "{mapped} de {total} jogos no mapa":"{mapped} of {total} games on the map",
  "Ganhou a Equipa A · marcador não indicado":"Team A won · no score given", "Ganhou a Equipa B · marcador não indicado":"Team B won · no score given", "Empate · marcador não indicado":"Draw · no score given", "Ganhou a Equipa A. O marcador não foi indicado.":"Team A won. No score was given.", "Ganhou a Equipa B. O marcador não foi indicado.":"Team B won. No score was given.", "Empate. O marcador não foi indicado.":"Draw. No score was given.",

@@ -1,3 +1,4 @@
+import {sessionInvitePreview} from '../../src/lib/api';
 import {tc} from '../../src/lib/theme-mode';
 import {FriendsGoing} from '../../src/components/FriendsGoing';
 import {tapFeedback} from '../../src/lib/haptics';
@@ -155,12 +156,20 @@ export default function SessionScreen(){
         // this authenticated refresh has verified organizer access.
         return version===detailRequestGeneration.current&&isOrganizer(full,auth.username)?full:null;
       }else{
-        const publicPreview=await sessionPreview(id);
+        // A members-only game has no public preview: the invitation in the link shows it.
+        const publicPreview=guestToken?await sessionInvitePreview(id,guestToken):await sessionPreview(id);
         if(version!==detailRequestGeneration.current)return null;
         setPreview(publicPreview);
         return null;
       }
     }catch(e){
+      // Signed in but not in a members-only game yet: show what the invitation shows, without an error.
+      if(guestToken&&version===detailRequestGeneration.current){
+        try{
+          const invited=await sessionInvitePreview(id,guestToken);
+          if(version===detailRequestGeneration.current){setPreview(invited);return null;}
+        }catch{/* fall through to the error */}
+      }
       if(version===detailRequestGeneration.current)
         setError(e instanceof Error?e.message:t('Não foi possível carregar o jogo.'));
       return null;
@@ -168,7 +177,7 @@ export default function SessionScreen(){
       if(foregroundLoadVersion.current===version)foregroundLoadVersion.current=null;
       if(version===detailRequestGeneration.current)setLoading(false);
     }
-  },[id,auth.token,auth.username]);
+  },[id,auth.token,auth.username,guestToken]);
   // Read-only synchronization: a participant on another device may join,
   // cancel or move off the waitlist without this screen losing its drafts.
   const syncSession=useCallback(async(version:number,epoch:number)=>{
@@ -539,16 +548,9 @@ export default function SessionScreen(){
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
      {guestInvite&&guestToken?<View style={styles.guestInvitePanel}>
-       <Text style={styles.panelHeading}>{t('Convite de participação recebido')}</Text>
-       <Text style={styles.hint}>{t('O convite mantém-se associado o este jogo. Se não tens conta Jynlo, podes confirmar diretamente abaixo, ou continuar no browser pela ligação original.')}</Text>
-       <Button secondary title={t('Continuar no browser')} onPress={()=>{
-         const url=`https://jynlosports.com/sessions/${id}?guest=${encodeURIComponent(guestToken)}`;
-         void import('expo-web-browser').then(browser=>browser.openBrowserAsync(url)).catch(()=>Alert.alert(t('Convite'),t('Não foi possível abrir a ligação no browser.')));
-       }}/>
-       <Button secondary title={t('Partilhar ligação de confirmação')} onPress={()=>{
-         const url=`https://jynlosports.com/sessions/${id}?guest=${encodeURIComponent(guestToken)}`;
-         void Share.share({message:url,url}).catch(()=>Alert.alert(t('Convite'),t('Não foi possível partilhar a ligação.')));
-       }}/>
+       <Text style={styles.panelHeading}>{t('Foste convidado para este jogo')}</Text>
+       <Text style={styles.hint}>{t('Confirma a presença só com o teu nome, ou inicia sessão se já tens conta.')}</Text>
+       <Button secondary title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/sessions/${id}?guest=${guestToken}`}})}/>
      </View>:null}
     {guestToken&&auth.token&&!loading&&!alreadyIn&&Number.isSafeInteger(id)&&id>0?<Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy} onPress={joinWithGuestInvitation}/>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}

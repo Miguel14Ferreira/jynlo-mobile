@@ -40,11 +40,14 @@ test('confirmed server cancellation clears the UI before local secure storage cl
  assert.match(view,/Presença cancelada no servidor/);
 });
 
-test('guest invitation stays usable from the browser even after a native app-link',()=>{
+test('an invitation opened in the app shows the game (members-only too) and lets the guest sign in and come back',()=>{
  const details=read('app/sessions/[id].tsx');
- assert.match(details,/title="Continuar no browser"/);
- assert.match(details,/openBrowserAsync\(url\)/);
- assert.match(details,/https:\/\/jynlosports\.com\/sessions\/\$\{id\}\?guest=\$\{encodeURIComponent\(guestToken\)\}/);
+ assert.match(details,/guestToken\?await sessionInvitePreview\(id,guestToken\):await sessionPreview\(id\)/);
+ assert.match(details,/params:\{redirect:`\/sessions\/\$\{id\}\?guest=\$\{guestToken\}`\}/);
+ const {safeRedirect}=require('../src/lib/routes.cjs');
+ const back='/sessions/2103?guest='+'a'.repeat(43);
+ assert.equal(safeRedirect(back),back);
+ assert.equal(safeRedirect('/sessions/2103?guest=x'),'/(tabs)');
 });
 
 test('uncertain network response cannot create another guest RSVP on refresh',()=>{
@@ -54,15 +57,6 @@ test('uncertain network response cannot create another guest RSVP on refresh',()
  assert.match(view,/setStatusUnknown\(uncertainSubmission\.current\)/);
  assert.match(view,/!loading&&!uncertainSubmission\.current&&/);
  assert.match(view,/Não repitas a inscrição/);
-});
-
-test('browser fallback uses Android Custom Tabs instead of relaunching the native App Link',()=>{
- const details=read('app/sessions/[id].tsx');
- const pkg=JSON.parse(read('package.json'));
- // Kept on the Expo SDK 58 line (minor updates are fine).
- assert.match(pkg.dependencies['expo-web-browser'],/^~58\.\d+\.\d+$/);
- assert.match(details,/import\('expo-web-browser'\)/);
- assert.match(details,/browser\.openBrowserAsync\(url\)/);
 });
 
 test('guest can correct a confirmed identity with the original private receipt',()=>{
