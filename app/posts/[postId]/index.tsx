@@ -1,7 +1,7 @@
 import {tc} from '../../../src/lib/theme-mode';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {Glyph} from '../../../src/components/Glyph';
-import {KeyboardFrame,useKeyboardReveal} from '../../../src/components/KeyboardFrame';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
 import {t} from '../../../src/lib/i18n';
 import {ActivityIndicator,Alert,Image,Modal,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
@@ -37,7 +37,6 @@ export default function NotificationPost(){
  const [loading,setLoading]=useState(true),[commentsLoading,setCommentsLoading]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),writing=useRef(false);
- const keyboard=useKeyboardReveal();
  const commentInput=useRef<React.ElementRef<typeof TextInput>|null>(null);
  const refresh=useCallback(async(version:number)=>{
   if(!valid||!auth.token)return;
@@ -139,9 +138,8 @@ export default function NotificationPost(){
  if(!valid)return <SafeAreaView style={styles.screen}><Text style={styles.error}>{t('Publicação inválida.')}</Text></SafeAreaView>;
  const album=post?postMediaItems(post):[];
  return <SafeAreaView style={styles.screen} edges={['bottom','left','right']}>
-  <KeyboardFrame style={{flex:1}}>
-  <View ref={keyboard.frameRef} style={{flex:1}} collapsable={false}>
-  <ScrollView ref={keyboard.scrollRef} onScroll={keyboard.onScroll} scrollEventThrottle={50} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+  {/* Same as every other screen: the field being typed in always sits above the keyboard. */}
+  <KeyboardAwareScrollView bottomOffset={28} extraKeyboardSpace={16} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
    {loading?<ActivityIndicator color={T.accent}/>:null}
    {error?<Text style={styles.error}>{error}</Text>:null}
    {!auth.token?<Pressable onPress={()=>router.push('/login')} accessibilityRole="button"><Text style={styles.link}>{t('Iniciar sessão para consultar a publicação')}</Text></Pressable>:null}
@@ -220,9 +218,7 @@ export default function NotificationPost(){
      <Text style={styles.sendLabel}>{busy?t('A enviar…'):t('Enviar')}</Text>
     </Pressable>
    </View>:null}
-  </ScrollView>
-  </View>
-  </KeyboardFrame>
+  </KeyboardAwareScrollView>
   <ReportSheet visible={!!reportTarget&&!!post} title={reportTarget?.kind==='comment'?t('Denunciar comentário'):t('Denunciar publicação')}
    subject={reportTarget?.kind==='comment'?t('Comentário de @{v}',{v:reportTarget.author}):post?t('Publicação de @{v}',{v:post.authorUsername}):''}
    onClose={()=>setReportTarget(null)}
