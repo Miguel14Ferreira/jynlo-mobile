@@ -63,4 +63,21 @@ function blackColor(input){
  if(l>=0.32)return input;
  return format(toRgb({h,s:Math.min(s*0.45,0.3),l:clamp(l*0.42,0,0.14)}),c.a,c.kind);
 }
-module.exports={lightColor,blackColor,parse};
+/**
+ * Sport palette (designer feedback, Dec 2026): the old teal/cyan becomes grass green and the
+ * blue-teal darks become a calm green-black. Other hues (orange, red, yellow…) are untouched.
+ * Runs before «Claro»/«Escuro», so the three themes share it.
+ */
+function sportColor(input){
+ const c=parse(input);if(!c)return input;
+ const {h,s,l}=toHsl(c);
+ const deg=h*360;
+ if(s<0.08||deg<155||deg>215)return input;
+ let out;
+ if(l<0.30) out={h:150/360,s:Math.min(s,0.45)*0.55,l};            // pages and cards
+ else if(l>0.78) out={h:140/360,s:s*0.55,l};                       // text and pale tints
+ else if(s<0.45) out={h:140/360,s:s*0.55,l};                       // muted text: grey-green, stays quiet
+ else out={h:142/360,s:Math.max(s,0.55),l:clamp(l*0.92,0.3,0.6)};  // accents: grass green
+ return format(toRgb(out),c.a,c.kind);
+}
+module.exports={lightColor,blackColor,sportColor,parse};

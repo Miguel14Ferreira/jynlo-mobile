@@ -1,9 +1,10 @@
 import {tc,IS_LIGHT,IS_BLACK} from './theme-mode';
+import {sportColor} from './theme-color-core.cjs';
 import {blackPalette,lightPalette} from './theme-light';
 export const C = IS_LIGHT ? lightPalette() : IS_BLACK ? blackPalette() : {
-  background: '#061820', surface: '#102932', surface2: '#15343D',
-  surface3: '#20434A', mint: '#7AE5C5', green: '#3DCDA5',
-  white: '#F4FAF9', muted: '#C5D8DA', border: '#1A3840',
+  background: tc('#061820'), surface: tc('#102932'), surface2: tc('#15343D'),
+  surface3: tc('#20434A'), mint: tc('#7AE5C5'), green: tc('#3DCDA5'),
+  white: tc('#F4FAF9'), muted: tc('#C5D8DA'), border: tc('#1A3840'),
   warning: '#EAC081', danger: '#F2A19B',
 };
 
@@ -15,7 +16,7 @@ export const MobileTheme = {
     background:tc('#051824'),
     surface:tc('#082635'),
     raised:tc('#092D3A'),
-    border:IS_LIGHT?'#D5E0E2':IS_BLACK?'#1C2529':'#123A45',
+    border:IS_LIGHT?'#D7E0D9':IS_BLACK?'#1C2420':sportColor('#123A45'),
     accent:tc('#22DFCB'),
     text:tc('#F6FCFE'),
     muted:tc('#A6C6CD'),
