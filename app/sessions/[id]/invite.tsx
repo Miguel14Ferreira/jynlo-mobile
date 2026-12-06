@@ -6,7 +6,7 @@ import {t} from '../../../src/lib/i18n';
 import {C} from '../../../src/lib/theme';
 import {useAuth} from '../../../src/lib/auth';
 import {Button,Message,Page} from '../../../src/components/UI';
-import {inviteToSession} from '../../../src/lib/api';
+import {inviteToSession,sessionOneLink} from '../../../src/lib/api';
 import {directConversationPeers} from '../../../src/lib/chat-api';
 import {conversationMembers,type ConversationMember} from '../../../src/lib/direct-call-api';
 import {sessionShareUrl} from '../../../src/lib/share-links.cjs';
@@ -55,8 +55,9 @@ export default function SessionInviteScreen(){
  };
  const typed=query.trim().replace(/^@/,'');
  const typedIsNew=!!typed&&/^[A-Za-z0-9._-]{2,40}$/.test(typed)&&!people.some(p=>p.username.toLowerCase()===typed.toLowerCase());
- const shareLink=()=>{const url=sessionShareUrl(id);
-  void Share.share({message:url}).catch(()=>setError(t('Não foi possível abrir a partilha. Tenta novamente.')));};
+ const shareLink=()=>{void (async()=>{
+  const url=owner&&auth.token?await sessionOneLink(id,auth.token):sessionShareUrl(id);
+  await Share.share({message:url});})().catch(()=>setError(t('Não foi possível abrir a partilha. Tenta novamente.')));};
  if(!Number.isSafeInteger(id))return <Page><Message tone="error">{t('Jogo inválido.')}</Message></Page>;
  return <Page>
   {free>0?<Text maxFontSizeMultiplier={1.2} style={styles.big}>{t('Faltam {n}',{n:String(free)})}</Text>:null}

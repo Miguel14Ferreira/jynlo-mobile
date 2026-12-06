@@ -10,7 +10,7 @@ import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} fro
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
-import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,cancelSessionGuest,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
+import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,cancelSessionGuest,sessionOneLink,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
@@ -392,22 +392,11 @@ export default function SessionScreen(){
   const share=()=>{
     if(DEMO_MODE){setFeedback(t('Não é possível partilhar um jogo fictícia da demonstração.'));return;}
     const send=(url:string)=>Share.share({message:url}).catch(()=>setFeedback(t('Não foi possível abrir a partilha. Tenta novamente.')));
-    const publicUrl=sessionShareUrl(id);
-    if(!owner||!auth.token||!detail){void send(publicUrl);return;}
-    Alert.alert(t('Partilhar jogo'),
-      t('A ligação normal não altera convites existentes. Um convite sem conta permite confirmar presença como convidado, mas criar um novo invalida os convites anteriores.'),
-      [
-        {text:t('Cancelar'),style:'cancel'},
-        {text:t('Ligação normal'),onPress:()=>{if(!operationInFlight.current)void send(publicUrl);}},
-        {text:t('Convite sem conta'),onPress:()=>{
-          if(operationInFlight.current)return;
-          // The organizer explicitly chose to replace the previous guest link.
-          operationInFlight.current=true;setBusy(true);setError('');
-          void issueSessionGuestLink(id,auth.token!).then(url=>send(url)).catch(e=>{
-            setError(e instanceof Error?e.message:t('Não foi possível criar um convite válido.'));
-          }).finally(()=>{operationInFlight.current=false;setBusy(false);});
-        }}
-      ]);
+    // One link for everyone: with the app it opens the game, without an account they confirm with their name.
+    if(!owner||!auth.token){void send(sessionShareUrl(id));return;}
+    if(operationInFlight.current)return;
+    operationInFlight.current=true;setBusy(true);
+    void sessionOneLink(id,auth.token).then(url=>send(url)).finally(()=>{operationInFlight.current=false;setBusy(false);});
   };
   async function previewBalancedTeams(){
     if(!auth.token||!owner||!detail||teamsInFlight.current||operationInFlight.current||

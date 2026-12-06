@@ -1,4 +1,5 @@
 import {confirmedSessionJoin} from './session-join-receipt.cjs';
+import {sessionShareUrl} from './share-links.cjs';
 import {noteServerReached} from './network-status';
 import { demoCancel, demoDetail, demoInvitePlayer, demoInvites, demoJoin, demoLeave, demoParticipants, demoPreview, demoRespondInvite, demoSessions } from './demo';
 import {readSuccessfulResponse,InvalidSuccessfulResponseError,readErrorMessage} from './response-body.cjs';
@@ -284,6 +285,18 @@ export async function issueSessionGuestLink(id:number,token:string):Promise<stri
   if(!reply||typeof reply.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(reply.token))
     throw Error('O servidor não confirmou uma ligação de convite válida.');
   return `https://jynlosports.com/sessions/${id}?guest=${encodeURIComponent(reply.token)}`;
+}
+
+/** One link for everyone (organiser only): the share card plus the current guest token, so people with the app
+ * open the game and people without an account confirm with their name. Never replaces an existing guest link;
+ * falls back to the plain link when the current token cannot be read. */
+export async function sessionOneLink(id:number,token:string|null):Promise<string>{
+  const plain=sessionShareUrl(id);
+  if(!token||DEMO_MODE)return plain;
+  try{
+    const reply=await request<{token:string|null;exists:boolean}>(`/api/sessions/${id}/guest-link`,{token});
+    return reply&&typeof reply.token==='string'&&/^[A-Za-z0-9_-]{20,64}$/.test(reply.token)?`${plain}?guest=${encodeURIComponent(reply.token)}`:plain;
+  }catch{return plain;}
 }
 
 /** "Jogar outra vez": invite the players of one of my previous sessions into a new one. */

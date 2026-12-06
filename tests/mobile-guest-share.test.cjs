@@ -13,9 +13,8 @@ test('organizer must request signed guest link from backend, never invent it',()
  assert.match(api,/\^\[A-Za-z0-9_-\]\{43\}\$/);
  assert.match(api,/guest=\$\{encodeURIComponent\(reply.token\)\}/);
 });
-test('sharing warns that new guest link invalidates older invitations',()=>{
- assert.match(screen,/issueSessionGuestLink\(id,auth.token!\)/);
- assert.match(screen,/criar um novo invalida os convites anteriores/);
- assert.match(screen,/text:'Convite sem conta'/);
+test('organiser shares one link for everyone without replacing the guest link',()=>{
+ assert.match(screen,/sessionOneLink\(id,auth\.token\)/);
+ assert.doesNotMatch(screen,/issueSessionGuestLink\(id,auth.token!\)/);
  assert.match(screen,/Share\.share\(\{message:url\}\)/);
 });
