@@ -7,6 +7,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {sessionShareUrl} from '../../src/lib/share-links.cjs';
 import {t} from '../../src/lib/i18n';
 import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {watchSession} from '../../src/lib/session-live';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
@@ -222,10 +223,14 @@ export default function SessionScreen(){
     setTeamsBusy(teamsInFlight.current);
     void load();
     const epoch=actionEpoch.current;
+    // Fallback every minute: the live channel refreshes players the moment someone joins or leaves.
     const timer=setInterval(()=>{
       if(AppState.currentState==='active')
         void syncSession(detailRequestGeneration.current,epoch);
-    },15000);
+    },60000);
+    const stopLive=watchSession(Number(id),auth.token,()=>{
+      if(AppState.currentState==='active')void syncSession(detailRequestGeneration.current,epoch);
+    });
     const resume=AppState.addEventListener('change',state=>{
       if(state==='active')
         void syncSession(detailRequestGeneration.current,epoch);
@@ -233,7 +238,7 @@ export default function SessionScreen(){
     // An old response must never restore restricted session details after
     // changing account, route, or leaving this screen.
     return ()=>{
-      clearInterval(timer);resume.remove();
+      clearInterval(timer);stopLive();resume.remove();
       if(focusedSessionIdentity.current===focusIdentity)focusedSessionIdentity.current='';
       detailRequestGeneration.current++;actionEpoch.current++;
       // Invalidate callbacks, but let the original request release its lock

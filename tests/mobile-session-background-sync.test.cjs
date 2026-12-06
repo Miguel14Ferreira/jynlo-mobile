@@ -7,12 +7,13 @@ const path=require('node:path');
 const screen=untranslate(fs.readFileSync(path.join(__dirname,'../app/sessions/[id].tsx'),'utf8'));
 const sync=screen.slice(screen.indexOf('const syncSession=useCallback('),screen.indexOf('useFocusEffect(useCallback(',screen.indexOf('const syncSession=useCallback(')));
 
-test('session detail polls authoritative roster while open and refreshes when app resumes',()=>{
+test('session detail updates live, with a one-minute fallback poll and a refresh when the app resumes',()=>{
  assert.match(screen,/AppState\.currentState==='active'/);
  assert.match(screen,/setInterval\(\(\)=>\{/);
- assert.match(screen,/\},15000\)/);
+ assert.match(screen,/\},60000\)/);
+ assert.match(screen,/const stopLive=watchSession\(Number\(id\),auth\.token,\(\)=>\{/);
  assert.match(screen,/AppState\.addEventListener\('change',state=>/);
- assert.match(screen,/clearInterval\(timer\);resume\.remove\(\)/);
+ assert.match(screen,/clearInterval\(timer\);stopLive\(\);resume\.remove\(\)/);
  assert.match(sync,/await sessionDetail\(id,auth\.token,auth\.username\|\|undefined\)/);
  assert.match(sync,/await sessionParticipants\(id,auth\.token\)/);
  assert.match(sync,/setDetail\(updated\)/);
