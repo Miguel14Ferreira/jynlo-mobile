@@ -191,6 +191,7 @@ export default function DiscoverScreen(){
      </Pressable>
    </View>:null}
    {!loading&&!error&&sessions.length===0?<ExploreEmpty sport={sport} city={debouncedCity} loggedIn={Boolean(auth.token)} onReset={()=>{setCity('');setDebouncedCity('');setSport('');setSportQuery('');setSportPickerVisible(false);setAvailableOnly(true);setMapArea(null);setDisplay('list');}}/>:null}
+   {display==='map'&&sessions.length>mappedSessions.length?<Text style={styles.mapCount}>{t('{mapped} de {total} jogos no mapa · os outros {n} estão por baixo do mapa',{mapped:mappedSessions.length,total:sessions.length,n:sessions.length-mappedSessions.length})}</Text>:null}
    {display==='map'?<View style={styles.mapPanel}>
      {NATIVE_MAP_READY?<Suspense fallback={<Loader/>}>
        <SessionNativeMap initialRegion={PORTUGAL} sessions={mappedSessions}
@@ -245,6 +246,7 @@ export default function DiscoverScreen(){
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
+ mapCount:{color:C.mint,fontSize:13,fontWeight:'800',marginBottom:-6},
  dayHeading:{color:C.muted,fontSize:13,fontWeight:'900',letterSpacing:0.4,textTransform:'uppercase',marginTop:6,marginBottom:-6},
  moreFilters:{alignSelf:'flex-start',paddingVertical:8,minHeight:40,justifyContent:'center'},moreFiltersText:{color:C.mint,fontWeight:'800',fontSize:13},
  searchEntry:{flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.border,borderRadius:14,backgroundColor:C.surface,paddingHorizontal:14,minHeight:50},

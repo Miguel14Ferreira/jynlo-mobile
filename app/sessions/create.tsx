@@ -7,7 +7,7 @@ import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View}
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Message,Page} from '../../src/components/UI';
 import SessionDraftLocationMap from '../../src/components/SessionDraftLocationMap';
-import {DEMO_MODE,STORE_SHOTS,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
+import {DEMO_MODE,STORE_SHOTS,request,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
 import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-core.cjs';
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
@@ -180,6 +180,8 @@ export default function CreateSessionScreen(){
  const [venueCityQuery,setVenueCityQuery]=useState('');
  const [venueMatches,setVenueMatches]=useState<VenueSummary[]>([]);
  const [venueChosen,setVenueChosen]=useState<VenueSummary|null>(null);
+ // «Campo · Já está reservado» right when creating (same as in the game details).
+ const [courtBooked,setCourtBooked]=useState(false);
  const [venueLoading,setVenueLoading]=useState(false);
  const [venuePage,setVenuePage]=useState(0);
  const [venueHasMore,setVenueHasMore]=useState(false);
@@ -637,6 +639,9 @@ export default function CreateSessionScreen(){
       try{const summary=await inviteFromPreviousSession(result.id,repeatFrom,actorToken);Alert.alert(t('Jogar outra vez'),repeatInviteMessage(summary));}
       catch{Alert.alert(t('Jogar outra vez'),t('O jogo foi criado, mas não foi possível convidar os jogadores da última vez. Podes convidá-los no jogo.'));}
      }
+     if(courtBooked&&!bookingId&&!pickedSlot&&actorToken){
+      try{await request(`/api/sessions/${result.id}/court-booking`,{token:actorToken,method:'PUT',body:{bookingUrl:null,booked:true}});}catch{/* can be ticked in the game */}
+     }
      if(bookingId&&actorToken){
       // A failed link never blocks opening the new game.
       try{await linkBookingToSession(bookingId,result.id,actorToken);}catch{/* still open the game */}
@@ -943,6 +948,12 @@ export default function CreateSessionScreen(){
     {field(t('Morada'),'address',t('Rua e número, recinto ou ponto de referência'))}
    </>}
    {field(t('Ponto de encontro (opcional)'),'meetingPointInstructions',t('Ex.: Entrada principal'))}
+   {!pickedSlot&&!bookingId?<Pressable accessibilityRole="checkbox" accessibilityState={{checked:courtBooked}} disabled={busy}
+     onPress={()=>setCourtBooked(v=>!v)} style={styles.courtCheck}>
+     <View style={[styles.courtBox,courtBooked&&styles.courtBoxOn]}>{courtBooked?<Text style={styles.courtTick}>✓</Text>:null}</View>
+     <View style={{flex:1}}><Text style={styles.courtLabel}>{t('O campo já está reservado')}</Text>
+      <Text style={styles.note}>{t('Os jogadores veem «✓ Campo reservado» no jogo.')}</Text></View>
+   </Pressable>:null}
   </View>:null}
   {step===2?<View style={styles.panel}><Text style={styles.heading}>{t('Participação')}</Text>
    <View style={styles.stepper}>
@@ -1139,6 +1150,10 @@ export default function CreateSessionScreen(){
  </Page>;
 }
 const styles=StyleSheet.create({
+ courtCheck:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,marginTop:6},
+ courtBox:{width:24,height:24,borderRadius:7,borderWidth:2,borderColor:C.mint,alignItems:'center',justifyContent:'center'},
+ courtBoxOn:{backgroundColor:C.mint},courtTick:{color:C.background,fontWeight:'900',fontSize:14},
+ courtLabel:{color:C.white,fontWeight:'800',fontSize:15},
  sportGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
  sportTile:{width:'31.5%',alignItems:'center',gap:6,paddingVertical:14,borderRadius:16,backgroundColor:C.surface2},
  sportTileOn:{backgroundColor:tc('rgba(92,225,211,0.16)'),borderWidth:2,borderColor:C.mint},

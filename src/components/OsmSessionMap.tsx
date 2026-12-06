@@ -109,15 +109,17 @@ export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:P
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar')} onPress={()=>setSelected(null)} style={styles.close} hitSlop={8}>
      <Text style={styles.closeText}>×</Text>
     </Pressable>
-    {selected.slice(0,3).map(s=><View key={s.id} style={styles.item}>
-     <Text style={styles.itemTitle}>{sportName(s.sport)}</Text>
-     <Text style={styles.itemMeta}>{s.city} · {new Date(s.gameDate).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</Text>
-     <Text style={styles.itemMeta}>{s.participantCount}/{s.maxParticipants} · {s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>
-     <Pressable accessibilityRole="button" onPress={()=>onOpen(s.id)} style={styles.open}>
-      <Text style={styles.openText}>{t('Ver detalhes')} →</Text>
-     </Pressable>
-    </View>)}
-    {selected.length>3?<Text style={styles.itemMeta}>{t('+{n} jogos — aproxima o mapa',{n:selected.length-3})}</Text>:null}
+    {/* Compact rows: the whole row opens the game. */}
+    {selected.slice(0,4).map((s,i)=><Pressable key={s.id} accessibilityRole="button" onPress={()=>onOpen(s.id)}
+      accessibilityLabel={t('Ver jogo de {sport} em {city}',{sport:sportName(s.sport),city:s.city||''})}
+      style={({pressed})=>[styles.item,i>0&&styles.itemDivided,pressed&&{opacity:.7}]}>
+     <View style={{flex:1,minWidth:0}}>
+      <Text style={styles.itemTitle} numberOfLines={1}>{sportName(s.sport)} · {new Date(s.gameDate).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</Text>
+      <Text style={styles.itemMeta} numberOfLines={1}>{s.city} · {s.participantCount}/{s.maxParticipants} · {s.priceAmount>0?s.priceAmount.toFixed(2).replace('.',',')+' €':t('Grátis')}</Text>
+     </View>
+     <Text style={styles.chevron}>›</Text>
+    </Pressable>)}
+    {selected.length>4?<Text style={styles.itemMeta}>{t('+{n} jogos — aproxima o mapa',{n:selected.length-4})}</Text>:null}
    </View>:null}
    <View style={styles.zoom}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Aproximar mapa')} onPress={()=>zoomBy(1)} style={styles.zoomBtn}><Text style={styles.zoomText}>+</Text></Pressable>
@@ -137,11 +139,13 @@ const styles=StyleSheet.create({
  pin:{position:'absolute',width:26,height:26,borderRadius:13,borderWidth:2,borderColor:tc('#F6FFFE'),backgroundColor:tc('#00BCA9'),alignItems:'center',justifyContent:'center'},
  cluster:{width:36,height:36,borderRadius:18,backgroundColor:tc('#17D5C7')},
  pinText:{color:tc('#002B30'),fontWeight:'900',fontSize:12},
- card:{position:'absolute',width:240,padding:12,gap:8,borderRadius:14,backgroundColor:tc('#0B2A38')},
+ card:{position:'absolute',width:240,paddingHorizontal:12,paddingVertical:6,gap:0,borderRadius:14,backgroundColor:tc('#0B2A38')},
  close:{position:'absolute',top:4,right:8,zIndex:2},
  closeText:{color:tc('#BAD0D7'),fontSize:20},
- item:{gap:3,paddingRight:14},
- itemTitle:{color:C.white,fontWeight:'900',fontSize:15},
+ item:{flexDirection:'row',alignItems:'center',gap:6,minHeight:48,paddingVertical:6,paddingRight:16},
+ itemDivided:{borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:tc('#2A5562')},
+ chevron:{color:C.mint,fontSize:22,fontWeight:'700'},
+ itemTitle:{color:C.white,fontWeight:'900',fontSize:14},
  itemMeta:{color:tc('#ABCBD0'),fontSize:12},
  open:{alignSelf:'flex-start',marginTop:4,paddingHorizontal:12,paddingVertical:6,borderRadius:999,backgroundColor:C.mint},
  openText:{color:C.background,fontWeight:'800',fontSize:13},
