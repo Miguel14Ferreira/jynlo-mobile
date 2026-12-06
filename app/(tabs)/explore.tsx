@@ -88,9 +88,11 @@ export default function DiscoverScreen(){
    const version=++loadVersion.current;
    setLoading(true);setError('');
    try{
-     const next=await discoverSessions({sport:sport||undefined,city:mapArea?undefined:debouncedCity,availableOnly,
+     const found=await discoverSessions({sport:sport||undefined,city:mapArea?undefined:debouncedCity,availableOnly,
        ...(skillLevel?{skillLevel}:{}),
        ...(mapArea?{...mapArea,sort:'distance' as const}:{})},auth.token,auth.username||undefined);
+     // Jogar only shows games meant to be public: community-only and private games live in their community.
+     const next=found.filter(s=>s.audience!=='COMMUNITY_ONLY'&&s.privateGame!==true);
      if(version===loadVersion.current){
        setSessions(next);setSelectedPin(null);
        // Games with friends go first (only for the list sorted by relevance, not by distance on the map).
@@ -191,7 +193,7 @@ export default function DiscoverScreen(){
      </Pressable>
    </View>:null}
    {!loading&&!error&&sessions.length===0?<ExploreEmpty sport={sport} city={debouncedCity} loggedIn={Boolean(auth.token)} onReset={()=>{setCity('');setDebouncedCity('');setSport('');setSportQuery('');setSportPickerVisible(false);setAvailableOnly(true);setMapArea(null);setDisplay('list');}}/>:null}
-   {display==='map'&&sessions.length>mappedSessions.length?<Text style={styles.mapCount}>{t('{mapped} de {total} jogos no mapa · os outros {n} estão por baixo do mapa',{mapped:mappedSessions.length,total:sessions.length,n:sessions.length-mappedSessions.length})}</Text>:null}
+   {display==='map'&&sessions.length>mappedSessions.length?<Text style={styles.mapCount}>{t('{mapped} de {total} jogos no mapa · os outros {n} (sem local exato) estão por baixo',{mapped:mappedSessions.length,total:sessions.length,n:sessions.length-mappedSessions.length})}</Text>:null}
    {display==='map'?<View style={styles.mapPanel}>
      {NATIVE_MAP_READY?<Suspense fallback={<Loader/>}>
        <SessionNativeMap initialRegion={PORTUGAL} sessions={mappedSessions}
@@ -239,7 +241,7 @@ export default function DiscoverScreen(){
        so "7 jogos encontrados" always shows 7 games. */}
    {display==='map'&&sessions.length>mappedSessions.length?<>
      <Text accessibilityRole="header" style={styles.dayHeading}>{t('Fora do mapa · {n}',{n:sessions.length-mappedSessions.length})}</Text>
-     <Text style={styles.mapNotice}>{t('Jogos só para membros, privados ou sem local exato não aparecem no mapa.')}</Text>
+     <Text style={styles.mapNotice}>{t('Estes jogos não têm um local exato para o mapa.')}</Text>
      {byDay.filter(s=>!validPin(s)).map(s=><SessionCard key={'off-'+s.id} session={s} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(s.id)}})}/>)}
    </>:null}
   </ScrollView>
