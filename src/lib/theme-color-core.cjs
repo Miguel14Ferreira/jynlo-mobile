@@ -64,8 +64,8 @@ function blackColor(input){
  return format(toRgb({h,s:Math.min(s*0.45,0.3),l:clamp(l*0.42,0,0.14)}),c.a,c.kind);
 }
 /**
- * Sport palette (designer feedback, Dec 2026): the old teal/cyan becomes grass green and the
- * blue-teal darks become a calm green-black. Other hues (orange, red, yellow…) are untouched.
+ * Sport palette (designer feedback, Dec 2026): the accents keep the logo's teal; the navy
+ * darks become a near-black with a touch of green (the «crypto» feel came from the navy). Other hues (orange, red, yellow…) are untouched.
  * Runs before «Claro»/«Escuro», so the three themes share it.
  */
 function sportColor(input){
@@ -74,10 +74,10 @@ function sportColor(input){
  const deg=h*360;
  if(s<0.08||deg<155||deg>215)return input;
  let out;
- if(l<0.30) out={h:150/360,s:Math.min(s,0.45)*0.55,l};            // pages and cards
- else if(l>0.78) out={h:140/360,s:s*0.55,l};                       // text and pale tints
- else if(s<0.45) out={h:140/360,s:s*0.55,l};                       // muted text: grey-green, stays quiet
- else out={h:142/360,s:Math.max(s,0.55),l:clamp(l*0.92,0.3,0.6)};  // accents: grass green
+ if(l<0.30) out={h:160/360,s:Math.min(s,0.45)*0.5,l};             // pages and cards: near-black, a touch of green
+ else if(l>0.78) out={h:160/360,s:s*0.55,l};                       // text and pale tints
+ else if(s<0.45) out={h:165/360,s:s*0.55,l};                       // muted text: grey-green, stays quiet
+ else return input;                                                  // accents keep the logo's teal
  return format(toRgb(out),c.a,c.kind);
 }
 module.exports={lightColor,blackColor,sportColor,parse};

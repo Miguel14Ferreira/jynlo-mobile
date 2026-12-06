@@ -15,7 +15,13 @@ export const IS_LIGHT:boolean=THEME_CHOICE==='light'||(THEME_CHOICE==='system'&&
 export const IS_BLACK:boolean=THEME_CHOICE==='black';
 
 /** Every colour in the app goes through here: the dark design as is, or its light version. */
-export function tc(color:string):string{const c=sportColor(color);return IS_LIGHT?lightColor(c):IS_BLACK?blackColor(c):c;}
+/** Claro of the sport colour; scrims are judged on the original, so a darkened bar never stays dark. */
+function lightSport(color:string):string{
+ if(lightColor(color)===color)return color;
+ const sport=sportColor(color),out=lightColor(sport);
+ return out===sport?lightColor(color):out;
+}
+export function tc(color:string):string{return IS_LIGHT?lightSport(color):IS_BLACK?blackColor(sportColor(color)):sportColor(color);}
 
 export async function saveThemeChoice(choice:ThemeChoice):Promise<void>{
  await SecureStore.setItemAsync(KEY,choice);
