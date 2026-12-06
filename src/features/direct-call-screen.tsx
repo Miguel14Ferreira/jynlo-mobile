@@ -26,6 +26,7 @@ import {
  type DirectCallSession,type DirectCallInvitation,type DirectCallMedia
 } from '../lib/direct-call-api';
 import {setActiveCall} from '../lib/active-call';
+import {useAudioPlayer} from 'expo-audio';
 
 // Register native WebRTC globals only when a call connects, not while Expo Router registers routes.
 let liveKitGlobalsRegistered=false;
@@ -299,6 +300,15 @@ export default function DirectCallScreen(){
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [audioReady,setAudioReady]=useState(false),[connectedToPeer,setConnectedToPeer]=useState(false);
  const generation=useRef(0),operation=useRef(false),sessionRef=useRef<DirectCallSession|null>(null),ending=useRef(false);
+ // Ringback for the caller: a calling tone (425 Hz, like a phone line) loops while the other person has not answered.
+ const ringback=useAudioPlayer(require('../../assets/sounds/ringback.wav'));
+ const ringing=!!session&&!connectedToPeer;
+ useEffect(()=>{
+  try{
+   if(ringing){ringback.loop=true;ringback.volume=0.8;void ringback.seekTo(0);ringback.play();}
+   else ringback.pause();
+  }catch{/* the call works without the tone */}
+ },[ringing,ringback]);
  // Name and photo of the other person, for the full-screen call.
  const [peerInfo,setPeerInfo]=useState<{name:string;photo:string|null}>({name:peer,photo:null});
  useEffect(()=>{
