@@ -2187,7 +2187,7 @@ const EN={
   "Fundo do texto": "Text background",
   "Fundo do texto: {label}": "Text background: {label}",
   "Fuso horário inválido para repetição de jogos.": "Invalid time zone for repeating games.",
-  "Futuras": "Future",
+  "Inscrições futuras": "Future sign-ups",
   "GIF enviado na conversa": "GIF sent in the chat",
   "GIF enviado no grupo": "GIF sent in the group",
   "GIF partilhado": "Shared GIF",

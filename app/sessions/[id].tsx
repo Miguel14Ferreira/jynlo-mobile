@@ -104,6 +104,10 @@ export default function SessionScreen(){
   const teamsInFlight=useRef(false),teamsOperation=useRef(0);
   const [teamsMessage,setTeamsMessage]=useState('');
   const owner=isOrganizer(detail,auth.username);
+  // A shared link (?guest=) opens the normal game page for anyone signed in; the invitation
+  // panel is only for people without an account. Players already in never see «Confirmar».
+  const alreadyIn=Boolean(detail?.joined||detail?.waitlisted||owner);
+  const guestInvite=Boolean(guestToken&&!auth.token);
   // Community call-ups: the organiser may organise without taking a place, and join or leave later.
   const communityGame=!!detail&&(detail.communityId!=null||detail.audience==='COMMUNITY_ONLY');
   // A verified cancelled session always offers a reusable public-only notice.
@@ -534,7 +538,7 @@ export default function SessionScreen(){
     <DemoBanner/>
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
-     {guestToken?<View style={styles.guestInvitePanel}>
+     {guestInvite&&guestToken?<View style={styles.guestInvitePanel}>
        <Text style={styles.panelHeading}>{t('Convite de participação recebido')}</Text>
        <Text style={styles.hint}>{t('O convite mantém-se associado o este jogo. Se não tens conta Jynlo, podes confirmar diretamente abaixo, ou continuar no browser pela ligação original.')}</Text>
        <Button secondary title={t('Continuar no browser')} onPress={()=>{
@@ -546,13 +550,13 @@ export default function SessionScreen(){
          void Share.share({message:url,url}).catch(()=>Alert.alert(t('Convite'),t('Não foi possível partilhar a ligação.')));
        }}/>
      </View>:null}
-    {guestToken&&auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy||Boolean(detail?.joined||detail?.waitlisted||owner)} onPress={joinWithGuestInvitation}/>:null}
+    {guestToken&&auth.token&&!loading&&!alreadyIn&&Number.isSafeInteger(id)&&id>0?<Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy} onPress={joinWithGuestInvitation}/>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
-    {detail&&!loading&&!manage&&!guestToken?<SessionSummaryView detail={detail} participants={participants}
+    {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
       onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
-    {s&&!loading&&(manage||guestToken||!detail)?<>
-      {detail&&!guestToken?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
+    {s&&!loading&&(manage||guestInvite||!detail)?<>
+      {detail&&!guestInvite?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
       <View style={styles.hero}>
         {sessionPhoto?<><Pressable accessibilityRole="imagebutton" style={{width:'100%'}} accessibilityLabel={t('Ampliar fotografia')} onPress={()=>setZoomPhoto({uris:[sessionPhoto],index:0})}><Image source={{uri:sessionPhoto}} style={styles.sessionPhoto} accessibilityLabel={t('Fotografia do jogo')}/></Pressable><PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/></>:null}
@@ -844,7 +848,7 @@ export default function SessionScreen(){
             {auth.token&&!DEMO_MODE&&canManageFutureExclusion(auth.username,detail.creatorUsername,p.username)?
               <Pressable accessibilityRole="button" accessibilityLabel={t('Inscrições futuras de {user}',{user:p.username})}
                 disabled={busy||loading} onPress={()=>setExclusionFor(p)} style={styles.futureButton}>
-                <Text style={styles.futureLabel}>{t('Futuras')}</Text>
+                <Text style={styles.futureLabel}>{t('Inscrições futuras')}</Text>
               </Pressable>:null}
           </View>;
         })}

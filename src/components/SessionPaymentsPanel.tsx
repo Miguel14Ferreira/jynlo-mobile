@@ -132,7 +132,8 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     <Button title={t('Guardar número')} disabled={busy||!phone.trim()} onPress={()=>void run(()=>setPaymentMethod(sessionId,'MBWAY',phone.trim(),token))}/>
     <Text style={styles.muted}>{t('Pode ser o teu ou o de outra pessoa do grupo. Só os jogadores inscritos veem este número.')}</Text>
    </>:null}
-   {data.players.length>0&&pending>0?<Button title={t('✓ Marcar todos como pago ({n})',{n:pending})} disabled={busy}
+   {/* «Na app»: Stripe marks each payment by itself, so there is nothing to mark by hand. */}
+   {data.method!=='ONLINE'&&data.players.length>0&&pending>0?<Button title={t('✓ Marcar todos como pago ({n})',{n:pending})} disabled={busy}
     onPress={()=>{const batch=data.players.filter(p=>!p.confirmedAt).map(p=>p.username);setLastBatch(batch);void run(()=>confirmManyPayments(sessionId,batch,true,token));}}/>
    :lastBatch.length?<View style={styles.undoRow}>
     <Text style={styles.muted}>{lastBatch.length===1?t('Marcaste 1 pagamento.'):t('Marcaste {n} pagamentos.',{n:lastBatch.length})}</Text>
@@ -149,7 +150,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
        {text:t('Cancelar'),style:'cancel'},
        {text:t('Sim, devolver'),style:'destructive',onPress:()=>{void run(async()=>{await refundOnlinePayment(sessionId,player.username,token);return sessionPayments(sessionId,token);});}}])}>
       <Text style={styles.smallText}>{t('Devolver')}</Text>
-     </Pressable>:<Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!player.confirmedAt&&styles.smallPrimary]}
+     </Pressable>:data.method==='ONLINE'&&!player.confirmedAt?null:<Pressable accessibilityRole="button" disabled={busy} style={[styles.small,!player.confirmedAt&&styles.smallPrimary]}
       accessibilityLabel={player.confirmedAt?t('Anular pagamento de {user}',{user:player.guest?(player.displayName||player.username):player.username}):t('Marcar como pago: {user}',{user:player.guest?(player.displayName||player.username):player.username})}
       onPress={()=>{setLastBatch([]);void run(()=>confirmPayment(sessionId,player.username,!player.confirmedAt,token));}}>
       <Text style={[styles.smallText,!player.confirmedAt&&styles.smallTextPrimary]}>{player.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
