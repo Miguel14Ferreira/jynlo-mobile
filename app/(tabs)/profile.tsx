@@ -17,6 +17,7 @@ import {parseFavoriteSports} from '../../src/lib/favorite-sports.cjs';
 import ProfilePosts from '../../src/components/ProfilePosts';
 import ProfilePrivacySettings from '../../src/components/ProfilePrivacySettings';
 import {MenuGroup,MenuItem} from '../../src/components/MenuList';
+import {ThemePicker} from '../../src/components/ThemePicker';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import {followStatus,publicSportsActivity,publicCompletedParticipations,type PublicCompletedParticipation,type PublicSportsActivity,type FollowStatus} from '../../src/lib/social-relations-api';
 import {joinedSportsTeams,type SportsTeam} from '../../src/lib/sports-teams-api';
@@ -211,6 +212,7 @@ export default function ProfileScreen(){
       <JynloIcon name={moreOptionsOpen?'chevron-up':'chevron-down'} size={21} color={C.mint}/>
     </Pressable>
     {moreOptionsOpen?<>
+    <MenuGroup title={t('Tema')}><ThemePicker/></MenuGroup>
     <MenuGroup title={t('Mais')}>
     <MenuItem icon="chatbox-ellipses-outline" title={t('Enviar opinião ou reportar problema')} onPress={()=>router.push('/feedback')}/>
     {!auth.username?<><MenuItem icon="log-in-outline" title={DEMO_MODE?t('Experimentar conta de demonstração'):t('Iniciar sessão')} onPress={()=>router.push('/login')}/><MenuItem icon="arrow-back-outline" title={t('Voltar às boas-vindas')} onPress={()=>router.push('/welcome')}/></>:
