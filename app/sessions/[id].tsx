@@ -555,6 +555,10 @@ export default function SessionScreen(){
     {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
       onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
+    {/* After the game: someone who came by invitation may ask to join the community (never automatic). */}
+    {detail&&!loading&&!manage&&!guestInvite&&detail.joined&&!owner&&auth.token&&auth.username&&detail.status!=='CANCELLED'&&
+      typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()?
+      <PostGameCommunities sessionId={id} token={auth.token} username={auth.username}/>:null}
     {s&&!loading&&(manage||guestInvite||!detail)?<>
       {detail&&!guestInvite?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
@@ -611,7 +615,7 @@ export default function SessionScreen(){
       {detail&&auth.token&&(owner||detail.joined)&&s.status!=='CANCELLED'&&
         typeof s.gameDate==='string'&&Number.isFinite(Date.parse(s.gameDate))&&Date.parse(s.gameDate)<=Date.now()?
         <SessionOfficialResultCard sessionId={id} token={auth.token} game={detail}/>:null}
-      {detail&&detail.status==='COMPLETED'&&detail.joined&&auth.token&&auth.username?
+      {detail&&detail.status!=='CANCELLED'&&typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()&&detail.joined&&!owner&&auth.token&&auth.username?
         <PostGameCommunities sessionId={id} token={auth.token} username={auth.username}/>:null}
       {/* Memories only once the game has happened: before it there is nothing to add. */}
       {detail&&auth.token&&detail.canSharePublicly===true&&s.status!=='CANCELLED'&&

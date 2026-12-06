@@ -14,5 +14,7 @@ test('after a completed game, players can join the organising communities (serve
  assert.match(card,/\.catch\(\(\)=>\{if\(live\)setGroups\(\[\]\);\}\)/);
  assert.match(card,/e\.status===403\|\|e\.status===409/);
  const screen=read('app/sessions/[id].tsx');
- assert.match(screen,/detail\.status==='COMPLETED'&&detail\.joined&&auth\.token&&auth\.username\?\n\s*<PostGameCommunities/);
+ // Shown once kick-off has passed (status may still be OPEN), to players who are not the organiser.
+ assert.match(screen,/detail\.status!=='CANCELLED'&&typeof detail\.gameDate==='string'&&Date\.parse\(detail\.gameDate\)<=Date\.now\(\)&&detail\.joined&&!owner&&auth\.token&&auth\.username\?\n\s*<PostGameCommunities/);
+ assert.match(screen,/detail\.joined&&!owner&&auth\.token&&auth\.username&&detail\.status!=='CANCELLED'&&\n\s*typeof detail\.gameDate==='string'&&Date\.parse\(detail\.gameDate\)<=Date\.now\(\)\?\n\s*<PostGameCommunities/);
 });
