@@ -5294,5 +5294,9 @@ const EN={
  "Denunciar {v}":"Report {v}",
  "Membros · {n}":"Members · {n}",
  "Fotos e ficheiros":"Photos and files",
+ "Cancelar reserva":"Cancel booking",
+ "Cancelar a reserva de {when}? O recinto é avisado.":"Cancel the booking on {when}? The venue will be told.",
+ "Cancelar o pedido de {when}? O recinto é avisado.":"Cancel the request for {when}? The venue will be told.",
+ "Se já pagaste, combina a devolução com o recinto.":"If you already paid, arrange the refund with the venue.",
 };
 module.exports={EN};

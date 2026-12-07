@@ -21,3 +21,9 @@ test('direct and group chats open «Detalhes» from the name at the top, without
  assert.match(group,/key:'leave'/);
  assert.match(group,/openSignal=\{searchSignal\}/);
 });
+test('cancelling a booking asks first (confirmed and paid ones included)',()=>{
+ const src=read('app/venue-bookings.tsx');
+ assert.match(src,/onPress=\{\(\)=>askCancel\(b\)\}/);
+ assert.match(src,/style:'destructive',onPress:\(\)=>\{void cancel\(b\);\}/);
+ assert.doesNotMatch(src,/onPress=\{\(\)=>\{void cancel\(b\);\}\}/);
+});

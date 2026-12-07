@@ -1,6 +1,6 @@
 import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,Linking,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {t,useLanguage} from '../src/lib/i18n';
@@ -77,6 +77,15 @@ export default function VenueBookingsScreen(){
   try{await Linking.openURL(Platform.OS==='android'?'market://details?id=pt.sibs.android.mbway':'https://apps.apple.com/pt/app/mb-way/id918126133');}
   catch{awaitingMbway.current=0;}
  }
+ /** Cancelling a booking (even a confirmed, paid one) asks first: one tap is too easy to do by mistake. */
+ function askCancel(b:VenueBooking){
+  const when=lisbonDateTime(b.startAt);
+  const paid=Boolean(b.paidConfirmedAt||b.paidClaimedAt);
+  Alert.alert(b.status==='CONFIRMED'?t('Cancelar reserva'):t('Cancelar pedido'),
+   (b.status==='CONFIRMED'?t('Cancelar a reserva de {when}? O recinto é avisado.',{when}):t('Cancelar o pedido de {when}? O recinto é avisado.',{when}))
+   +(paid?' '+t('Se já pagaste, combina a devolução com o recinto.'):''),
+   [{text:t('Voltar'),style:'cancel'},{text:b.status==='CONFIRMED'?t('Cancelar reserva'):t('Cancelar pedido'),style:'destructive',onPress:()=>{void cancel(b);}}]);
+ }
  async function cancel(b:VenueBooking){
   if(!auth.token||busy)return;
   setBusy(true);setError('');
@@ -141,7 +150,7 @@ export default function VenueBookingsScreen(){
     </>):null}
     {canCancel(b)&&!b.sessionId?<Button title={t('Criar jogo neste campo')} onPress={()=>router.push({pathname:'/sessions/create',params:createGameParams(b,null)})}/>:null}
     {b.sessionId?<Button secondary title={t('Ver o jogo')} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(b.sessionId)}})}/>:null}
-    {canCancel(b)?<Button secondary title={t('Cancelar pedido')} disabled={busy} onPress={()=>{void cancel(b);}}/>:null}
+    {canCancel(b)?<Button secondary title={b.status==='CONFIRMED'?t('Cancelar reserva'):t('Cancelar pedido')} disabled={busy} onPress={()=>askCancel(b)}/>:null}
    </View>)}
   </View>
  </Page>;
