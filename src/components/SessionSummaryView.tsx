@@ -1,3 +1,4 @@
+import {useAuth} from '../lib/auth';
 import {tc,IS_LIGHT} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
@@ -54,6 +55,17 @@ function payBoxNeeded(pay:{method?:string|null;mbwayPhone?:string|null;organiser
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
 export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){
  const router=useRouter();
+ const me=useAuth().username;
+ /** Game-day call through Jynlo (no phone numbers): organiser → any player with an account, player → organiser;
+  * from 2 hours before kick-off to 1 hour after. The server applies its own contact and block rules. */
+ const canCall=(p:Player)=>{
+  if(!p.username||!me||p.username.toLowerCase()===me.toLowerCase()||s.status==='CANCELLED')return false;
+  const kickOff=typeof s.gameDate==='string'?Date.parse(s.gameDate):NaN;
+  if(!Number.isFinite(kickOff))return false;
+  const now=Date.now();
+  if(now<kickOff-2*3600_000||now>kickOff+3600_000)return false;
+  return owner||(!!s.joined&&!!s.creatorUsername&&p.username.toLowerCase()===s.creatorUsername.toLowerCase());
+ };
  const [context,setContext]=useState<{communities:{id:number;name:string;photoUrl?:string|null}[];seasonGame:boolean;seasonName:string|null}|null>(null);
  const [chat,setChat]=useState(false);
  const [payments,setPayments]=useState(false);
@@ -133,6 +145,9 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     <Text style={styles.handle}>@{p.username}</Text></Pressable>
     :p.guest?<Text style={styles.handle}>{t('Sem conta')}</Text>:null}
   </View>
+  {canCall(p)?<Pressable accessibilityRole="button" accessibilityLabel={t('Ligar a {name}',{name:p.name})} hitSlop={6}
+    onPress={()=>router.push({pathname:'/messages/call',params:{peer:p.username!,media:'voice'}})} style={styles.callBtn}>
+    <Text style={styles.callText}>📞</Text></Pressable>:null}
   {onRemovePlayer&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'&&(p.guest||(p.username&&p.username.toLowerCase()!==(s.creatorUsername||'').toLowerCase()))?
    <Pressable accessibilityRole="button" accessibilityLabel={t('Remover {name} do jogo',{name:p.name})} hitSlop={8}
     onPress={()=>onRemovePlayer(p.key,p.name)} style={styles.removeBtn}><Text style={styles.removeText}>✕</Text></Pressable>:null}
@@ -343,6 +358,8 @@ const styles=StyleSheet.create({
  cardIn:{borderColor:tc('rgba(94,230,200,0.6)')},
  cardTitle:{color:C.white,fontSize:17,fontWeight:'900'},
  box:{gap:8,padding:14,borderRadius:16,backgroundColor:C.surface},
+ callBtn:{width:34,height:34,borderRadius:17,backgroundColor:tc('rgba(34,223,203,0.14)'),alignItems:'center',justifyContent:'center',marginRight:6},
+ callText:{fontSize:15},
  removeBtn:{width:30,height:30,borderRadius:15,borderWidth:1,borderColor:tc('rgba(148,163,184,0.3)'),alignItems:'center',justifyContent:'center'},
  removeText:{color:C.muted,fontSize:13,fontWeight:'800'},
  boxHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
