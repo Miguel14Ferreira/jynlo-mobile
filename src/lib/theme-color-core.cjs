@@ -74,6 +74,7 @@ function sportColor(input){
  const deg=h*360;
  if(s<0.08||deg<155||deg>215)return input;
  let out;
+ if(l<0.30&&l>=0.16&&s>=0.55)return input;                         // strong mid-dark teals are accents (buttons), not pages
  if(l<0.30) out={h:160/360,s:Math.min(s,0.45)*0.5,l};             // pages and cards: near-black, a touch of green
  else if(l>0.78) out={h:160/360,s:s*0.55,l};                       // text and pale tints
  else if(s<0.45) out={h:165/360,s:s*0.55,l};                       // muted text: grey-green, stays quiet
