@@ -325,6 +325,15 @@ export default function SessionScreen(){
       throw Error(t('O servidor não confirmou a participação. Verifica a lista de jogadores antes de repetir.'));
     return result;
   },result=>(result as {message?:string}).message||t('Convite confirmado.'));};
+  const switchInvitedPerson=()=>{
+    if(!guestToken||!auth.token)return;
+    Alert.alert(t('Inscrever outra pessoa'),t('Vais terminar a sessão de @{u} neste telemóvel. Depois confirmas a presença com o teu nome ou com a tua conta.',{u:auth.username||''}),[
+      {text:t('Voltar'),style:'cancel'},
+      {text:t('Terminar sessão'),style:'destructive',onPress:()=>{
+        void auth.logout().finally(()=>router.replace({pathname:'/sessions/[id]',params:{id:String(id),guest:guestToken}}));
+      }}
+    ]);
+  };
   const leave=()=>{
     if(!auth.token||!detail||!canLeave(detail))return;
     const promptVersion=detailRequestGeneration.current,promptEpoch=actionEpoch.current;
@@ -552,7 +561,12 @@ export default function SessionScreen(){
        <Text style={styles.hint}>{t('Confirma a presença só com o teu nome, ou inicia sessão se já tens conta.')}</Text>
        <Button secondary title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/sessions/${id}?guest=${guestToken}`}})}/>
      </View>:null}
-    {guestToken&&auth.token&&!loading&&!alreadyIn&&Number.isSafeInteger(id)&&id>0?<Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy} onPress={joinWithGuestInvitation}/>:null}
+    {guestToken&&auth.token&&!loading&&!alreadyIn&&Number.isSafeInteger(id)&&id>0?<>
+      <Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy} onPress={joinWithGuestInvitation}/>
+      {/* A friend's account signed in on this phone: sign it out and confirm someone else with the same invite. */}
+      <Button secondary title={auth.username?t('Não és @{u}? Terminar sessão e inscrever outra pessoa',{u:auth.username}):t('Não és tu? Terminar sessão e inscrever outra pessoa')}
+        disabled={busy} onPress={switchInvitedPerson}/>
+    </>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
