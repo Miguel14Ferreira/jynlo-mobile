@@ -21,7 +21,10 @@ function lightSport(color:string):string{
  const sport=sportColor(color),out=lightColor(sport);
  return out===sport?lightColor(color):out;
 }
-export function tc(color:string):string{return IS_LIGHT?lightSport(color):IS_BLACK?blackColor(sportColor(color)):sportColor(color);}
+// Dec 2026: back to the original navy + teal (Miguel's choice). «Normal» is the design as written;
+// Claro/Escuro derive from it directly. sportColor/lightSport stay available but unused.
+void lightSport;
+export function tc(color:string):string{return IS_LIGHT?lightColor(color):IS_BLACK?blackColor(color):color;}
 
 export async function saveThemeChoice(choice:ThemeChoice):Promise<void>{
  await SecureStore.setItemAsync(KEY,choice);

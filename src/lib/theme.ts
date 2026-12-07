@@ -1,5 +1,4 @@
 import {tc,IS_LIGHT,IS_BLACK} from './theme-mode';
-import {sportColor} from './theme-color-core.cjs';
 import {blackPalette,lightPalette} from './theme-light';
 export const C = IS_LIGHT ? lightPalette() : IS_BLACK ? blackPalette() : {
   background: tc('#061820'), surface: tc('#102932'), surface2: tc('#15343D'),
@@ -16,7 +15,7 @@ export const MobileTheme = {
     background:tc('#051824'),
     surface:tc('#082635'),
     raised:tc('#092D3A'),
-    border:IS_LIGHT?'#D7E0D9':IS_BLACK?'#1C2420':sportColor('#123A45'),
+    border:IS_LIGHT?'#D5E0E2':IS_BLACK?'#1C2529':'#123A45',
     accent:tc('#22DFCB'),
     text:tc('#F6FCFE'),
     muted:tc('#A6C6CD'),
