@@ -219,7 +219,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    {/* Teams are made once the game is full (e.g. 10 of 10); before that, only a quiet countdown. */}
    {sportFamily(s.sport)==='team'&&s.maxParticipants>=4&&s.maxParticipants%2===0&&!started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?
     ((s.participantCount??0)>=s.maxParticipants||hasTeams?<Button title={hasTeams?t('Alterar equipas'):t('Fazer equipas')} secondary={hasTeams} onPress={()=>onManage('teams')}/>
-    :<Text style={styles.hint}>{t('Faltam {n} para fazer equipas',{n:String(s.maxParticipants-(s.participantCount??0))})}</Text>):null}
+    :<Text style={styles.hint}>{s.maxParticipants-(s.participantCount??0)===1?t('Falta 1 jogador para fazer equipas'):t('Faltam {n} jogadores para fazer equipas',{n:String(s.maxParticipants-(s.participantCount??0))})}</Text>):null}
    {open&&s.communityId&&audience==='PUBLIC'?<Pressable accessibilityRole="button" disabled={audienceBusy} onPress={()=>changeAudience(false)}>
     <Text style={styles.hint}>{t('Jogo público')} · <Text style={styles.link}>{t('Voltar a só membros')}</Text></Text></Pressable>:null}
    {audienceError?<Text style={[styles.hint,{color:tc('#FCA5A5')}]}>{audienceError}</Text>:null}

@@ -5263,7 +5263,7 @@ const EN={
 "Quantos jogadores?":"How many players?","Contigo incluído":"Including you","Menos um jogador":"One player fewer","Mais um jogador":"One more player",
 "Quem já pagou e quem falta":"Who has paid and who hasn't",
 "opcional":"optional",
- "Faltam {n} para fazer equipas":"{n} more needed to make teams", "Têm de estar os {n} para o jogo acontecer?":"Do all {n} need to be there for the game to happen?", "Não, basta um mínimo":"No, a minimum is enough", "Se à hora do jogo não estiverem os {n}, o jogo é cancelado e todos são avisados.":"If all {n} aren't there at kick-off, the game is cancelled and everyone is told.", "Mínimo de jogadores para o jogo acontecer":"Minimum players for the game to happen",
+ "Falta 1 jogador para fazer equipas":"1 more player needed to make teams", "Faltam {n} jogadores para fazer equipas":"{n} more players needed to make teams", "Têm de estar os {n} para o jogo acontecer?":"Do all {n} need to be there for the game to happen?", "Não, basta um mínimo":"No, a minimum is enough", "Se à hora do jogo não estiverem os {n}, o jogo é cancelado e todos são avisados.":"If all {n} aren't there at kick-off, the game is cancelled and everyone is told.", "Mínimo de jogadores para o jogo acontecer":"Minimum players for the game to happen",
  "Adicionar emoji {e}":"Add emoji {e}", "Apagar texto":"Delete text", "Arrasta o texto com um dedo; leva-o ao caixote em baixo para o apagar. Usa dois dedos para rodar e ampliar.":"Drag the text with one finger; drop it on the bin at the bottom to delete it. Use two fingers to rotate and zoom.",
  "Emojis e autocolantes":"Emojis and stickers",
  "Videochamada":"Video call",
