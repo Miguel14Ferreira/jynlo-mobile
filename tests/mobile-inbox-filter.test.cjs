@@ -32,7 +32,7 @@ test('unread total ignores invalid server counters',()=>{
 test('filter is local to the authenticated inbox with accessible controls',()=>{
  assert.match(screen,/filterInbox\(items,search,unreadOnly\)/);
  assert.match(screen,/unreadInboxCount\(items\)/);
- assert.match(screen,/accessibilityLabel="Pesquisar conversas pelo contacto ou mensagem"/);
+ assert.match(screen,/accessibilityLabel="Pesquisar conversas ou pessoas na Jynlo"/);
  assert.match(screen,/accessibilityState=\{\{selected:unreadOnly\}\}/);
  assert.match(screen,/displayed\.map\(item=>/);
  assert.match(screen,/Não foram encontradas conversas com estes filtros/);
@@ -68,4 +68,9 @@ test('account changes hide cached inbox and reject responses from previous ident
  assert.match(screen,/sameIdentity&&invites\.length>0/);
  assert.match(screen,/version!==generation\.current\|\|identity\.current!==auth\.username\+'\|'\+auth\.token/);
  assert.match(screen,/setItems\(\[\]\);setInvites\(\[\]\)/);
+});
+test('searching shows «Mais contas» right after the matching chats, not below the shortcuts',()=>{
+ const people=screen.indexOf('<InboxPeopleResults'),links=screen.indexOf('styles.moreLinks}');
+ assert.ok(people>0&&links>people,'people results come before the shortcut links');
+ assert.match(screen,/search\.trim\(\)\.length<2\?<View style=\{styles\.moreLinks\}/);
 });

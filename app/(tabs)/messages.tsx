@@ -180,9 +180,9 @@ export default function MessagesScreen(){
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir notificações')} onPress={()=>router.push('/notifications')} style={styles.notificationAction}><JynloIcon name="notifications" size={22} color={T.accent}/>{sameIdentity&&notificationUnread>0?<Text style={styles.notificationCount}>{notificationUnread>99?'99+':notificationUnread}</Text>:null}</Pressable>
   </View>
   {auth.token&&(filtersOpen||!!search||unreadOnly)?<View style={styles.searchBox}>
-   <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas…')}
+   <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas ou pessoas…')}
     placeholderTextColor={C.muted} style={styles.searchInput} autoCapitalize="none"
-    accessibilityLabel={t('Pesquisar conversas pelo contacto ou mensagem')}/>
+    accessibilityLabel={t('Pesquisar conversas ou pessoas na Jynlo')}/>
    <View style={styles.filterRow}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Mostrar apenas conversas não lidas')} accessibilityState={{selected:unreadOnly}}
       onPress={()=>setUnreadOnly(current=>!current)} style={[styles.filterChip,unreadOnly&&styles.filterActive]}>
@@ -220,7 +220,7 @@ export default function MessagesScreen(){
   {sameIdentity&&lastSyncedAt&&chatWarning?<Text style={styles.tiny}>{t('Última sincronização completa: {a}',{a:lastSyncedAt.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'})})}</Text>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
   {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas acessíveis. As mensagens privadas exigem que a amizade esteja ativa.')}</Message>:null}
-  {sameIdentity&&!loading&&items.length>0&&displayed.length===0?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
+  {sameIdentity&&!loading&&items.length>0&&displayed.length===0&&search.trim().length<2?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
   {displayed.length>0?<View style={styles.listHeader}><Text style={styles.listTitle}>{t('Conversas recentes')}</Text><Text style={styles.listCount}>{displayed.length}</Text></View>:null}
   {displayed.map(item=><View key={`${item.kind}-${item.id}`} style={styles.conversationRow}>
    <Pressable
@@ -253,7 +253,10 @@ export default function MessagesScreen(){
     {formatUnreadBadge(item.unreadCount)?<Text style={styles.unread}>{formatUnreadBadge(item.unreadCount)}</Text>:null}
    </Pressable>
   </View>)}
-  {auth.token?<View style={styles.moreLinks}>
+  {/* «Mais contas» right under the matching conversations, like the website: anyone on Jynlo by name or @. */}
+  {auth.token&&sameIdentity?<InboxPeopleResults term={search} token={auth.token} me={auth.username||''}
+   exclude={items.filter(i=>i.kind==='direct').map(i=>String(i.id))}/>:null}
+  {auth.token&&search.trim().length<2?<View style={styles.moreLinks}>
    {sameIdentity?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver reações e respostas privadas às minhas Stories')} onPress={()=>router.push('/stories/replies')} style={[styles.moreLink,styles.moreFirst]}>
     <View style={styles.moreIcon}><Glyph name="heart-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Reações às Stories')}</Text><Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>:null}
@@ -267,8 +270,6 @@ export default function MessagesScreen(){
     <View style={styles.moreIcon}><Glyph name="person-add-outline" size={18} color={T.accent}/></View><Text style={styles.moreLinkText}>{t('Convites e pedidos')}</Text>{invites.length>0?<Text style={styles.moreCount}>{invites.length}</Text>:null}<Glyph name="chevron-forward" size={18} color={T.muted}/>
    </Pressable>
   </View>:null}
-  {auth.token&&sameIdentity?<InboxPeopleResults term={search} token={auth.token} me={auth.username||''}
-   exclude={items.filter(i=>i.kind==='direct').map(i=>String(i.id))}/>:null}
  </Page>;
 }
 const T=MobileTheme.colors;
