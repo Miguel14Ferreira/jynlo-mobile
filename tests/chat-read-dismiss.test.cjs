@@ -12,3 +12,12 @@ test('reading a chat elsewhere clears its alerts from this phone (like WhatsApp)
  for(const ok of ['direct:joao.fresco','session:2103','team:7','private:9','community:3'])assert.ok(re.test(ok),ok);
  for(const bad of ['session:abc','other:1','direct:','session:0'])assert.ok(!re.test(bad),bad);
 });
+test('direct and group chats open «Detalhes» from the name at the top, without the old bars',()=>{
+ const direct=read('app/messages/[peer].tsx'),group=read('app/groups/[id].tsx');
+ assert.match(direct,/onPress=\{\(\)=>setSafetyOpen\(true\)\} style=\{styles\.peerTap\}/);
+ assert.match(direct,/openSignal=\{searchSignal\}/);
+ assert.doesNotMatch(direct,/Avisos, bloquear e denunciar/);
+ assert.match(group,/<ConversationDetails visible=\{infoOpen\}/);
+ assert.match(group,/key:'leave'/);
+ assert.match(group,/openSignal=\{searchSignal\}/);
+});

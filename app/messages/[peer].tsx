@@ -18,6 +18,7 @@ import SecureChatAttachment from '../../src/components/SecureChatAttachment';
 import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection,isAutoAttachmentLabel} from '../../src/lib/chat-attachments-core.cjs';
 import {confirmedDirectChatSend} from '../../src/lib/chat-send-receipt.cjs';
 import {uncertainChatSend} from '../../src/lib/chat-send-uncertainty.cjs';
+import {ConversationDetails} from '../../src/components/ConversationDetails';
 import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,AppState,Image,Keyboard,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -106,6 +107,7 @@ export default function DirectConversation(){
  const [attachmentsOpen,setAttachmentsOpen]=useState(false);
  const [locationBusy,setLocationBusy]=useState(false);
  const [safetyOpen,setSafetyOpen]=useState(false);
+ const [searchSignal,setSearchSignal]=useState(0);
  const [muteKnown,setMuteKnown]=useState(false);
  const [muted,setMuted]=useState(false);
  const [muteBusy,setMuteBusy]=useState(false);
@@ -614,12 +616,17 @@ export default function DirectConversation(){
  // authenticated and subject to the secure 5 MB cache limit.
  const recentPhotoIds=new Set(recentPreviewMessageIds(messages));
  const reactions=useChatReactions('direct',peer,auth.token,messages.map(m=>m.id),!blocked&&blockStatusKnown);
+ // «Fotos e ficheiros» in the details page: what was shared in the loaded history, newest first.
+ const sharedFiles=messages.filter(m=>!m.deletedAt).flatMap(m=>chatAttachmentList(m).map(a=>({messageId:m.id,...a}))).reverse();
  return <SafeAreaView style={styles.screen} edges={['top','bottom','left','right']}>
   <KeyboardFrame style={styles.keyboardFrame}>
   <View style={styles.fixedChatHeader}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar às conversas')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
+    {/* Like Instagram / WhatsApp: tap the name for the conversation's details (profile, search, mute, block, report). */}
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes da conversa com {v}',{v:peer})} onPress={()=>setSafetyOpen(true)} style={styles.peerTap}>
     <View style={styles.peerAvatar}>{peerPhoto?<Image source={{uri:peerPhoto}} style={styles.peerAvatarPhoto} onError={()=>setPeerPhoto(null)}/>:<JynloIcon name="profile" size={25} color={C.mint}/>}</View>
     <Text style={styles.peerTitle} numberOfLines={1}>{peer}</Text>
+    </Pressable>
     {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<CallButtons peer={peer}/>:null}
   </View>
   {notFriend?<View style={styles.friendBanner}>
@@ -670,7 +677,7 @@ export default function DirectConversation(){
       }
     }}>
   <DemoBanner/>
-  <ChatSearchPanel kind="direct" conversationId={peer} token={auth.token} enabled={blockStatusKnown&&!blocked}/>
+  <ChatSearchPanel kind="direct" conversationId={peer} token={auth.token} enabled={blockStatusKnown&&!blocked} openSignal={searchSignal}/>
   {!auth.token?<Button title={t('Entrar para conversar')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
@@ -679,40 +686,7 @@ export default function DirectConversation(){
    onPress={()=>{uncertainSendRef.current=null;setUncertainSend(null);}}/>:null}
   {syncWarning?<Message tone="error">{syncWarning}</Message>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
-  {muteKnown&&muted&&!safetyOpen?<Text style={styles.note}>{t('Avisos silenciados nesta conversa')}</Text>:null}
-  {muteKnown&&auth.token&&!DEMO_MODE&&safetyOpen?<View style={styles.muteRow}>
-    <View style={{flex:1,gap:3}}>
-      <Text style={styles.muteTitle}>{muted?t('Avisos silenciados'):t('Avisos ativos')}</Text>
-      <Text style={styles.note}>{t('Esta preferência é sincronizada com a tua conta na Web e na Mobile.')}</Text>
-    </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={muted?t('Ativar avisos desta conversa'):t('Silenciar avisos desta conversa')}
-     disabled={muteBusy} onPress={toggleMute} style={styles.muteButton}>
-      <Text style={styles.muteButtonText}>{muteBusy?t('A guardar…'):muted?t('Ativar'):t('Silenciar')}</Text>
-    </Pressable>
-   </View>:null}
-  {auth.token&&!DEMO_MODE&&peer.toLowerCase()!==auth.username?.toLowerCase()?<View style={styles.safety}>
-   <Pressable accessibilityRole="button" accessibilityState={{expanded:safetyOpen}} onPress={()=>setSafetyOpen(open=>!open)}>
-    <Text style={styles.safetyToggle}>{safetyOpen?t('Ocultar opções ▴'):t('Avisos, bloquear e denunciar ▾')}</Text>
-   </Pressable>
-   {safetyOpen?<>
-   {blocked?<Message>{t('Bloqueaste este utilizador. As mensagens estão desativadas.')}</Message>:null}
-   <Button secondary title={blocked?t('Desbloquear utilizador'):t('Bloquear utilizador')}
-    disabled={safetyBusy} onPress={()=>Alert.alert(
-      blocked?t('Desbloquear utilizador?'):t('Bloquear utilizador?'),
-      blocked?t('Voltarás a permitir a comunicação com este utilizador.'):t('Esta pessoa deixará de poder trocar mensagens contigo.'),
-      [{text:t('Cancelar'),style:'cancel'},{text:t('Confirmar'),style:blocked?'default':'destructive',onPress:()=>{void updateBlock();}}])}/>
-   <Button secondary title={showReport?t('Cancelar denúncia'):t('Denunciar utilizador')}
-    disabled={safetyBusy} onPress={()=>{setShowReport(v=>!v);setReportReason('');}}/>
-   {showReport?<View style={styles.report}>
-    <Text style={styles.note}>{t('Descreve o problema para a equipa Jynlo (até 1000 caracteres). Não incluas palavras-passe.')}</Text>
-    <TextInput multiline value={reportReason} onChangeText={setReportReason}
-      maxLength={1000} accessibilityLabel={t('Motivo da denúncia')} placeholder={t('Descreve o motivo da denúncia…')}
-      placeholderTextColor={C.muted} style={styles.reportInput}/>
-    <Button danger title={safetyBusy?t('A enviar denúncia…'):t('Enviar denúncia')} 
-      disabled={safetyBusy||!reportReason.trim()} onPress={()=>{void submitReport();}}/>
-   </View>:null}
-   </>:null}
-  </View>:null}
+  {muteKnown&&muted?<Text style={styles.note}>{t('Avisos silenciados nesta conversa')}</Text>:null}
   {auth.token&&auth.username&&blockStatusKnown&&!blocked&&
    storyRepliesIdentity.current===auth.token+'|'+auth.username+'|'+peer&&storyReplies.length>0?
    <View style={styles.storyRepliesSection}>
@@ -782,7 +756,7 @@ export default function DirectConversation(){
    <Button secondary title={t('Cancelar anexos')} disabled={photoBusy} onPress={()=>{setPhoto(null);setExtraPhotos([]);setAttachmentCaption('');}}/>
   </View>:null}
 
-  {blocked?<Text style={styles.note}>{t('Este contacto está bloqueado. Abre «Avisos, bloquear e denunciar» para o desbloquear.')}</Text>:null}
+  {blocked?<Text style={styles.note}>{t('Este contacto está bloqueado. Toca no nome, lá em cima, para o desbloquear.')}</Text>:null}
   {!blockStatusKnown&&auth.token&&!DEMO_MODE?<View style={{gap:7}}>
     <Text style={styles.note}>{t('Não foi possível confirmar as opções de bloqueio. O envio continua protegido pelas permissões do servidor.')}</Text>
     <Pressable accessibilityRole="button" onPress={()=>{
@@ -863,6 +837,38 @@ export default function DirectConversation(){
 
   </View>
   </KeyboardFrame>
+  <ConversationDetails visible={safetyOpen} onClose={()=>{setSafetyOpen(false);setShowReport(false);}}
+   title={peer} subtitle={'@'+peer} photo={peerPhoto}
+   actions={[
+    {key:'profile',label:t('Perfil'),icon:'profile',onPress:()=>{setSafetyOpen(false);router.push({pathname:'/social/[username]',params:{username:peer}});}},
+    ...(blockStatusKnown&&!blocked?[{key:'search',label:t('Pesquisar'),icon:'search' as const,onPress:()=>{setSafetyOpen(false);setSearchSignal(n=>n+1);}}]:[]),
+    ...(muteKnown&&auth.token&&!DEMO_MODE?[{key:'mute',label:muted?t('Ativar avisos'):t('Silenciar'),icon:'notifications' as const,disabled:muteBusy,onPress:toggleMute}]:[]),
+    ...(auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?[{key:'call',label:t('Ligar'),icon:'hangup' as const,
+      onPress:()=>{setSafetyOpen(false);router.push({pathname:'/messages/call',params:{peer,media:'voice'}});}}]:[]),
+   ]}
+   media={sharedFiles.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+    {sharedFiles.slice(0,12).map(f=><View key={f.messageId+':'+f.index} style={{width:'31%'}}>
+     <SecureChatAttachment index={f.index} scope="direct" conversationId={peer} messageId={f.messageId} token={auth.token} name={f.name} mime={f.mime} size={f.size}
+      autoPreview={f.mime?.startsWith('image/')===true} onAuthorizationError={()=>{}}/></View>)}
+   </View>:null}
+   danger={auth.token&&!DEMO_MODE&&peer.toLowerCase()!==auth.username?.toLowerCase()?[
+    {key:'block',label:blocked?t('Desbloquear {v}',{v:peer}):t('Bloquear {v}',{v:peer}),disabled:safetyBusy,onPress:()=>Alert.alert(
+      blocked?t('Desbloquear utilizador?'):t('Bloquear utilizador?'),
+      blocked?t('Voltarás a permitir a comunicação com este utilizador.'):t('Esta pessoa deixará de poder trocar mensagens contigo.'),
+      [{text:t('Cancelar'),style:'cancel'},{text:t('Confirmar'),style:blocked?'default':'destructive',onPress:()=>{void updateBlock();}}])},
+    {key:'report',label:showReport?t('Cancelar denúncia'):t('Denunciar {v}',{v:peer}),disabled:safetyBusy,onPress:()=>{setShowReport(v=>!v);setReportReason('');}},
+   ]:[]}>
+   {muteError?<Message tone="error">{muteError}</Message>:null}
+   {blocked?<Message>{t('Bloqueaste este utilizador. As mensagens estão desativadas.')}</Message>:null}
+   {showReport?<View style={styles.report}>
+    <Text style={styles.note}>{t('Descreve o problema para a equipa Jynlo (até 1000 caracteres). Não incluas palavras-passe.')}</Text>
+    <TextInput multiline value={reportReason} onChangeText={setReportReason}
+      maxLength={1000} accessibilityLabel={t('Motivo da denúncia')} placeholder={t('Descreve o motivo da denúncia…')}
+      placeholderTextColor={C.muted} style={styles.reportInput}/>
+    <Button danger title={safetyBusy?t('A enviar denúncia…'):t('Enviar denúncia')}
+      disabled={safetyBusy||!reportReason.trim()} onPress={()=>{void submitReport();}}/>
+   </View>:null}
+  </ConversationDetails>
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({
@@ -895,6 +901,7 @@ const styles=StyleSheet.create({
  peerAvatar:{width:38,height:38,borderRadius:19,backgroundColor:C.surface2,alignItems:'center',justifyContent:'center',overflow:'hidden'},
  peerAvatarPhoto:{width:'100%',height:'100%'},
  peerTitle:{flex:1,fontSize:17,fontWeight:'900',color:C.white},
+ peerTap:{flex:1,flexDirection:'row',alignItems:'center',gap:10,minWidth:0,minHeight:44},
  metaRow:{flexDirection:'row',alignItems:'center',gap:2,marginTop:2},metaReactions:{flex:1,minWidth:0},metaTime:{fontSize:11,color:C.muted,marginLeft:4},
  historyScroll:{flex:1},history:{paddingHorizontal:12,paddingTop:10,paddingBottom:18,gap:8,flexGrow:1},
  footer:{flexShrink:0,paddingHorizontal:12,paddingTop:8,paddingBottom:10,borderTopWidth:1,borderTopColor:C.border,backgroundColor:C.background,gap:7},

@@ -34,6 +34,7 @@ import SecureChatAttachment from '../../src/components/SecureChatAttachment';
 import ChatPdfComposer from '../../src/components/ChatPdfComposer';
 import ChatVoiceComposer from '../../src/components/ChatVoiceComposer';
 import ChatReplyPreview from '../../src/components/ChatReplyPreview';
+import {ConversationDetails} from '../../src/components/ConversationDetails';
 import ChatSearchPanel from '../../src/components/ChatSearchPanel';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
 import {ChatMessageMenu} from '../../src/components/ChatMessageMenu';
@@ -75,6 +76,7 @@ export default function GroupChatScreen(){
  const [photo,setPhoto]=useState<ImagePickerAsset|null>(null);
  const [renameTitle,setRenameTitle]=useState(''),[picked,setPicked]=useState<string[]>([]),[busy,setBusy]=useState(false);
  const [muted,setMuted]=useState(false),[muteBusy,setMuteBusy]=useState(false);
+ const [searchSignal,setSearchSignal]=useState(0);
  const generation=useRef(0),sendInFlight=useRef(false);
  // Same message actions as the other chats: reply, react, edit (15 min), delete, files, location, search.
  const [replyTarget,setReplyTarget]=useState<{id:number;sender:string;text:string}|null>(null);
@@ -259,53 +261,13 @@ export default function GroupChatScreen(){
   <KeyboardFrame style={{flex:1}}>
   <View style={styles.header}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:10}}>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} onPress={()=>setInfoOpen(true)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:10}}>
     <View style={styles.headerAvatar}>{group?.photoUrl?<Image source={{uri:group.photoUrl}} style={styles.headerAvatarImg}/>:<Glyph name="people" size={18} color={tc('#5CE1D3')}/>}</View>
     <View style={{flex:1}}><Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>{group&&auth.token&&groupId>0?<ConversationMembersLine kind="private" id={groupId} token={auth.token} me={auth.username??''}/>:group?<Text style={styles.headerStatus}>{membersLabel(group.members.length)}</Text>:null}</View>
    </Pressable>
    {group&&auth.token&&groupId>0?<CallButtons group={{kind:'private',id:groupId}} title={title}/>:null}
-   {group?<Pressable accessibilityRole="button" disabled={muteBusy} accessibilityLabel={muted?t('Ativar notificações'):t('Silenciar')} onPress={()=>{void toggleMute();}} style={styles.headerIcon}>
-    <Glyph name={muted?'notifications-off-outline':'notifications-outline'} size={20} color={tc('#D4F6F2')}/></Pressable>:null}
-   {group?<Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} accessibilityState={{expanded:infoOpen}} onPress={()=>setInfoOpen(v=>!v)} style={styles.headerIcon}>
-    <JynloIcon name="more" size={22} color={C.mint}/></Pressable>:null}
   </View>
   {group&&auth.token&&groupId>0?<View style={{paddingHorizontal:12}}><GroupCallBar kind="private" id={groupId} title={title} token={auth.token}/></View>:null}
-  {group&&(infoOpen||panel)?<ScrollView style={styles.info} contentContainerStyle={{gap:10,padding:12}} keyboardShouldPersistTaps="handled">
-   <View style={styles.actions}>
-    {creator?<>
-     <Pressable accessibilityRole="button" onPress={()=>{setPanel(panel==='rename'?null:'rename');setRenameTitle(group.title);setActionError('');}} style={styles.action}><Text style={styles.actionText}>{t('Alterar nome')}</Text></Pressable>
-     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{void choosePhoto();}} style={styles.action}><Text style={styles.actionText}>{t('Alterar fotografia')}</Text></Pressable>
-     {group.members.length<MAX_MEMBERS?<Pressable accessibilityRole="button" onPress={()=>{setPanel(panel==='add'?null:'add');setPicked([]);setActionError('');}} style={styles.action}><Text style={styles.actionText}>{t('＋ Adicionar membros')}</Text></Pressable>:null}
-    </>:<Pressable accessibilityRole="button" disabled={busy} onPress={()=>askRemove(me,me)} style={styles.action}><Text style={[styles.actionText,{color:C.danger}]}>{t('Sair do grupo')}</Text></Pressable>}
-   </View>
-   <View style={styles.chips}>
-    {group.members.map(m=><View key={m.username} style={styles.chip}>
-     <Pressable accessibilityRole="link" onPress={()=>router.push({pathname:'/social/[username]',params:{username:m.username}})}>
-      <Text style={styles.chipText} numberOfLines={1}>{m.displayName}{m.admin?' ★':''}</Text></Pressable>
-     {creator&&!m.admin?<Pressable accessibilityRole="button" accessibilityLabel={t('Remover membro: {v}',{v:m.displayName})} hitSlop={10}
-      disabled={busy} onPress={()=>askRemove(m.username,m.displayName)}><Text style={styles.chipX}>×</Text></Pressable>:null}
-    </View>)}
-   </View>
-   {auth.token?<AvailabilityPanel kind="private" targetId={groupId} token={auth.token}/>:null}
-   {panel==='rename'?<View style={styles.panel}>
-    <Text style={styles.label}>{t('Nome do grupo')}</Text>
-    <TextInput value={renameTitle} onChangeText={setRenameTitle} maxLength={90} editable={!busy} style={styles.input} accessibilityLabel={t('Novo nome do grupo')}/>
-    <Button title={busy?t('A guardar…'):t('Alterar nome')} disabled={busy||renameTitle.trim().length<2} onPress={()=>{void doRename();}}/>
-    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setPanel(null)}/>
-   </View>:null}
-   {panel==='photo'&&photo?<View style={styles.panel}>
-    <Text style={styles.label}>{t('Nova fotografia do grupo')}</Text>
-    <Image source={{uri:photo.uri}} style={styles.photoPreview} accessibilityLabel={t('Pré-visualização da fotografia do grupo')}/>
-    <Button title={busy?t('A enviar…'):t('Guardar fotografia')} disabled={busy} onPress={()=>{void savePhoto();}}/>
-    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>{setPanel(null);setPhoto(null);}}/>
-   </View>:null}
-   {panel==='add'&&auth.token?<View style={styles.panel}>
-    <Text style={styles.muted}>{t('Escolhe os amigos que queres juntar a esta conversa.')}</Text>
-    <FriendPicker token={auth.token} group={group} selected={picked} onChange={setPicked} disabled={busy} max={MAX_MEMBERS-group.members.length}/>
-    <Button title={busy?t('A adicionar…'):t('Adicionar ao grupo')} disabled={busy||!picked.length} onPress={()=>{void doAdd();}}/>
-    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setPanel(null)}/>
-   </View>:null}
-  </ScrollView>:null}
   <ScrollView ref={historyRef} style={{flex:1}} contentContainerStyle={styles.history} keyboardShouldPersistTaps="handled"
    onContentSizeChange={()=>{if(!loadingOlder)historyRef.current?.scrollToEnd({animated:false});}}>
   {loading?<Loader/>:null}
@@ -315,7 +277,7 @@ export default function GroupChatScreen(){
    {hasMore?<Pressable accessibilityRole="button" disabled={loadingOlder} onPress={()=>{void older();}} style={styles.more}>
     {loadingOlder?<ActivityIndicator color={C.mint}/>:<Text style={styles.moreText}>{t('Carregar mensagens anteriores')}</Text>}</Pressable>:null}
    {!loading&&!messages.length?<Text style={[styles.muted,{textAlign:'center',paddingVertical:16}]}>{t('Ainda não há mensagens neste grupo.')}</Text>:null}
-   {auth.token?<ChatSearchPanel kind="private" conversationId={String(groupId)} token={auth.token}/>:null}
+   {auth.token?<ChatSearchPanel kind="private" conversationId={String(groupId)} token={auth.token} openSignal={searchSignal}/>:null}
    {messages.map(m=>{const mine=isMine(m,me);const quote=replyQuote(messages,m);const gif=!m.deleted?giphyImageUrl(m.text):null;
     const files=chatAttachmentList({...m,deletedAt:m.deleted?m.createdAt:null});
     const location=!m.deleted?chatLocationUrl(m.text):null;
@@ -392,6 +354,41 @@ export default function GroupChatScreen(){
    </View>
   </View>:null}
   </KeyboardFrame>
+  {group?<ConversationDetails visible={infoOpen} onClose={()=>{setInfoOpen(false);setPanel(null);}} group
+   title={title} subtitle={membersLabel(group.members.length)} photo={group.photoUrl||null}
+   actions={[
+    ...(auth.token?[{key:'search',label:t('Pesquisar'),icon:'search' as const,onPress:()=>{setInfoOpen(false);setSearchSignal(n=>n+1);}}]:[]),
+    {key:'mute',label:muted?t('Ativar avisos'):t('Silenciar'),icon:'notifications' as const,disabled:muteBusy,onPress:()=>{void toggleMute();}},
+    ...(creator&&group.members.length<MAX_MEMBERS?[{key:'add',label:t('Adicionar'),icon:'plus' as const,onPress:()=>{setPanel(panel==='add'?null:'add');setPicked([]);setActionError('');}}]:[]),
+    ...(auth.token&&groupId>0?[{key:'call',label:t('Ligar'),icon:'hangup' as const,onPress:()=>{setInfoOpen(false);router.push({pathname:'/messages/call',params:{group:'private:'+groupId,title,media:'voice'}});}}]:[]),
+   ]}
+   members={group.members.map(m=>({username:m.username,name:(m.displayName||m.username)+(m.admin?' ★':''),
+    onRemove:creator&&!m.admin&&!busy?()=>askRemove(m.username,m.displayName):undefined}))}
+   onOpenMember={username=>{setInfoOpen(false);router.push({pathname:'/social/[username]',params:{username}});}}
+   danger={creator?[
+    {key:'rename',label:t('Alterar nome'),danger:false,onPress:()=>{setPanel(panel==='rename'?null:'rename');setRenameTitle(group.title);setActionError('');}},
+    {key:'photo',label:t('Alterar fotografia'),danger:false,disabled:busy,onPress:()=>{void choosePhoto();}},
+   ]:[{key:'leave',label:t('Sair do grupo'),disabled:busy,onPress:()=>askRemove(me,me)}]}>
+   {auth.token?<AvailabilityPanel kind="private" targetId={groupId} token={auth.token}/>:null}
+   {panel==='rename'?<View style={styles.panel}>
+    <Text style={styles.label}>{t('Nome do grupo')}</Text>
+    <TextInput value={renameTitle} onChangeText={setRenameTitle} maxLength={90} editable={!busy} style={styles.input} accessibilityLabel={t('Novo nome do grupo')}/>
+    <Button title={busy?t('A guardar…'):t('Alterar nome')} disabled={busy||renameTitle.trim().length<2} onPress={()=>{void doRename();}}/>
+    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setPanel(null)}/>
+   </View>:null}
+   {panel==='photo'&&photo?<View style={styles.panel}>
+    <Text style={styles.label}>{t('Nova fotografia do grupo')}</Text>
+    <Image source={{uri:photo.uri}} style={styles.photoPreview} accessibilityLabel={t('Pré-visualização da fotografia do grupo')}/>
+    <Button title={busy?t('A enviar…'):t('Guardar fotografia')} disabled={busy} onPress={()=>{void savePhoto();}}/>
+    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>{setPanel(null);setPhoto(null);}}/>
+   </View>:null}
+   {panel==='add'&&auth.token?<View style={styles.panel}>
+    <Text style={styles.muted}>{t('Escolhe os amigos que queres juntar a esta conversa.')}</Text>
+    <FriendPicker token={auth.token} group={group} selected={picked} onChange={setPicked} disabled={busy} max={MAX_MEMBERS-group.members.length}/>
+    <Button title={busy?t('A adicionar…'):t('Adicionar ao grupo')} disabled={busy||!picked.length} onPress={()=>{void doAdd();}}/>
+    <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setPanel(null)}/>
+   </View>:null}
+  </ConversationDetails>:null}
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({

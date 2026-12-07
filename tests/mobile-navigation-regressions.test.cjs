@@ -31,7 +31,7 @@ test('chat attachment menu remains mounted and photo confirmation is next to com
  assert.match(code,/style=\{\[styles\.attachmentOptions,!attachmentsOpen&&styles\.hidden\]\}/);
  assert.ok(code.indexOf('{photo?<View')>code.indexOf('</ScrollView>'));
  assert.ok(code.indexOf('{photo?<View')<code.indexOf('style={styles.composer}'));
- assert.match(code,/safetyOpen\?<\>/);
+ assert.match(code,/<ConversationDetails visible=\{safetyOpen\}/);
 });
 
 test('session detail ignores delayed responses after navigation or account changes',()=>{

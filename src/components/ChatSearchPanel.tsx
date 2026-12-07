@@ -7,8 +7,10 @@ import {chatMessageContext,searchChatMessages} from '../lib/chat-search-api';
 import type {ChatSearchHit} from '../lib/chat-search-api';
 import type {ChatReactionKind} from '../lib/chat-reactions-api';
 
-export default function ChatSearchPanel({kind,conversationId,token,enabled=true}:{
+export default function ChatSearchPanel({kind,conversationId,token,enabled=true,openSignal}:{
  kind:ChatReactionKind;conversationId:string;token:string|null|undefined;enabled?:boolean;
+ /** Opened from the conversation's «Detalhes» page: no magnifier in the chat; each new value opens it. */
+ openSignal?:number;
 }){
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[searched,setSearched]=useState('');
  const [hits,setHits]=useState<ChatSearchHit[]>([]),[context,setContext]=useState<ChatSearchHit[]>([]);
@@ -21,6 +23,7 @@ export default function ChatSearchPanel({kind,conversationId,token,enabled=true}
   setOpen(false);setQuery('');setSearched('');setHits([]);setContext([]);setSelected(null);setHasMore(false);setPage(0);setBusy(false);setError('');
  },[identity]);
  useEffect(()=>()=>{generation.current++;},[]);
+ useEffect(()=>{if(openSignal)setOpen(true);},[openSignal]);
  const run=async(nextPage:number,term:string)=>{
   if(!enabled||!token||working.current)return;
   const normalized=term.trim();
@@ -56,6 +59,7 @@ export default function ChatSearchPanel({kind,conversationId,token,enabled=true}
   }
  };
  if(!token||!enabled)return null;
+ if(openSignal!==undefined&&!open)return null;
  return <View style={[styles.wrap,open&&{width:'100%'}]}>
   <Pressable accessibilityRole="button" accessibilityLabel={open?t('Fechar pesquisa de mensagens'):t('Pesquisar mensagens')}
    accessibilityState={{expanded:open}} onPress={()=>{generation.current++;working.current=false;setOpen(v=>!v);setBusy(false);setError('');}}

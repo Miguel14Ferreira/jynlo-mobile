@@ -20,10 +20,11 @@ test('user reporting and blocking use authenticated backend endpoints',()=>{
 
 test('direct chat exposes reporting and blocking without allowing blocked sends',()=>{
  const screen=read('app/messages/[peer].tsx');
- assert.match(screen,/Avisos, bloquear e denunciar/);
- assert.match(screen,/Denunciar utilizador/);
- assert.match(screen,/Bloquear utilizador/);
- assert.match(screen,/Desbloquear utilizador/);
+ // Block and report live in the conversation's «Detalhes» page (tap the name), like Instagram / WhatsApp.
+ assert.match(screen,/<ConversationDetails visible=\{safetyOpen\}/);
+ assert.match(screen,/key:'report'/);
+ assert.match(screen,/Bloquear utilizador\?/);
+ assert.match(screen,/Desbloquear utilizador\?/);
  assert.match(screen,/await reportUser\(peer,submittedReason,actorToken\)/);
  assert.match(screen,/await blockUser\(peer,actorToken\)/);
  assert.match(screen,/await unblockUser\(peer,actorToken\)/);

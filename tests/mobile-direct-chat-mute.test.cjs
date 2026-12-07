@@ -13,8 +13,7 @@ test('direct conversation exposes server-synced notification preference controls
  assert.match(direct,/setConversationMuted\('direct',peer,next,token\)/);
  assert.match(direct,/isConversationMuted\(confirmed,'direct',peer\)/);
  assert.match(direct,/Avisos silenciados/);
- assert.match(direct,/Avisos ativos/);
- assert.match(direct,/Silenciar avisos desta conversa/);
+ assert.match(direct,/key:'mute',label:muted\?'Ativar avisos':'Silenciar'/);
  assert.match(direct,/pendingMuteWrites\.current\.has\(identity\)/);
  assert.match(direct,/generation\.current===version&&conversation\.current===identity/);
  assert.match(direct,/setMuteKnown\(false\);setMuted\(false\)/);
