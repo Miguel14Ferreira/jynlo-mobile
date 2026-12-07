@@ -3,7 +3,9 @@ import {DEMO_MODE,request} from './api';
 export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER';
 export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean;
  /** Paid inside the app (Stripe): the organiser can refund it. */
- paidOnline?:boolean}
+ paidOnline?:boolean;
+ /** Guests only (organiser, unpaid): personal payment link token to send them. */
+ payToken?:string|null}
 export interface SessionPayments{
  priceAmount:number|null;organiser:boolean;method:PaymentMethod|null;mbwayPhone:string|null;
  /** TRANSFER: bank transfer outside the app (shown when the MB WAY number would be). */

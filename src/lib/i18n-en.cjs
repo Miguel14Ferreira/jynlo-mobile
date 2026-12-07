@@ -5298,5 +5298,7 @@ const EN={
  "Cancelar a reserva de {when}? O recinto é avisado.":"Cancel the booking on {when}? The venue will be told.",
  "Cancelar o pedido de {when}? O recinto é avisado.":"Cancel the request for {when}? The venue will be told.",
  "Se já pagaste, combina a devolução com o recinto.":"If you already paid, arrange the refund with the venue.",
+ "Pagar o meu lugar":"Pay for my place",
+ "Confirmaste sem conta? Escolhe o teu nome para pagar.":"Confirmed without an account? Pick your name to pay.",
 };
 module.exports={EN};

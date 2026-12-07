@@ -9,6 +9,8 @@ import {sessionShareUrl} from '../../src/lib/share-links.cjs';
 import {t} from '../../src/lib/i18n';
 import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {watchSession} from '../../src/lib/session-live';
+import GuestPayPick from '../../src/components/GuestPayPick';
+import * as WebBrowser from 'expo-web-browser';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
@@ -52,7 +54,7 @@ function ParticipantAvatar({participant}:{participant:SessionParticipant}){
 const PROBLEM_LABELS:Record<'NOT_OCCURRED'|'VENUE_PROBLEM'|'OTHER',string>={NOT_OCCURRED:'O jogo não aconteceu',VENUE_PROBLEM:'Problema com o recinto',OTHER:'Outro problema'};
 export default function SessionScreen(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
-  const params=useLocalSearchParams<{id:string;guest?:string;join?:string;promote?:string;chat?:string;manage?:string}>();
+  const params=useLocalSearchParams<{id:string;guest?:string;join?:string;promote?:string;chat?:string;manage?:string;pagar?:string}>();
   const {id:rawId,guest:rawGuest}=params;
   // "Ver detalhes" shows the game at a glance; links to an action open the full page ("Gerir jogo").
   const [manage,setManage]=useState(Boolean(params.join||params.promote||params.chat||params.manage));
@@ -109,6 +111,15 @@ export default function SessionScreen(){
   // panel is only for people without an account. Players already in never see «Confirmar».
   const alreadyIn=Boolean(detail?.joined||detail?.waitlisted||owner);
   const guestInvite=Boolean(guestToken&&!auth.token);
+  // A guest's personal payment link (no account): the same payment page as the website, in the in-app browser
+  // (MB WAY number, IBAN or «Pagar» with Stripe). Opened once, then the game screen stays underneath.
+  const payLink=typeof params.pagar==='string'&&/^[1-9][0-9]{0,18}\.[A-Za-z0-9_-]{43}$/.test(params.pagar)?params.pagar:null;
+  const payLinkOpened=useRef('');
+  useEffect(()=>{
+   if(!payLink||!Number.isSafeInteger(id)||id<=0||payLinkOpened.current===payLink)return;
+   payLinkOpened.current=payLink;
+   void WebBrowser.openBrowserAsync('https://jynlosports.com/menu/events/'+id+'?pagar='+encodeURIComponent(payLink)).catch(()=>undefined);
+  },[payLink,id]);
   // Community call-ups: the organiser may organise without taking a place, and join or leave later.
   const communityGame=!!detail&&(detail.communityId!=null||detail.audience==='COMMUNITY_ONLY');
   // A verified cancelled session always offers a reusable public-only notice.
@@ -567,6 +578,7 @@ export default function SessionScreen(){
       <Button secondary title={auth.username?t('Não és @{u}? Terminar sessão e inscrever outra pessoa',{u:auth.username}):t('Não és tu? Terminar sessão e inscrever outra pessoa')}
         disabled={busy} onPress={switchInvitedPerson}/>
     </>:null}
+    {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestPayPick sessionId={id} inviteToken={guestToken}/>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}

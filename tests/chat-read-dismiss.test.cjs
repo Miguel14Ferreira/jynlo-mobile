@@ -27,3 +27,10 @@ test('cancelling a booking asks first (confirmed and paid ones included)',()=>{
  assert.match(src,/style:'destructive',onPress:\(\)=>\{void cancel\(b\);\}/);
  assert.doesNotMatch(src,/onPress=\{\(\)=>\{void cancel\(b\);\}\}/);
 });
+test('guests without an account pay by coming back to the invitation (pick their name on another phone)',()=>{
+ const pick=read('src/components/GuestPayPick.tsx'),screen=read('app/sessions/[id].tsx'),links=read('src/lib/native-app-links.cjs');
+ assert.match(pick,/guest-requests\/unpaid/);
+ assert.match(pick,/guest-requests\/pay-by-invite/);
+ assert.match(screen,/<GuestPayPick sessionId=\{id\} inviteToken=\{guestToken\}\/>/);
+ assert.match(links,/searchParams\.get\('pagar'\)/);
+});

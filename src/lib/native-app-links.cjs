@@ -46,6 +46,10 @@ function nativeRouteForWebLink(path){
   // visibility checks; do not propagate passwords or guest tokens.
   const organizerSession=url.pathname.match(/^\/menu\/events\/([1-9]\d*)$/);
   if(organizerSession&&Number.isSafeInteger(Number(organizerSession[1]))){
+   // A guest's personal payment link (sent by the organiser): the payment page opens in the browser.
+   const pay=url.searchParams.get('pagar');
+   if(pay&&/^[1-9][0-9]{0,18}\.[A-Za-z0-9_-]{43}$/.test(pay))
+    return '/sessions/'+organizerSession[1]+'?pagar='+encodeURIComponent(pay);
    const guest=url.searchParams.get('guest');
    if(guest&&/^[A-Za-z0-9_-]{43}$/.test(guest))
     return '/sessions/'+organizerSession[1]+'?guest='+encodeURIComponent(guest);
