@@ -6,6 +6,13 @@ import {Button,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {safeRedirect} from '../src/lib/routes.cjs';
 import {C} from '../src/lib/theme';
+/** The server answers a wrong code with its generic login message; here the only thing typed was the code. */
+function mfaErrorMessage(e:unknown):string{
+  const raw=e instanceof Error?e.message:'';
+  if(!raw||/password|utilizador|credenc|incorret|inv[aá]lid|username/i.test(raw))
+    return t('Código errado. Confirma o código de 6 dígitos na app de autenticação e tenta novamente.');
+  return raw;
+}
 export default function MfaScreen(){
  const router=useRouter();const auth=useAuth();
  const p=useLocalSearchParams<{redirect?:string}>();
@@ -31,7 +38,7 @@ export default function MfaScreen(){
  },[resendAfter,expiresAt]);
  async function submit(){if(requestInFlight.current)return;requestInFlight.current=true;setBusy(true);setError('');setNotice('');
    try{await auth.completeMfa(code.trim());setCode('');router.replace(redirect as any);}
-   catch(e){setError(e instanceof Error?e.message:t('Código não aceite.'));}
+   catch(e){setError(mfaErrorMessage(e));}
    finally{requestInFlight.current=false;setBusy(false);}}
  async function requestNewCode(){
    if(requestInFlight.current||secondsUntilResend>0)return;requestInFlight.current=true;setBusy(true);setError('');setNotice('');
@@ -46,9 +53,9 @@ export default function MfaScreen(){
    {expired?<Message tone="error">{t('Código expirado. Carrega em «Tentar novamente» para continuar.')}</Message>:null}
    {error&&!expired?<Message tone="error">{error}</Message>:null}
    {notice?<Message>{notice}</Message>:null}
-   <TextInput style={[styles.input,expired&&styles.inputLocked]} value={code} onChangeText={setCode} keyboardType="number-pad"
+   <TextInput style={[styles.input,expired&&styles.inputLocked]} value={code} onChangeText={v=>setCode(v.replace(/\D/g,'').slice(0,6))} maxLength={6} keyboardType="number-pad"
      editable={!expired} autoComplete="one-time-code" placeholder={t('Código de 6 dígitos')} placeholderTextColor={C.muted}/>
-   <Button title={busy?t('A verificar…'):t('Confirmar código')} disabled={busy||expired||!code.trim()||!auth.challengeId} onPress={()=>{void submit();}}/>
+   <Button title={busy?t('A verificar…'):t('Confirmar código')} disabled={busy||expired||code.trim().length!==6||!auth.challengeId} onPress={()=>{void submit();}}/>
    {expired||(expiresAt===null&&auth.challengeId)?<Button title={secondsUntilResend>0?t('Tentar novamente ({a}s)',{a:secondsUntilResend}):t('Tentar novamente')} secondary disabled={busy||!auth.challengeId||secondsUntilResend>0} onPress={()=>{void requestNewCode();}}/>:null}
    {!auth.challengeId?<Message>{t('Para confirmares o código, volta ao ecrã de login.')}</Message>:null}
  </Page>;

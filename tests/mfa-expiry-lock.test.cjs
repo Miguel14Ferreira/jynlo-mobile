@@ -5,7 +5,7 @@ test('MFA screen counts down, locks the field when the code expires and only the
  const s=read('app/mfa.tsx');
  assert.match(s,/const expired=!!auth\.challengeId&&expiresAt!==null&&now>=expiresAt/);
  assert.match(s,/editable=\{!expired\}/);
- assert.match(s,/disabled=\{busy\|\|expired\|\|!code\.trim\(\)/);
+ assert.match(s,/disabled=\{busy\|\|expired\|\|code\.trim\(\)\.length!==6/);
  assert.match(s,/\{expired\|\|\(expiresAt===null&&auth\.challengeId\)\?<Button title=\{secondsUntilResend>0\?t\('Tentar novamente/);
  assert.match(s,/t\('O código expira em \{a\}',\{a:countdown\}\)/);
  const a=read('src/lib/auth.tsx');

@@ -1505,7 +1505,6 @@ const EN={
   "Câmara sem autorização": "Camera not allowed",
   "Código de 6 dígitos": "6-digit code",
   "Código inválido. Confirma a hora do telemóvel e usa o código atual.": "Invalid code. Check your phone's time and use the current code.",
-  "Código não aceite.": "Code not accepted.",
   "Código postal": "Postcode",
   "DATA (AAAA-MM-DD)": "DATE (YYYY-MM-DD)",
   "DATA E HORA": "DATE AND TIME",
@@ -5298,5 +5297,6 @@ const EN={
  "Não és tu? Terminar sessão e inscrever outra pessoa":"Not you? Sign out and sign up someone else",
  "Inscrever outra pessoa":"Sign up someone else",
  "Vais terminar a sessão de @{u} neste telemóvel. Depois confirmas a presença com o teu nome ou com a tua conta.":"This signs @{u} out on this phone. Then confirm with your name or your own account.",
+ "Código errado. Confirma o código de 6 dígitos na app de autenticação e tenta novamente.":"Wrong code. Check the 6-digit code in your authenticator app and try again.",
 };
 module.exports={EN};
