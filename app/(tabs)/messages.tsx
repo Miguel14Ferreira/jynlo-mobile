@@ -42,6 +42,7 @@ export default function MessagesScreen(){
  const [search,setSearch]=useState(''),[unreadOnly,setUnreadOnly]=useState(false);
  // Search and filters are hidden by default: they take half the screen and most visits only open a chat.
  const [filtersOpen,setFiltersOpen]=useState(false);
+ const [moreKinds,setMoreKinds]=useState(false);
  const [conversationKind,setConversationKind]=useState<'all'|'direct'|'private'|'team'|'community'|'session'>('all');
  const identity=useRef('');
  const sameIdentity=!!auth.token&&!!auth.username&&identity.current===auth.username+'|'+auth.token;
@@ -175,19 +176,15 @@ export default function MessagesScreen(){
   <View style={styles.headerRow}>
    <View style={styles.headerCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text></View>
    {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={filtersOpen?t('Esconder pesquisa e filtros'):t('Pesquisar e filtrar conversas')} accessibilityState={{expanded:filtersOpen}}
-    onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search||unreadOnly)&&{borderColor:T.accent}]}>
+    onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search)&&{borderColor:T.accent}]}>
     <JynloIcon name="search" size={22} color={T.accent}/></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir notificações')} onPress={()=>router.push('/notifications')} style={styles.notificationAction}><JynloIcon name="notifications" size={22} color={T.accent}/>{sameIdentity&&notificationUnread>0?<Text style={styles.notificationCount}>{notificationUnread>99?'99+':notificationUnread}</Text>:null}</Pressable>
   </View>
-  {auth.token&&(filtersOpen||!!search||unreadOnly)?<View style={styles.searchBox}>
+  {auth.token&&(filtersOpen||!!search)?<View style={styles.searchBox}>
    <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas ou pessoas…')}
     placeholderTextColor={C.muted} style={styles.searchInput} autoCapitalize="none"
     accessibilityLabel={t('Pesquisar conversas ou pessoas na Jynlo')}/>
    <View style={styles.filterRow}>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('Mostrar apenas conversas não lidas')} accessibilityState={{selected:unreadOnly}}
-      onPress={()=>setUnreadOnly(current=>!current)} style={[styles.filterChip,unreadOnly&&styles.filterActive]}>
-      <Text style={[styles.filterText,unreadOnly&&styles.filterTextActive]}>{t('Não lidas · {a}',{a:unreadTotal})}</Text>
-    </Pressable>
     {!!search?<Pressable accessibilityRole="button" accessibilityLabel={t('Limpar pesquisa de conversas')} onPress={()=>setSearch('')} style={styles.clearSearch}><Text style={styles.clearSearchText}>{t('Limpar ×')}</Text></Pressable>:null}
    </View>
    <Text style={styles.tiny}>{t('{a} de {b} conversas',{a:displayed.length,b:sameIdentity?items.length:0})}</Text>
@@ -206,12 +203,25 @@ export default function MessagesScreen(){
     <Text style={styles.alertText}>{t('Tens {a} convite(s) para comunidades',{a:invites.length})}</Text><Text style={styles.arrow}>›</Text>
   </Pressable>:null}
   {/* A «Sóbria»: filter by kind, like any chat app; the less used shortcuts live at the end of the list. */}
-  {auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
-    {([['all','Todas'],['direct','Privadas'],['session','Jogos'],['community','Comunidades'],['private','Grupos'],['team','Equipas']] as const).map(([kind,label])=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t('Filtrar conversas: ')+t(label)} accessibilityState={{selected:conversationKind===kind}}
+  {/* Like WhatsApp: Todas, Não lidas, Privadas, Comunidades; «+» shows Jogos, Grupos and Equipas (same as the website). */}
+  {auth.token?<View style={styles.kindRow}>
+    {(()=>{const base=[['all','Todas'],['direct','Privadas'],['community','Comunidades']] as const;
+     const extra=[['session','Jogos'],['private','Grupos'],['team','Equipas']] as const;
+     const shown=[...base,...extra.filter(([kind])=>moreKinds||conversationKind===kind)];
+     const chip=(kind:typeof shown[number][0],label:string)=><Pressable key={kind} accessibilityRole="button" accessibilityLabel={t('Filtrar conversas: ')+t(label)} accessibilityState={{selected:conversationKind===kind}}
       onPress={()=>setConversationKind(kind)} style={[styles.kindChip,conversationKind===kind&&styles.kindChipActive]}>
-      <Text style={[styles.kindText,conversationKind===kind&&styles.kindTextActive]}>{t(label)}</Text>
-    </Pressable>)}
-  </ScrollView>:null}
+      <Text style={[styles.kindText,conversationKind===kind&&styles.kindTextActive]}>{t(label)}</Text></Pressable>;
+     return <>
+      {chip('all','Todas')}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Mostrar apenas conversas não lidas')} accessibilityState={{selected:unreadOnly}}
+       onPress={()=>setUnreadOnly(current=>!current)} style={[styles.kindChip,unreadOnly&&styles.kindChipActive]}>
+       <Text style={[styles.kindText,unreadOnly&&styles.kindTextActive]}>{unreadTotal>0?t('Não lidas · {a}',{a:unreadTotal}):t('Não lidas')}</Text></Pressable>
+      {shown.filter(([kind])=>kind!=='all').map(([kind,label])=>chip(kind,label))}
+      <Pressable accessibilityRole="button" accessibilityLabel={moreKinds?t('Menos filtros'):t('Mais filtros')} accessibilityState={{expanded:moreKinds}}
+       onPress={()=>setMoreKinds(v=>!v)} style={[styles.kindChip,styles.kindMore]}>
+       <Text style={styles.kindText}>{moreKinds?'−':'+'}</Text></Pressable>
+     </>;})()}
+  </View>:null}
   {auth.token&&requestCount>0?<Pressable accessibilityRole="button" onPress={()=>router.push('/messages/requests')} style={styles.alert}>
     <Text style={styles.alertText}>{requestCount===1?t('1 pedido de mensagem'):t('{n} pedidos de mensagem',{n:requestCount})}</Text><Text style={styles.arrow}>›</Text>
   </Pressable>:null}
@@ -275,6 +285,8 @@ export default function MessagesScreen(){
 const T=MobileTheme.colors;
 const styles=StyleSheet.create({
  shortcutRow:{gap:8,paddingVertical:2},
+ kindRow:{flexDirection:'row',flexWrap:'wrap',gap:6,paddingVertical:2},
+ kindMore:{minWidth:44,alignItems:'center'},
  shortcutChip:{paddingHorizontal:14,minHeight:40,borderRadius:20,borderWidth:1,borderColor:T.border,backgroundColor:T.surface,justifyContent:'center'},
  shortcutText:{color:C.white,fontWeight:'800',fontSize:13},
  storyRepliesShortcut:{flexDirection:'row',alignItems:'center',gap:11,minHeight:74,padding:12,backgroundColor:T.surface,borderColor:T.border,borderWidth:1,borderRadius:MobileTheme.radius.lg},
