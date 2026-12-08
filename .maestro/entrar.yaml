@@ -15,9 +15,9 @@ appId: com.jynlo.app
     text: "(Aguardar|Wait)"
     optional: true
 - extendedWaitUntil:
-    visible: "(Entrar na Jynlo.*|Sign in to Jynlo.*|Explorar como visitante|Explore as a guest)"
+    visible: "(Entrar com .*|Sign in with .*|Entrar na Jynlo.*|Sign in to Jynlo.*|Explorar como visitante|Explore as a guest)"
     timeout: 90000
-- tapOn: "(Entrar na Jynlo.*|Sign in to Jynlo.*)"
+- tapOn: "(Entrar com .*|Sign in with .*|Entrar na Jynlo.*|Sign in to Jynlo.*)"
 - extendedWaitUntil:
     visible: "(Nome de utilizador|Username)"
     timeout: 20000
