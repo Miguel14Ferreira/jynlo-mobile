@@ -117,6 +117,8 @@ export default function BookCourtScreen(){
       <Button title={busy?t('A enviar…'):t('Pedir reserva')} disabled={busy} onPress={()=>{void send();}}/>
       <Button secondary title={t('Cancelar')} onPress={()=>setPicked(null)}/>
       <Text style={styles.muted}>{v.paymentMethod==='MBWAY'?t('Depois de o recinto confirmar, pagas por MB WAY.'):v.paymentMethod==='ONLINE'?t('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).'):t('Pagas no recinto.')}</Text>
+      <Text style={styles.muted}>↩️ {(v.cancelHours??0)>0?t('Podes cancelar até {n} h antes.',{n:v.cancelHours??0}):t('Podes cancelar até à hora do jogo.')} {v.refundMode==='ALWAYS'?t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
+       :v.refundMode==='NEVER'?t('Se cancelares, o pagamento não é devolvido.'):t('A devolução de pagamentos fica ao critério do recinto.')}</Text>
      </>:<Button title={t('Entra para pedir a reserva')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/book-court'}})}/>}
     </View>:null}
    </View>)}
