@@ -325,19 +325,31 @@ export default function VenueManageScreen(){
   <View style={styles.card}>
    <Text style={styles.h2}>{t('Pagamento das reservas')}</Text>
    <Text style={styles.muted}>{t('Como queres receber as reservas? A Jynlo não cobra nada e não recebe nem guarda dinheiro.')}</Text>
-   <View style={styles.chips}>
-    {(online?.available?['MBWAY','IN_PERSON','ONLINE'] as const:['MBWAY','IN_PERSON'] as const).map(m=><Pressable key={m} accessibilityRole="radio" accessibilityState={{checked:payMethod===m}}
-      onPress={()=>setPayMethod(m)} style={[styles.chip,payMethod===m&&styles.chipOn]}>
-     <Text style={[styles.chipText,payMethod===m&&styles.chipTextOn]}>{m==='MBWAY'?''+t('MB WAY'):m==='ONLINE'?''+t('Automático'):''+t('No local')}</Text>
-    </Pressable>)}
-   </View>
-   {payMethod==='MBWAY'?<>
-    <TextInput value={payPhone} onChangeText={setPayPhone} maxLength={20} keyboardType="phone-pad" placeholder="912 345 678"
-     placeholderTextColor={C.muted} accessibilityLabel={t('Número MB WAY do recinto')} style={styles.input}/>
-    <Text style={styles.muted}>{t('Só quem tem uma reserva confirmada vê este número.')}</Text>
+   {(()=>{const manual=payMethod==='MBWAY'||payMethod==='IN_PERSON';return <>
+   <Pressable accessibilityRole="radio" accessibilityState={{checked:manual}} onPress={()=>{if(!manual)setPayMethod('MBWAY');}} style={[styles.payType,manual&&styles.payTypeOn]}>
+    <Text style={styles.strong}>🤝 {t('Pagamento fora da app (manual)')}</Text>
+    <Text style={styles.muted}>{t('Confirmas o pedido e o jogador paga-te fora da app, da forma que escolheres.')}</Text>
+   </Pressable>
+   {manual?<>
+    <View style={styles.chips}>
+     {(['MBWAY','IN_PERSON'] as const).map(m=><Pressable key={m} accessibilityRole="radio" accessibilityState={{checked:payMethod===m}}
+       onPress={()=>setPayMethod(m)} style={[styles.chip,payMethod===m&&styles.chipOn]}>
+      <Text style={[styles.chipText,payMethod===m&&styles.chipTextOn]}>{m==='MBWAY'?t('MB WAY para o número do recinto'):t('No recinto (dinheiro, cartão…)')}</Text>
+     </Pressable>)}
+    </View>
+    {payMethod==='MBWAY'?<>
+     <TextInput value={payPhone} onChangeText={setPayPhone} maxLength={20} keyboardType="phone-pad" placeholder="912 345 678"
+      placeholderTextColor={C.muted} accessibilityLabel={t('Número MB WAY do recinto')} style={styles.input}/>
+     <Text style={styles.muted}>{t('Só quem tem uma reserva confirmada vê este número.')}</Text>
+    </>:null}
+    <Text style={styles.muted}>{t('Marcas «Pagamento recebido» quando o dinheiro chegar.')}</Text>
    </>:null}
+   {online?.available?<Pressable accessibilityRole="radio" accessibilityState={{checked:payMethod==='ONLINE'}} onPress={()=>setPayMethod('ONLINE')} style={[styles.payType,payMethod==='ONLINE'&&styles.payTypeOn]}>
+    <Text style={styles.strong}>⚡ {t('Pagamento na app (automático)')}</Text>
+    <Text style={styles.muted}>{t('O jogador paga na Jynlo ao reservar, por MB WAY ou cartão, e a reserva fica confirmada sozinha.')}</Text>
+   </Pressable>:null}
    {payMethod==='ONLINE'?<>
-    <Text style={styles.muted}>{t('O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.')}</Text>
+    <Text style={styles.muted}>{t('Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.')}</Text>
     {online?.chargesEnabled?<Text style={styles.ok}>{t('A conta Stripe do recinto está ativa.')}</Text>
      :adminSetup?<Text style={styles.muted}>{t('Só quem gere o recinto pode ligar a conta Stripe da empresa.')}</Text>
      :<>
@@ -345,6 +357,7 @@ export default function VenueManageScreen(){
       <Button secondary title={(online?.connected?t('Continuar na Stripe'):t('Ligar conta Stripe do recinto'))+' ↗'} disabled={busy} onPress={()=>{void startOnboarding();}}/>
      </>}
    </>:null}
+   </>;})()}
    <Button title={t('Guardar pagamento')} disabled={busy||!payMethod||(payMethod==='ONLINE'&&!online?.chargesEnabled)} onPress={()=>{void storePayment();}}/>
    {payMsg?<Text style={styles.ok}>{payMsg}</Text>:null}
    {payError?<Text style={styles.error}>{payError}</Text>:null}
@@ -440,6 +453,8 @@ const styles=StyleSheet.create({
  ok:{color:tc('#7ae5c5'),fontWeight:'800'},
  block:{gap:8,padding:12,borderRadius:12,backgroundColor:tc('rgba(255,180,180,.08)')},
  blockLink:{minHeight:44,justifyContent:'center'},blockLinkText:{color:tc('#ffb4b4'),fontWeight:'700',textDecorationLine:'underline'},
+ payType:{gap:4,padding:12,borderRadius:14,borderWidth:1,borderColor:'rgba(148,190,200,.25)'},
+ payTypeOn:{borderColor:'#62e6c4',backgroundColor:'rgba(98,230,196,.06)'},
  cancelBox:{gap:8,padding:12,borderRadius:14,borderWidth:1,borderColor:'rgba(255,180,180,.35)',backgroundColor:'rgba(255,180,180,.06)'},
  payRow:{gap:8},
  error:{color:tc('#ffb4b4'),fontSize:14}

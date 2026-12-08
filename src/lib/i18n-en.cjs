@@ -2,12 +2,19 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "Pagamento fora da app (manual)":"Payment outside the app (manual)",
+ "Confirmas o pedido e o jogador paga-te fora da app, da forma que escolheres.":"You confirm the request and the player pays you outside the app, however you choose.",
+ "MB WAY para o número do recinto":"MB WAY to the venue’s number",
+ "No recinto (dinheiro, cartão…)":"At the venue (cash, card…)",
+ "Marcas «Pagamento recebido» quando o dinheiro chegar.":"Mark “Payment received” when the money arrives.",
+ "Pagamento na app (automático)":"Payment in the app (automatic)",
+ "O jogador paga na Jynlo ao reservar, por MB WAY ou cartão, e a reserva fica confirmada sozinha.":"The player pays on Jynlo when booking, by MB WAY or card, and the booking is confirmed automatically.",
+ "Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.":"You need a Stripe account: the money goes straight to it. Stripe takes its fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
  "Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.":"You pay in the app now (MB WAY or card) and the booking is confirmed.",
  "Reservar e pagar":"Book and pay",
  "À espera de pagamento":"Waiting for payment",
  "Ao pagar, a reserva fica confirmada. Tens até às {t}; depois o horário fica livre.":"Paying confirms the booking. You have until {t}; after that the slot is released.",
  "O jogador está a pagar. A reserva fica confirmada sozinha quando o pagamento chegar.":"The player is paying. The booking is confirmed automatically when the payment arrives.",
- "O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.":"The player pays in the app (MB WAY or card) when booking and the booking is confirmed automatically, with nothing for you to answer. You need a Stripe account: the money goes straight to it. Stripe takes its fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
  "És o responsável por este recinto? Entra ou cria conta para pedir a gestão.":"Do you run this venue? Sign in or create an account to ask to manage it.",
  "O meu recinto":"My venue",
  "Os meus recintos":"My venues",
