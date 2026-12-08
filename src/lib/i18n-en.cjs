@@ -2,6 +2,7 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "És o responsável por este recinto? Entra ou cria conta para pedir a gestão.":"Do you run this venue? Sign in or create an account to ask to manage it.",
  "O meu recinto":"My venue",
  "Os meus recintos":"My venues",
  "Remover campo":"Remove court",

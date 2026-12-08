@@ -159,6 +159,9 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
      {claimError?<Text style={styles.error}>{claimError}</Text>:null}
    </View>}
   </View>:null}
+  {!token?<Pressable accessibilityRole="button" onPress={()=>router.push('/login')} style={styles.link}>
+   <Text style={styles.linkText}>{t('És o responsável por este recinto? Entra ou cria conta para pedir a gestão.')}</Text>
+  </Pressable>:null}
  </View>;
 }
 
