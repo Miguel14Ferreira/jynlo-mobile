@@ -312,6 +312,7 @@ export default function VenueManageScreen(){
      <Text style={styles.muted}>{t('Disponível')}</Text>
      <Switch value={c.active} onValueChange={v=>editCourt(i,{active:v})} accessibilityLabel={t('Disponível')}/>
     </View>
+    <Button secondary title={t('Remover campo')} onPress={()=>{setCourts(list=>list.filter((_,j)=>j!==i));setCourtsMsg(t('Carrega em «Guardar campos» para confirmar.'));}}/>
    </View>)}
    <Button secondary title={'＋ '+t('Adicionar campo')}
     onPress={()=>setCourts(list=>[...list,{id:null,name:t('Campo {n}',{n:list.length+1}),sport:'',price:'',slotMinutes:60,active:true}])}/>

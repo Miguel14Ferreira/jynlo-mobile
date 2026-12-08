@@ -2,6 +2,10 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "Remover campo":"Remove court",
+ "Carrega em «Guardar campos» para confirmar.":"Press “Save courts” to confirm.",
+ "O teu recinto":"Your venue",
+ "Gerir recinto":"Manage venue",
  "Cancelar esta reserva?":"Cancel this booking?",
  "O jogador é avisado com o motivo.":"The player is told the reason.",
  "Motivo (obrigatório)":"Reason (required)",

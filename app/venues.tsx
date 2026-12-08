@@ -10,7 +10,7 @@ import {C} from '../src/lib/theme';
 import {DEMO_MODE} from '../src/lib/api';
 import {useAuth} from '../src/lib/auth';
 import type {VenueSummary} from '../src/lib/types';
-import {acceptingVenues} from '../src/lib/venue-jynlo-api';
+import {acceptingVenues,managedVenues,type ManagedVenue} from '../src/lib/venue-jynlo-api';
 export default function VenuesScreen(){
  const router=useRouter();const auth=useAuth();const [city,setCity]=useState('');const [term,setTerm]=useState('');
  const [list,setList]=useState<VenueSummary[]>([]);const [loading,setLoading]=useState(false);
@@ -21,7 +21,15 @@ export default function VenuesScreen(){
   try{const result=await venues({name:term,city});setList(result.venues);}catch(e){setError(e instanceof Error?e.message:t('Não foi possível pesquisar recintos.'));}finally{setLoading(false);}
  },[term,city]);
  useFocusEffect(useCallback(()=>{void search();},[search]));
+ /** Venues this person manages: a direct way into their panel. */
+ const [mine,setMine]=useState<ManagedVenue[]>([]);
+ useEffect(()=>{if(!auth.token||DEMO_MODE){setMine([]);return;}let alive=true;
+  managedVenues(auth.token).then(l=>{if(alive)setMine(l||[]);}).catch(()=>{});return()=>{alive=false;};},[auth.token]);
  return <Page><DemoBanner/>
+ {mine.map(v=><Pressable key={v.venueId} accessibilityRole="button" onPress={()=>router.push({pathname:'/venues/[id]/manage',params:{id:String(v.venueId)}} as never)} style={styles.bookBanner}>
+  <Text style={styles.bookBannerText}>{t('O teu recinto')}: {v.name}{v.pendingRequests?' · '+(v.pendingRequests===1?t('1 pedido por responder'):t('{n} pedidos por responder',{n:v.pendingRequests})):''}</Text>
+  <Text style={styles.bookBannerLink}>{t('Gerir recinto')} ›</Text>
+ </Pressable>)}
  {accepting.length?<Pressable accessibilityRole="button" onPress={()=>router.push('/book-court' as never)} style={styles.bookBanner}>
   <Text style={styles.bookBannerText}>{t('Há recintos que aceitam reservas na Jynlo. Vê os horários livres por dia, hora e zona.')}</Text>
   <Text style={styles.bookBannerLink}>{t('Ver horários livres')} ›</Text>
