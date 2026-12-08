@@ -1,13 +1,13 @@
 import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,Text,TextInput,View,Linking} from 'react-native';
 import {useRouter} from 'expo-router';
 import {t,useLanguage} from '../src/lib/i18n';
 import {useAuth} from '../src/lib/auth';
 import {Button,Loader,Message,Page} from '../src/components/UI';
 import {C} from '../src/lib/theme';
 import {bookingError} from '../src/components/VenueJynloBooking';
-import {requestBooking,searchCourts,type BookingSlot,type CourtSlots,type VenueAvailability,type VenueBooking} from '../src/lib/venue-jynlo-api';
+import {bookingCheckout,requestBooking,searchCourts,type BookingSlot,type CourtSlots,type VenueAvailability,type VenueBooking} from '../src/lib/venue-jynlo-api';
 import {createGameParams,formatPrice,lisbonTime,nextLisbonDays} from '../src/lib/venue-jynlo-booking.cjs';
 
 const COURT_SPORTS=['Padel','Ténis','Futebol','Futsal','Basquetebol','Voleibol','Badminton','Squash','Pickleball'];
@@ -54,6 +54,14 @@ export default function BookCourtScreen(){
   setBusy(true);setError('');
   try{
    const booking=await requestBooking(p.venue.venueId,auth.token,p.court.courtId,p.slot.start,note.trim()||null,null);
+   // Automatic payment: straight to the payment page; paying confirms the booking.
+   if(booking.payBy){
+    const link=await bookingCheckout(booking.id,auth.token);
+    setPicked(null);setNote('');
+    if(link?.url?.startsWith('https://'))await Linking.openURL(link.url);
+    router.push('/venue-bookings' as never);
+    return;
+   }
    setDone({booking,sport:p.court.sport||sport||null});
    setPicked(null);setNote('');
    setResults(list=>list.map(v=>v.venueId!==p.venue.venueId?v:{...v,courts:v.courts
@@ -114,9 +122,9 @@ export default function BookCourtScreen(){
      {auth.token?<>
       <TextInput style={styles.input} value={note} onChangeText={setNote} maxLength={300}
        placeholder={t('Mensagem para o recinto (opcional)')} placeholderTextColor={C.muted}/>
-      <Button title={busy?t('A enviar…'):t('Pedir reserva')} disabled={busy} onPress={()=>{void send();}}/>
+      <Button title={busy?t('A enviar…'):v.paymentMethod==='ONLINE'&&c.priceCents?t('Reservar e pagar'):t('Pedir reserva')} disabled={busy} onPress={()=>{void send();}}/>
       <Button secondary title={t('Cancelar')} onPress={()=>setPicked(null)}/>
-      <Text style={styles.muted}>{v.paymentMethod==='MBWAY'?t('Depois de o recinto confirmar, pagas por MB WAY.'):v.paymentMethod==='ONLINE'?t('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).'):t('Pagas no recinto.')}</Text>
+      <Text style={styles.muted}>{v.paymentMethod==='MBWAY'?t('Depois de o recinto confirmar, pagas por MB WAY.'):v.paymentMethod==='ONLINE'?t('Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.'):t('Pagas no recinto.')}</Text>
       <Text style={styles.muted}>↩️ {(v.cancelHours??0)>0?t('Podes cancelar até {n} h antes.',{n:v.cancelHours??0}):t('Podes cancelar até à hora do jogo.')} {v.refundMode==='ALWAYS'?t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
        :v.refundMode==='NEVER'?t('Se cancelares, o pagamento não é devolvido.'):t('A devolução de pagamentos fica ao critério do recinto.')}</Text>
      </>:<Button title={t('Entra para pedir a reserva')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/book-court'}})}/>}

@@ -239,7 +239,7 @@ export default function VenueManageScreen(){
    {!requests.length?<Text style={styles.muted}>{t('Ainda não há pedidos.')}</Text>:null}
    {(view==='list'?requests:requests.filter(r=>r.id===selectedId)).map(r=><View key={r.id} style={styles.row}>
     <Text style={styles.strong}>{lisbonDateTime(r.startAt)}–{lisbonTime(r.endAt)} · {r.courtName}</Text>
-    <Text style={styles.muted}>@{r.requesterUsername}{formatPrice(r.priceCents,language)?' · '+formatPrice(r.priceCents,language):''} · {bookingStatusLabel(r.status,true)}</Text>
+    <Text style={styles.muted}>@{r.requesterUsername}{formatPrice(r.priceCents,language)?' · '+formatPrice(r.priceCents,language):''} · {r.status==='PENDING'&&r.payBy?t('À espera de pagamento'):bookingStatusLabel(r.status,true)}</Text>
     {r.playerNote?<Text style={styles.note}>“{r.playerNote}”</Text>:null}
     {r.status==='CONFIRMED'?<View style={styles.payRow}>
      <Text style={[styles.muted,r.paidConfirmedAt?{color:tc('#7ae5c5'),fontWeight:'800'}:r.paidClaimedAt?{color:tc('#fcd34d')}:null]}>
@@ -259,7 +259,8 @@ export default function VenueManageScreen(){
      <Button secondary title={t('Voltar')} onPress={()=>setCancellingId(0)}/>
      <Button danger title={t('Cancelar reserva')} disabled={busy||cancelReason.trim().length<3} onPress={()=>{void venueCancel(r);}}/>
     </View>:<Button secondary title={t('Cancelar reserva')} disabled={busy} onPress={()=>{setCancellingId(r.id);setCancelReason('');setCancelRefund(false);}}/>):null}
-    {r.status==='PENDING'?<>
+    {r.status==='PENDING'&&r.payBy?<Text style={styles.muted}>⏳ {t('O jogador está a pagar. A reserva fica confirmada sozinha quando o pagamento chegar.')}</Text>
+    :r.status==='PENDING'?<>
      <TextInput value={notes[r.id]??''} onChangeText={v=>setNotes(n=>({...n,[r.id]:v}))} maxLength={300}
       placeholder={t('Mensagem (opcional)')} placeholderTextColor={C.muted} accessibilityLabel={t('Mensagem para o jogador')} style={styles.input}/>
      <Button title={t('Confirmar')} disabled={busy} onPress={()=>{void decide(r,true);}}/>
@@ -336,7 +337,7 @@ export default function VenueManageScreen(){
     <Text style={styles.muted}>{t('Só quem tem uma reserva confirmada vê este número.')}</Text>
    </>:null}
    {payMethod==='ONLINE'?<>
-    <Text style={styles.muted}>{t('O jogador paga na app por MB WAY ou cartão e a reserva fica paga sozinha. O dinheiro vai direto para a conta Stripe do recinto. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.')}</Text>
+    <Text style={styles.muted}>{t('O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.')}</Text>
     {online?.chargesEnabled?<Text style={styles.ok}>{t('A conta Stripe do recinto está ativa.')}</Text>
      :adminSetup?<Text style={styles.muted}>{t('Só quem gere o recinto pode ligar a conta Stripe da empresa.')}</Text>
      :<>

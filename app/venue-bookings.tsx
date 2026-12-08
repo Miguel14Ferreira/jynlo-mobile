@@ -124,7 +124,11 @@ export default function VenueBookingsScreen(){
      <Text style={styles.strong}>{b.venueName}</Text></Pressable>
     <Text style={styles.muted}>{lisbonDateTime(b.startAt)}–{lisbonTime(b.endAt)} · {b.courtName}{formatPrice(b.priceCents,language)?' · '+formatPrice(b.priceCents,language):''}</Text>
     <Text style={[styles.status,b.status==='CONFIRMED'&&styles.statusOk,(b.status==='DECLINED'||b.status==='CANCELLED')&&styles.statusOff]}>
-     {bookingStatusLabel(b.status,false)}</Text>
+     {b.status==='PENDING'&&b.payBy?t('À espera de pagamento'):bookingStatusLabel(b.status,false)}</Text>
+    {b.status==='PENDING'&&b.payBy?<>
+     <Button title={''+t('Pagar agora (MB WAY ou cartão)')+(formatPrice(b.priceCents,language)?' · '+formatPrice(b.priceCents,language):'')+' ↗'} disabled={busy} onPress={()=>{void payOnline(b);}}/>
+     <Text style={styles.muted}>{t('Ao pagar, a reserva fica confirmada. Tens até às {t}; depois o horário fica livre.',{t:lisbonTime(b.payBy)})}</Text>
+    </>:null}
     {b.ownerNote?<Text style={styles.note}>{t('Recinto')}: “{b.ownerNote}”</Text>:null}
     {b.status==='CONFIRMED'?(b.paidConfirmedAt?<Text style={styles.statusOk}>{t('O recinto confirmou o teu pagamento.')}</Text>:<>
      {b.paymentMethod==='ONLINE'?<>

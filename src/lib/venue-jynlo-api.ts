@@ -17,7 +17,7 @@ export interface VenueBooking {
  id:number;venueId:number;venueName:string|null;courtId:number;courtName:string|null;requesterUsername:string;
  startAt:string;endAt:string;status:BookingStatus;priceCents:number|null;playerNote:string|null;ownerNote:string|null;
  sessionId:number|null;createdAt:string;decidedAt:string|null;
- paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null;paidClaimedAt?:string|null;paidConfirmedAt?:string|null;
+ paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null;paidClaimedAt?:string|null;paidConfirmedAt?:string|null;payBy?:string|null;
 }
 export interface VenueAvailability {venueId:number;name:string;city:string|null;district:string|null;latitude:number|null;longitude:number|null;paymentMethod:VenuePayMethod|null;courts:CourtSlots[];cancelHours?:number;refundMode?:RefundMode}
 export interface ManagedVenue {venueId:number;name:string;city:string;pendingRequests:number;acceptsBookings:boolean}

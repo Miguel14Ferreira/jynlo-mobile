@@ -2,6 +2,12 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.":"You pay in the app now (MB WAY or card) and the booking is confirmed.",
+ "Reservar e pagar":"Book and pay",
+ "À espera de pagamento":"Waiting for payment",
+ "Ao pagar, a reserva fica confirmada. Tens até às {t}; depois o horário fica livre.":"Paying confirms the booking. You have until {t}; after that the slot is released.",
+ "O jogador está a pagar. A reserva fica confirmada sozinha quando o pagamento chegar.":"The player is paying. The booking is confirmed automatically when the payment arrives.",
+ "O jogador paga na app (MB WAY ou cartão) logo ao reservar e a reserva fica confirmada sozinha, sem teres de responder. Precisas de uma conta Stripe: o dinheiro vai direto para ela. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.":"The player pays in the app (MB WAY or card) when booking and the booking is confirmed automatically, with nothing for you to answer. You need a Stripe account: the money goes straight to it. Stripe takes its fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
  "És o responsável por este recinto? Entra ou cria conta para pedir a gestão.":"Do you run this venue? Sign in or create an account to ask to manage it.",
  "O meu recinto":"My venue",
  "Os meus recintos":"My venues",
@@ -4941,7 +4947,6 @@ const EN={
   "Estás a configurar este recinto como administração da Jynlo. As reservas só abrem quando o recinto tiver um responsável aprovado, e é ele que responde aos pedidos.": "You are setting up this venue as a Jynlo admin. Bookings only open once the venue has an approved manager, who answers the requests.",
   "Como queres receber as reservas? A Jynlo não cobra nada e não recebe nem guarda dinheiro.": "How do you want to be paid for bookings? Jynlo charges nothing and never receives or holds money.",
   "Automático": "Automatic",
-  "O jogador paga na app por MB WAY ou cartão e a reserva fica paga sozinha. O dinheiro vai direto para a conta Stripe do recinto. A Stripe desconta a comissão dela (cerca de 1,5% + 0,25 € por pagamento); a Jynlo não cobra nada.": "The player pays in the app by MB WAY or card and the booking is marked paid on its own. The money goes straight to the venue's Stripe account. Stripe takes its own fee (about 1.5% + €0.25 per payment); Jynlo charges nothing.",
   "A conta Stripe do recinto está ativa.": "The venue's Stripe account is active.",
   "Só quem gere o recinto pode ligar a conta Stripe da empresa.": "Only the venue's manager can connect the company's Stripe account.",
   "Falta acabar o registo na Stripe.": "The Stripe sign-up is not finished yet.",
@@ -4951,7 +4956,6 @@ const EN={
   "Não foi possível abrir a Stripe. Tenta outra vez.": "Could not open Stripe. Please try again.",
   "Pagar agora (MB WAY ou cartão)": "Pay now (MB WAY or card)",
   "Fica pago automaticamente, sem teres de avisar o recinto.": "It is marked paid automatically; no need to tell the venue.",
-  "Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).": "Once the venue confirms, you pay in the app (MB WAY or card).",
   "Pagamento na app": "Pay in the app",
   "Deixar de aceitar reservas de {u}?": "Stop taking bookings from {u}?",
   "Os pedidos pendentes dele são recusados e ele deixa de poder pedir reservas aqui. Não é avisado do motivo e podes desfazer quando quiseres.": "Their pending requests are declined and they can no longer request bookings here. They are not told why, and you can undo it at any time.",

@@ -6,7 +6,7 @@ import {t,useLanguage} from '../lib/i18n';
 import {ApiError} from '../lib/api';
 import {Button} from './UI';
 import {C} from '../lib/theme';
-import {bookingOffer,bookingSlots,claimVenue,managementStatus,requestBooking,venuePosterUrl,
+import {bookingCheckout,bookingOffer,bookingSlots,claimVenue,managementStatus,requestBooking,venuePosterUrl,
  type BookingOffer,type BookingSlot,type BookingStatus,type CourtSlots,type DaySlots,type ManagementStatus} from '../lib/venue-jynlo-api';
 import {formatPrice,lisbonTime,nextLisbonDays} from '../lib/venue-jynlo-booking.cjs';
 
@@ -66,7 +66,15 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
   if(!picked||!token||sending)return;
   setSending(true);setSendError('');
   try{
-   await requestBooking(venueId,token,picked.court.courtId,picked.slot.start,note.trim()||null,sessionId);
+   const booking=await requestBooking(venueId,token,picked.court.courtId,picked.slot.start,note.trim()||null,sessionId);
+   // Automatic payment: straight to the payment page; paying confirms the booking.
+   if(booking?.payBy){
+    const link=await bookingCheckout(booking.id,token);
+    setPicked(null);setNote('');
+    if(link?.url?.startsWith('https://'))await Linking.openURL(link.url);
+    router.push('/venue-bookings' as never);
+    return;
+   }
    setSent(true);setPicked(null);setNote('');void loadSlots(day);
   }catch(e){setSendError(bookingError(e,t('Não foi possível enviar o pedido. Tenta novamente.')));}
   finally{setSending(false);}
@@ -116,13 +124,13 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
     <Text style={styles.courtName}>{picked.court.name} · {dayLabel(day)} · {lisbonTime(picked.slot.start)}–{lisbonTime(picked.slot.end)}</Text>
     <Text style={styles.hint}>{offer?.paymentMethod==='MBWAY'||offer?.paymentMethod==='ONLINE'?(price??t('Preço no recinto')):price?t('{price} · pagas no recinto',{price}):t('Preço no recinto')}</Text>
     {offer?.paymentMethod==='MBWAY'?<Text style={styles.hint}>{t('Depois de o recinto confirmar, pagas por MB WAY ao recinto.')}</Text>:null}
-    {offer?.paymentMethod==='ONLINE'?<Text style={styles.hint}>{t('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).')}</Text>:null}
+    {offer?.paymentMethod==='ONLINE'?<Text style={styles.hint}>{t('Pagas já na app (MB WAY ou cartão) e a reserva fica confirmada.')}</Text>:null}
     <Text style={styles.hint}>↩️ {(offer?.cancelHours??0)>0?t('Podes cancelar até {n} h antes.',{n:offer?.cancelHours??0}):t('Podes cancelar até à hora do jogo.')} {offer?.refundMode==='ALWAYS'?t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
      :offer?.refundMode==='NEVER'?t('Se cancelares, o pagamento não é devolvido.'):t('A devolução de pagamentos fica ao critério do recinto.')}</Text>
     {token?<>
      <TextInput value={note} onChangeText={setNote} maxLength={300} multiline placeholder={t('Mensagem para o recinto (opcional)')}
       placeholderTextColor={C.muted} accessibilityLabel={t('Mensagem para o recinto (opcional)')} style={[styles.input,{minHeight:64}]}/>
-     <Button title={sending?t('A enviar…'):t('Pedir reserva')} disabled={sending} onPress={()=>{void send();}}/>
+     <Button title={sending?t('A enviar…'):offer?.paymentMethod==='ONLINE'&&picked.court.priceCents?t('Reservar e pagar'):t('Pedir reserva')} disabled={sending} onPress={()=>{void send();}}/>
      <Button secondary title={t('Cancelar')} disabled={sending} onPress={()=>setPicked(null)}/>
     </>:<Button title={t('Entra para pedir a reserva')} onPress={()=>router.push('/login')}/>}
    </View>:null}
