@@ -516,6 +516,8 @@ const EN={
   "Já enviaste um pedido. Quando for aceite, a conversa aparece em Mensagens.": "You already sent a request. Once accepted, the conversation appears in Messages.",
   "Não foi possível verificar. Tenta novamente.": "Could not check. Try again.",
   "Pedido enviado. Quando for aceite, a conversa aparece em Mensagens.": "Request sent. Once accepted, the conversation appears in Messages.",
+  "Pedido enviado": "Request sent",
+  "Pedido enviado a {v}": "Request sent to {v}",
   "Pedido de mensagem enviado": "Message request sent",
   "Administração": "Administration",
   "Administração · moderação rápida": "Administration · quick moderation",

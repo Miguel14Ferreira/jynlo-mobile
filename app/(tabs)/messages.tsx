@@ -6,7 +6,7 @@ import {Glyph} from '../../src/components/Glyph';
 import {Alert,AppState,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {InboxPeopleResults} from '../../src/components/InboxPeopleResults';
-import {messageRequestCount} from '../../src/lib/message-requests-api';
+import {messageRequestCount,sentMessageRequests,type IncomingMessageRequest} from '../../src/lib/message-requests-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../../src/lib/optional-notifications.cjs';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -30,6 +30,7 @@ export default function MessagesScreen(){
  const [chatWarning,setChatWarning]=useState('');
  const [notificationUnread,setNotificationUnread]=useState(0);
  const [invites,setInvites]=useState<CommunityInvite[]>([]);
+ const [sentRequests,setSentRequests]=useState<IncomingMessageRequest[]>([]);
  const [incomingCall,setIncomingCall]=useState<DirectCallInvitation|null>(null);
  const [mutes,setMutes]=useState<MutedConversation[]>([]);
  const [muteKnown,setMuteKnown]=useState(false);
@@ -54,16 +55,16 @@ export default function MessagesScreen(){
  const load=useCallback(async(silent=false,version=generation.current)=>{
   if(busyVersion.current===version){pendingRefresh.current=true;return;}
   if(!auth.token||!auth.username){
-   setItems([]);setInvites([]);setIncomingCall(null);setNotificationUnread(0);setLastSyncedAt(null);setLoading(false);return;
+   setItems([]);setInvites([]);setSentRequests([]);setIncomingCall(null);setNotificationUnread(0);setLastSyncedAt(null);setLoading(false);return;
   }
   busyVersion.current=version;
   const initialMuteRevision=muteRevision.current;
   if(!silent){setLoading(true);setError('');setChatWarning('');}
   try{
-   const [groups,privateChats,sessionChats,requests,call,muted,unreadNotifications,groupChats,teamChats]=await Promise.allSettled([
+   const [groups,privateChats,sessionChats,requests,call,muted,unreadNotifications,groupChats,teamChats,sentPending]=await Promise.allSettled([
     communityInbox(auth.token,auth.username),directInbox(auth.token),sessionInbox(auth.token,auth.username),
     myCommunityInvites(auth.token,auth.username),pendingDirectCall(auth.token),listConversationMutes(auth.token),
-    myUnreadNotificationCount(auth.token),privateGroupInbox(auth.token),teamChatInbox(auth.token)
+    myUnreadNotificationCount(auth.token),privateGroupInbox(auth.token),teamChatInbox(auth.token),sentMessageRequests(auth.token)
    ]);
    if(version!==generation.current||identity.current!==auth.username+'|'+auth.token)return;
    // A failing source must not erase healthy conversations from the other source.
@@ -75,6 +76,7 @@ export default function MessagesScreen(){
     ...(teamChats.status==='fulfilled'?teamChats.value:previous.filter(i=>i.kind==='team'))
    ].sort((a,b)=>(Date.parse(b.latestAt||'')||0)-(Date.parse(a.latestAt||'')||0)));
    if(requests.status==='fulfilled')setInvites(requests.value);
+   if(sentPending.status==='fulfilled')setSentRequests(Array.isArray(sentPending.value)?sentPending.value:[]);
    if(unreadNotifications.status==='fulfilled')setNotificationUnread(unreadNotifications.value);
    if(muted.status==='fulfilled'){
     // Do not overwrite freshly changed preferences with a stale poll response.
@@ -109,7 +111,7 @@ export default function MessagesScreen(){
  useFocusEffect(useCallback(()=>{
   const currentIdentity=auth.username+'|'+auth.token;
   if(identity.current!==currentIdentity){
-   identity.current=currentIdentity;setItems([]);setInvites([]);setIncomingCall(null);setNotificationUnread(0);
+   identity.current=currentIdentity;setItems([]);setInvites([]);setSentRequests([]);setIncomingCall(null);setNotificationUnread(0);
    setLastSyncedAt(null);setChatWarning('');setError('');
    muteRevision.current++;
    setMutes([]);setMuteKnown(false);setMuteError('');setMutingKey(null);
@@ -231,6 +233,20 @@ export default function MessagesScreen(){
   {muteError?<Message tone="error">{muteError}</Message>:null}
   {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas acessíveis. As mensagens privadas exigem que a amizade esteja ativa.')}</Message>:null}
   {sameIdentity&&!loading&&items.length>0&&displayed.length===0&&search.trim().length<2?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
+  {/* Same as the website: a request still waiting for an answer shows at the top as «Pedido enviado». */}
+  {sameIdentity&&!unreadOnly&&(conversationKind==='all'||conversationKind==='direct')?sentRequests
+   .filter(r=>{const q=search.trim().toLowerCase();return !q||r.username.toLowerCase().includes(q)||(r.fullName||'').toLowerCase().includes(q);})
+   .map(r=><Pressable key={'sent-'+r.id} accessibilityRole="button" accessibilityLabel={t('Pedido enviado a {v}',{v:r.username})}
+    onPress={()=>router.push({pathname:'/messages/request/[peer]',params:{peer:r.username}})}
+    style={({pressed})=>[styles.tile,styles.tileContent,pressed&&styles.pressedTile]}>
+    <View style={styles.avatar}>
+     {resolveJynloMedia(r.profilePicUrl)?<Image source={{uri:resolveJynloMedia(r.profilePicUrl)!}} style={styles.avatarPhoto}/>:<JynloIcon name="profile" size={24} color={T.accent}/>}
+    </View>
+    <View style={styles.conversationBody}>
+     <View style={styles.conversationTop}><Text style={styles.item} numberOfLines={1}>{r.username}</Text></View>
+     <Text numberOfLines={1} style={styles.preview}>{t('Pedido enviado')}{r.text?' · '+r.text:''}</Text>
+    </View>
+   </Pressable>):null}
   {displayed.length>0?<View style={styles.listHeader}><Text style={styles.listTitle}>{t('Conversas recentes')}</Text><Text style={styles.listCount}>{displayed.length}</Text></View>:null}
   {displayed.map(item=><View key={`${item.kind}-${item.id}`} style={styles.conversationRow}>
    <Pressable
