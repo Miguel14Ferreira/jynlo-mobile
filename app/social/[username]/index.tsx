@@ -1,4 +1,5 @@
 import {tc} from '../../../src/lib/theme-mode';
+import {RELATION_LABEL,relationState} from '../../../src/lib/follow-relation-core.cjs';
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
 import {PlayerStatsRow} from '../../../src/components/PlayerHighlights';
 import {Glyph} from '../../../src/components/Glyph';
@@ -93,6 +94,15 @@ export default function PublicSocialProfile(){
   }).catch(()=>{/* No fallback to /joined or /mine: fail closed. */});
   return()=>{version.current++;setProfile(null);setStatus(null);setPrivacy(null);setAffiliations(null);setActivity(null);setTitles([]);setParticipations([]);};
  },[name,auth.token,auth.username]));
+ function onRelationPress(){
+  if(!status)return;
+  // Unfollowing asks first, so nobody loses a friend with a stray tap.
+  if(status.followedByMe){
+   Alert.alert(t('Deixar de seguir @{v}?',{v:name}),undefined,[{text:t('Cancelar'),style:'cancel'},{text:t('Deixar de seguir'),style:'destructive',onPress:()=>{void toggle();}}]);
+   return;
+  }
+  void toggle();
+ }
  async function toggle(){
   if(!name||own||!auth.token||!status||inFlight.current)return;
   const request=version.current,original=status.followedByMe;
@@ -175,13 +185,12 @@ export default function PublicSocialProfile(){
    {!own&&auth.token&&!blocked&&(status||friendship)?<View style={styles.primaryRow}>
     {status?<Pressable accessibilityRole="button"
      accessibilityLabel={status.followedByMe?t('Deixar de seguir'):status.requestPending?t('Cancelar pedido para seguir'):status.privateProfile?t('Pedir para seguir'):t('Seguir utilizador')}
-     disabled={busy} onPress={()=>{void toggle();}} style={[styles.follow,styles.relationButton,(status.followedByMe||status.requestPending)&&styles.unfollow,busy&&styles.disabled]}>
+     disabled={busy} onPress={onRelationPress} style={[styles.follow,styles.relationButton,(status.followedByMe||status.requestPending)&&styles.unfollow,busy&&styles.disabled]}>
      <Text maxFontSizeMultiplier={1.3} style={[styles.followText,(status.followedByMe||status.requestPending)&&styles.unfollowText]}>
-      {busy?t('A confirmar…'):status.followedByMe?t('A seguir ✓'):status.requestPending?t('Pedido enviado ✓'):status.privateProfile?t('Pedir para seguir +'):t('Seguir +')}
+      {busy?t('A confirmar…'):t(RELATION_LABEL[relationState(status,!!friendship?.friends)])}
      </Text>
     </Pressable>:null}
-    {/* No friend requests: following each other makes you friends. */}
-    {friendship?.friends?<View style={[styles.relationButton,styles.friendBadge]}><Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Amigos ✓')}</Text></View>:null}
+    {/* One button: following each other shows «Amigos ✓» (no separate badge, so every profile looks the same). */}
    </View>:null}
    {friendError?<Text style={styles.sub}>{friendError}</Text>:null}
    {!own&&auth.token?<View style={styles.primaryRow}>

@@ -618,6 +618,7 @@ export default function DirectConversation(){
  const reactions=useChatReactions('direct',peer,auth.token,messages.map(m=>m.id),!blocked&&blockStatusKnown);
  // «Fotos e ficheiros» in the details page: what was shared in the loaded history, newest first.
  const sharedFiles=messages.filter(m=>!m.deletedAt).flatMap(m=>chatAttachmentList(m).map(a=>({messageId:m.id,...a}))).reverse();
+ const sharedImages=sharedFiles.filter(f=>f.mime?.startsWith('image/')===true),sharedOthers=sharedFiles.filter(f=>f.mime?.startsWith('image/')!==true);
  return <SafeAreaView style={styles.screen} edges={['top','bottom','left','right']}>
   <KeyboardFrame style={styles.keyboardFrame}>
   <View style={styles.fixedChatHeader}>
@@ -846,10 +847,16 @@ export default function DirectConversation(){
     ...(auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?[{key:'call',label:t('Ligar'),icon:'hangup' as const,
       onPress:()=>{setSafetyOpen(false);router.push({pathname:'/messages/call',params:{peer,media:'voice'}});}}]:[]),
    ]}
-   media={sharedFiles.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
-    {sharedFiles.slice(0,12).map(f=><View key={f.messageId+':'+f.index} style={{width:'31%'}}>
+   media={sharedFiles.length?<View style={{gap:10}}>
+    {/* Photos in a grid; voice notes and documents one per line, so a player never runs into the next tile. */}
+    {sharedImages.length?<View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+     {sharedImages.slice(0,9).map(f=><View key={f.messageId+':'+f.index} style={{width:'31%',overflow:'hidden',borderRadius:12}}>
+      <SecureChatAttachment index={f.index} scope="direct" conversationId={peer} messageId={f.messageId} token={auth.token} name={f.name} mime={f.mime} size={f.size}
+       autoPreview onAuthorizationError={()=>{}}/></View>)}
+    </View>:null}
+    {sharedOthers.slice(0,6).map(f=><View key={f.messageId+':'+f.index} style={{width:'100%',overflow:'hidden'}}>
      <SecureChatAttachment index={f.index} scope="direct" conversationId={peer} messageId={f.messageId} token={auth.token} name={f.name} mime={f.mime} size={f.size}
-      autoPreview={f.mime?.startsWith('image/')===true} onAuthorizationError={()=>{}}/></View>)}
+      onAuthorizationError={()=>{}}/></View>)}
    </View>:null}
    danger={auth.token&&!DEMO_MODE&&peer.toLowerCase()!==auth.username?.toLowerCase()?[
     {key:'block',label:blocked?t('Desbloquear {v}',{v:peer}):t('Bloquear {v}',{v:peer}),disabled:safetyBusy,onPress:()=>Alert.alert(

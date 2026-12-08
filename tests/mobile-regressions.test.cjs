@@ -63,7 +63,8 @@ test('Ver todos opens Sugestões para ti with a reason, Seguir and ✕',()=>{
 test('profile shows Seguir outside the ⋯ menu (following each other = friends)',()=>{
  const s=fs.readFileSync(path.join(__dirname,'..','app/social/[username]/index.tsx'),'utf8');
  const relation=s.slice(s.indexOf('Seguir on top'),s.indexOf("title={t('Convidar para jogo')}"));
- assert.match(relation,/toggle\(\)/);
+ assert.match(relation,/onRelationPress/);
+ assert.match(s,/function onRelationPress[\s\S]{0,400}toggle\(\)/);
  assert.doesNotMatch(relation,/toggleFriend\(\)/);
  assert.match(s,/friendshipState\(name,auth\.token\)/);
  const menu=s.slice(s.indexOf('styles.safetyRow'));
