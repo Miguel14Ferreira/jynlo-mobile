@@ -14,6 +14,7 @@ import * as WebBrowser from 'expo-web-browser';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Eyebrow,Loader,Message,Page} from '../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../src/components/PostImageLightbox';
+import {hasAdminAccess} from '../../src/lib/admin-api';
 import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSession,joinSession,leaveSession,removeSessionParticipant,cancelSessionGuest,sessionOneLink,recordSessionAttendance,openSessionRegistration,suggestSessionTeams,confirmSessionTeams,updateSessionMeetingPoint,updateSessionSkillLevel,reportSessionProblem,updateSessionExternalConfirmations,issueSessionGuestLink,sessionDetail,sessionParticipants,sessionPreview,shareSessionTeams,sessionConfirmedGuests,type ConfirmedGuest,sessionWaitlist,type WaitlistEntry} from '../../src/lib/api';
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
@@ -107,6 +108,20 @@ export default function SessionScreen(){
   const teamsInFlight=useRef(false),teamsOperation=useRef(0);
   const [teamsMessage,setTeamsMessage]=useState('');
   const owner=isOrganizer(detail,auth.username);
+  /** Administrators can withdraw a game that should not be public (test games, abuse). */
+  const [isAdmin,setIsAdmin]=useState(false);
+  useEffect(()=>{if(!auth.token||DEMO_MODE){setIsAdmin(false);return;}let alive=true;
+   void hasAdminAccess(auth.token).then(ok=>{if(alive)setIsAdmin(ok);}).catch(()=>{});return()=>{alive=false;};},[auth.token]);
+  const withdraw=()=>{
+   if(!auth.token||!detail)return;
+   const token=auth.token;
+   const run=(reason:string)=>{void perform(()=>request(`/api/admin/sessions/${id}/withdraw`,{token,method:'POST',body:{reason}}),
+    t('Jogo retirado. O organizador e os jogadores foram avisados.'));};
+   Alert.alert(t('Retirar este jogo?'),t('O jogo é cancelado e o organizador e os jogadores são avisados com o motivo.'),[
+    {text:t('Voltar'),style:'cancel'},
+    {text:t('Jogo de teste'),style:'destructive',onPress:()=>run(t('Jogo de teste'))},
+    {text:t('Conteúdo impróprio'),style:'destructive',onPress:()=>run(t('Conteúdo impróprio'))}]);
+  };
   // A shared link (?guest=) opens the normal game page for anyone signed in; the invitation
   // panel is only for people without an account. Players already in never see «Confirmar».
   const alreadyIn=Boolean(detail?.joined||detail?.waitlisted||owner);
@@ -763,6 +778,10 @@ export default function SessionScreen(){
         <Button title={t('Enviar convite')} disabled={busy||!inviteUsername.trim()} onPress={sendInvite}/>
         <Button danger title={t('Cancelar este jogo')} disabled={busy} onPress={cancel}/>
         </View>:null}
+      </View>:null}
+      {isAdmin&&!owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')?<View style={styles.panel}>
+        <Eyebrow>{t('ADMINISTRAÇÃO')}</Eyebrow>
+        <Button danger title={t('Retirar jogo')} disabled={busy} onPress={withdraw}/>
       </View>:null}
       {auth.token&&detail&&owner&&detail.status!=='CANCELLED'&&
         typeof detail.gameDate==='string'&&Number.isFinite(Date.parse(detail.gameDate))&&Date.parse(detail.gameDate)<Date.now()?

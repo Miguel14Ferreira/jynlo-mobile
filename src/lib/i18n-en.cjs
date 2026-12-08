@@ -2,6 +2,13 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "Jogo retirado. O organizador e os jogadores foram avisados.":"Game withdrawn. The organiser and players have been told.",
+ "Retirar este jogo?":"Withdraw this game?",
+ "O jogo é cancelado e o organizador e os jogadores são avisados com o motivo.":"The game is cancelled and the organiser and players are told the reason.",
+ "Jogo de teste":"Test game",
+ "Conteúdo impróprio":"Inappropriate content",
+ "ADMINISTRAÇÃO":"ADMINISTRATION",
+ "Retirar jogo":"Withdraw game",
  "Pagamento fora da app (manual)":"Payment outside the app (manual)",
  "Confirmas o pedido e o jogador paga-te fora da app, da forma que escolheres.":"You confirm the request and the player pays you outside the app, however you choose.",
  "MB WAY para o número do recinto":"MB WAY to the venue’s number",
