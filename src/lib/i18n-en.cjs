@@ -2,6 +2,8 @@
 // English for the app. Key = the Portuguese text used in the code (see i18n-core.cjs).
 // Keep placeholders like {count} identical; tests check every key is used and matches.
 const EN={
+ "O meu recinto":"My venue",
+ "Os meus recintos":"My venues",
  "Remover campo":"Remove court",
  "Carrega em «Guardar campos» para confirmar.":"Press “Save courts” to confirm.",
  "O teu recinto":"Your venue",
@@ -5033,7 +5035,6 @@ const EN={
   "Não foi possível carregar as sessões.": "Couldn't load the games.",
  "Desporto, cidade, recinto ou pessoa":"Sport, city, venue or person",
  "Equipas e torneios":"Teams and tournaments",
- "Recintos que giro":"Venues I manage",
  "Confirma a ordem de chegada.":"Check the finishing order.",
  "Registar classificação?":"Record standings?",
  "1.º lugar: {name} · {n} participantes. Esta ação cria uma jornada na classificação e não pode ser repetida.":"1st place: {name} · {n} participants. This creates a round in the standings and cannot be repeated.",

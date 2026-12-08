@@ -38,6 +38,7 @@ export default function ProfileScreen(){
   const bookingsOpen=useBookingsOpen();
   const [isAdmin,setIsAdmin]=React.useState(false);
   React.useEffect(()=>{if(!auth.token||DEMO_MODE){setIsAdmin(false);return;}let alive=true;void hasAdminAccess(auth.token).then(ok=>{if(alive)setIsAdmin(ok);});return()=>{alive=false;};},[auth.token]);
+  const venuePending=myVenues.reduce((n,v)=>n+(v.pendingRequests||0),0);
   React.useEffect(()=>{if(!auth.token)return;let alive=true;managedVenues(auth.token).then(l=>{if(alive)setMyVenues(l||[]);}).catch(()=>{});return()=>{alive=false;};},[auth.token]);
   const [confirmUsername,setConfirmUsername]=useState('');
   const [profile,setProfile]=useState<ProfilePresentation|null>(null);
@@ -197,11 +198,12 @@ export default function ProfileScreen(){
       </>}
     </View>:null}
     {auth.username?<MenuGroup title={t('A minha atividade')}>
+    {myVenues.length?<MenuItem icon="business-outline" title={(myVenues.length===1?t('O meu recinto'):t('Os meus recintos'))+(venuePending?' · '+(venuePending===1?t('1 pedido por responder'):t('{n} pedidos por responder',{n:venuePending})):'')}
+     onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}
     <MenuItem icon="football-outline" title={t('Os meus jogos')} onPress={()=>router.push('/my-sessions')}/>
     {auth.token?<MenuItem icon="bookmark-outline" title={t('Guardados')} onPress={()=>router.push('/feed-saved')}/>:null}
     {bookingsOpen?<MenuItem icon="calendar-outline" title={t('As minhas reservas')} onPress={()=>router.push('/venue-bookings')}/>:null}
     <MenuItem icon="trophy-outline" title={t('Equipas e torneios')} onPress={()=>router.push('/teams')}/>
-    {myVenues.length?<MenuItem icon="business-outline" title={t('Recintos que giro')} onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}
     </MenuGroup>:null}
     {auth.token&&!DEMO_MODE?<ProfilePrivacySettings token={auth.token}/>:null}
     {auth.username&&auth.token?<ProfilePosts username={auth.username} token={auth.token}/>:null}
