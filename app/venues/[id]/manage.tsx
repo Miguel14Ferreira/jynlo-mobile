@@ -7,8 +7,8 @@ import {useAuth} from '../../../src/lib/auth';
 import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import {C} from '../../../src/lib/theme';
 import {bookingError,bookingStatusLabel} from '../../../src/components/VenueJynloBooking';
-import {answerBooking,confirmBookingPaid,leaveVenueManagement,pauseVenueBookings,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
- type VenueBlock,type VenueOnlineStatus,type VenuePayMethod,type BookingHours,type BookingOffer,type VenueBooking} from '../../../src/lib/venue-jynlo-api';
+import {answerBooking,cancelBookingByVenue,confirmBookingPaid,saveCancellationRules,leaveVenueManagement,pauseVenueBookings,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
+ type VenueBlock,type VenueOnlineStatus,type VenuePayMethod,type BookingHours,type BookingOffer,type RefundMode,type VenueBooking} from '../../../src/lib/venue-jynlo-api';
 import {phoneLabel} from '../../../src/lib/session-payments-api';
 import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
 import {venueDetails} from '../../../src/lib/parity-api';
@@ -40,6 +40,9 @@ export default function VenueManageScreen(){
  const [courtsMsg,setCourtsMsg]=useState(''),[courtsError,setCourtsError]=useState('');
  const [hoursMsg,setHoursMsg]=useState(''),[hoursError,setHoursError]=useState('');
  const [payMethod,setPayMethod]=useState<VenuePayMethod|null>(null),[payPhone,setPayPhone]=useState('');
+ const [cancelHours,setCancelHours]=useState(0),[refundMode,setRefundMode]=useState<RefundMode>('MANUAL');
+ const [rulesMsg,setRulesMsg]=useState(''),[rulesError,setRulesError]=useState('');
+ const [cancellingId,setCancellingId]=useState(0),[cancelReason,setCancelReason]=useState(''),[cancelRefund,setCancelRefund]=useState(false);
  const [online,setOnline]=useState<VenueOnlineStatus|null>(null);
  const [blocked,setBlocked]=useState<VenueBlock[]>([]),[blocking,setBlocking]=useState(0),[blockReason,setBlockReason]=useState('');
  const isBlocked=(u:string)=>blocked.some(x=>x.username.toLowerCase()===(u??'').toLowerCase());
@@ -61,6 +64,7 @@ export default function VenueManageScreen(){
   setOffer(o);
   setCourts(o.courts.map(c=>({id:c.id,name:c.name,sport:c.sport??'',price:priceField(c.priceCents),slotMinutes:c.slotMinutes,active:c.active})));
   if(withHours){setPayMethod(o.paymentMethod??'MBWAY');if(o.mbwayPhone)setPayPhone(phoneLabel(o.mbwayPhone));}
+  setCancelHours(o.cancelHours??0);setRefundMode(o.refundMode??'MANUAL');
   if(withHours)setWeek([1,2,3,4,5,6,7].map(d=>o.hours.filter(h=>h.dayOfWeek===d).map(h=>({open:h.openTime,close:h.closeTime}))));
  }
 
@@ -112,6 +116,23 @@ export default function VenueManageScreen(){
   try{await leaveVenueManagement(venueId,auth.token);router.replace(`/venues/${venueId}`);}
   catch(e){setPresenceError(bookingError(e,t('Não foi possível sair da gestão. Tenta outra vez.')));}
   finally{setPresenceBusy(false);}
+ }
+
+ async function storeRules(){
+  if(!auth.token||busy)return;
+  setBusy(true);setRulesMsg('');setRulesError('');
+  try{const o=await saveCancellationRules(venueId,auth.token,cancelHours,refundMode);setCancelHours(o.cancelHours??0);setRefundMode(o.refundMode??'MANUAL');setRulesMsg(t('Regras guardadas.'));}
+  catch(e){setRulesError(bookingError(e,t('Não foi possível guardar as regras.')));}
+  finally{setBusy(false);}
+ }
+
+ async function venueCancel(r:VenueBooking){
+  if(!auth.token||busy||cancelReason.trim().length<3)return;
+  setBusy(true);setRequestError('');
+  try{const updated=await cancelBookingByVenue(r.id,auth.token,cancelReason.trim(),payMethod==='ONLINE'&&cancelRefund);
+   setCancellingId(0);setRequests(list=>list.map(x=>x.id===updated.id?updated:x));}
+  catch(e){setRequestError(bookingError(e,t('Não foi possível cancelar a reserva.')));}
+  finally{setBusy(false);}
  }
 
  async function decide(r:VenueBooking,confirm:boolean){
@@ -226,6 +247,18 @@ export default function VenueManageScreen(){
      <Button secondary={!!r.paidConfirmedAt} title={r.paidConfirmedAt?t('Anular'):t('Pagamento recebido')} disabled={busy}
       onPress={()=>{void paidReceived(r,!r.paidConfirmedAt);}}/>
     </View>:null}
+    {r.status==='CONFIRMED'?(cancellingId===r.id?<View style={styles.cancelBox}>
+     <Text style={styles.strong}>{t('Cancelar esta reserva?')}</Text>
+     <Text style={styles.muted}>{t('O jogador é avisado com o motivo.')}</Text>
+     <TextInput value={cancelReason} onChangeText={setCancelReason} maxLength={300} placeholder={t('Motivo (obrigatório)')}
+      placeholderTextColor={C.muted} accessibilityLabel={t('Motivo do cancelamento')} style={styles.input}/>
+     {payMethod==='ONLINE'?<View style={styles.switchRow}>
+      <Text style={[styles.muted,{flex:1}]}>{t('Devolver o pagamento feito na app')}</Text>
+      <Switch value={cancelRefund} onValueChange={setCancelRefund} accessibilityLabel={t('Devolver o pagamento feito na app')}/>
+     </View>:<Text style={styles.muted}>{t('Se o jogador já pagou, combinas a devolução diretamente com ele.')}</Text>}
+     <Button secondary title={t('Voltar')} onPress={()=>setCancellingId(0)}/>
+     <Button danger title={t('Cancelar reserva')} disabled={busy||cancelReason.trim().length<3} onPress={()=>{void venueCancel(r);}}/>
+    </View>:<Button secondary title={t('Cancelar reserva')} disabled={busy} onPress={()=>{setCancellingId(r.id);setCancelReason('');setCancelRefund(false);}}/>):null}
     {r.status==='PENDING'?<>
      <TextInput value={notes[r.id]??''} onChangeText={v=>setNotes(n=>({...n,[r.id]:v}))} maxLength={300}
       placeholder={t('Mensagem (opcional)')} placeholderTextColor={C.muted} accessibilityLabel={t('Mensagem para o jogador')} style={styles.input}/>
@@ -315,6 +348,28 @@ export default function VenueManageScreen(){
    {payError?<Text style={styles.error}>{payError}</Text>:null}
   </View>
   <View style={styles.card}>
+   <Text style={styles.h2}>{t('Regras de cancelamento')}</Text>
+   <Text style={styles.muted}>{t('As regras são tuas. Os jogadores veem-nas antes de pedir a reserva.')}</Text>
+   <Text style={styles.strong}>{t('Os jogadores podem cancelar uma reserva confirmada')}</Text>
+   <View style={styles.chips}>
+    {[0,2,6,12,24,48].map(h=><Pressable key={h} accessibilityRole="radio" accessibilityState={{checked:cancelHours===h}}
+      onPress={()=>setCancelHours(h)} style={[styles.chip,cancelHours===h&&styles.chipOn]}>
+     <Text style={[styles.chipText,cancelHours===h&&styles.chipTextOn]}>{h===0?t('Até à hora do jogo'):t('{n} h antes',{n:h})}</Text>
+    </Pressable>)}
+   </View>
+   <Text style={styles.strong}>{t('Se cancelarem dentro do prazo, o pagamento feito na app')}</Text>
+   <View style={styles.chips}>
+    {(['MANUAL','ALWAYS','NEVER'] as const).map(m=><Pressable key={m} accessibilityRole="radio" accessibilityState={{checked:refundMode===m}}
+      onPress={()=>setRefundMode(m)} style={[styles.chip,refundMode===m&&styles.chipOn]}>
+     <Text style={[styles.chipText,refundMode===m&&styles.chipTextOn]}>{m==='MANUAL'?t('Decido caso a caso'):m==='ALWAYS'?t('É devolvido automaticamente'):t('Não é devolvido')}</Text>
+    </Pressable>)}
+   </View>
+   <Text style={styles.muted}>{t('Pedidos ainda sem resposta podem sempre ser retirados, e o que tiver sido pago volta ao jogador.')}</Text>
+   <Button title={t('Guardar regras')} disabled={busy} onPress={()=>{void storeRules();}}/>
+   {rulesMsg?<Text style={styles.ok}>{rulesMsg}</Text>:null}
+   {rulesError?<Text style={styles.error}>{rulesError}</Text>:null}
+  </View>
+  <View style={styles.card}>
    <Text style={styles.h2}>{t('Horário de funcionamento')}</Text>
    <Text style={styles.muted}>{t('Os horários livres são criados a partir deste horário e da duração de cada campo.')}</Text>
    {week.map((ranges,d)=><View key={d} style={styles.row}>
@@ -383,6 +438,7 @@ const styles=StyleSheet.create({
  ok:{color:tc('#7ae5c5'),fontWeight:'800'},
  block:{gap:8,padding:12,borderRadius:12,backgroundColor:tc('rgba(255,180,180,.08)')},
  blockLink:{minHeight:44,justifyContent:'center'},blockLinkText:{color:tc('#ffb4b4'),fontWeight:'700',textDecorationLine:'underline'},
+ cancelBox:{gap:8,padding:12,borderRadius:14,borderWidth:1,borderColor:'rgba(255,180,180,.35)',backgroundColor:'rgba(255,180,180,.06)'},
  payRow:{gap:8},
  error:{color:tc('#ffb4b4'),fontSize:14}
 });

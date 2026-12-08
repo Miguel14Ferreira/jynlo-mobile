@@ -117,6 +117,8 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
     <Text style={styles.hint}>{offer?.paymentMethod==='MBWAY'||offer?.paymentMethod==='ONLINE'?(price??t('Preço no recinto')):price?t('{price} · pagas no recinto',{price}):t('Preço no recinto')}</Text>
     {offer?.paymentMethod==='MBWAY'?<Text style={styles.hint}>{t('Depois de o recinto confirmar, pagas por MB WAY ao recinto.')}</Text>:null}
     {offer?.paymentMethod==='ONLINE'?<Text style={styles.hint}>{t('Depois de o recinto confirmar, pagas na app (MB WAY ou cartão).')}</Text>:null}
+    <Text style={styles.hint}>↩️ {(offer?.cancelHours??0)>0?t('Podes cancelar até {n} h antes.',{n:offer?.cancelHours??0}):t('Podes cancelar até à hora do jogo.')} {offer?.refundMode==='ALWAYS'?t('Se pagares na app e cancelares a tempo, o dinheiro é devolvido.')
+     :offer?.refundMode==='NEVER'?t('Se cancelares, o pagamento não é devolvido.'):t('A devolução de pagamentos fica ao critério do recinto.')}</Text>
     {token?<>
      <TextInput value={note} onChangeText={setNote} maxLength={300} multiline placeholder={t('Mensagem para o recinto (opcional)')}
       placeholderTextColor={C.muted} accessibilityLabel={t('Mensagem para o recinto (opcional)')} style={[styles.input,{minHeight:64}]}/>

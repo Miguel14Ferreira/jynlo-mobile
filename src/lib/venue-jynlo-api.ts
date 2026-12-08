@@ -6,7 +6,8 @@ export interface BookingHours {dayOfWeek:number;openTime:string;closeTime:string
 export type VenuePayMethod='MBWAY'|'IN_PERSON'|'ONLINE';
 export interface VenueOnlineStatus {available:boolean;connected:boolean;chargesEnabled:boolean}
 export interface VenueBlock {id:number;username:string;reason:'NOT_PAID'|'NO_SHOW'|'BEHAVIOUR'|'OTHER';createdAt:string;createdBy:string}
-export interface BookingOffer {venueId:number;acceptsBookings:boolean;courts:BookingCourt[];hours:BookingHours[];paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null}
+export interface BookingOffer {venueId:number;acceptsBookings:boolean;courts:BookingCourt[];hours:BookingHours[];paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null;cancelHours?:number;refundMode?:RefundMode}
+export type RefundMode='ALWAYS'|'NEVER'|'MANUAL';
 export interface BookingSlot {start:string;end:string;free:boolean}
 export interface CourtSlots {courtId:number;name:string;sport:string|null;priceCents:number|null;slotMinutes:number;slots:BookingSlot[]}
 export interface DaySlots {venueId:number;date:string;courts:CourtSlots[]}
@@ -65,6 +66,11 @@ export const venueRequests=(venueId:number,token:string)=>request<VenueBooking[]
 export const myBookings=(token:string)=>request<VenueBooking[]>('/api/venue-bookings/mine',{token});
 export const managedVenues=(token:string)=>request<ManagedVenue[]>('/api/venue-bookings/managed',{token});
 export const cancelBooking=(id:number,token:string)=>request<VenueBooking>(`/api/venue-bookings/${id}/cancel`,{token,method:'POST',body:{}});
+/** The venue cancels a booking with a reason and decides whether an in-app payment goes back. */
+export const cancelBookingByVenue=(id:number,token:string,reason:string,refund:boolean)=>
+ request<VenueBooking>(`/api/venue-bookings/${id}/venue-cancel`,{token,method:'POST',body:{reason,refund}});
+export const saveCancellationRules=(venueId:number,token:string,cancelHours:number,refundMode:RefundMode)=>
+ request<BookingOffer>(`/api/venues/${venueId}/management/cancellation`,{token,method:'PUT',body:{cancelHours,refundMode}});
 export const answerBooking=(id:number,token:string,confirm:boolean,note:string|null)=>
  request<VenueBooking>(`/api/venue-bookings/${id}/${confirm?'confirm':'decline'}`,{token,method:'POST',body:{note}});
 
