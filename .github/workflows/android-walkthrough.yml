@@ -14,7 +14,7 @@ on:
       flow:
         description: "Percurso a correr"
         type: choice
-        options: [percurso, teclado, chamada]
+        options: [percurso, teclado, chamada, ecras]
         default: percurso
       apk_run_id:
         description: "Reaproveitar a APK de uma execução anterior (ID da execução). Vazio = compilar de novo (~21 min)."

@@ -1,0 +1,74 @@
+# Ecrãs a rever no telemóvel (já com sessão iniciada por .maestro/entrar.yaml):
+# criar jogo passo a passo, reservas de campos e pagamentos, no tema do sistema
+# (claro no emulador). Só fotografa: não cria jogos nem reservas.
+appId: com.jynlo.app
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    text: "(Aguardar|Wait)"
+    optional: true
+- extendedWaitUntil:
+    visible: "(Início|Home)"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e01_inicio
+
+# Criar jogo: passo 1 (o quê)
+- openLink: "jynlo://sessions/create"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e02_criar_passo1
+- tapOn:
+    text: "Padel"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- scroll
+- takeScreenshot: e03_criar_passo1_fim
+- tapOn:
+    text: "(Continuar|Continue)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e04_criar_passo2
+- scroll
+- takeScreenshot: e05_criar_passo2_fim
+- tapOn:
+    text: "(Continuar|Continue)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e06_criar_passo3
+- scroll
+- takeScreenshot: e07_criar_passo3_fim
+- tapOn:
+    text: "(Continuar|Continue)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e08_criar_passo4
+- scroll
+- takeScreenshot: e09_criar_passo4_fim
+- back
+
+# Reservas de campos e pagamentos
+- openLink: "jynlo://book-court"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e10_reservar_campo
+- scroll
+- takeScreenshot: e11_reservar_campo_fim
+- openLink: "jynlo://venue-bookings"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e12_minhas_reservas
+- openLink: "jynlo://online-payments"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e13_pagamentos
+- openLink: "jynlo://venues"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e14_recintos
