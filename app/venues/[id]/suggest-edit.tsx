@@ -6,6 +6,7 @@ import {Button,Eyebrow,Loader,Message,Page} from '../../../src/components/UI';
 import {useAuth} from '../../../src/lib/auth';
 import {ApiError,DEMO_MODE,request} from '../../../src/lib/api';
 import {venueDetails} from '../../../src/lib/parity-api';
+import {managementStatus} from '../../../src/lib/venue-jynlo-api';
 import type {VenueSummary} from '../../../src/lib/types';
 import {C} from '../../../src/lib/theme';
 
@@ -69,6 +70,8 @@ export default function SuggestVenueEditScreen(){
  const [reason,setReason]=useState(''),[sourceUrl,setSourceUrl]=useState('');
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [error,setError]=useState(''),[completed,setCompleted]=useState(false);
+ /** The venue's own manager: changes apply at once, no review or source link needed. */
+ const [owner,setOwner]=useState(false);
  useFocusEffect(useCallback(()=>{
   let active=true;setLoading(true);setError('');setCompleted(false);
   setVenue(null);setMine(null);
@@ -76,6 +79,7 @@ export default function SuggestVenueEditScreen(){
    setLoading(false);
    return()=>{active=false;};
   }
+  managementStatus(id,auth.token).then(st=>{if(active)setOwner(!!st.manager);}).catch(()=>{ /* suggestions as usual */ });
   void Promise.all([
    venueDetails(id),
    request<VenueEditSuggestion>(`/api/venues/${id}/edit-suggestions/mine`,{token:auth.token})
@@ -87,8 +91,8 @@ export default function SuggestVenueEditScreen(){
    .finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;};
  },[id,auth.token]));
- const hasPending=mine?.status==='PENDING';
- const requiresSource=field==='coordinates'||field==='contact'&&!!value.trim();
+ const hasPending=!owner&&mine?.status==='PENDING';
+ const requiresSource=!owner&&(field==='coordinates'||field==='contact'&&!!value.trim());
  async function submit(){
   if(!auth.token||DEMO_MODE||busy||!venue||hasPending||completed)return;
   const changes=buildChanges(field,value);
@@ -101,7 +105,7 @@ export default function SuggestVenueEditScreen(){
   if((field==='website'||field==='bookingUrl')&&value.trim()&&!sourceValid(value.trim())){
    setError(t(field==='website'?'O website deve utilizar HTTPS.':'O link de reserva deve utilizar HTTPS.'));return;
   }
-  if(reason.trim().length<10||reason.trim().length>1000){
+  if(!owner&&(reason.trim().length<10||reason.trim().length>1000)){
    setError(t('Explica a alteração em 10 a 1000 caracteres.'));return;
   }
   if(sourceUrl.trim()&&!sourceValid(sourceUrl.trim())){
@@ -114,7 +118,7 @@ export default function SuggestVenueEditScreen(){
   try{
    const created=await request<VenueEditSuggestion>(`/api/venues/${id}/edit-suggestions`,{
     token:auth.token,method:'POST',
-    body:{changes,reason:reason.trim(),sourceUrl:sourceUrl.trim()||null}
+    body:{changes,reason:owner&&reason.trim().length<10?'Atualizado pelo responsável do recinto':reason.trim(),sourceUrl:sourceUrl.trim()||null}
    });
    setMine(created);setCompleted(true);
   }catch(e){
@@ -128,11 +132,13 @@ export default function SuggestVenueEditScreen(){
  return <Page>
   {!auth.token||DEMO_MODE?<Message>{t('Inicia sessão com uma conta real para sugerires alterações.')}</Message>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}
-  {completed?<Message>{t('Sugestão enviada para análise. As informações do recinto não são alteradas imediatamente.')}</Message>:null}
+  {completed?<Message>{mine?.status==='APPROVED'?t('Alterações guardadas. Já aparecem na página do recinto.')
+   :t('Sugestão enviada para análise. As informações do recinto não são alteradas imediatamente.')}</Message>:null}
   {mine?<Message>{t('Última sugestão: {a}.',{a:mine.status==='PENDING'?t('Em análise'):mine.status==='APPROVED'?t('Aprovada'):mine.status==='REJECTED'?t('Rejeitada'):mine.status})}</Message>:null}
   {venue&&!loading?<View style={styles.form}>
    <Text style={styles.heading}>{venue.name}</Text>
-   <Message>{t('Escolhe uma informação, propõe a correção e explica o motivo. Um moderador irá analisar a sugestão.')}</Message>
+   <Message>{owner?t('És o responsável por este recinto: as alterações ficam logo na página, sem esperar por aprovação.')
+    :t('Escolhe uma informação, propõe a correção e explica o motivo. Um moderador irá analisar a sugestão.')}</Message>
    <Eyebrow>{t('INFORMAÇÃO A CORRIGIR')}</Eyebrow>
    <View style={styles.fields}>{FIELDS.map(f=>({...f,label:t(f.label)})).map(item=>
     <Pressable accessibilityRole="radio" accessibilityState={{selected:field===item.key}}
@@ -149,7 +155,7 @@ export default function SuggestVenueEditScreen(){
     editable={!busy&&!hasPending&&!completed} onChangeText={setValue}
     autoCapitalize={field==='website'||field==='bookingUrl'||field==='coordinates'?'none':'sentences'}
     placeholderTextColor={C.muted} placeholder={field==='coordinates'?'38.72,-9.14':t('Nova informação')}/>
-   <Text style={styles.label}>{t('Motivo (10–1000 caracteres)')}</Text>
+   <Text style={styles.label}>{owner?t('Nota (opcional)'):t('Motivo (10–1000 caracteres)')}</Text>
    <TextInput multiline value={reason} maxLength={1000} onChangeText={setReason}
     editable={!busy&&!hasPending&&!completed} style={[styles.input,styles.longInput]}
     placeholder={t('Explica por que motivo esta informação deve ser corrigida')} placeholderTextColor={C.muted}/>
@@ -157,7 +163,7 @@ export default function SuggestVenueEditScreen(){
    <TextInput style={styles.input} value={sourceUrl} maxLength={500} onChangeText={setSourceUrl}
     editable={!busy&&!hasPending&&!completed} autoCapitalize="none" keyboardType="url"
     placeholder={t('https://...')} placeholderTextColor={C.muted}/>
-   <Button title={busy?t('A enviar…'):t('Enviar sugestão para aprovação')}
+   <Button title={busy?t('A enviar…'):owner?t('Guardar alteração'):t('Enviar sugestão para aprovação')}
     disabled={busy||hasPending||completed} onPress={()=>{void submit();}}/>
   </View>:null}
  </Page>;

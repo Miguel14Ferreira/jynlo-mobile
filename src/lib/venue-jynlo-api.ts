@@ -10,7 +10,7 @@ export interface BookingOffer {venueId:number;acceptsBookings:boolean;courts:Boo
 export interface BookingSlot {start:string;end:string;free:boolean}
 export interface CourtSlots {courtId:number;name:string;sport:string|null;priceCents:number|null;slotMinutes:number;slots:BookingSlot[]}
 export interface DaySlots {venueId:number;date:string;courts:CourtSlots[]}
-export interface ManagementStatus {manager:boolean;claimStatus:'PENDING'|'APPROVED'|'REJECTED'|null;decisionNote:string|null;acceptsBookings:boolean;adminSetup?:boolean}
+export interface ManagementStatus {manager:boolean;claimStatus:'PENDING'|'APPROVED'|'REJECTED'|null;decisionNote:string|null;acceptsBookings:boolean;adminSetup?:boolean;paused?:boolean;upcomingConfirmed?:number}
 export type BookingStatus='PENDING'|'CONFIRMED'|'DECLINED'|'CANCELLED';
 export interface VenueBooking {
  id:number;venueId:number;venueName:string|null;courtId:number;courtName:string|null;requesterUsername:string;
@@ -25,6 +25,13 @@ export interface CourtInput {id?:number|null;name:string;sport?:string|null;pric
 export const bookingOffer=(venueId:number)=>request<BookingOffer>(`/api/venues/${venueId}/booking-offer`);
 export const bookingSlots=(venueId:number,date:string)=>request<DaySlots>(`/api/venues/${venueId}/booking-slots?date=${encodeURIComponent(date)}`);
 export const managementStatus=(venueId:number,token:string)=>request<ManagementStatus>(`/api/venues/${venueId}/management`,{token});
+/** Pause or resume new bookings; courts, hours and payment stay saved. */
+export const pauseVenueBookings=(venueId:number,token:string,paused:boolean)=>
+ request<ManagementStatus>(`/api/venues/${venueId}/management/pause`,{token,method:'PUT',body:{paused}});
+/** Stop managing the venue (no costs, no lock-in). */
+export const leaveVenueManagement=async(venueId:number,token:string)=>{
+ await request<void>(`/api/venues/${venueId}/management`,{token,method:'DELETE'});
+};
 export const claimVenue=(venueId:number,token:string,roleDescription:string,contactPhone:string|null)=>
  request<unknown>(`/api/venues/${venueId}/claims`,{token,method:'POST',body:{roleDescription,contactPhone}});
 export const requestBooking=(venueId:number,token:string,courtId:number,startAt:string,note:string|null,sessionId:number|null)=>

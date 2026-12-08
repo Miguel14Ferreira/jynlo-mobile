@@ -1,13 +1,13 @@
 import {tc} from '../../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,Linking,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
-import {useFocusEffect,useLocalSearchParams} from 'expo-router';
+import {Alert,AppState,Linking,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
+import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
 import {t,useLanguage} from '../../../src/lib/i18n';
 import {useAuth} from '../../../src/lib/auth';
 import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import {C} from '../../../src/lib/theme';
 import {bookingError,bookingStatusLabel} from '../../../src/components/VenueJynloBooking';
-import {answerBooking,confirmBookingPaid,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
+import {answerBooking,confirmBookingPaid,leaveVenueManagement,pauseVenueBookings,managedVenues,managementStatus,managerOffer,saveCourts,saveHours,blockRequester,saveVenuePayment,unblockPlayer,venueBlocked,venueOnlineOnboarding,venueOnlineStatus,venueRequests,
  type VenueBlock,type VenueOnlineStatus,type VenuePayMethod,type BookingHours,type BookingOffer,type VenueBooking} from '../../../src/lib/venue-jynlo-api';
 import {phoneLabel} from '../../../src/lib/session-payments-api';
 import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
@@ -30,6 +30,8 @@ export default function VenueManageScreen(){
  const [offer,setOffer]=useState<BookingOffer|null>(null);
  const [requests,setRequests]=useState<VenueBooking[]>([]);
  const [adminSetup,setAdminSetup]=useState(false);
+ const [isManager,setIsManager]=useState(false),[paused,setPaused]=useState(false),[upcoming,setUpcoming]=useState(0);
+ const [presenceBusy,setPresenceBusy]=useState(false),[presenceError,setPresenceError]=useState('');
  const [notes,setNotes]=useState<Record<number,string>>({});
  const [courts,setCourts]=useState<CourtRow[]>([]);
  const [week,setWeek]=useState<Range[][]>([[],[],[],[],[],[],[]]);
@@ -75,6 +77,7 @@ export default function VenueManageScreen(){
    setOnline(on.status==='fulfilled'?on.value:null);
    const admin=st.status==='fulfilled'&&!st.value.manager&&!!st.value.adminSetup;
    setAdminSetup(admin);
+   if(st.status==='fulfilled'){setIsManager(!!st.value.manager);setPaused(!!st.value.paused);setUpcoming(st.value.upcomingConfirmed??0);}
    if(admin&&!(m.status==='fulfilled'&&m.value.some(v=>v.venueId===venueId))){
     venueDetails(venueId).then(v=>{if(alive)setName(v?.name??'');}).catch(()=>{ /* name is optional */ });
    }
@@ -85,6 +88,31 @@ export default function VenueManageScreen(){
   })();
   return()=>{alive=false;};
  },[auth.token,venueId]));
+
+ async function togglePause(){
+  if(!auth.token||presenceBusy)return;
+  setPresenceBusy(true);setPresenceError('');
+  try{const st=await pauseVenueBookings(venueId,auth.token,!paused);setPaused(!!st.paused);}
+  catch(e){setPresenceError(bookingError(e,t('Não foi possível guardar. Tenta outra vez.')));}
+  finally{setPresenceBusy(false);}
+ }
+
+ function askLeave(){
+  const lines=[upcoming===1?t('Tens 1 reserva confirmada para os próximos dias. Avisamos o jogador de que se mantém combinada contigo.')
+   :upcoming>1?t('Tens {n} reservas confirmadas para os próximos dias. Avisamos os jogadores de que se mantêm combinadas contigo.',{n:upcoming}):'',
+   t('Se fores o último responsável, os pedidos por responder são recusados e os jogadores são avisados.')].filter(Boolean);
+  Alert.alert(t('Deixar de gerir este recinto?'),lines.join('\n\n'),[
+   {text:t('Voltar'),style:'cancel'},
+   {text:t('Sim, deixar de gerir'),style:'destructive',onPress:()=>{void leave();}}]);
+ }
+
+ async function leave(){
+  if(!auth.token||presenceBusy)return;
+  setPresenceBusy(true);setPresenceError('');
+  try{await leaveVenueManagement(venueId,auth.token);router.replace(`/venues/${venueId}`);}
+  catch(e){setPresenceError(bookingError(e,t('Não foi possível sair da gestão. Tenta outra vez.')));}
+  finally{setPresenceBusy(false);}
+ }
 
  async function decide(r:VenueBooking,confirm:boolean){
   if(!auth.token||busy)return;
@@ -168,7 +196,9 @@ export default function VenueManageScreen(){
   <Text style={styles.h1}>{name||t('Recinto')}</Text>
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}
-  {offer&&!error?<Text style={[styles.state,offer.acceptsBookings&&styles.stateOn]}>{offer.acceptsBookings
+  {offer&&!error?<Text style={[styles.state,!paused&&offer.acceptsBookings&&styles.stateOn]}>{paused
+   ?'⏸ '+t('Reservas em pausa. Os jogadores não veem horários livres até retomares.')
+   :offer.acceptsBookings
    ?'✓ '+t('Aceita reservas na Jynlo. Os jogadores já veem os teus horários livres.')
    :t('Ainda não aceita reservas: adiciona pelo menos um campo e o horário de funcionamento.')}</Text>:null}
 
@@ -308,6 +338,22 @@ export default function VenueManageScreen(){
    {hoursMsg?<Text style={styles.ok}>{hoursMsg}</Text>:null}
    {hoursError?<Text style={styles.error}>{hoursError}</Text>:null}
   </View>
+  {isManager?<View style={styles.card}>
+   <Text style={styles.h2}>{t('A tua presença na Jynlo')}</Text>
+   <Text style={styles.muted}>{t('Sem custos e sem fidelização. Podes pausar ou sair quando quiseres.')}</Text>
+   <View style={styles.row}>
+    <Text style={styles.strong}>{paused?t('Reservas em pausa'):t('Pausar reservas')}</Text>
+    <Text style={styles.muted}>{paused?t('Os campos, o horário e o pagamento continuam guardados. Retoma quando quiseres.')
+     :t('Deixas de receber pedidos novos. Os campos, o horário e o pagamento ficam guardados e as reservas já feitas mantêm-se.')}</Text>
+    <Button secondary={!paused} disabled={presenceBusy} title={presenceBusy?t('A guardar…'):paused?t('Retomar reservas'):t('Pausar reservas')} onPress={()=>{void togglePause();}}/>
+   </View>
+   <View style={styles.row}>
+    <Text style={styles.strong}>{t('Deixar de gerir este recinto')}</Text>
+    <Text style={styles.muted}>{t('A página do recinto continua na Jynlo, só deixas de ser responsável por ela. Podes voltar a pedir a gestão mais tarde.')}</Text>
+    <Button danger disabled={presenceBusy} title={t('Deixar de gerir')} onPress={askLeave}/>
+   </View>
+   {presenceError?<Text style={styles.error}>{presenceError}</Text>:null}
+  </View>:null}
   </>:null}
  </Page>;
 }
