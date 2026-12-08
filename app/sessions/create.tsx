@@ -562,6 +562,9 @@ export default function CreateSessionScreen(){
    if(sharedCommunities.length!==sharedIds.length){setError(t('Atualiza a seleção de comunidades.'));return;}
   }
   if(step===1){
+   // Plain words before the format check: a missing day or hour is not «something went wrong».
+   if(!form.day.trim()){setError(t('Escolhe o dia do jogo.'));return;}
+   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.time.trim())){setError(t('Escolhe a hora do jogo (por exemplo 19:30).'));return;}
    try{
     parseSessionDate(form.day,form.time);
     if(!form.city.trim()||!form.address.trim())throw new Error(t('Indica a localidade e a morada.'));

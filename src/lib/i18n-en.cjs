@@ -444,6 +444,8 @@ const EN={
   "Escolher o meu nome": "Pick my name",
   "Entrar com Apple, Google ou email": "Sign in with Apple, Google or email",
   "Entrar com Google ou email": "Sign in with Google or email",
+  "Escolhe o dia do jogo.": "Choose the day of the game.",
+  "Escolhe a hora do jogo (por exemplo 19:30).": "Choose the time of the game (for example 19:30).",
   "Ainda não há jogos de {sport} em {city}": "No {sport} games in {city} yet",
   "Ainda não há jogos de {sport}": "No {sport} games yet",
   "Ainda não há jogos em {city}": "No games in {city} yet",
