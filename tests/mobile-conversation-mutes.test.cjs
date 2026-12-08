@@ -17,15 +17,13 @@ test('mobile mutes use Web server endpoint, never per-device storage',()=>{
 
 test('inbox keeps unread indicators and message navigation while silencing only notifications',()=>{
  const screen=read('app/(tabs)/messages.tsx');
- assert.match(screen,/Silenciar conversa\?/);
- assert.match(screen,/Ativar avisos\?/);
- assert.match(screen,/setConversationMuted\(item\.kind,item\.id,!muted,token\)/);
+ // WhatsApp style: hold to select, then the bell in the selection bar mutes or unmutes.
+ assert.match(screen,/setConversationMuted\(r\.kind,r\.id,!unmute,token\)/);
  assert.match(screen,/listConversationMutes\(token\)/);
- assert.match(screen,/muteWrites\.current\.has\(key\)/);
  assert.match(screen,/formatUnreadBadge\(item\.unreadCount\)/);
  assert.match(screen,/router\.push\(\{pathname:'\/messages\/\[peer\]'/);
  assert.match(screen,/setMutes\(\[\]\);setMuteKnown\(false\)/);
- assert.match(screen,/onLongPress=\{muteKnown&&mutingKey===null/);
+ assert.match(screen,/onLongPress=\{\(\)=>toggleSelect\(item\)\}/);
 });
 
 test('backend authorization remains authoritative for changing mute state',()=>{

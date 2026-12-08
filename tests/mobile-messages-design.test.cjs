@@ -9,7 +9,7 @@ const inbox=untranslate(fs.readFileSync(path.join(__dirname,'../app/(tabs)/messa
 test('modern inbox keeps real conversation sources and refresh protections',()=>{
  assert.match(inbox,/communityInbox\(auth\.token,auth\.username\)/);
  assert.match(inbox,/directInbox\(auth\.token\)/);
- assert.match(inbox,/filterInbox\(items,search,unreadOnly\)/);
+ assert.match(inbox,/filterInbox\(list,search,unreadOnly\)/);
  assert.match(inbox,/identity\.current!==auth\.username\+'\|'\+auth\.token/);
  assert.match(inbox,/generation\.current\+\+/);
  assert.match(inbox,/pendingDirectCall\(auth\.token\)/);

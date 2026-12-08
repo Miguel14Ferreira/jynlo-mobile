@@ -56,7 +56,7 @@ test('real-device UX: inbox mute controls do not occupy a full conversation tile
  const inbox=source('app/(tabs)/messages.tsx');
  assert.doesNotMatch(inbox,/styles\.muteAction/);
  assert.match(inbox,/isConversationMuted\(mutes,item\.kind,item\.id\)\?<JynloIcon name="volume-off"/);
- assert.match(inbox,/onLongPress=\{muteKnown&&mutingKey===null\?\(\)=>toggleConversationMute\(item\)/);
+ assert.match(inbox,/onLongPress=\{\(\)=>toggleSelect\(item\)\}/);
  assert.match(inbox,/minHeight:70/);
 });
 test('real-device UX: profile privacy summary collapses, but follow requests remain visible',()=>{
@@ -84,7 +84,7 @@ test('mobile inbox supports clear category filters without mixing private and gr
   assert.ok(inbox.includes(kind),kind);
  assert.match(inbox,/item\.kind===conversationKind/);
  assert.match(inbox,/accessibilityState=\{\{selected:conversationKind===kind\}\}/);
- assert.match(inbox,/filterInbox\(items,search,unreadOnly\)/);
+ assert.match(inbox,/filterInbox\(list,search,unreadOnly\)/);
 });
 test('mobile profile prioritizes sports and social identity over redundant follower copy',()=>{
  const profile=source('app/(tabs)/profile.tsx');
@@ -119,5 +119,5 @@ test('mobile UX: inbox keeps notifications, filters, invites, and mute actions a
  assert.match(inbox,/accessibilityLabel="Ver convites e pedidos"/);
  assert.match(inbox,/name=\{item\.kind==='direct'\?'profile'/);
  assert.match(inbox,/onPress=\{\(\)=>setUnreadOnly\(current=>!current\)\}/);
- assert.match(inbox,/onLongPress=\{muteKnown&&mutingKey===null\?\(\)=>toggleConversationMute\(item\)/);
+ assert.match(inbox,/onLongPress=\{\(\)=>toggleSelect\(item\)\}/);
 });

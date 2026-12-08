@@ -30,8 +30,8 @@ test('unread total ignores invalid server counters',()=>{
  assert.equal(unreadInboxCount([{unreadCount:-5},{unreadCount:NaN},{unreadCount:2.5},{unreadCount:2}]),2);
 });
 test('filter is local to the authenticated inbox with accessible controls',()=>{
- assert.match(screen,/filterInbox\(items,search,unreadOnly\)/);
- assert.match(screen,/unreadInboxCount\(items\)/);
+ assert.match(screen,/filterInbox\(list,search,unreadOnly\)/);
+ assert.match(screen,/unreadInboxCount\(arranged\.visible\)/);
  assert.match(screen,/accessibilityLabel="Pesquisar conversas ou pessoas na Jynlo"/);
  assert.match(screen,/accessibilityState=\{\{selected:unreadOnly\}\}/);
  assert.match(screen,/displayed\.map\(item=>/);
@@ -64,7 +64,7 @@ test('inbox cards show last message time and accessible unread counts',()=>{
 });
 
 test('account changes hide cached inbox and reject responses from previous identity',()=>{
- assert.match(screen,/sameIdentity\?\(?filterInbox\(items,search,unreadOnly\)/);
+ assert.match(screen,/sameIdentity\?narrow\(/);
  assert.match(screen,/sameIdentity&&invites\.length>0/);
  assert.match(screen,/version!==generation\.current\|\|identity\.current!==auth\.username\+'\|'\+auth\.token/);
  assert.match(screen,/setItems\(\[\]\);setInvites\(\[\]\)/);

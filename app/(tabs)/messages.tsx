@@ -20,6 +20,8 @@ import {myUnreadNotificationCount} from '../../src/lib/notifications-api';
 import {myCommunityInvites} from '../../src/lib/community-api';
 import {C,MobileTheme} from '../../src/lib/theme';
 import type {CommunityInvite,JynloInboxSummary} from '../../src/lib/types';
+import {applyConversationPrefs,prefKey,pinnedCount,MAX_PINNED,type ConversationPref} from '../../src/lib/conversation-prefs-core.cjs';
+import {listConversationPrefs,updateConversationPref,markConversationRead} from '../../src/lib/conversation-prefs-api';
 import {filterInbox,unreadInboxCount,formatInboxTime,formatUnreadBadge} from '../../src/lib/inbox-filter.cjs';
 export default function MessagesScreen(){
  const auth=useAuth(),router=useRouter();
@@ -47,9 +49,22 @@ export default function MessagesScreen(){
  const [conversationKind,setConversationKind]=useState<'all'|'direct'|'private'|'team'|'community'|'session'>('all');
  const identity=useRef('');
  const sameIdentity=!!auth.token&&!!auth.username&&identity.current===auth.username+'|'+auth.token;
- const displayed=useMemo(()=>sameIdentity?(filterInbox(items,search,unreadOnly) as JynloInboxSummary[])
-  .filter(item=>conversationKind==='all'||item.kind===conversationKind):[],[items,search,unreadOnly,sameIdentity,conversationKind]);
- const unreadTotal=useMemo(()=>sameIdentity?unreadInboxCount(items) as number:0,[items,sameIdentity]);
+ // WhatsApp-style choices kept on the server (same on the website): pinned, archived, deleted for me, marked unread.
+ const [prefs,setPrefs]=useState<ConversationPref[]>([]);
+ const [selected,setSelected]=useState<string[]>([]);
+ const [showArchived,setShowArchived]=useState(false);
+ const [prefBusy,setPrefBusy]=useState(false);
+ type Row=JynloInboxSummary&{pinned:boolean;markedUnread:boolean};
+ const arranged=useMemo(()=>{
+  const {visible,archived}=applyConversationPrefs(items,prefs);
+  const mark=(list:Row[])=>list.map(i=>i.markedUnread&&!(i.unreadCount>0)?{...i,unreadCount:1}:i);
+  return {visible:mark(visible as Row[]),archived:mark(archived as Row[])};
+ },[items,prefs]);
+ const narrow=(list:Row[])=>(filterInbox(list,search,unreadOnly) as Row[]).filter(item=>conversationKind==='all'||item.kind===conversationKind);
+ const displayed=useMemo(()=>sameIdentity?narrow(showArchived?arranged.archived:arranged.visible):[],[arranged,search,unreadOnly,sameIdentity,conversationKind,showArchived]);
+ const archivedCount=sameIdentity?arranged.archived.length:0;
+ const unreadTotal=useMemo(()=>sameIdentity?unreadInboxCount(arranged.visible) as number:0,[arranged,sameIdentity]);
+ const prefWrites=useRef(0);
  const busyVersion=useRef<number|null>(null),generation=useRef(0);
  const pendingRefresh=useRef(false);
  const load=useCallback(async(silent=false,version=generation.current)=>{
@@ -61,10 +76,10 @@ export default function MessagesScreen(){
   const initialMuteRevision=muteRevision.current;
   if(!silent){setLoading(true);setError('');setChatWarning('');}
   try{
-   const [groups,privateChats,sessionChats,requests,call,muted,unreadNotifications,groupChats,teamChats,sentPending]=await Promise.allSettled([
+   const [groups,privateChats,sessionChats,requests,call,muted,unreadNotifications,groupChats,teamChats,sentPending,prefList]=await Promise.allSettled([
     communityInbox(auth.token,auth.username),directInbox(auth.token),sessionInbox(auth.token,auth.username),
     myCommunityInvites(auth.token,auth.username),pendingDirectCall(auth.token),listConversationMutes(auth.token),
-    myUnreadNotificationCount(auth.token),privateGroupInbox(auth.token),teamChatInbox(auth.token),sentMessageRequests(auth.token)
+    myUnreadNotificationCount(auth.token),privateGroupInbox(auth.token),teamChatInbox(auth.token),sentMessageRequests(auth.token),listConversationPrefs(auth.token)
    ]);
    if(version!==generation.current||identity.current!==auth.username+'|'+auth.token)return;
    // A failing source must not erase healthy conversations from the other source.
@@ -76,6 +91,7 @@ export default function MessagesScreen(){
     ...(teamChats.status==='fulfilled'?teamChats.value:previous.filter(i=>i.kind==='team'))
    ].sort((a,b)=>(Date.parse(b.latestAt||'')||0)-(Date.parse(a.latestAt||'')||0)));
    if(requests.status==='fulfilled')setInvites(requests.value);
+   if(prefList.status==='fulfilled'&&!prefWrites.current)setPrefs(prefList.value);
    if(sentPending.status==='fulfilled')setSentRequests(Array.isArray(sentPending.value)?sentPending.value:[]);
    if(unreadNotifications.status==='fulfilled')setNotificationUnread(unreadNotifications.value);
    if(muted.status==='fulfilled'){
@@ -111,7 +127,7 @@ export default function MessagesScreen(){
  useFocusEffect(useCallback(()=>{
   const currentIdentity=auth.username+'|'+auth.token;
   if(identity.current!==currentIdentity){
-   identity.current=currentIdentity;setItems([]);setInvites([]);setSentRequests([]);setIncomingCall(null);setNotificationUnread(0);
+   identity.current=currentIdentity;setItems([]);setInvites([]);setSentRequests([]);setPrefs([]);setSelected([]);setShowArchived(false);setIncomingCall(null);setNotificationUnread(0);
    setLastSyncedAt(null);setChatWarning('');setError('');
    muteRevision.current++;
    setMutes([]);setMuteKnown(false);setMuteError('');setMutingKey(null);
@@ -149,39 +165,99 @@ export default function MessagesScreen(){
    pendingRefresh.current=false;generation.current++;
   };
  },[load,auth.username,auth.token]));
- function toggleConversationMute(item:JynloInboxSummary){
-  if(!auth.token||!auth.username||!sameIdentity||!muteKnown)return;
-  const key=item.kind+':'+item.id.toLowerCase();
-  if(muteWrites.current.has(key))return;
-  const muted=isConversationMuted(mutes,item.kind,item.id);
-  const actor=auth.username+'|'+auth.token;
-  const token=auth.token;
-  Alert.alert(muted?t('Ativar avisos?'):t('Silenciar conversa?'),
-   muted?t('Vais voltar a receber notificações desta conversa.'):t('As mensagens continuarão a chegar e a contar como não lidas. Apenas os avisos desta conversa serão silenciados.'),[
+ const rowKey=(item:{kind:string;id:string})=>prefKey(item.kind,item.id);
+ const selectedRows=useMemo(()=>[...arranged.visible,...arranged.archived].filter(i=>selected.includes(rowKey(i))),[arranged,selected]);
+ function toggleSelect(item:Row){
+  const key=rowKey(item);
+  setSelected(current=>current.includes(key)?current.filter(k=>k!==key):[...current,key]);
+ }
+ const clearSelection=()=>setSelected([]);
+ /** Applies one change to every selected conversation, then rereads the server state. */
+ async function applyToSelected(change:(row:Row)=>Parameters<typeof updateConversationPref>[0]|null,failure:string){
+  if(!auth.token||prefBusy)return;
+  const token=auth.token,rows=selectedRows;
+  setPrefBusy(true);prefWrites.current++;
+  try{
+   for(const row of rows){const c=change(row);if(c)await updateConversationPref(c,token);}
+  }catch(e){
+   Alert.alert(t('Não foi possível concluir'),e instanceof Error&&e.message?e.message:failure);
+  }finally{
+   prefWrites.current--;
+   try{setPrefs(await listConversationPrefs(token));}catch{/* the next refresh corrects the list */}
+   setPrefBusy(false);clearSelection();
+  }
+ }
+ function pinSelected(){
+  const unpin=selectedRows.length>0&&selectedRows.every(r=>r.pinned);
+  if(!unpin&&pinnedCount(prefs)+selectedRows.filter(r=>!r.pinned).length>MAX_PINNED){
+   Alert.alert(t('Só podes fixar até 3 conversas.'));return;
+  }
+  void applyToSelected(r=>unpin?{kind:r.kind,id:r.id,pinned:false}:r.pinned?null:{kind:r.kind,id:r.id,pinned:true},t('Não foi possível fixar.'));
+ }
+ function archiveSelected(){
+  void applyToSelected(r=>({kind:r.kind,id:r.id,archived:!showArchived}),t('Não foi possível arquivar.'));
+ }
+ function deleteSelected(){
+  const n=selectedRows.length;
+  Alert.alert(n===1?t('Apagar esta conversa?'):t('Apagar {n} conversas?',{n}),
+   t('As mensagens são apagadas só para ti. A outra pessoa continua a vê-las e, se te escrever, a conversa volta a aparecer.'),[
     {text:t('Cancelar'),style:'cancel'},
-    {text:muted?t('Ativar avisos'):t('Silenciar'),onPress:()=>{
-      if(identity.current!==actor||muteWrites.current.has(key))return;
-      muteWrites.current.add(key);muteRevision.current++;setMutingKey(key);setMuteError('');
-      void setConversationMuted(item.kind,item.id,!muted,token).then(async()=>{
-        const confirmed=await listConversationMutes(token);
-        if(identity.current===actor){muteRevision.current++;setMutes(confirmed);setMuteKnown(true);}
-      }).catch(()=>{
-        if(identity.current===actor)setMuteError(t('Não foi possível confirmar a alteração. Volta a atualizar antes de repetir.'));
-      }).finally(()=>{
-        muteWrites.current.delete(key);
-        if(identity.current===actor)setMutingKey(null);
-      });
-    }}
+    {text:t('Apagar para mim'),style:'destructive',onPress:()=>{void applyToSelected(r=>({kind:r.kind,id:r.id,cleared:true}),t('Não foi possível apagar.'));}}
    ]);
  }
+ async function muteSelected(){
+  if(!auth.token||!muteKnown||prefBusy)return;
+  const token=auth.token,rows=selectedRows;
+  const unmute=rows.every(r=>isConversationMuted(mutes,r.kind,r.id));
+  setPrefBusy(true);muteRevision.current++;
+  try{
+   for(const r of rows)await setConversationMuted(r.kind,r.id,!unmute,token);
+   const confirmed=await listConversationMutes(token);muteRevision.current++;setMutes(confirmed);
+  }catch{setMuteError(t('Não foi possível confirmar a alteração. Volta a atualizar antes de repetir.'));}
+  finally{setPrefBusy(false);clearSelection();}
+ }
+ function moreSelected(){
+  const anyUnread=selectedRows.some(r=>r.unreadCount>0);
+  Alert.alert(t('Mais opções'),undefined,[
+   anyUnread?{text:t('Marcar como lida'),onPress:()=>{
+     if(!auth.token)return;const token=auth.token,rows=selectedRows;
+     setPrefBusy(true);
+     void Promise.allSettled(rows.map(r=>markConversationRead(r.kind,r.id,r.latestMessageId,token))).then(()=>{
+      setPrefBusy(false);clearSelection();void load(true,generation.current);
+     });
+    }}:{text:t('Marcar como não lida'),onPress:()=>{void applyToSelected(r=>({kind:r.kind,id:r.id,markedUnread:true}),t('Não foi possível marcar.'));}},
+   {text:t('Cancelar'),style:'cancel'}
+  ]);
+ }
+ const selecting=selected.length>0;
+ const allPinned=selecting&&selectedRows.every(r=>r.pinned);
+ const allMuted=selecting&&muteKnown&&selectedRows.every(r=>isConversationMuted(mutes,r.kind,r.id));
+ const canDelete=selecting&&selectedRows.every(r=>r.kind==='direct');
+ const selAction=(icon:React.ComponentProps<typeof Glyph>['name'],label:string,onPress:()=>void,disabled=false)=>
+  <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={disabled||prefBusy} onPress={onPress}
+   style={[styles.selAction,(disabled||prefBusy)&&{opacity:.4}]}><Glyph name={icon} size={22} color={T.text}/></Pressable>;
  return <Page><DemoBanner/>
-  <View style={styles.headerRow}>
+  {/* WhatsApp style: holding a conversation selects it; the actions live in this bar. */}
+  {selecting?<View style={styles.selBar}>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar seleção')} onPress={clearSelection} style={styles.selAction}><Glyph name="arrow-back" size={22} color={T.text}/></Pressable>
+   <Text style={styles.selCount}>{selected.length}</Text>
+   {selAction(allPinned?'pin':'pin-outline',allPinned?t('Desafixar'):t('Fixar'),pinSelected,showArchived)}
+   {selAction('trash-outline',t('Apagar para mim'),deleteSelected,!canDelete)}
+   {selAction(allMuted?'notifications-outline':'notifications-off-outline',allMuted?t('Ativar avisos'):t('Silenciar'),()=>{void muteSelected();},!muteKnown)}
+   {selAction(showArchived?'arrow-undo-outline':'archive-outline',showArchived?t('Desarquivar'):t('Arquivar'),archiveSelected)}
+   {selAction('ellipsis-vertical',t('Mais opções'),moreSelected)}
+  </View>:null}
+  {!selecting&&showArchived?<View style={styles.headerRow}>
+   <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar às conversas')} onPress={()=>setShowArchived(false)} style={styles.selAction}><Glyph name="arrow-back" size={22} color={T.text}/></Pressable>
+   <View style={styles.headerCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Arquivadas')}</Text></View>
+  </View>:null}
+  {!selecting&&!showArchived?<View style={styles.headerRow}>
    <View style={styles.headerCopy}><Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Mensagens')}</Text></View>
    {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={filtersOpen?t('Esconder pesquisa e filtros'):t('Pesquisar e filtrar conversas')} accessibilityState={{expanded:filtersOpen}}
     onPress={()=>setFiltersOpen(open=>!open)} style={[styles.notificationAction,(filtersOpen||!!search)&&{borderColor:T.accent}]}>
     <JynloIcon name="search" size={22} color={T.accent}/></Pressable>:null}
    <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir notificações')} onPress={()=>router.push('/notifications')} style={styles.notificationAction}><JynloIcon name="notifications" size={22} color={T.accent}/>{sameIdentity&&notificationUnread>0?<Text style={styles.notificationCount}>{notificationUnread>99?'99+':notificationUnread}</Text>:null}</Pressable>
-  </View>
+  </View>:null}
   {auth.token&&(filtersOpen||!!search)?<View style={styles.searchBox}>
    <TextInput value={search} onChangeText={setSearch} placeholder={t('Pesquisar conversas ou pessoas…')}
     placeholderTextColor={C.muted} style={styles.searchInput} autoCapitalize="none"
@@ -234,7 +310,7 @@ export default function MessagesScreen(){
   {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas acessíveis. As mensagens privadas exigem que a amizade esteja ativa.')}</Message>:null}
   {sameIdentity&&!loading&&items.length>0&&displayed.length===0&&search.trim().length<2?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
   {/* Same as the website: a request still waiting for an answer shows at the top as «Pedido enviado». */}
-  {sameIdentity&&!unreadOnly&&(conversationKind==='all'||conversationKind==='direct')?sentRequests
+  {sameIdentity&&!unreadOnly&&!showArchived&&(conversationKind==='all'||conversationKind==='direct')?sentRequests
    .filter(r=>{const q=search.trim().toLowerCase();return !q||r.username.toLowerCase().includes(q)||(r.fullName||'').toLowerCase().includes(q);})
    .map(r=><Pressable key={'sent-'+r.id} accessibilityRole="button" accessibilityLabel={t('Pedido enviado a {v}',{v:r.username})}
     onPress={()=>router.push({pathname:'/messages/request/[peer]',params:{peer:r.username}})}
@@ -247,20 +323,27 @@ export default function MessagesScreen(){
      <Text numberOfLines={1} style={styles.preview}>{t('Pedido enviado')}{r.text?' · '+r.text:''}</Text>
     </View>
    </Pressable>):null}
-  {displayed.length>0?<View style={styles.listHeader}><Text style={styles.listTitle}>{t('Conversas recentes')}</Text><Text style={styles.listCount}>{displayed.length}</Text></View>:null}
+  {!showArchived&&archivedCount>0&&!selecting?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver conversas arquivadas')} onPress={()=>setShowArchived(true)} style={styles.archivedRow}>
+   <View style={styles.archivedIcon}><Glyph name="archive-outline" size={20} color={T.accent}/></View>
+   <Text style={styles.archivedText}>{t('Arquivadas')}</Text><Text style={styles.listCount}>{archivedCount}</Text>
+  </Pressable>:null}
+  {showArchived&&displayed.length===0&&!loading?<Message>{t('Não tens conversas arquivadas.')}</Message>:null}
+  {displayed.length>0&&!showArchived?<View style={styles.listHeader}><Text style={styles.listTitle}>{t('Conversas recentes')}</Text><Text style={styles.listCount}>{displayed.length}</Text></View>:null}
   {displayed.map(item=><View key={`${item.kind}-${item.id}`} style={styles.conversationRow}>
    <Pressable
     accessibilityRole="button"
     accessibilityLabel={`${item.kind==='direct'?t('Conversa com'):item.kind==='private'?t('Grupo'):item.kind==='team'?t('Chat da equipa'):item.kind==='community'?t('Comunidade'):t('Chat do jogo')} ${item.title||item.id}, ${item.unreadCount>0?t('{n} mensagens não lidas',{n:item.unreadCount}):t('sem mensagens não lidas')}`}
-    onPress={()=>item.kind==='direct'?router.push({pathname:'/messages/[peer]',params:{peer:item.id}}):
+    onPress={()=>selecting?toggleSelect(item):item.kind==='direct'?router.push({pathname:'/messages/[peer]',params:{peer:item.id}}):
       item.kind==='private'?router.push({pathname:'/groups/[id]',params:{id:item.id,title:item.title||''}}):
       item.kind==='team'?router.push({pathname:'/teams/[id]',params:{id:item.id,tab:'CHAT'}}):
       item.kind==='community'?router.push({pathname:'/communities/[id]/chat',params:{id:item.id}}):
       router.push({pathname:'/sessions/[id]/chat',params:{id:item.id}})}
-    onLongPress={muteKnown&&mutingKey===null?()=>toggleConversationMute(item):undefined} delayLongPress={350}
-    accessibilityHint={t('Mantém pressionado para silenciar ou ativar os avisos')}
-    style={({pressed})=>[styles.tile,styles.tileContent,item.unreadCount>0&&styles.unreadTile,pressed&&styles.pressedTile]}>
+    onLongPress={()=>toggleSelect(item)} delayLongPress={350}
+    accessibilityHint={t('Mantém pressionado para selecionar e ver as opções')}
+    accessibilityState={{selected:selected.includes(rowKey(item))}}
+    style={({pressed})=>[styles.tile,styles.tileContent,item.unreadCount>0&&styles.unreadTile,selected.includes(rowKey(item))&&styles.selectedTile,pressed&&styles.pressedTile]}>
     <View style={[styles.avatar,item.kind==='community'&&styles.communityAvatar,item.kind==='session'&&styles.sessionAvatar]}>
+      {selected.includes(rowKey(item))?<View style={styles.selCheck}><Glyph name="checkmark" size={14} color={C.white}/></View>:null}
       {resolveJynloMedia(item.imageUrl)&&!brokenAvatars[item.kind+':'+item.id]?<Image source={{uri:resolveJynloMedia(item.imageUrl)!}} style={styles.avatarPhoto}
         onError={()=>setBrokenAvatars(previous=>({...previous,[item.kind+':'+item.id]:true}))}/>:
       <JynloIcon name={item.kind==='direct'?'profile':item.kind==='community'||item.kind==='private'||item.kind==='team'?'community':'session'} size={24} color={T.accent}/>}
@@ -269,6 +352,7 @@ export default function MessagesScreen(){
       <View style={styles.conversationTop}>
        <Text style={[styles.item,item.unreadCount>0&&styles.itemUnread]} numberOfLines={1}>{item.kind==='direct'?item.id:item.title||(item.kind==='community'?t('Comunidade'):item.kind==='private'?t('Grupo'):item.kind==='team'?t('Equipa'):t('Jogo'))}</Text>
        {muteKnown&&isConversationMuted(mutes,item.kind,item.id)?<JynloIcon name="volume-off" size={14} color={T.muted}/>:null}
+       {item.pinned?<Glyph name="pin" size={14} color={T.muted}/>:null}
        {!!item.latestAt&&<Text style={[styles.tiny,item.unreadCount>0&&styles.unreadTime]}>{formatInboxTime(item.latestAt)}</Text>}
       </View>
       <Text numberOfLines={1} style={[styles.preview,item.unreadCount>0&&styles.previewUnread]}>{item.latestText?
@@ -333,6 +417,14 @@ const styles=StyleSheet.create({
  listTitle:{fontSize:17,fontWeight:'900',color:T.text},listCount:{color:T.muted,fontSize:12},
  conversationTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  tile:{borderRadius:14,paddingVertical:10,paddingHorizontal:6,flexDirection:'row',alignItems:'center',gap:12,minHeight:70},
+ selectedTile:{backgroundColor:tc('rgba(56,224,192,.16)')},
+ selBar:{flexDirection:'row',alignItems:'center',gap:4,minHeight:56},
+ selAction:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:22},
+ selCount:{flex:1,fontSize:20,fontWeight:'800',color:T.text,marginLeft:6},
+ selCheck:{position:'absolute',right:-2,bottom:-2,zIndex:2,width:22,height:22,borderRadius:11,backgroundColor:T.accent,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:T.surface},
+ archivedRow:{flexDirection:'row',alignItems:'center',gap:12,minHeight:52,paddingHorizontal:4},
+ archivedIcon:{width:44,alignItems:'center'},
+ archivedText:{flex:1,fontSize:15,fontWeight:'800',color:T.text},
  unreadTile:{backgroundColor:tc('rgba(56,224,192,.07)')},pressedTile:{opacity:.78},
  avatar:{width:52,height:52,borderRadius:26,backgroundColor:T.raised,alignItems:'center',justifyContent:'center',overflow:'hidden'},
  avatarPhoto:{width:'100%',height:'100%'},
