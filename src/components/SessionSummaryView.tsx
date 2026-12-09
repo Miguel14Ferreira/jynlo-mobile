@@ -233,6 +233,9 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
     {s.priceAmount>0?<LinkRow title={payments?t('Fechar pagamentos'):(pay?.method||s.paymentMethod)==='ONLINE'?t('Ver pagamentos'):t('Registar pagamentos (opcional)')} hint={t('Quem já pagou e quem falta')} onPress={()=>setPayments(v=>!v)}/>:null}
    </View>
    {payments&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
+   {started&&s.status!=='CANCELLED'&&s.status!=='COMPLETED'?<View style={styles.linkList}>
+    <LinkRow title={t('Gerir jogo')} hint={t('O jogo não aconteceu ou houve um problema?')} onPress={()=>onManage()}/>
+   </View>:null}
    {started?null:<View style={styles.linkList}>
     <LinkRow title={t('Gerir jogo')} hint={t('Equipas, convites, lista de espera e regras')} onPress={()=>onManage()}/>
     <LinkRow title={t('Editar dados do jogo')} hint={t('Data, hora, local, preço e vagas')} onPress={()=>router.push({pathname:'/sessions/[id]/edit',params:{id:String(s.id)}})}/>

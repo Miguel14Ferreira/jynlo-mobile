@@ -2400,6 +2400,7 @@ const EN={
   "Histórico e troféus disponíveis no separador próprio.": "History and trophies are in their own tab.",
   "Hoje": "Today",
   "Ontem": "Yesterday",
+  "O jogo não aconteceu ou houve um problema?": "Game didn't happen or had a problem?",
   "Hora (HH:mm)": "Time (HH:mm)",
   "Hora adicional (HH:mm)": "Extra time (HH:mm)",
   "Hora da opção": "Option time",
