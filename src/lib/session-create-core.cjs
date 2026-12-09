@@ -15,7 +15,7 @@ function formatLocalTimeInput(value){
  * the Azores UTC-1, and both move one hour in summer (EU rule: last Sunday of March to the last
  * Sunday of October, at 01:00 UTC). Worked out by hand, so it never depends on the phone's Intl data.
  */
-const ZONES={'Europe/Lisbon':0,'Atlantic/Azores':-60};
+const ZONES={'Europe/Lisbon':0,'Atlantic/Madeira':0,'Atlantic/Azores':-60};
 function lastSundayUtc(year,month){
  const last=new Date(Date.UTC(year,month+1,0));
  return Date.UTC(year,month,last.getUTCDate()-last.getUTCDay(),1);
@@ -244,4 +244,4 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
   ...(['BEGINNER','INTERMEDIATE','ADVANCED'].includes(input.skillLevel)?{skillLevel:input.skillLevel}:{})
  };
 }
-module.exports={portugalZone,deviceClockDiffers,isSmallHours,formatLocalDateInput,formatLocalTimeInput,parseSessionDate,validateWeeklySlots,chooseVenueLocation,detachVenueLocation,changeCommunityMode,formatSessionLocalDateTime,describeSessionConfirmation,isValidCustomSport,createSessionPayload};
+module.exports={zoneOffsetMinutes,zoneWallTimeToMillis,portugalZone,deviceClockDiffers,isSmallHours,formatLocalDateInput,formatLocalTimeInput,parseSessionDate,validateWeeklySlots,chooseVenueLocation,detachVenueLocation,changeCommunityMode,formatSessionLocalDateTime,describeSessionConfirmation,isValidCustomSport,createSessionPayload};

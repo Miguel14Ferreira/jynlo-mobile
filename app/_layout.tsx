@@ -19,6 +19,7 @@ import {startNetworkMonitoring} from '../src/lib/network-status';
 import {StatusBar} from 'expo-status-bar';
 import {AuthProvider,useAuth} from '../src/lib/auth';
 import {C} from '../src/lib/theme';
+import {installPortugalDisplay} from '../src/lib/portugal-display.cjs';
 function PushNavigation(){
   const auth=useAuth(),router=useRouter(),lastHandled=useRef<string|null>(null);
   useEffect(()=>{
@@ -86,6 +87,8 @@ function PushNavigation(){
   return null;
 }
 installGlobalErrorReporting();
+// Game times are Portugal's times, also on a phone set to another country's clock.
+try{installPortugalDisplay();}catch{/* times stay on the phone's clock */}
 startNetworkMonitoring();
 /** Keeps the server's copy of the app language in step for lock-screen notifications. */
 function PushLanguageSync(){

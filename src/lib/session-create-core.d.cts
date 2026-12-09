@@ -21,6 +21,9 @@ export interface CreateSessionPayload{
  googleMapsUrl?:string|null;
  skillLevel?:'BEGINNER'|'INTERMEDIATE'|'ADVANCED';
 }
+export function formatSessionLocalDateTime(iso:string,zone?:PortugalZone):string;
+export function zoneOffsetMinutes(instant:number,zone:string):number;
+export function zoneWallTimeToMillis(day:string,time:string,zone?:PortugalZone):number;
 export function formatLocalDateInput(value:string):string;
 export function formatLocalTimeInput(value:string):string;
 export type PortugalZone='Europe/Lisbon'|'Atlantic/Azores';

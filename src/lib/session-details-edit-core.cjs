@@ -1,5 +1,6 @@
 'use strict';
 const {tr}=require('./i18n-core.cjs');
+const {zoneWallTimeToMillis}=require('./session-create-core.cjs');
 
 /** Validate the existing Jynlo /api/sessions/{id}/details contract. */
 function asInt(value,label,min,max){
@@ -10,15 +11,16 @@ function asInt(value,label,min,max){
   throw Error(label+': valor fora dos limites ('+min+'–'+max+').');
  return number;
 }
-function toDateTime(date,hour){
+function toDateTime(date,hour,zone='Europe/Lisbon'){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour))
   throw Error(tr('Indica uma data e hora válidas.'));
- const dt=new Date(date+'T'+hour+':00');
- if(!Number.isFinite(dt.getTime())||dt.getFullYear()!==Number(date.slice(0,4))||
-    dt.getMonth()+1!==Number(date.slice(5,7))||dt.getDate()!==Number(date.slice(8,10))||
-    dt.getHours()!==Number(hour.slice(0,2))||dt.getMinutes()!==Number(hour.slice(3,5)))
+ // The clock of the place where the game is played (Portugal or the Azores), not the phone's.
+ const check=new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8,10)));
+ const instant=zoneWallTimeToMillis(date,hour,zone);
+ if(!Number.isFinite(instant)||check.getUTCFullYear()!==+date.slice(0,4)||
+    check.getUTCMonth()+1!==+date.slice(5,7)||check.getUTCDate()!==+date.slice(8,10))
   throw Error(tr('A data e hora não existem no calendário local.'));
- return dt.toISOString();
+ return new Date(instant).toISOString();
 }
 function editSessionPayload(fields,allowedSports,now=Date.now()){
  const sport=String(fields.sport||'').trim();
@@ -45,7 +47,7 @@ function editSessionPayload(fields,allowedSports,now=Date.now()){
  const priceAmount=Number(priceText);
  if(!Number.isFinite(priceAmount)||priceAmount<0||priceAmount>100000)
   throw Error(tr('O preço indicado não é válido.'));
- const gameDate=toDateTime(String(fields.date||''),String(fields.hour||''));
+ const gameDate=toDateTime(String(fields.date||''),String(fields.hour||''),fields.zone||'Europe/Lisbon');
  if(Date.parse(gameDate)<=now)throw Error(tr('A data e hora devem ser futuras.'));
  return {sport,gameDate,maxParticipants,minParticipants,priceAmount,city,address,meetingPointInstructions:meeting||null,description};
 }
