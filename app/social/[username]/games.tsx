@@ -7,12 +7,11 @@ import {C} from '../../../src/lib/theme';
 import {tc} from '../../../src/lib/theme-mode';
 import {Loader,Message,Page} from '../../../src/components/UI';
 import {profileGames,setShowMyGames,type ProfileGameRow,type ProfileGames} from '../../../src/lib/profile-games-api';
-import {displayDate} from '../../../src/lib/portugal-display.cjs';
 
 const two=(n:number)=>String(n).padStart(2,'0');
 function when(iso:string|null,withTime:boolean){
  if(!iso)return '';
- const d=displayDate(new Date(iso));if(!Number.isFinite(d.getTime()))return '';
+ const d=new Date(iso);if(!Number.isFinite(d.getTime()))return '';
  const day=`${two(d.getDate())}/${two(d.getMonth()+1)}/${d.getFullYear()}`;
  return withTime?`${day} · ${two(d.getHours())}:${two(d.getMinutes())}`:day;
 }

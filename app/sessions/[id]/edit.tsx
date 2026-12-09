@@ -22,15 +22,15 @@ const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
 const mbwayDigitsOf=(value:string)=>value.replace(/\D/g,'').replace(/^351/,'');
 import type {SessionDetail} from '../../../src/lib/types';
 import {sportMatches,sportName} from '../../../src/lib/sport-names.cjs';
-import {formatSessionLocalDateTime,portugalZone} from '../../../src/lib/session-create-core.cjs';
-const sessionZone=(s:SessionDetail)=>portugalZone(s.latitude??s.venue?.latitude??NaN,s.longitude??s.venue?.longitude??NaN);
 
 type Draft={sport:string;date:string;hour:string;city:string;address:string;
  maxParticipants:string;minParticipants:string;priceAmount:string;meetingPointInstructions:string;description:string};
 const fromSession=(s:SessionDetail):Draft=>{
- // The game's own clock (Portugal or the Azores), whatever clock the phone keeps.
- let localDate='',hour='';
- try{const parts=formatSessionLocalDateTime(s.gameDate,sessionZone(s)).split(' ');localDate=parts[0]||'';hour=parts[1]||'';}catch{}
+ const date=new Date(s.gameDate);
+ const localDate=Number.isFinite(date.getTime())
+  ?[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'):'';
+ const hour=Number.isFinite(date.getTime())
+  ?String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0'):'';
  return {sport:s.sport||'',date:localDate,hour,city:s.city||'',address:s.address||'',
   maxParticipants:String(s.maxParticipants??''),minParticipants:String(s.minParticipants??2),
   priceAmount:String(s.priceAmount??0),meetingPointInstructions:s.meetingPointInstructions||'',description:s.description||''};
@@ -78,7 +78,7 @@ export default function EditSession(){
  function confirm(){
   if(!draft||!session||!auth.token||busy||saving.current||DEMO_MODE)return;
   let payload:SessionDetailsUpdate;
-  try{payload=editSessionPayload({...draft,zone:sessionZone(session),currentParticipantCount:session.participantCount,
+  try{payload=editSessionPayload({...draft,currentParticipantCount:session.participantCount,
    currentExternalConfirmedParticipants:session.externalConfirmedParticipants},SPORTS);}catch(e){setError(e instanceof Error?e.message:t('Confirma os campos.'));return;}
   const price=Number(String(draft.priceAmount).replace(',','.'));
   // Asked when the price is set or changed; an unchanged price never blocks other edits.

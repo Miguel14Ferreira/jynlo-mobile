@@ -18,7 +18,7 @@ test('registration opening and recurring session days use the same calendar',()=
  assert.match(source,/onSelect=\{date=>\{patch\('registrationDay',date\)/);
  assert.match(source,/accessibilityLabel="Abrir calendário do horário adicional"/);
  assert.match(source,/onSelect=\{date=>\{setExtraDay\(date\)/);
- assert.match(source,/parseSessionDate\(form\.day,form\.time,Date\.now\(\),portugalZone\(form\.latitude,form\.longitude\)\)/);
+ assert.match(source,/parseSessionDate\(form\.day,form\.time\)/);
  assert.match(source,/createSessionPayload\(form,SPORTS\)/);
 });
 

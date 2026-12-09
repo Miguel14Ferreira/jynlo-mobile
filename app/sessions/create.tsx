@@ -16,7 +16,7 @@ import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} fr
 import {OnlinePaymentNote,useOnlinePayments} from '../../src/components/OnlinePaymentChoice';
 import * as SecureStore from 'expo-secure-store';
 const LAST_MBWAY_KEY='jynlo.lastMbwayPhone';
-import {createSessionPayload,deviceClockDiffers,isSmallHours,portugalZone,isValidCustomSport,parseSessionDate,validateWeeklySlots,changeCommunityMode,formatLocalDateInput,formatLocalTimeInput,describeSessionConfirmation,chooseVenueLocation,detachVenueLocation} from '../../src/lib/session-create-core.cjs';
+import {createSessionPayload,isValidCustomSport,parseSessionDate,validateWeeklySlots,changeCommunityMode,formatLocalDateInput,formatLocalTimeInput,describeSessionConfirmation,chooseVenueLocation,detachVenueLocation} from '../../src/lib/session-create-core.cjs';
 import {SPORTS} from '../../src/lib/sports';
 import {C} from '../../src/lib/theme';
 import {myCommunities} from '../../src/lib/community-api';
@@ -148,7 +148,6 @@ export default function CreateSessionScreen(){
  const presetTime=typeof params.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(params.time)?params.time:'';
  const withPresetWhen=(value:CreateSessionForm):CreateSessionForm=>presetDay&&presetTime?{...value,day:presetDay,time:presetTime}:value;
  const [step,setStep]=useState(0);
- const smallHoursOk=useRef('');
  const [showDateCalendar,setShowDateCalendar]=useState(false);
  const [showSeasonHelp,setShowSeasonHelp]=useState(false);
  const [showRegistrationCalendar,setShowRegistrationCalendar]=useState(false);
@@ -566,13 +565,8 @@ export default function CreateSessionScreen(){
    // Plain words before the format check: a missing day or hour is not «something went wrong».
    if(!form.day.trim()){setError(t('Escolhe o dia do jogo.'));return;}
    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.time.trim())){setError(t('Escolhe a hora do jogo (por exemplo 19:30).'));return;}
-   // A game between 01:00 and 06:00 needs a second tap, in case it is a mistake.
-   if(isSmallHours(form.time)&&smallHoursOk.current!==form.day+' '+form.time){
-    smallHoursOk.current=form.day+' '+form.time;
-    setError(t('Este jogo é às {time} da madrugada. Se está certo, carrega outra vez em Continuar.',{time:form.time}));return;
-   }
    try{
-    parseSessionDate(form.day,form.time,Date.now(),portugalZone(form.latitude,form.longitude));
+    parseSessionDate(form.day,form.time);
     if(!form.city.trim()||!form.address.trim())throw new Error(t('Indica a localidade e a morada.'));
     if(locationLoading||(locationMode!=='saved'&&(form.latitude==null||form.longitude==null||form.locationConfirmed!==true)))throw Error(t('Confirma o ponto no mapa antes de continuar.'));
     if(form.venueId&&(!venueChosen||venueChosen.id!==form.venueId||!venueSupportsSport(venueChosen,form.sport)))
@@ -879,8 +873,6 @@ export default function CreateSessionScreen(){
     </Pressable>)}
    </ScrollView>
    {field(t('Hora local'),'time',t('HH:mm (24h)'),'numeric')}
-   <Text style={styles.note}>{portugalZone(form.latitude,form.longitude)==='Atlantic/Azores'?t('Hora dos Açores.'):t('Hora de Portugal.')}</Text>
-   {deviceClockDiffers(portugalZone(form.latitude,form.longitude))?<Text style={styles.note}>{t('O teu telemóvel está noutro fuso horário: escreve a hora a que o jogo começa cá.')}</Text>:null}
    <Text style={styles.note}>{t('Escolhe o dia no calendário e escreve a hora com quatro dígitos (ex.: 1930 → 19:30).')}</Text>
    <View style={styles.locationOptions}>
     <Text style={styles.heading}>{t('Usar um recinto conhecido')}</Text>
