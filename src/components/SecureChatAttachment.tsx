@@ -51,6 +51,7 @@ function attachmentPath(scope:Scope,id:string|number,messageId:number,index=0,ki
 export default function SecureChatAttachment({scope,conversationId,messageId,token,name,mime,size,index=0,autoPreview=false,kind='chat',onAuthorizationError}:Props){
  const [uri,setUri]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [expanded,setExpanded]=useState(false);
+ const [focusTick,setFocusTick]=useState(0);
  const player=useAudioPlayer(null);
  const playback=useAudioPlayerStatus(player);
  const trackWidth=useRef(1),[rate,setRate]=useState(1);
@@ -70,6 +71,8 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   const version=++generation.current;
   active.current=true;
   pending.current=false;setBusy(false);setError('');setUri(null);setExpanded(false);
+  // Coming back to the screen loads the photo preview again (it is cleared when leaving, for privacy).
+  setFocusTick(v=>v+1);
   return ()=>{
    if(generation.current===version)generation.current++;
    active.current=false;setUri(null);setExpanded(false);
@@ -179,8 +182,10 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   if(!autoPreview||!token||!mime?.startsWith('image/')||!size||size>5*1024*1024)return;
   const timeout=setTimeout(()=>{if(active.current&&!pending.current)void open(true);},180);
   return ()=>clearTimeout(timeout);
- },[autoPreview,scope,conversationId,messageId,index,kind,token,mime,size]);
+ },[autoPreview,scope,conversationId,messageId,index,kind,token,mime,size,focusTick]);
  function close(){
+  // A photo stays in its place once seen (WhatsApp style): only the full-screen view closes.
+  if(mime?.startsWith('image/')&&uri){setExpanded(false);return;}
   setExpanded(false);setUri(null);pdfPreview.current=false;wasBackgrounded.current=false;cleanup();
  }
  if(!formats[mime||''])return <Text style={styles.note}>{t('Anexo privado: {a} (formato ainda sem visualizador)',{a:name})}</Text>;
@@ -210,7 +215,7 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
    <Text style={styles.action}>{busy?t('A abrir anexo…'):isVoice(mime)?
      (uri?(playback.playing?t('❚❚ Pausar voz'):t('▶ Reproduzir voz')):t('▶ Ouvir mensagem de voz')):
-     isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):'Ver fotografia · '+name}</Text>
+     isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):t('Ver fotografia')}</Text>
   </Pressable>:null}
   {mime?.startsWith('image/')&&uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Ampliar fotografia recebida')} onPress={()=>setExpanded(true)}><Image source={{uri}} resizeMode="cover" style={styles.inlineImage}/></Pressable>:null}
   {isVideo(mime)&&uri&&expanded?<View style={{gap:8}}>

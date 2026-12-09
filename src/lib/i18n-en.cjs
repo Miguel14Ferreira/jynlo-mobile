@@ -2400,6 +2400,7 @@ const EN={
   "Histórico e troféus disponíveis no separador próprio.": "History and trophies are in their own tab.",
   "Hoje": "Today",
   "Ontem": "Yesterday",
+  "Ver fotografia": "View photo",
   "Retirar este pedido de mensagem?": "Take back this message request?",
   "Retirar {n} pedidos de mensagem?": "Take back {n} message requests?",
   "A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.": "The other person no longer sees the request. You can message them again later.",
