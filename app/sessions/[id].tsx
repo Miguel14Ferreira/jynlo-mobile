@@ -238,7 +238,7 @@ export default function SessionScreen(){
       if(version!==detailRequestGeneration.current||epoch!==actionEpoch.current)return;
       if(e instanceof ApiError&&[401,403,404,410].includes(e.status)){
         setDetail(null);setParticipants([]);setTeamPreview(null);
-        setError(t('O acesso o este jogo mudou. Atualiza para confirmar as permissões.'));
+        setError(t('O acesso a este jogo mudou. Atualiza para confirmar as permissões.'));
       }
       // Network failures preserve the last visible data and draft; the user
       // can still request a full refresh manually.
