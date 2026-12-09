@@ -14,6 +14,7 @@ import SecureChatAttachment from './SecureChatAttachment';
 import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection,isAutoAttachmentLabel} from '../lib/chat-attachments-core.cjs';
 import {uncertainChatSend} from '../lib/chat-send-uncertainty.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {ChatDayDivider,chatBubbleTime} from './ChatDayDivider';
 import {Alert,AppState,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
@@ -451,7 +452,8 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const recentPhotoIds=new Set(recentPreviewMessageIds(entries));
  const [menuId,setMenuId]=useState<number|null>(null);
  const reactions=useChatReactions('session',String(id),auth.token,entries.slice(-historyLimit).map(m=>m.id),!closed);
- const renderedMessages=entries.slice(-historyLimit).map(m=><Pressable key={m.id} accessibilityRole="button" delayLongPress={280}
+ const shownEntries=entries.slice(-historyLimit);
+ const renderedMessages=shownEntries.map((m,i)=><React.Fragment key={m.id}><ChatDayDivider current={m.createdAt} previous={shownEntries[i-1]?.createdAt}/><Pressable accessibilityRole="button" delayLongPress={280}
     accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.senderUsername})}
     accessibilityState={{expanded:menuId===m.id}}
     onLongPress={()=>{if(!m.deletedAt&&!closed)setMenuId(current=>current===m.id?null:m.id);}}
@@ -471,7 +473,8 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
       onReact={auth.token?emoji=>{setMenuId(null);void reactions.react(m.id,reactions.summaries[m.id]?.myEmoji===emoji?null:emoji as never);}:undefined}
       onReply={()=>{setMenuId(null);setReply(m);}}
       onOptions={ownMessage(m)?()=>{setMenuId(null);messageOptions(m);}:undefined}/>:null}
-  </Pressable>);
+    {menuId!==m.id?<Text style={styles.bubbleTime}>{chatBubbleTime(m.createdAt)}{m.editedAt&&!m.deletedAt?' · '+t('editada'):''}</Text>:null}
+  </Pressable></React.Fragment>);
  // Full screen: one compact header (members, calls, search), then the messages. The screen title is "Chat do jogo".
  const content=<>{!embedded?<DemoBanner/>:null}
   {embedded?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>:null}
@@ -655,6 +658,7 @@ const styles=StyleSheet.create({
  title:{fontSize:26,fontWeight:'900',color:C.white},note:{fontSize:12,color:C.muted},
 
  sender:{fontSize:12,fontWeight:'800',color:C.mint},
+ bubbleTime:{alignSelf:'flex-end',fontSize:11,color:C.muted,marginTop:3},
  quote:{borderLeftWidth:3,borderLeftColor:C.mint,paddingLeft:9,gap:3,marginVertical:3},
  quoteAuthor:{fontSize:12,color:C.mint,fontWeight:'800'},quoteBody:{fontSize:12,lineHeight:18,color:C.muted},
  time:{color:C.muted,fontSize:10,textAlign:'right'},

@@ -50,6 +50,7 @@ import {CallUpPicker} from '../../src/components/CallUpPicker';
 import {ChatSticker,ChatStickerPicker} from '../../src/components/ChatSticker';
 import {encodeSticker,readSticker} from '../../src/lib/chat-stickers.cjs';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
+import {ChatDayDivider,chatBubbleTime} from '../../src/components/ChatDayDivider';
 import {ChatMessageMenu} from '../../src/components/ChatMessageMenu';
 import ChatSearchPanel from '../../src/components/ChatSearchPanel';
 import {blockUser,reportUser,unblockUser,userBlockStatus} from '../../src/lib/user-safety-api';
@@ -716,7 +717,7 @@ export default function DirectConversation(){
    <Text style={styles.emptyChatTitle}>{t('Diz olá a @{a}',{a:peer})}</Text>
    <Text style={styles.note}>{t('Combina um jogo, partilha uma foto ou a tua localização.')}</Text>
   </View>:null}
-  {messages.map(m=><Pressable key={m.id} accessibilityRole="button"
+  {messages.map((m,i)=><React.Fragment key={m.id}><ChatDayDivider current={m.date} previous={messages[i-1]?.date}/><Pressable accessibilityRole="button"
     accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.username1})}
     accessibilityState={{expanded:menuId===m.id}} delayLongPress={280}
     onLongPress={()=>{if(!m.deletedAt)setMenuId(current=>current===m.id?null:m.id);}}
@@ -739,7 +740,8 @@ export default function DirectConversation(){
      onReact={blocked||!blockStatusKnown||!auth.token?undefined:emoji=>{setMenuId(null);void reactions.react(m.id,reactions.summaries[m.id]?.myEmoji===emoji?null:emoji as never);}}
      onReply={()=>{setMenuId(null);setReplyTarget({id:m.id,sender:m.username1,text:(m.text||m.attachmentName||t('Anexo')).slice(0,150)});}}
      onOptions={ownMessage(m)&&!blocked?()=>{setMenuId(null);messageOptions(m);}:undefined}/>:null}
-  </Pressable>)}
+   {menuId!==m.id?<Text style={styles.bubbleTime}>{chatBubbleTime(m.date)}{m.editedAt&&!m.deletedAt?' · '+t('editada'):''}</Text>:null}
+  </Pressable></React.Fragment>)}
   {syncWarning?<Pressable accessibilityRole="button" accessibilityLabel={t('Tentar sincronizar novamente')} onPress={()=>{void refresh();}} disabled={sending||loading||photoBusy} style={styles.refreshLink}><Text style={styles.refreshText}>{t('↻ Tentar novamente')}</Text></Pressable>:null}
   </ScrollView>
   <View style={styles.footer}>
@@ -931,6 +933,7 @@ const styles=StyleSheet.create({
  sender:{fontSize:11,color:C.mint,fontWeight:'800'},replyAction:{alignSelf:'flex-end',paddingHorizontal:9,paddingVertical:6,minHeight:32,justifyContent:'center'},replyActionText:{fontSize:11,fontWeight:'800',color:C.mint},replyPreview:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:12,paddingVertical:9,borderLeftWidth:3,borderLeftColor:C.mint,backgroundColor:C.surface,borderRadius:10},replyPreviewTitle:{fontSize:12,fontWeight:'800',color:C.mint},replyPreviewText:{fontSize:12,color:C.white},replyCancel:{minWidth:38,minHeight:38,justifyContent:'center',alignItems:'center'},
  quote:{fontSize:12,color:C.muted,borderLeftWidth:3,borderLeftColor:C.mint,paddingLeft:8},
  body:{fontSize:15,color:C.white,lineHeight:21},
+ bubbleTime:{alignSelf:'flex-end',fontSize:11,color:C.muted,marginTop:3},
  gif:{width:240,height:200,maxWidth:'100%',borderRadius:12,backgroundColor:C.surface},
  time:{fontSize:10,color:C.muted,textAlign:'right'},
  photoContainer:{gap:7,padding:8,borderRadius:12,backgroundColor:C.surface},

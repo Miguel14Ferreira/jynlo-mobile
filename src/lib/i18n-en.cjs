@@ -2399,6 +2399,7 @@ const EN={
   "Histórico de torneios ({a})": "Tournament history ({a})",
   "Histórico e troféus disponíveis no separador próprio.": "History and trophies are in their own tab.",
   "Hoje": "Today",
+  "Ontem": "Yesterday",
   "Hora (HH:mm)": "Time (HH:mm)",
   "Hora adicional (HH:mm)": "Extra time (HH:mm)",
   "Hora da opção": "Option time",

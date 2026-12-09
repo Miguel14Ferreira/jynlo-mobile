@@ -7,6 +7,7 @@ import {ChatSticker} from '../../src/components/ChatSticker';
 import {readSticker} from '../../src/lib/chat-stickers.cjs';
 import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {ChatDayDivider,chatBubbleTime} from '../../src/components/ChatDayDivider';
 import {useChatTyping} from '../../src/lib/chat-typing';
 import {ChatMentionText} from '../../src/components/ChatMentions';
 import {useChatViewing} from '../../src/lib/chat-viewing';
@@ -52,8 +53,6 @@ import {listConversationMutes,isConversationMuted,setConversationMuted} from '..
 import {isCreator,isMine,membersLabel,mergeMessages,validateGroupMessage,validateGroupTitle,MAX_MEMBERS,MAX_MESSAGE,editableGroupMessage,replyQuote,
  type PrivateGroup,type PrivateGroupMessage} from '../../src/lib/private-groups-core.cjs';
 
-const time=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':
- d.toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});};
 
 export default function GroupChatScreen(){
  const params=useLocalSearchParams<{id:string;title?:string}>();
@@ -278,11 +277,11 @@ export default function GroupChatScreen(){
     {loadingOlder?<ActivityIndicator color={C.mint}/>:<Text style={styles.moreText}>{t('Carregar mensagens anteriores')}</Text>}</Pressable>:null}
    {!loading&&!messages.length?<Text style={[styles.muted,{textAlign:'center',paddingVertical:16}]}>{t('Ainda não há mensagens neste grupo.')}</Text>:null}
    {auth.token?<ChatSearchPanel kind="private" conversationId={String(groupId)} token={auth.token} openSignal={searchSignal}/>:null}
-   {messages.map(m=>{const mine=isMine(m,me);const quote=replyQuote(messages,m);const gif=!m.deleted?giphyImageUrl(m.text):null;
+   {messages.map((m,i)=>{const mine=isMine(m,me);const quote=replyQuote(messages,m);const gif=!m.deleted?giphyImageUrl(m.text):null;
     const files=chatAttachmentList({...m,deletedAt:m.deleted?m.createdAt:null});
     const location=!m.deleted?chatLocationUrl(m.text):null;
     const onlyFileName=files.length>0&&isAutoAttachmentLabel(m.text,files.map(f=>f.name));
-    return <Pressable key={m.id} accessibilityRole="button" delayLongPress={280}
+    return <React.Fragment key={m.id}><ChatDayDivider current={m.createdAt} previous={messages[i-1]?.createdAt}/><Pressable accessibilityRole="button" delayLongPress={280}
      accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.sender})}
      accessibilityState={{expanded:menuId===m.id}}
      onLongPress={()=>{if(!m.deleted)setMenuId(current=>current===m.id?null:m.id);}}
@@ -303,7 +302,8 @@ export default function GroupChatScreen(){
       onReact={auth.token?emoji=>{setMenuId(null);void reactions.react(m.id,reactions.summaries[m.id]?.myEmoji===emoji?null:emoji as never);}:undefined}
       onReply={()=>{setMenuId(null);setEditing(null);setReplyTarget({id:m.id,sender:m.sender,text:(m.text||files[0]?.name||t('Anexo')).slice(0,150)});}}
       onOptions={mine||creator?()=>{setMenuId(null);messageOptions(m);}:undefined}/>:null}
-   </Pressable>;})}
+    {menuId!==m.id?<Text style={styles.bubbleTime}>{chatBubbleTime(m.createdAt)}{m.editedAt&&!m.deleted?' · '+t('editada'):''}</Text>:null}
+   </Pressable></React.Fragment>;})}
    {actionError?<Message tone="error">{actionError}</Message>:null}
   </>:null}
   </ScrollView>
@@ -394,6 +394,7 @@ export default function GroupChatScreen(){
 const styles=StyleSheet.create({
  ...chatLook,
  screen:{flex:1,backgroundColor:C.background},
+ bubbleTime:{alignSelf:'flex-end',fontSize:11,color:C.muted,marginTop:3},
  headerAvatar:{width:36,height:36,borderRadius:18,backgroundColor:C.surface,alignItems:'center',justifyContent:'center',overflow:'hidden'},headerAvatarImg:{width:36,height:36},
  headerTitle:{fontSize:17,fontWeight:'900',color:C.white},headerStatus:{fontSize:11,color:C.muted},
  info:{maxHeight:'48%',borderBottomWidth:1,borderBottomColor:C.border},

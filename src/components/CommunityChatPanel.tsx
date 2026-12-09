@@ -17,6 +17,7 @@ import {chatAttachmentList,recentPreviewMessageIds,appendChatMediaSelection,isAu
 import {confirmedCommunityChatSend} from '../lib/chat-send-receipt.cjs';
 import {uncertainChatSend} from '../lib/chat-send-uncertainty.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {ChatDayDivider,chatBubbleTime} from './ChatDayDivider';
 import {ActivityIndicator,Alert,AppState,Image,Keyboard,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {KeyboardFrame} from './KeyboardFrame';
@@ -498,7 +499,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
   const previous=visibleMessages[index-1];
   const showSender=!mine&&(!previous||previous.username!==m.username);
   const actionsOpen=expandedMessageActions===m.id&&!m.deletedAt&&!accessRevoked;
-  return <Pressable key={m.id} accessibilityRole="button"
+  return <React.Fragment key={m.id}><ChatDayDivider current={m.createdAt} previous={previous?.createdAt}/><Pressable accessibilityRole="button"
     accessibilityLabel={t('Mensagem de @{v}. Mantém pressionado para responder ou reagir.',{v:m.username})}
     accessibilityState={{expanded:actionsOpen}}
     onLongPress={()=>{if(!m.deletedAt&&!accessRevoked)setExpandedMessageActions(current=>current===m.id?null:m.id);}}
@@ -543,7 +544,8 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
         <Text style={[styles.time,{marginLeft:'auto'}]}>{chatMenuTime(m.createdAt)}{m.editedAt?' · '+t('editada'):''}</Text>
        </View>
       </View>:null}
-   </Pressable>;
+     {!actionsOpen?<Text style={[styles.time,{alignSelf:'flex-end',marginTop:3}]}>{chatBubbleTime(m.createdAt)}{m.editedAt&&!m.deletedAt?' · '+t('editada'):''}</Text>:null}
+   </Pressable></React.Fragment>;
  });
  const status=connection==='online'?t('● Ligado'):connection==='connecting'?t('○ A ligar'):t('○ A sincronizar sem ligação em tempo real');
  const history=<ScrollView ref={inlineHistoryRef} style={embedded?[styles.inlineHistory,keyboardVisible&&styles.inlineHistoryKeyboard]:styles.historyScroll} nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={100}
