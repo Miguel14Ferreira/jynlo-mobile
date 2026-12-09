@@ -4,8 +4,8 @@ const fs=require('node:fs');const path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 test('o dispositivo envia a língua da app no registo push',()=>{
  const push=read('src/lib/mobile-push.ts');
- // Spanish asks the server for English until the server writes Spanish notifications.
- assert.match(push,/language:currentLanguage\(\)==='pt'\?'pt':'en'/);
+ // The server writes the lock-screen text in pt, en or es.
+ assert.match(push,/language:currentLanguage\(\)[,}]/);
  assert.match(push,/export async function refreshPushLanguage/);
  // Never prompts or registers a device that was not already registered for this account.
  assert.match(push,/!==username\.toLowerCase\(\)\)return;/);

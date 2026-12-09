@@ -4,7 +4,7 @@ import {DEMO_MODE,request} from './api';
 export type MobileDeviceRegistration={
  deviceId:string;expoPushToken:string;platform:'android'|'ios';
  /** App language, so lock-screen notifications use it. */
- language?:'pt'|'en'
+ language?:'pt'|'en'|'es'
  /** This build can ring like a phone call from a data-only push (Android). */
  callRinger?:boolean;
  /** iPhone PushKit token: rings the native call screen. */

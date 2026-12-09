@@ -193,7 +193,7 @@ function label(kind,value,language){
  const text=String(value);
  const lang=language||currentLanguage();
  if(lang==='es'){
-  // Server notifications and the server-side catalogue stay in English for Spanish users until Spanish is announced.
+  // Spanish names come from the app dictionary; anything missing falls back to English.
   const {ES}=require('./i18n-es.cjs');
   if(Object.prototype.hasOwnProperty.call(ES,text))return ES[text];
   return TABLES[kind][key(text)]??text;

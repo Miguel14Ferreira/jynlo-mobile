@@ -94,7 +94,7 @@ export async function enableMobilePush(username:string,token:string):Promise<voi
  await registerPushDevice(token,{
   deviceId,expoPushToken,
   platform:Platform.OS as 'android'|'ios',
-  language:currentLanguage()==='pt'?'pt':'en',
+  language:currentLanguage(),
   callRinger:callRingerAvailable,
   // No VoIP background mode on iOS for now: calls ring through the normal push.
   voipToken:null
@@ -144,7 +144,7 @@ export async function refreshPushLanguage(username:string,token:string):Promise<
   const deviceId=await installId();
   if((await SecureStore.getItemAsync(REGISTERED_ACCOUNT_KEY))!==username.toLowerCase())return;
   await registerPushDevice(token,{deviceId,expoPushToken,platform:Platform.OS as 'android'|'ios',
-   language:currentLanguage()==='pt'?'pt':'en'});
+   language:currentLanguage()});
  }catch{
   // Best effort: the next manual activation sends the language again.
  }
