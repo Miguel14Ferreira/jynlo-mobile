@@ -202,6 +202,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="book-court" options={{title:t('Reservar campo')}}/>
     <Stack.Screen name="sessions/create" options={{title:t('Criar jogo')}}/>
     <Stack.Screen name="social/[username]/index" options={{title:t('Perfil')}}/>
+    <Stack.Screen name="social/[username]/games" options={{title:t('Jogos')}}/>
     <Stack.Screen name="social/[username]/[kind]" options={{title:t('Seguidores e seguindo')}}/>
     <Stack.Screen name="communities/[id]/competitions" options={{title:t('Competições da comunidade')}}/>
     <Stack.Screen name="communities/[id]/championships/create" options={{title:t('Criar campeonato')}}/>

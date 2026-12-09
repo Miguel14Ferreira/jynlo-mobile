@@ -162,9 +162,10 @@ export default function PublicSocialProfile(){
     {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}><Glyph name="location-outline" size={13}/> {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
    </View>
    {status||activity?<View style={styles.metrics}>
-    {activity?<View style={styles.metric} accessibilityLabel={t('{n} jogos',{n:activity.activitiesCompleted})}>
+    {activity?<Pressable accessibilityRole="button" accessibilityLabel={t('{n} jogos',{n:activity.activitiesCompleted})}
+     onPress={()=>router.push({pathname:'/social/[username]/games',params:{username:name}})} style={styles.metric}>
      <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{activity.activitiesCompleted}</Text><Text style={styles.sub}>{t('Jogos')}</Text>
-    </View>:null}
+    </Pressable>:null}
     {status?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver seguidores')} onPress={()=>router.push({pathname:'/social/[username]/[kind]',params:{username:name,kind:'followers'}})} style={[styles.metric,activity&&styles.metricDivided]}>
      <Text maxFontSizeMultiplier={1.2} style={styles.metricNum}>{status.followers}</Text><Text style={styles.sub}>{t('Seguidores')}</Text>
     </Pressable>:null}
