@@ -125,6 +125,8 @@ export default function SessionScreen(){
   // A shared link (?guest=) opens the normal game page for anyone signed in; the invitation
   // panel is only for people without an account. Players already in never see «Confirmar».
   const alreadyIn=Boolean(detail?.joined||detail?.waitlisted||owner);
+  /** Signed in and opened from an invitation link: joining goes through the invitation. */
+  const invitedJoin=Boolean(guestToken&&auth.token&&!alreadyIn&&Number.isSafeInteger(id)&&id>0);
   const guestInvite=Boolean(guestToken&&!auth.token);
   // A guest's personal payment link (no account): the same payment page as the website, in the in-app browser
   // (MB WAY number, IBAN or «Pagar» with Stripe). Opened once, then the game screen stays underneath.
@@ -582,22 +584,24 @@ export default function SessionScreen(){
     <DemoBanner/>
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
+    {!manage&&feedback?<Message>{feedback}</Message>:null}
      {guestInvite&&guestToken?<View style={styles.guestInvitePanel}>
        <Text style={styles.panelHeading}>{t('Foste convidado para este jogo')}</Text>
        <Text style={styles.hint}>{t('Confirma a presença só com o teu nome, ou inicia sessão se já tens conta.')}</Text>
        <Button secondary title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/sessions/${id}?guest=${guestToken}`}})}/>
      </View>:null}
-    {guestToken&&auth.token&&!loading&&!alreadyIn&&Number.isSafeInteger(id)&&id>0?<>
-      <Button title={t('Confirmar com a minha conta Jynlo')} disabled={busy} onPress={joinWithGuestInvitation}/>
-      {/* A friend's account signed in on this phone: sign it out and confirm someone else with the same invite. */}
-      <Button secondary title={auth.username?t('Não és @{u}? Terminar sessão e inscrever outra pessoa',{u:auth.username}):t('Não és tu? Terminar sessão e inscrever outra pessoa')}
-        disabled={busy} onPress={switchInvitedPerson}/>
-    </>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestPayPick sessionId={id} inviteToken={guestToken}/>:null}
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
-      onManage={action=>{setManage(true);if(action==='teams')setTeamsOpen(true);}} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
+      onManage={action=>{
+        // Opened from an invitation link: «Participar» uses the invitation, as one single button.
+        if(action==='join'&&invitedJoin){joinWithGuestInvitation();return;}
+        setManage(true);if(action==='teams')setTeamsOpen(true);}}
+      joinBusy={busy}
+      joinFooter={invitedJoin?<Pressable accessibilityRole="button" disabled={busy} onPress={switchInvitedPerson} hitSlop={8}>
+        <Text style={styles.switchLink}>{auth.username?t('Não és @{u}? Inscrever outra pessoa',{u:auth.username}):t('Não és tu? Inscrever outra pessoa')}</Text>
+      </Pressable>:undefined} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
     {/* After the game: someone who came by invitation may ask to join the community (never automatic). */}
     {detail&&!loading&&!manage&&!guestInvite&&detail.joined&&!owner&&auth.token&&auth.username&&detail.status!=='CANCELLED'&&
       typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()?
@@ -686,13 +690,14 @@ export default function SessionScreen(){
       {!auth.token&&['OPEN','FULL'].includes(s.status||'')?<Button title={t('Entrar para participar')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/sessions/${id}`}})}/>:null}
       {!auth.token&&['CANCELLED','COMPLETED'].includes(s.status||'')?<Message>{t('Este jogo terminou ou foi cancelado. Podes continuar a explorar outros jogos públicos.')}</Message>:null}
       {auth.token&&detail&&['JOIN','WAITLIST','PASSWORD'].includes(action.kind)?<View style={styles.panel}>
-        {detail.privateGame?<>
+        {detail.privateGame&&invitedJoin?<Button title={busy?t('A processar…'):action.label} disabled={busy||loading} onPress={joinWithGuestInvitation}/>
+        :detail.privateGame?<>
           <Text style={styles.hint}>{t('Este jogo é só por convite. Pede o link de convite ao organizador.')}</Text>
           {legacyPasswordOpen?<TextInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
             style={styles.input} placeholder={t('Palavra-passe do jogo')} placeholderTextColor={C.muted}/>
           :<Pressable accessibilityRole="button" onPress={()=>setLegacyPasswordOpen(true)}><Text style={styles.hint}>{t('Recebeste uma palavra-passe? Usa-a aqui.')}</Text></Pressable>}
         </>:null}
-        {!detail.privateGame||legacyPasswordOpen?<Button title={busy?t('A processar…'):action.label} disabled={busy||loading||(detail.privateGame&&!password.trim())} onPress={join}/>:null}
+        {!detail.privateGame||(legacyPasswordOpen&&!invitedJoin)?<Button title={busy?t('A processar…'):action.label} disabled={busy||loading||(detail.privateGame&&!password.trim())} onPress={join}/>:null}
         {action.kind==='WAITLIST'?<Text style={styles.hint}>{t('Não há vagas neste momento. O servidor confirma se é possível entrar em espera.')}</Text>:null}
         {detail.registrationOpeningMode==='MANUAL'?<Text style={styles.hint}>{t('A abertura manual das inscrições é controlada pelo organizador.')}</Text>:null}
       </View>:null}
@@ -930,6 +935,7 @@ export default function SessionScreen(){
   </Page>;
 }
 const styles=StyleSheet.create({
+  switchLink:{color:C.muted,fontSize:13,textAlign:'center',textDecorationLine:'underline',paddingTop:4},
  teamPlayerName:{color:C.white,fontSize:15,fontWeight:'800'},teamPlayerHandle:{color:C.muted,fontSize:12},
  levelLine:{color:C.mint,fontSize:13,fontWeight:'800'},
  levelRow:{flexDirection:'row',flexWrap:'wrap',gap:8},

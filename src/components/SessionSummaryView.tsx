@@ -33,6 +33,9 @@ type Props={
  token:string|null;
  /** Opens the full game page: everything that changes the game. */
  onManage:(action?:'join'|'teams')=>void;
+ /** Shown under «Participar» (e.g. «Não és @x?» when opened from an invitation). */
+ joinFooter?:React.ReactNode;
+ joinBusy?:boolean;
  onShare?:()=>void;
  /** Organiser: share the teams page (game and both teams, no account needed). */
  onShareTeams?:()=>void;
@@ -53,7 +56,7 @@ function payBoxNeeded(pay:{method?:string|null;mbwayPhone?:string|null;organiser
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel,joinFooter,joinBusy}:Props){
  const router=useRouter();
  const me=useAuth().username;
  /** Game-day call through Jynlo (no phone numbers): organiser → any player with an account, player → organiser;
@@ -248,7 +251,8 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>:open?<View style={styles.card}>
    <Text style={styles.cardTitle}>{full?t('O jogo está cheio'):t('Queres jogar?')}</Text>
    <Text style={styles.hint}>{full?t('Entra na lista de espera: se alguém sair, a vaga é tua.'):t('Garante já o teu lugar.')}</Text>
-   <Button title={full?t('Entrar na lista de espera'):t('Participar')} onPress={()=>onManage('join')}/>
+   <Button title={full?t('Entrar na lista de espera'):t('Participar')} disabled={!!joinBusy} onPress={()=>onManage('join')}/>
+   {joinFooter}
   </View>:<Button secondary title={t('Ver todos os detalhes')} onPress={()=>onManage()}/>}
 
   {s.joined&&!owner&&s.priceAmount>0&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
