@@ -687,6 +687,14 @@ export default function SessionScreen(){
       {auth.token&&detail&&(owner||detail.joined)&&Number(s.priceAmount)>0&&Number.isSafeInteger(id)&&id>0
        ?<SessionPaymentsPanel sessionId={id} token={auth.token}/>:null}
       {detail?.waitlisted?<Message>{detail.waitlistPosition?t('Estás na lista de espera · posição {n}.',{n:detail.waitlistPosition}):t('Estás na lista de espera.')}</Message>:null}
+      {/* Signed in, opened from the organiser's link, but the game is not visible yet (members only): the link itself lets them confirm. */}
+      {auth.token&&!detail&&invitedJoin&&['OPEN','FULL'].includes(s.status||'')?<View style={styles.panel}>
+        <Text style={styles.panelHeading}>{t('Foste convidado para este jogo')}</Text>
+        <Button title={busy?t('A processar…'):t('Confirmar presença')} disabled={busy||loading} onPress={joinWithGuestInvitation}/>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={switchInvitedPerson} hitSlop={8}>
+          <Text style={styles.switchLink}>{auth.username?t('Não és @{u}? Inscrever outra pessoa',{u:auth.username}):t('Não és tu? Inscrever outra pessoa')}</Text>
+        </Pressable>
+      </View>:null}
       {!auth.token&&['OPEN','FULL'].includes(s.status||'')?<Button title={t('Entrar para participar')} onPress={()=>router.push({pathname:'/login',params:{redirect:`/sessions/${id}`}})}/>:null}
       {!auth.token&&['CANCELLED','COMPLETED'].includes(s.status||'')?<Message>{t('Este jogo terminou ou foi cancelado. Podes continuar a explorar outros jogos públicos.')}</Message>:null}
       {auth.token&&detail&&['JOIN','WAITLIST','PASSWORD'].includes(action.kind)?<View style={styles.panel}>
