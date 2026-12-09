@@ -59,7 +59,7 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
  function dayLabel(d:string){
   if(d===days[0])return t('Hoje');
   if(d===days[1])return t('Amanhã');
-  return new Intl.DateTimeFormat(language==='en'?'en-GB':'pt-PT',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'UTC'})
+  return new Intl.DateTimeFormat(language==='en'?'en-GB':language==='es'?'es-ES':'pt-PT',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'UTC'})
    .format(new Date(d+'T12:00:00Z'));
  }
  async function verifyClaim(){

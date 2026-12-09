@@ -191,7 +191,14 @@ const TABLES={sport:index(EN_SPORTS),venueType:index(EN_VENUE_TYPES),surface:ind
 function label(kind,value,language){
  if(value==null||value==='')return '';
  const text=String(value);
- if((language||currentLanguage())!=='en')return text;
+ const lang=language||currentLanguage();
+ if(lang==='es'){
+  // Server notifications and the server-side catalogue stay in English for Spanish users until Spanish is announced.
+  const {ES}=require('./i18n-es.cjs');
+  if(Object.prototype.hasOwnProperty.call(ES,text))return ES[text];
+  return TABLES[kind][key(text)]??text;
+ }
+ if(lang!=='en')return text;
  return TABLES[kind][key(text)]??text;
 }
 /** Sport name to show: English in the English app, the stored value otherwise. Unknown names stay as they are. */

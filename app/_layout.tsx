@@ -95,7 +95,7 @@ function PushLanguageSync(){
     if(!auth.ready||!auth.token||!auth.username)return;
     const key=auth.username.toLowerCase()+'|'+language;
     // Portuguese is the server default; an English app tells it once per start.
-    if(synced.current===null&&language!=='en'){synced.current=key;return;}
+    if(synced.current===null&&language==='pt'){synced.current=key;return;}
     if(synced.current===key)return;
     synced.current=key;
     void refreshPushLanguage(auth.username,auth.token);

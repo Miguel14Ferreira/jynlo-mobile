@@ -41,7 +41,7 @@ export function VenueSlotPicker({venueId,disabled,selected,onPick}:{venueId:numb
 
  if(!open)return null;
  const dayLabel=(d:string)=>d===days[0]?t('Hoje'):d===days[1]?t('Amanhã'):
-  new Intl.DateTimeFormat(language==='en'?'en-GB':'pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+  new Intl.DateTimeFormat(language==='en'?'en-GB':language==='es'?'es-ES':'pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
  const free=(c:CourtSlots)=>c.slots.filter(s=>s.free);
  const total=courts.reduce((n,c)=>n+free(c).length,0);
  const chip=(label:string,active:boolean,onPress:()=>void,key:string)=>

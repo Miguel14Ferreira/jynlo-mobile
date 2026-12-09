@@ -1,5 +1,5 @@
 export function parsePrice(value: string | null | undefined): number | null | undefined;
-export function formatPrice(cents: number | null | undefined, language?: 'pt' | 'en'): string | null;
+export function formatPrice(cents: number | null | undefined, language?: 'pt' | 'en' | 'es'): string | null;
 export function priceField(cents: number | null | undefined): string;
 export function lisbonTime(iso: string): string;
 export function lisbonDateTime(iso: string): string;

@@ -11,7 +11,10 @@ let current:AppLanguage='pt';
  * Translate a Portuguese text to the app language. Safe anywhere at render
  * time: changing the language re-creates the screens (see LanguageProvider).
  */
-export const t:T=(text,params)=>translate(EN,current,text,params);
+let spanish:Readonly<Record<string,string>>|null=null;
+// Spanish is only loaded when chosen; anything missing falls back to English, then Portuguese.
+function spanishDictionary(){if(!spanish)spanish=(require('./i18n-es.cjs') as {ES:Readonly<Record<string,string>>}).ES;return spanish;}
+export const t:T=(text,params)=>current==='es'?translate(spanishDictionary(),current,text,params,EN):translate(EN,current,text,params);
 export function currentLocale():string{return localeTag(current);}
 
 function deviceLocale():string{

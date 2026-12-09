@@ -45,7 +45,7 @@ export default function BookCourtScreen(){
  function dayLabel(day:string){
   if(day===days[0])return t('Hoje');
   if(day===days[1])return t('Amanhã');
-  return new Intl.DateTimeFormat(language==='en'?'en-GB':'pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
+  return new Intl.DateTimeFormat(language==='en'?'en-GB':language==='es'?'es-ES':'pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
  }
 
  async function send(){
