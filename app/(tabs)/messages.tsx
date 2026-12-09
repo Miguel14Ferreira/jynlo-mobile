@@ -6,7 +6,7 @@ import {Glyph} from '../../src/components/Glyph';
 import {Alert,AppState,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {InboxPeopleResults} from '../../src/components/InboxPeopleResults';
-import {messageRequestCount,sentMessageRequests,type IncomingMessageRequest} from '../../src/lib/message-requests-api';
+import {messageRequestCount,sentMessageRequests,withdrawMessageRequest,type IncomingMessageRequest} from '../../src/lib/message-requests-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../../src/lib/optional-notifications.cjs';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -52,6 +52,8 @@ export default function MessagesScreen(){
  // WhatsApp-style choices kept on the server (same on the website): pinned, archived, deleted for me, marked unread.
  const [prefs,setPrefs]=useState<ConversationPref[]>([]);
  const [selected,setSelected]=useState<string[]>([]);
+ /** Sent message requests held down: they can only be taken back. */
+ const [selectedSent,setSelectedSent]=useState<number[]>([]);
  const [showArchived,setShowArchived]=useState(false);
  const [prefBusy,setPrefBusy]=useState(false);
  type Row=JynloInboxSummary&{pinned:boolean;markedUnread:boolean};
@@ -171,7 +173,8 @@ export default function MessagesScreen(){
   const key=rowKey(item);
   setSelected(current=>current.includes(key)?current.filter(k=>k!==key):[...current,key]);
  }
- const clearSelection=()=>setSelected([]);
+ const clearSelection=()=>{setSelected([]);setSelectedSent([]);};
+ const toggleSent=(id:number)=>setSelectedSent(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);
  /** Applies one change to every selected conversation, then rereads the server state. */
  async function applyToSelected(change:(row:Row)=>Parameters<typeof updateConversationPref>[0]|null,failure:string){
   if(!auth.token||prefBusy)return;
@@ -197,7 +200,25 @@ export default function MessagesScreen(){
  function archiveSelected(){
   void applyToSelected(r=>({kind:r.kind,id:r.id,archived:!showArchived}),t('Não foi possível arquivar.'));
  }
+ function withdrawSelected(){
+  const ids=selectedSent,n=ids.length;
+  Alert.alert(n===1?t('Retirar este pedido de mensagem?'):t('Retirar {n} pedidos de mensagem?',{n}),
+   t('A outra pessoa deixa de ver o pedido. Podes voltar a enviar-lhe uma mensagem mais tarde.'),[
+    {text:t('Cancelar'),style:'cancel'},
+    {text:t('Retirar pedido'),style:'destructive',onPress:()=>{
+     if(!auth.token)return;const token=auth.token;
+     setPrefBusy(true);
+     void Promise.allSettled(ids.map(id=>withdrawMessageRequest(id,token))).then(results=>{
+      const done=ids.filter((_,i)=>results[i]?.status==='fulfilled');
+      setSentRequests(current=>current.filter(r=>!done.includes(r.id)));
+      if(done.length<ids.length)Alert.alert(t('Não foi possível concluir'),t('Alguns pedidos não foram retirados. Tenta novamente.'));
+      setPrefBusy(false);clearSelection();
+     });
+    }}
+   ]);
+ }
  function deleteSelected(){
+  if(selectedSent.length>0&&selectedRows.length===0){withdrawSelected();return;}
   const n=selectedRows.length;
   Alert.alert(n===1?t('Apagar esta conversa?'):t('Apagar {n} conversas?',{n}),
    t('As mensagens são apagadas só para ti. A outra pessoa continua a vê-las e, se te escrever, a conversa volta a aparecer.'),[
@@ -229,10 +250,11 @@ export default function MessagesScreen(){
    {text:t('Cancelar'),style:'cancel'}
   ]);
  }
- const selecting=selected.length>0;
+ const sentOnly=selectedSent.length>0;
+ const selecting=selected.length>0||sentOnly;
  const allPinned=selecting&&selectedRows.every(r=>r.pinned);
  const allMuted=selecting&&muteKnown&&selectedRows.every(r=>isConversationMuted(mutes,r.kind,r.id));
- const canDelete=selecting&&selectedRows.every(r=>r.kind==='direct');
+ const canDelete=selecting&&(sentOnly?selected.length===0:selectedRows.every(r=>r.kind==='direct'));
  const selAction=(icon:React.ComponentProps<typeof Glyph>['name'],label:string,onPress:()=>void,disabled=false)=>
   <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={disabled||prefBusy} onPress={onPress}
    style={[styles.selAction,(disabled||prefBusy)&&{opacity:.4}]}><Glyph name={icon} size={22} color={T.text}/></Pressable>;
@@ -240,12 +262,12 @@ export default function MessagesScreen(){
   {/* WhatsApp style: holding a conversation selects it; the actions live in this bar. */}
   {selecting?<View style={styles.selBar}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar seleção')} onPress={clearSelection} style={styles.selAction}><Glyph name="arrow-back" size={22} color={T.text}/></Pressable>
-   <Text style={styles.selCount}>{selected.length}</Text>
-   {selAction(allPinned?'pin':'pin-outline',allPinned?t('Desafixar'):t('Fixar'),pinSelected,showArchived)}
-   {selAction('trash-outline',t('Apagar para mim'),deleteSelected,!canDelete)}
-   {selAction(allMuted?'notifications-outline':'notifications-off-outline',allMuted?t('Ativar avisos'):t('Silenciar'),()=>{void muteSelected();},!muteKnown)}
-   {selAction(showArchived?'arrow-undo-outline':'archive-outline',showArchived?t('Desarquivar'):t('Arquivar'),archiveSelected)}
-   {selAction('ellipsis-vertical',t('Mais opções'),moreSelected)}
+   <Text style={styles.selCount}>{selected.length+selectedSent.length}</Text>
+   {selAction(allPinned?'pin':'pin-outline',allPinned?t('Desafixar'):t('Fixar'),pinSelected,showArchived||sentOnly)}
+   {selAction('trash-outline',sentOnly?t('Retirar pedido'):t('Apagar para mim'),deleteSelected,!canDelete)}
+   {selAction(allMuted?'notifications-outline':'notifications-off-outline',allMuted?t('Ativar avisos'):t('Silenciar'),()=>{void muteSelected();},!muteKnown||sentOnly)}
+   {selAction(showArchived?'arrow-undo-outline':'archive-outline',showArchived?t('Desarquivar'):t('Arquivar'),archiveSelected,sentOnly)}
+   {selAction('ellipsis-vertical',t('Mais opções'),moreSelected,sentOnly)}
   </View>:null}
   {!selecting&&showArchived?<View style={styles.headerRow}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar às conversas')} onPress={()=>setShowArchived(false)} style={styles.selAction}><Glyph name="arrow-back" size={22} color={T.text}/></Pressable>
@@ -313,9 +335,12 @@ export default function MessagesScreen(){
   {sameIdentity&&!unreadOnly&&!showArchived&&(conversationKind==='all'||conversationKind==='direct')?sentRequests
    .filter(r=>{const q=search.trim().toLowerCase();return !q||r.username.toLowerCase().includes(q)||(r.fullName||'').toLowerCase().includes(q);})
    .map(r=><Pressable key={'sent-'+r.id} accessibilityRole="button" accessibilityLabel={t('Pedido enviado a {v}',{v:r.username})}
-    onPress={()=>router.push({pathname:'/messages/request/[peer]',params:{peer:r.username}})}
-    style={({pressed})=>[styles.tile,styles.tileContent,pressed&&styles.pressedTile]}>
+    accessibilityState={{selected:selectedSent.includes(r.id)}}
+    onPress={()=>selecting?toggleSent(r.id):router.push({pathname:'/messages/request/[peer]',params:{peer:r.username}})}
+    onLongPress={()=>toggleSent(r.id)} delayLongPress={350}
+    style={({pressed})=>[styles.tile,styles.tileContent,selectedSent.includes(r.id)&&styles.selectedTile,pressed&&styles.pressedTile]}>
     <View style={styles.avatar}>
+     {selectedSent.includes(r.id)?<View style={styles.selCheck}><Glyph name="checkmark" size={14} color={C.white}/></View>:null}
      {resolveJynloMedia(r.profilePicUrl)?<Image source={{uri:resolveJynloMedia(r.profilePicUrl)!}} style={styles.avatarPhoto}/>:<JynloIcon name="profile" size={24} color={T.accent}/>}
     </View>
     <View style={styles.conversationBody}>

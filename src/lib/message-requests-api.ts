@@ -17,6 +17,8 @@ export type AcceptedMessagePeer={username:string;fullName:string|null;nickname:s
 /** People you can chat with through an accepted message request (both directions). */
 export const acceptedMessagePeers=(token:string)=>request<AcceptedMessagePeer[]>(base+'/accepted',{token});
 export const acceptMessageRequest=(id:number,token:string)=>request<void>(base+'/'+id+'/accept',{token,method:'POST'});
+/** The sender takes back a request (withdrawn if pending; a declined one is only hidden). */
+export const withdrawMessageRequest=(id:number,token:string)=>request<void>(base+'/'+id+'/withdraw',{token,method:'POST'});
 export const declineMessageRequest=(id:number,token:string)=>request<void>(base+'/'+id+'/decline',{token,method:'POST'});
 export const messagePolicy=(token:string)=>request<{policy:MessagePolicy}>(base+'/policy',{token});
 export const setMessagePolicy=(policy:MessagePolicy,token:string)=>request<{policy:MessagePolicy}>(base+'/policy',{token,method:'PUT',body:{policy}});
