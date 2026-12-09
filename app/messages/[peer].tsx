@@ -1,3 +1,4 @@
+import {ChatPostCard} from '../../src/components/ChatPostCard';
 import {tc} from '../../src/lib/theme-mode';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {tapFeedback} from '../../src/lib/haptics';
@@ -731,6 +732,7 @@ export default function DirectConversation(){
    {!m.deletedAt?chatAttachmentList(m).map(attachment=><SecureChatAttachment key={attachment.index} index={attachment.index} scope="direct" conversationId={peer} messageId={m.id} token={auth.token} name={attachment.name} mime={attachment.mime} size={attachment.size} autoPreview={recentPhotoIds.has(m.id)&&attachment.mime?.startsWith('image/')===true}
      onAuthorizationError={()=>{setMessages([]);void refresh(false,generation.current);}}/>):null}
    {!m.deletedAt?<ChatLocationCard text={m.text}/>:null}
+   {!m.deletedAt?<ChatPostCard text={m.text} token={auth.token}/>:null}
    {!m.deletedAt?<ChatReactionRow id={m.id} summary={reactions.summaries[m.id]} busy={reactions.busyIds.has(m.id)} disabled={blocked||!blockStatusKnown||!auth.token} onReact={reactions.react} onInspect={reactions.inspect} hideAdd/>:null}
    {menuId===m.id&&!m.deletedAt?<ChatMessageMenu sentAt={m.date} edited={!!m.editedAt}
      myEmoji={reactions.summaries[m.id]?.myEmoji} busy={reactions.busyIds.has(m.id)}

@@ -575,9 +575,17 @@ export async function setPostSaved(postId:number,saved:boolean,token:string|null
  await request<void>('/api/feed/posts/'+savedPostId(postId)+'/save',{token,method:saved?'PUT':'DELETE',body:null});
 }
 /** Text sent when a post is shared by message: who posted, a short excerpt and a link to their profile. */
-export function sharePostMessage(item:{authorUsername:string;authorDisplayName?:string|null;content?:string|null}):string{
+/** Link that opens the post itself (app: the post screen; site: feed on that post). */
+export const sharedPostUrl=(postId:number)=>'https://jynlosports.com/posts/'+postId;
+/** The post id inside a message that shares a Jynlo post, if any. */
+export function readSharedPostId(text:string|null|undefined):number|null{
+ const m=/https:\/\/jynlosports\.com\/posts\/(\d{1,12})(?![\d\w])/.exec(text||'');
+ const id=m?Number(m[1]):NaN;
+ return Number.isSafeInteger(id)&&id>0?id:null;
+}
+export function sharePostMessage(item:{postId?:number|null;authorUsername:string;authorDisplayName?:string|null;content?:string|null}):string{
  const excerpt=(item.content||'').trim().replace(/\s+/g,' ');
  const short=excerpt.length>140?excerpt.slice(0,137)+'…':excerpt;
  const who=item.authorDisplayName||('@'+item.authorUsername);
- return (short?`${who}: «${short}»`:`${who} publicou na Jynlo`)+'\nhttps://jynlosports.com/menu/profiles/'+encodeURIComponent(item.authorUsername);
+ return (short?`${who}: «${short}»`:`${who} publicou na Jynlo`)+'\n'+(item.postId?sharedPostUrl(item.postId):'https://jynlosports.com/menu/profiles/'+encodeURIComponent(item.authorUsername));
 }

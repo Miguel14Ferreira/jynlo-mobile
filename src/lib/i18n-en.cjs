@@ -517,6 +517,8 @@ const EN={
   "Não foi possível verificar. Tenta novamente.": "Could not check. Try again.",
   "Pedido enviado. Quando for aceite, a conversa aparece em Mensagens.": "Request sent. Once accepted, the conversation appears in Messages.",
   "Pedido enviado": "Request sent",
+  "Abrir a publicação de {name}": "Open {name}’s post",
+  "Esta publicação já não está disponível.": "This post is no longer available.",
   "Equipa do recinto": "Venue team",
   "Todas as pessoas da equipa gerem o recinto: reservas, campos, horários e a própria equipa. Quem pedir para gerir este recinto aparece aqui para aprovares.": "Everyone on the team manages the venue: bookings, courts, hours and the team itself. Anyone who asks to manage this venue shows up here for you to approve.",
   "pediu para fazer parte da equipa": "asked to join the team",
