@@ -107,14 +107,68 @@ const COPY_EN:Record<string,string>={
   "terms.changes.title": "Changes and contact",
   "terms.changes.text": "These terms may be updated. Important changes are communicated clearly before they take effect. For questions, use the contact shown on this page.",
 };
+/** Spanish (Spain), approved by Miguel on 9 December 2026. Same content as the Portuguese. */
+const COPY_ES:Record<string,string>={
+  "legal.eyebrow": "Información legal",
+  "legal.pilotNotice": "Esta información se aplica a Jynlo en el sitio web y en las aplicaciones para Android e iPhone. Para dudas sobre privacidad y protección de datos, escribe a geral@jynlosports.com.",
+  "legal.updated": "Actualizado el 26 de noviembre de 2026",
+  "legal.back": "Volver al inicio",
+  "legal.contact": "Contacto: geral@jynlosports.com",
+  "privacy.title": "Política de Privacidad",
+  "privacy.intro": "Esta página explica, con un lenguaje sencillo, qué datos utiliza Jynlo, para qué sirven y cuáles son tus derechos.",
+  "privacy.controller.title": "Responsable del tratamiento",
+  "privacy.controller.text": "Jynlo está gestionada por Miguel Ferreira, persona física, que es el responsable del tratamiento de los datos personales en la plataforma (sitio web y aplicación). Para cualquier cuestión sobre privacidad o para ejercer tus derechos, escribe a geral@jynlosports.com.",
+  "privacy.purposes.title": "Datos y finalidades",
+  "privacy.purposes.text": "Usamos los datos de la cuenta y del perfil para la autenticación, la gestión de la cuenta, el descubrimiento de personas y actividades, la participación en sesiones, la comunicación, la seguridad, el soporte y el funcionamiento de la plataforma. Los datos opcionales solo deben usarse cuando sean necesarios para las funciones elegidas.",
+  "privacy.location.title": "Ubicación",
+  "privacy.location.text": "Cuando autorizas la ubicación del dispositivo, se usa para ordenar o buscar actividades cercanas. La ubicación del dispositivo no debe guardarse como historial. La ubicación asociada a una sesión o instalación puede quedar guardada como parte de ese contenido. Si activas los avisos de nuevos partidos cerca de ti, guardamos el lugar que elijas, redondeado a aproximadamente 1 km, la distancia y los deportes, para avisarte de partidos públicos cercanos. Puedes desactivar o borrar estos datos en cualquier momento en las notificaciones, y se eliminan cuando eliminas la cuenta.",
+  "privacy.retention.title": "Conservación",
+  "privacy.retention.text": "Guardamos los datos de la cuenta y del perfil, las publicaciones y los mensajes mientras exista la cuenta. Las Stories se borran automáticamente 24 horas después de publicarse. La sesión iniciada en un dispositivo caduca tras 7 días sin uso. No borramos automáticamente las cuentas inactivas: puedes eliminar la tuya en cualquier momento. Cuando eliminas la cuenta, el perfil se anonimiza de inmediato y se borran las publicaciones y sus archivos, comentarios y me gusta, mensajes privados, mensajes en los grupos privados y en los chats de sesiones, seguidores, amistades, notificaciones y móviles registrados para avisos. Las sesiones ya realizadas y los mensajes en comunidades quedan asociados a un perfil anónimo, para conservar el historial de las actividades. Las copias de seguridad automáticas de la base de datos se sustituyen como máximo a los 7 días.",
+  "privacy.processors.title": "Proveedores y encargados del tratamiento",
+  "privacy.processors.text": "Para funcionar, Jynlo recurre a estos proveedores: Render (alojamiento del servidor, de la base de datos y del sitio web, en Fráncfort, en la Unión Europea); Cloudflare (almacenamiento de fotos y vídeos); Resend (envío de emails, como la confirmación de la cuenta y la recuperación de la contraseña); Google (inicio de sesión con Google y mapas); Apple (inicio de sesión con Apple); Meta (inicio de sesión con Facebook: recibimos tu nombre, email y foto de perfil, solo si eliges entrar con Facebook); Photon, de Komoot (identifica el nombre del lugar a partir de coordenadas, sin datos de la cuenta); LiveKit (llamadas y transmisiones en directo); Anthropic (lectura de clasificaciones a partir de imágenes: cuando un gestor de una comunidad envía una captura, foto o PDF de una clasificación, la imagen se envía a Anthropic, en Estados Unidos, solo para extraer la tabla; Jynlo no guarda la imagen); Giphy (búsqueda de GIFs, que recibe los términos que buscas); Expo, Firebase Cloud Messaging y Apple (entrega de notificaciones en el móvil). En los avisos de mensajes, estos proveedores reciben el nombre de quien ha escrito (o de la conversación) y el inicio del mensaje, para mostrarlo en el móvil; puedes desactivarlo en los ajustes de notificaciones. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea, con las garantías previstas en el RGPD.",
+  "privacy.rights.title": "Tus derechos",
+  "privacy.rights.text": "Puedes solicitar el acceso, la rectificación, la portabilidad, la limitación o la supresión de tus datos, y oponerte a un tratamiento, a través del contacto indicado en esta página. Puedes eliminar la cuenta directamente en la aplicación o en el sitio web. Si consideras que tus datos no se tratan conforme a la ley, puedes presentar una reclamación ante la Comissão Nacional de Proteção de Dados (CNPD) de Portugal.",
+  "privacy.security.title": "Seguridad",
+  "privacy.security.text": "Jynlo usa autenticación, controles de acceso y mecanismos de seguridad destinados a proteger las cuentas y los datos. Ningún sistema elimina totalmente el riesgo, por lo que los incidentes relevantes deben tratarse y comunicarse cuando corresponda. Para proteger las cuentas, guardamos el país y la ciudad aproximada desde donde entras, durante 90 días.",
+  "delete.title": "Eliminar tu cuenta de Jynlo",
+  "delete.intro": "Puedes solicitar la eliminación de tu cuenta de Jynlo y de los datos personales asociados. Esta página está disponible sin iniciar sesión y se aplica al sitio web y a las aplicaciones para Android e iPhone.",
+  "delete.openProfile": "Abrir mi perfil en Jynlo Web",
+  "delete.emailSupport": "Contactar con soporte para solicitar la eliminación",
+  "delete.inApp.title": "En la aplicación (Android e iPhone)",
+  "delete.inApp.text": "Entra en tu cuenta, abre Perfil → Más opciones, selecciona Eliminar mi cuenta, escribe exactamente tu nombre de usuario y confirma la eliminación definitiva. La aplicación solo confirma la eliminación cuando el servidor completa la solicitud. Si entraste con Apple, también puedes retirar el acceso de Jynlo en los ajustes del iPhone, en ID de Apple → Iniciar sesión con Apple.",
+  "delete.web.title": "En el sitio web de Jynlo",
+  "delete.web.text": "Inicia sesión en jynlosports.com y abre los datos de tu perfil. En la sección Eliminar cuenta, confirma el nombre de usuario y la eliminación definitiva. Si no puedes acceder a la cuenta, contacta con soporte en el email indicado.",
+  "delete.ownedCommunities.title": "Si tienes comunidades propias",
+  "delete.ownedCommunities.text": "Antes de eliminar la cuenta, transfiere la propiedad de las comunidades que has creado. El servidor no completa la eliminación mientras seas propietario de comunidades. Si necesitas ayuda con la transferencia, contacta con soporte.",
+  "delete.data.title": "Qué pasa con los datos",
+  "delete.data.text": "Cuando se completa la solicitud, el perfil se anonimiza y ya no puedes usar la cuenta. Se borran las publicaciones y sus archivos, comentarios y me gusta, mensajes privados, mensajes en los grupos privados y en los chats de sesiones, seguidores, amistades, notificaciones y móviles registrados para avisos. Las sesiones ya realizadas y los mensajes en comunidades quedan asociados a un perfil anónimo, para conservar el historial de las actividades. Las copias de seguridad automáticas se sustituyen como máximo a los 7 días. La Política de Privacidad explica el tratamiento de los datos.",
+  "delete.support.title": "Si no puedes entrar",
+  "delete.support.text": "Envía una solicitud a geral@jynlosports.com con el asunto Solicitud de eliminación de cuenta Jynlo e identifica la cuenta que quieres eliminar. El equipo podrá pedir una confirmación de titularidad antes de ejecutar la solicitud. No envíes contraseñas ni códigos de autenticación.",
+  "terms.title": "Términos de Uso",
+  "terms.intro": "Estos términos definen las normas de uso de Jynlo, en el sitio web y en las aplicaciones. Al crear una cuenta, aceptas estos términos.",
+  "terms.scope.title": "Ámbito del servicio",
+  "terms.scope.text": "Jynlo ayuda a las personas a encontrar lugares, actividades y otros deportistas. Algunas funciones pueden cambiar, dejar de estar disponibles o ajustarse según los comentarios de quienes la usan.",
+  "terms.eligibility.title": "Edad y cuenta",
+  "terms.eligibility.text": "El uso de la plataforma exige una edad mínima de 18 años. Debes facilitar datos de cuenta válidos, proteger tus credenciales y no usar cuentas de terceros.",
+  "terms.conduct.title": "Conducta",
+  "terms.conduct.text": "No hay tolerancia con el contenido o el comportamiento abusivo. No está permitido acosar, amenazar, discriminar, engañar a otros usuarios, publicar contenido ilegal, sexual, violento o abusivo, hacer spam, intentar obtener acceso no autorizado ni usar la plataforma para fines incompatibles con la comunidad deportiva. Puedes denunciar contenidos y perfiles y bloquear a usuarios; el equipo revisa las denuncias.",
+  "terms.sessions.title": "Sesiones y fiabilidad",
+  "terms.sessions.text": "Al crear o participar en una sesión, debes dar información correcta y actuar de buena fe. Las asistencias, ausencias y cancelaciones pueden contribuir a indicadores de fiabilidad. Las normas y umbrales aplicables deben mostrarse al usuario antes de tener consecuencias.",
+  "terms.moderation.title": "Moderación y seguridad",
+  "terms.moderation.text": "El contenido o los comportamientos que incumplan estas normas pueden revisarse, ocultarse o eliminarse y las cuentas pueden limitarse cuando sea necesario para proteger a los usuarios y a la plataforma. Siempre que corresponda, debe existir la posibilidad de impugnación o revisión.",
+  "terms.account.title": "Cuenta y datos",
+  "terms.account.text": "Puedes actualizar los datos de tu perfil, ejercer los derechos descritos en la Política de Privacidad y eliminar tu cuenta en cualquier momento, en la aplicación o en el sitio web.",
+  "terms.changes.title": "Cambios y contacto",
+  "terms.changes.text": "Estos términos pueden actualizarse. Los cambios importantes se comunican de forma clara antes de entrar en vigor. Para cualquier cuestión, usa el contacto indicado en esta página.",
+};
 export type LegalKind='privacy'|'terms'|'delete';
 const sections:Record<LegalKind,readonly string[]>={
  privacy:['controller','purposes','location','retention','processors','rights','security'],
  terms:['scope','eligibility','conduct','sessions','moderation','account','changes'],
  delete:['inApp','web','ownedCommunities','data','support']
 };
-export function legalDocument(kind:LegalKind,language:'pt'|'en'='pt'){
- const c=language==='en'?COPY_EN:COPY;
+export function legalDocument(kind:LegalKind,language:'pt'|'en'|'es'='pt'){
+ const c=language==='en'?COPY_EN:language==='es'?COPY_ES:COPY;
  return {
   title:c[kind+'.title']||'',intro:c[kind+'.intro']||'',
   notice:c['legal.pilotNotice']||'',updated:c['legal.updated']||'',

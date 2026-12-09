@@ -148,7 +148,8 @@ test('language: saved choice, else the phone language',()=>{
  assert.strictEqual(pickLanguage('en','pt-PT'),'en');
  assert.strictEqual(pickLanguage(null,'pt-BR'),'pt');
  assert.strictEqual(pickLanguage(null,'en-US'),'en');
- assert.strictEqual(pickLanguage(null,'es-ES'),'en');
+ assert.strictEqual(pickLanguage(null,'es-ES'),'es');
+ assert.strictEqual(pickLanguage(null,'fr-FR'),'en');
  assert.strictEqual(pickLanguage('xx',null),'pt');
  assert.strictEqual(localeTag('en'),'en-GB');
 });

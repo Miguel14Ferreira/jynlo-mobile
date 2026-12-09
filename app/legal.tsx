@@ -12,7 +12,7 @@ export default function LegalScreen(){
  const kind:LegalKind=params.document==='terms'||params.document==='delete-account'||params.document==='delete'
   ?(params.document==='terms'?'terms':'delete'):'privacy';
  const {language}=useLanguage();
- const document=legalDocument(kind,language==='pt'?'pt':'en');
+ const document=legalDocument(kind,language);
  return <Page>
   
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{document.title}</Text>

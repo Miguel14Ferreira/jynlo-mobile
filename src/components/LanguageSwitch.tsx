@@ -5,7 +5,7 @@ import {useLanguage} from '../lib/i18n';
 import type {AppLanguage} from '../lib/i18n-core.cjs';
 import {C,MobileTheme} from '../lib/theme';
 
-const OPTIONS:{value:AppLanguage;label:string}[]=[{value:'pt',label:'Português'},{value:'en',label:'English'}];
+const OPTIONS:{value:AppLanguage;label:string}[]=[{value:'pt',label:'Português'},{value:'en',label:'English'},{value:'es',label:'Español'}];
 
 /** Language choice. Both labels stay in their own language so anyone can find theirs. */
 export function LanguageSwitch(){

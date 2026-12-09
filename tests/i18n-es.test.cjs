@@ -13,8 +13,9 @@ test('espanhol: cobre todas as chaves já traduzidas para inglês',()=>{
  const missing=Object.keys(EN).filter(k=>!Object.prototype.hasOwnProperty.call(ES,k));
  assert.deepEqual(missing,[]);
 });
-test('espanhol: só com escolha guardada (ainda não é sugerido pelo telemóvel)',()=>{
- assert.equal(pickLanguage(null,'es-ES'),'en');
+test('espanhol: telemóvel em espanhol começa em espanhol; a escolha guardada manda',()=>{
+ assert.equal(pickLanguage(null,'es-ES'),'es');
+ assert.equal(pickLanguage('pt','es-ES'),'pt');
  assert.equal(pickLanguage('es','pt-PT'),'es');
  assert.equal(localeTag('es'),'es-ES');
 });
@@ -28,4 +29,13 @@ test('espanhol: traduz, recorre ao inglês e depois ao português',()=>{
 test('espanhol: nomes de modalidades',()=>{
  assert.equal(sportName('Futebol','es'),ES['Futebol']??'Football');
  assert.notEqual(sportName('Futebol','es'),'Futebol');
+});
+test('espanhol: textos legais completos e no seletor de idioma',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'../src/lib/legal-content.ts'),'utf8');
+ assert.match(src,/language==='es'\?COPY_ES/);
+ for(const k of ['privacy.rights.text','terms.eligibility.text','delete.support.text'])assert.ok(src.includes('"'+k+'": "'),k);
+ assert.match(src,/edad mínima de 18 años/);
+ const sw=fs.readFileSync(path.join(__dirname,'../src/components/LanguageSwitch.tsx'),'utf8');
+ assert.match(sw,/\{value:'es',label:'Español'\}/);
 });

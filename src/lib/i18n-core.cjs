@@ -4,11 +4,11 @@
 
 const LANGUAGES=['pt','en','es'];
 
-/** Saved choice first; otherwise the phone's language (Portuguese for pt-*, English for anything else).
- * Spanish is only used when chosen (not offered automatically until it is announced). */
+/** Saved choice first; otherwise the phone's language (pt-* Portuguese, es-* Spanish, English for anything else). */
 function pickLanguage(saved,deviceLocale){
  if(LANGUAGES.includes(saved))return saved;
- return /^pt\b/i.test(String(deviceLocale||'pt'))?'pt':'en';
+ const device=String(deviceLocale||'pt');
+ return /^pt\b/i.test(device)?'pt':/^es\b/i.test(device)?'es':'en';
 }
 
 function fill(text,params){
