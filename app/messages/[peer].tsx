@@ -88,6 +88,8 @@ export default function DirectConversation(){
  const storyRepliesIdentity=useRef('');
  const conversationScroll=useRef<ScrollViewInstance|null>(null);
  const nearBottom=useRef(false);
+ // Each time the chat is opened (or reopened), the first history load lands at the latest message.
+ const openPending=useRef(false);
  /** Opening a chat shows the latest message (like Instagram); the person scrolls up for older ones. */
  const openAtLatestUntil=useRef(0);
  const historyViewportMeasured=useRef(false);
@@ -183,6 +185,12 @@ export default function DirectConversation(){
    const results=await directChatHistory(peer,auth.token);
    if(version!==generation.current)return;
    setMessages(results);setSyncWarning('');
+   if(openPending.current){
+    // A slow first load must still land at the bottom: start the window when the history arrives.
+    openPending.current=false;
+    openAtLatestUntil.current=Math.max(openAtLatestUntil.current,Date.now()+2500);
+    setTimeout(()=>{if(Date.now()<openAtLatestUntil.current)conversationScroll.current?.scrollToEnd({animated:false});},80);
+   }
    const previousHistoryError=historyError.current;historyError.current=null;
    if(previousHistoryError)setError(current=>current===previousHistoryError?'':current);
    // A history refresh does not prove that newly received messages were visible.
@@ -238,6 +246,8 @@ export default function DirectConversation(){
    setSending(pending==='text');setPhotoBusy(pending==='photo');sendingNow.current=Boolean(pending);
   }
   const version=++generation.current;
+  // Coming back to the same chat also opens at the latest message, not wherever the reload leaves it.
+  nearBottom.current=false;openPending.current=true;openAtLatestUntil.current=Date.now()+4000;
   // Revalidate private history on every focus, while retaining the unsent draft.
   setMessages([]);setLoading(true);
   // Refocusing the same chat must not unlock an unsettled message or photo.
