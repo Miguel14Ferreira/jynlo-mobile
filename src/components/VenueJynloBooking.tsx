@@ -6,7 +6,7 @@ import {t,useLanguage} from '../lib/i18n';
 import {ApiError} from '../lib/api';
 import {Button} from './UI';
 import {C} from '../lib/theme';
-import {bookingCheckout,bookingOffer,bookingSlots,claimVenue,managementStatus,requestBooking,venuePosterUrl,
+import {bookingCheckout,bookingOffer,bookingSlots,claimVenue,claimVerification,resendVenueClaimCode,verifyVenueClaim,type ClaimRoleType,type ClaimVerification,managementStatus,requestBooking,venuePosterUrl,
  type BookingOffer,type BookingSlot,type BookingStatus,type CourtSlots,type DaySlots,type ManagementStatus} from '../lib/venue-jynlo-api';
 import {formatPrice,lisbonTime,nextLisbonDays} from '../lib/venue-jynlo-booking.cjs';
 
@@ -38,6 +38,9 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
  const [note,setNote]=useState(''),[sending,setSending]=useState(false),[sent,setSent]=useState(false),[sendError,setSendError]=useState('');
  const [claimOpen,setClaimOpen]=useState(false),[claimRole,setClaimRole]=useState(''),[claimPhone,setClaimPhone]=useState('');
  const [claiming,setClaiming]=useState(false),[claimError,setClaimError]=useState('');
+ const [claimName,setClaimName]=useState(''),[claimRoleType,setClaimRoleType]=useState<ClaimRoleType>('OWNER'),[claimCertidao,setClaimCertidao]=useState('');
+ const [verification,setVerification]=useState<ClaimVerification|null>(null),[claimCode,setClaimCode]=useState('');
+ const loadVerification=()=>{if(token)claimVerification(venueId,token).then(v=>setVerification(v)).catch(()=>{/* optional */});};
 
  const loadSlots=useCallback(async(d:string)=>{
   setLoadingSlots(true);setSlotsError('');
@@ -49,7 +52,7 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
  useEffect(()=>{
   let alive=true;setOffer(null);setStatus(null);setSlots(null);setPicked(null);
   bookingOffer(venueId).then(o=>{if(!alive)return;setOffer(o);if(o.acceptsBookings)void loadSlots(days[0]??'');}).catch(()=>{/* optional */});
-  if(token)managementStatus(venueId,token).then(s=>{if(alive)setStatus(s);}).catch(()=>{/* optional */});
+  if(token)managementStatus(venueId,token).then(s=>{if(alive){setStatus(s);if(s.claimStatus==='PENDING'&&!s.manager)loadVerification();}}).catch(()=>{/* optional */});
   return()=>{alive=false;};
  },[venueId,token,loadSlots,days]);
 
@@ -58,6 +61,20 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
   if(d===days[1])return t('Amanhã');
   return new Intl.DateTimeFormat(language==='en'?'en-GB':'pt-PT',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'UTC'})
    .format(new Date(d+'T12:00:00Z'));
+ }
+ async function verifyClaim(){
+  if(!token||claiming)return;
+  setClaiming(true);setClaimError('');
+  try{setVerification(await verifyVenueClaim(venueId,token,claimCode.trim()));setClaimCode('');}
+  catch(e){setClaimError(bookingError(e,t('Não foi possível confirmar o código.')));}
+  finally{setClaiming(false);}
+ }
+ async function resendClaimCode(){
+  if(!token||claiming)return;
+  setClaiming(true);setClaimError('');
+  try{setVerification(await resendVenueClaimCode(venueId,token));}
+  catch(e){setClaimError(bookingError(e,t('Não foi possível reenviar o código.')));}
+  finally{setClaiming(false);}
  }
  function courtMeta(c:CourtSlots){
   return [c.sport,t('{n} min',{n:c.slotMinutes}),formatPrice(c.priceCents,language)].filter(Boolean).join(' · ');
@@ -83,9 +100,11 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
   if(!token||claiming)return;
   setClaiming(true);setClaimError('');
   try{
-   await claimVenue(venueId,token,claimRole.trim(),claimPhone.trim()||null);
+   await claimVenue(venueId,token,claimRole.trim(),claimPhone.trim()||null,
+    {fullName:claimName.trim(),roleType:claimRoleType,certidaoCode:claimCertidao.trim()||null});
    setClaimOpen(false);
    setStatus(s=>({manager:false,decisionNote:null,acceptsBookings:s?.acceptsBookings??false,claimStatus:'PENDING'}));
+   loadVerification();
   }catch(e){setClaimError(bookingError(e,t('Não foi possível enviar o pedido. Tenta novamente.')));}
   finally{setClaiming(false);}
  }
@@ -147,7 +166,19 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
      <Button secondary title={t('Cartaz com código QR')+' ↗'}
       onPress={()=>{Linking.openURL(venuePosterUrl(venueId)).catch(()=>{ /* no browser available */ });}}/>
     </>
-   :status.claimStatus==='PENDING'?<Text style={styles.hint}>{t('O teu pedido para gerir este recinto está a ser analisado.')}</Text>
+   :status.claimStatus==='PENDING'?<View style={styles.confirm}>
+     <Text style={styles.courtName}>{t('O teu pedido para gerir este recinto está a ser analisado.')}</Text>
+     {verification?.status==='VERIFIED'?<Text style={styles.hint}>{t('Código confirmado. A equipa da Jynlo vai rever o pedido e avisar-te.')}</Text>
+     :verification?.status==='CODE_SENT'?<>
+       <Text style={styles.hint}>{t('Para confirmar que fazes parte do recinto, enviámos um código para o email público do recinto ({to}). Pede-o a quem gere esse email e escreve-o aqui.',{to:verification.sentTo||''})}</Text>
+       <TextInput value={claimCode} onChangeText={setClaimCode} maxLength={8} keyboardType="number-pad" textContentType="oneTimeCode"
+        placeholder={t('Código de 6 dígitos')} placeholderTextColor={C.muted} accessibilityLabel={t('Código de 6 dígitos')} style={styles.input}/>
+       <Button title={claiming?t('A confirmar…'):t('Confirmar código')} disabled={claiming||claimCode.replace(/\s/g,'').length<6} onPress={()=>{void verifyClaim();}}/>
+       <Button secondary title={t('Reenviar código')} disabled={claiming} onPress={()=>{void resendClaimCode();}}/>
+     </>
+     :verification?.status==='WAITING_FOR_JYNLO'?<Text style={styles.hint}>{t('Este recinto não tem um email público na Jynlo. A nossa equipa vai contactar o recinto pelo contacto público para confirmar o teu pedido.')}</Text>:null}
+     {claimError?<Text style={styles.error}>{claimError}</Text>:null}
+    </View>
    :!claimOpen?<>
      <Pressable accessibilityRole="button" onPress={()=>setClaimOpen(true)} style={styles.link}>
       <Text style={styles.linkText}>{t('Sou o responsável por este recinto')}</Text>
@@ -156,13 +187,29 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
    </>:<View style={styles.confirm}>
      <Text style={styles.courtName}>{t('Gerir este recinto na Jynlo')}</Text>
      <Text style={styles.hint}>{t('Depois de aprovado, podes adicionar os campos e o horário e receber pedidos de reserva.')}</Text>
+     <TextInput value={claimName} onChangeText={setClaimName} maxLength={120} autoComplete="name"
+      placeholder={t('O teu nome completo')} placeholderTextColor={C.muted}
+      accessibilityLabel={t('O teu nome completo')} style={styles.input}/>
+     <Text style={styles.hint}>{t('O teu cargo no recinto')}</Text>
+     <View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>
+      {([['OWNER',t('Dono')],['MANAGER',t('Gerente')],['STAFF',t('Funcionário')]] as const).map(([value,label])=>
+       <Pressable key={value} accessibilityRole="radio" accessibilityState={{selected:claimRoleType===value}} onPress={()=>setClaimRoleType(value)}
+        style={[styles.input,{minHeight:40,paddingVertical:8,borderColor:claimRoleType===value?C.mint:C.border}]}>
+        <Text style={{color:claimRoleType===value?C.mint:C.white,fontWeight:'700'}}>{label}</Text>
+       </Pressable>)}
+     </View>
      <TextInput value={claimRole} onChangeText={setClaimRole} maxLength={300} multiline
       placeholder={t('Qual é a tua ligação ao recinto?')} placeholderTextColor={C.muted}
       accessibilityLabel={t('Qual é a tua ligação ao recinto?')} style={[styles.input,{minHeight:72}]}/>
      <TextInput value={claimPhone} onChangeText={setClaimPhone} maxLength={40} keyboardType="phone-pad"
-      placeholder={t('Telefone para confirmarmos (opcional)')} placeholderTextColor={C.muted}
-      accessibilityLabel={t('Telefone para confirmarmos (opcional)')} style={styles.input}/>
-     <Button title={claiming?t('A enviar…'):t('Enviar pedido')} disabled={claiming||claimRole.trim().length<10} onPress={()=>{void claim();}}/>
+      placeholder={t('O teu telemóvel')} placeholderTextColor={C.muted}
+      accessibilityLabel={t('O teu telemóvel')} style={styles.input}/>
+     <TextInput value={claimCertidao} onChangeText={setClaimCertidao} maxLength={40} autoCapitalize="none"
+      placeholder={t('Código da certidão permanente (opcional)')} placeholderTextColor={C.muted}
+      accessibilityLabel={t('Código da certidão permanente (opcional)')} style={styles.input}/>
+     <Text style={styles.hint}>{t('Se o recinto é uma empresa, ajuda-nos a confirmar mais depressa. Só guardamos o código.')}</Text>
+     <Text style={styles.hint}>{t('Para confirmar que fazes parte do recinto, enviamos um código para o email público do recinto. Depois de aprovarmos, o recinto também é avisado.')}</Text>
+     <Button title={claiming?t('A enviar…'):t('Enviar pedido')} disabled={claiming||claimRole.trim().length<10||claimName.trim().length<3||claimPhone.trim().length<9} onPress={()=>{void claim();}}/>
      <Button secondary title={t('Cancelar')} disabled={claiming} onPress={()=>setClaimOpen(false)}/>
      {claimError?<Text style={styles.error}>{claimError}</Text>:null}
    </View>}

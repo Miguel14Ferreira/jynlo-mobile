@@ -33,8 +33,18 @@ export const pauseVenueBookings=(venueId:number,token:string,paused:boolean)=>
 export const leaveVenueManagement=async(venueId:number,token:string)=>{
  await request<void>(`/api/venues/${venueId}/management`,{token,method:'DELETE'});
 };
-export const claimVenue=(venueId:number,token:string,roleDescription:string,contactPhone:string|null)=>
- request<unknown>(`/api/venues/${venueId}/claims`,{token,method:'POST',body:{roleDescription,contactPhone}});
+export type ClaimRoleType='OWNER'|'MANAGER'|'STAFF';
+export const claimVenue=(venueId:number,token:string,roleDescription:string,contactPhone:string|null,
+ details?:{fullName:string;roleType:ClaimRoleType;certidaoCode:string|null})=>
+ request<unknown>(`/api/venues/${venueId}/claims`,{token,method:'POST',body:{roleDescription,contactPhone,...(details??{})}});
+/** Proof that the person runs the venue: a code sent to the venue's public email. */
+export type ClaimVerification={claimId:number;status:'CODE_SENT'|'VERIFIED'|'WAITING_FOR_JYNLO';sentTo:string|null;sentAt:string|null;verifiedAt:string|null};
+export const claimVerification=(venueId:number,token:string)=>
+ request<ClaimVerification|null>(`/api/venues/${venueId}/claims/verification`,{token});
+export const verifyVenueClaim=(venueId:number,token:string,code:string)=>
+ request<ClaimVerification>(`/api/venues/${venueId}/claims/verification`,{token,method:'POST',body:{code}});
+export const resendVenueClaimCode=(venueId:number,token:string)=>
+ request<ClaimVerification>(`/api/venues/${venueId}/claims/verification/resend`,{token,method:'POST',body:{}});
 export const requestBooking=(venueId:number,token:string,courtId:number,startAt:string,note:string|null,sessionId:number|null)=>
  request<VenueBooking>(`/api/venues/${venueId}/booking-requests`,{token,method:'POST',body:{courtId,startAt,note,sessionId}});
 /** Free slots across every venue that takes Jynlo bookings, for one day. */
