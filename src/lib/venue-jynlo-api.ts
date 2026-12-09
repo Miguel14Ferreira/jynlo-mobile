@@ -83,3 +83,14 @@ export function acceptingVenues():Promise<number[]>{
 
 /** Printable A4 poster with a QR code to the venue page, served by the website. */
 export const venuePosterUrl=(venueId:number)=>`https://jynlosports.com/venues/${venueId}/cartaz`;
+
+/** The venue's team: its managers approve requests, add and remove each other (Jynlo only approves the first one). */
+export type VenueTeamClaim={id:number;username:string;roleDescription:string;createdAt:string};
+export type VenueTeam={venueId:number;venueName:string;members:{username:string;since:string|null}[];pendingClaims:VenueTeamClaim[]};
+export const venueTeam=(venueId:number,token:string)=>request<VenueTeam>(`/api/venues/${venueId}/management/team`,{token});
+export const decideVenueTeamClaim=(venueId:number,claimId:number,approve:boolean,token:string)=>
+ request<VenueTeam>(`/api/venues/${venueId}/management/team/claims/${claimId}`,{token,method:'POST',body:{approve}});
+export const addVenueTeamMember=(venueId:number,username:string,token:string)=>
+ request<VenueTeam>(`/api/venues/${venueId}/management/team`,{token,method:'POST',body:{username}});
+export const removeVenueTeamMember=(venueId:number,username:string,token:string)=>
+ request<VenueTeam>(`/api/venues/${venueId}/management/team/${encodeURIComponent(username)}`,{token,method:'DELETE'});

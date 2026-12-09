@@ -11,6 +11,7 @@ import {answerBooking,cancelBookingByVenue,confirmBookingPaid,saveCancellationRu
  type VenueBlock,type VenueOnlineStatus,type VenuePayMethod,type BookingHours,type BookingOffer,type RefundMode,type VenueBooking} from '../../../src/lib/venue-jynlo-api';
 import {phoneLabel} from '../../../src/lib/session-payments-api';
 import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
+import {VenueTeamPanel} from '../../../src/components/VenueTeamPanel';
 import {venueDetails} from '../../../src/lib/parity-api';
 import {formatPrice,lisbonDateTime,lisbonTime,parsePrice,priceField,validateHours} from '../../../src/lib/venue-jynlo-booking.cjs';
 
@@ -292,6 +293,8 @@ export default function VenueManageScreen(){
     <Button secondary title={t('Voltar a aceitar')} disabled={busy} onPress={()=>{void unblock(x);}}/>
    </View>)}
   </View>:null}
+
+  {auth.token&&venueId>0?<VenueTeamPanel venueId={venueId} token={auth.token}/>:null}
 
   <View style={styles.card}>
    <Text style={styles.h2}>{t('Campos')}</Text>
