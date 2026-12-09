@@ -10,19 +10,53 @@ function formatLocalTimeInput(value){
  const digits=String(value??'').replace(/\D/g,'').slice(0,4);
  return digits.length<=2?digits:digits.slice(0,2)+':'+digits.slice(2);
 }
-function parseSessionDate(day,time,now=Date.now()){
+/**
+ * A game's time is Portugal's, never the phone's: mainland and Madeira keep Lisbon time (UTC+0),
+ * the Azores UTC-1, and both move one hour in summer (EU rule: last Sunday of March to the last
+ * Sunday of October, at 01:00 UTC). Worked out by hand, so it never depends on the phone's Intl data.
+ */
+const ZONES={'Europe/Lisbon':0,'Atlantic/Azores':-60};
+function lastSundayUtc(year,month){
+ const last=new Date(Date.UTC(year,month+1,0));
+ return Date.UTC(year,month,last.getUTCDate()-last.getUTCDay(),1);
+}
+function zoneOffsetMinutes(instant,zone){
+ const base=ZONES[zone]??0;
+ const year=new Date(instant).getUTCFullYear();
+ const summer=instant>=lastSundayUtc(year,2)&&instant<lastSundayUtc(year,9);
+ return base+(summer?60:0);
+}
+function portugalZone(latitude,longitude){
+ return Number.isFinite(longitude)&&longitude< -24&&Number.isFinite(latitude)&&latitude>36&&latitude<40.5?'Atlantic/Azores':'Europe/Lisbon';
+}
+function zoneWallTimeToMillis(day,time,zone='Europe/Lisbon'){
+ const y=+day.slice(0,4),mo=+day.slice(5,7),d=+day.slice(8,10),h=+time.slice(0,2),mi=+time.slice(3,5);
+ const guess=Date.UTC(y,mo-1,d,h,mi);
+ let instant=guess-zoneOffsetMinutes(guess,zone)*60000;
+ instant=guess-zoneOffsetMinutes(instant,zone)*60000;
+ return instant;
+}
+function parseSessionDate(day,time,now=Date.now(),zone='Europe/Lisbon'){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(day).trim())||!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time).trim()))
   throw Error(tr('Indica uma data AAAA-MM-DD e uma hora HH:mm.'));
- const local=new Date(String(day).trim()+'T'+String(time).trim()+':00');
- if(!Number.isFinite(local.getTime())||
-  local.getFullYear()!==Number(day.slice(0,4))||local.getMonth()+1!==Number(day.slice(5,7))||
-  local.getDate()!==Number(day.slice(8,10))||
-  local.getHours()!==Number(time.slice(0,2))||local.getMinutes()!==Number(time.slice(3,5)))
-  throw Error(tr('Data ou hora inválida no fuso horário do telemóvel.'));
- if(local.getTime()<=now+5*60000)throw Error(tr('Escolhe um jogo futuro, com pelo menos cinco minutos de antecedência.'));
- return local.toISOString();
+ day=String(day).trim();time=String(time).trim();
+ const check=new Date(Date.UTC(+day.slice(0,4),+day.slice(5,7)-1,+day.slice(8,10)));
+ if(check.getUTCFullYear()!==+day.slice(0,4)||check.getUTCMonth()+1!==+day.slice(5,7)||check.getUTCDate()!==+day.slice(8,10))
+  throw Error(tr('Data ou hora inválida.'));
+ const instant=zoneWallTimeToMillis(day,time,zone);
+ if(instant<=now+5*60000)throw Error(tr('Escolhe um jogo futuro, com pelo menos cinco minutos de antecedência.'));
+ return new Date(instant).toISOString();
 }
-function validateWeeklySlots(day,time,slots,recurrence,occurrences,now=Date.now()){
+/** True when the phone keeps another clock than Portugal right now (someone abroad, or a wrong setting). */
+function deviceClockDiffers(zone='Europe/Lisbon',now=Date.now()){
+ return -new Date(now).getTimezoneOffset()!==zoneOffsetMinutes(now,zone);
+}
+/** Between 01:00 and 05:59 a game time is far more often a mistake than a plan. */
+function isSmallHours(time){
+ const m=/^(\d{2}):/.exec(String(time||'').trim());
+ return !!m&&+m[1]>=1&&+m[1]<6;
+}
+function validateWeeklySlots(day,time,slots,recurrence,occurrences,now=Date.now(),zone='Europe/Lisbon'){
  if(slots!=null&&!Array.isArray(slots))
   throw Error(tr('A lista de horários adicionais é inválida.'));
  const extraSlots=Array.isArray(slots)?slots:[];
@@ -31,17 +65,15 @@ function validateWeeklySlots(day,time,slots,recurrence,occurrences,now=Date.now(
   throw Error(tr('Horários adicionais só estão disponíveis com repetição semanal.'));
  const additionalWeeklyGameDates=[];
  if(extraSlots.length){
-  const gameDate=parseSessionDate(day,time,now);
+  const gameDate=parseSessionDate(day,time,now,zone);
   const first=Date.parse(gameDate);
-  const endOfWeek=new Date(day+'T'+time+':00');
-  endOfWeek.setDate(endOfWeek.getDate()+7);
-  const end=endOfWeek.getTime();
+  const end=first+7*86400000;
   const unique=new Set([first]);
   for(const slot of extraSlots){
    if(!slot||typeof slot!=='object'||Array.isArray(slot)||
       typeof slot.day!=='string'||typeof slot.time!=='string')
     throw Error(tr('Indica um dia e uma hora válidos para cada jogo adicional.'));
-   const iso=parseSessionDate(slot.day,slot.time,now);
+   const iso=parseSessionDate(slot.day,slot.time,now,zone);
    const stamp=Date.parse(iso);
    if(stamp<=first||stamp>=end)throw Error(tr('Os horários adicionais têm de ser posteriores ao primeiro jogo e nos sete dias seguintes.'));
    if(unique.has(stamp))throw Error(tr('Não podes repetir o mesmo dia e hora.'));
@@ -69,12 +101,13 @@ function changeCommunityMode(form,mode){
  if(mode==='SHARED')return {...cleared,privateGame:false,password:''};
  return cleared;
 }
-function formatSessionLocalDateTime(iso){
- const date=new Date(iso);
- if(!Number.isFinite(date.getTime()))throw Error(tr('Data do jogo inválida.'));
+function formatSessionLocalDateTime(iso,zone='Europe/Lisbon'){
+ const instant=new Date(iso).getTime();
+ if(!Number.isFinite(instant))throw Error(tr('Data do jogo inválida.'));
+ const date=new Date(instant+zoneOffsetMinutes(instant,zone)*60000);
  const pad=value=>String(value).padStart(2,'0');
- return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+
-  ' '+pad(date.getHours())+':'+pad(date.getMinutes());
+ return date.getUTCFullYear()+'-'+pad(date.getUTCMonth()+1)+'-'+pad(date.getUTCDate())+
+  ' '+pad(date.getUTCHours())+':'+pad(date.getUTCMinutes());
 }
 function describeSessionConfirmation(payload,context={}){
  const visibility=payload.communityShareIds.length?'Apenas membros das comunidades':
@@ -156,10 +189,11 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
  if(!['IMMEDIATE','MANUAL','SCHEDULED'].includes(registrationOpeningMode))
   throw Error(tr('Modo de abertura de inscrições inválido.'));
  if(!hasCommunity&&registrationOpeningMode!=='IMMEDIATE')throw Error(tr('Convocatórias manuais ou programadas exigem uma comunidade.'));
- const gameDate=parseSessionDate(input.day,input.time,now);
+ const zone=portugalZone(Number(input.latitude),Number(input.longitude));
+ const gameDate=parseSessionDate(input.day,input.time,now,zone);
  let registrationOpensAt=null;
  if(registrationOpeningMode==='SCHEDULED'){
-  registrationOpensAt=parseSessionDate(input.registrationDay||'',input.registrationTime||'',now);
+  registrationOpensAt=parseSessionDate(input.registrationDay||'',input.registrationTime||'',now,zone);
   if(Date.parse(registrationOpensAt)>=Date.parse(gameDate))
    throw Error(tr('A abertura das inscrições deve anteceder o jogo.'));
  }
@@ -176,13 +210,10 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
   const perCycle=recurrence==='WEEKLY'&&Array.isArray(input.additionalWeeklySlots)?input.additionalWeeklySlots.length+1:1;
   if(recurrenceOccurrences*perCycle>maxSessions)
    throw Error(hasCommunity?tr('O plano pode ter no máximo {n} jogos.',{n:maxSessions}):tr('O plano pode ter no máximo {n} jogos sem comunidade.',{n:maxSessions}));
-  const zone=String(input.recurrenceTimeZone||'').trim();
-  if(!zone||zone.length>64)throw Error(tr('Não foi possível identificar o fuso horário para repetir jogos.'));
-  try{new Intl.DateTimeFormat('en-US',{timeZone:zone});}
-  catch{throw Error(tr('Fuso horário inválido para repetição de jogos.'));}
+  // Repeats keep the game's local hour across clock changes, in the zone where it is played.
   recurrenceTimeZone=zone;
  }
- const additionalWeeklyGameDates=validateWeeklySlots(input.day,input.time,input.additionalWeeklySlots,recurrence,recurrenceOccurrences,now);
+ const additionalWeeklyGameDates=validateWeeklySlots(input.day,input.time,input.additionalWeeklySlots,recurrence,recurrenceOccurrences,now,zone);
  const seasonGame=input.seasonGame===true;
  if(seasonGame&&shareIds.length)throw Error(tr('Os jogos de época neste formulário exigem uma comunidade direta.'));
  if(seasonGame&&communityId===null)throw Error(tr('Um jogo de época exige uma comunidade.'));
@@ -213,4 +244,4 @@ function createSessionPayload(input,allowedSports,now=Date.now()){
   ...(['BEGINNER','INTERMEDIATE','ADVANCED'].includes(input.skillLevel)?{skillLevel:input.skillLevel}:{})
  };
 }
-module.exports={formatLocalDateInput,formatLocalTimeInput,parseSessionDate,validateWeeklySlots,chooseVenueLocation,detachVenueLocation,changeCommunityMode,formatSessionLocalDateTime,describeSessionConfirmation,isValidCustomSport,createSessionPayload};
+module.exports={portugalZone,deviceClockDiffers,isSmallHours,formatLocalDateInput,formatLocalTimeInput,parseSessionDate,validateWeeklySlots,chooseVenueLocation,detachVenueLocation,changeCommunityMode,formatSessionLocalDateTime,describeSessionConfirmation,isValidCustomSport,createSessionPayload};

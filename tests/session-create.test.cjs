@@ -73,7 +73,8 @@ test('session creation: weekly and biweekly only for communities with a valid ti
  assert.throws(()=>createSessionPayload({...base,communityId:null,recurrence:'WEEKLY',recurrenceOccurrences:'13'},sports,0),/12/);
  assert.equal(createSessionPayload({...base,recurrence:'WEEKLY',recurrenceOccurrences:'52'},sports,0).recurrenceOccurrences,52);
  assert.throws(()=>createSessionPayload({...base,recurrence:'WEEKLY',recurrenceOccurrences:'53'},sports,0));
- assert.throws(()=>createSessionPayload({...base,recurrence:'WEEKLY',recurrenceTimeZone:'Fake/Zone'},sports,0));
+ // The zone is the game's (Portugal), never one the phone sends.
+ assert.equal(createSessionPayload({...base,recurrence:'WEEKLY',recurrenceTimeZone:'Fake/Zone'},sports,0).recurrenceTimeZone,'Europe/Lisbon');
 });
 
 test('session creation: optional verified venue ID is sent without inventing coordinates',()=>{
@@ -219,13 +220,10 @@ test('session confirmation: public and community visibility reflect the submitte
  assert.doesNotMatch(shareText,/Pública/);
 });
 
-test('session confirmation: UTC API dates display in the device local timezone',()=>{
+test('session confirmation: the game time is Portugal time, whatever the phone',()=>{
  const {formatSessionLocalDateTime,describeSessionConfirmation}=require('../src/lib/session-create-core.cjs');
  const payload=createSessionPayload(valid,sports,0);
- const date=new Date(payload.gameDate);
- const pad=n=>String(n).padStart(2,'0');
- const expected=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+
-  ' '+pad(date.getHours())+':'+pad(date.getMinutes());
+ const expected=valid.day+' '+valid.time;
  assert.equal(formatSessionLocalDateTime(payload.gameDate),expected);
  assert.ok(describeSessionConfirmation(payload).includes(expected));
  assert.throws(()=>formatSessionLocalDateTime('not-a-date'));
@@ -282,4 +280,16 @@ test('custom sports: unicode names, official aliases, invalid input and payload 
  assert.equal(isValidCustomSport('A',sports),false);
  assert.equal(isValidCustomSport('X'.repeat(61),sports),false);
  assert.equal(createSessionPayload({...valid,sport:'  Hóquei   de areia '},sports,0).sport,'Hóquei de areia');
+});
+
+test('game times are read in Portugal (Azores for games there), in winter and in summer',()=>{
+ const core=require('../src/lib/session-create-core.cjs');
+ assert.equal(core.parseSessionDate('2030-12-10','19:00',0),'2030-12-10T19:00:00.000Z');
+ assert.equal(core.parseSessionDate('2030-07-10','19:00',0),'2030-07-10T18:00:00.000Z');
+ assert.equal(core.parseSessionDate('2030-12-10','19:00',0,'Atlantic/Azores'),'2030-12-10T20:00:00.000Z');
+ assert.equal(core.portugalZone(37.75,-25.65),'Atlantic/Azores');
+ assert.equal(core.portugalZone(32.65,-16.92),'Europe/Lisbon');
+ assert.equal(core.isSmallHours('03:00'),true);
+ assert.equal(core.isSmallHours('00:30'),false);
+ assert.equal(core.formatSessionLocalDateTime('2030-07-10T18:00:00.000Z'),'2030-07-10 19:00');
 });

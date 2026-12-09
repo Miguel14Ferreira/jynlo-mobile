@@ -23,7 +23,11 @@ export interface CreateSessionPayload{
 }
 export function formatLocalDateInput(value:string):string;
 export function formatLocalTimeInput(value:string):string;
-export function parseSessionDate(day:string,time:string,now?:number):string;
+export type PortugalZone='Europe/Lisbon'|'Atlantic/Azores';
+export function parseSessionDate(day:string,time:string,now?:number,zone?:PortugalZone):string;
+export function portugalZone(latitude:number|null|undefined,longitude:number|null|undefined):PortugalZone;
+export function deviceClockDiffers(zone?:PortugalZone,now?:number):boolean;
+export function isSmallHours(time:string):boolean;
 export function validateWeeklySlots(day:string,time:string,slots:Array<{day:string;time:string}>|undefined,
  recurrence:'NONE'|'WEEKLY'|'BIWEEKLY',occurrences:number|null,now?:number):string[];
 export function chooseVenueLocation(form:CreateSessionForm,venue:{id:number;city?:string|null;address?:string|null}):CreateSessionForm;
