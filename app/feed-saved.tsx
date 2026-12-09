@@ -51,7 +51,7 @@ export default function SavedPostsScreen(){
      <Text style={styles.linkText}>{t('Ver publicação')}</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Tirar dos guardados a publicação de {v}',{v:(item.authorDisplayName||item.authorUsername)})}
      disabled={restoring!==null} onPress={()=>{void restore(item.postId!);}} style={[styles.outline,restoring!==null&&{opacity:.6}]}>
-     {restoring===item.postId?<ActivityIndicator color={C.mint}/>:<Text style={styles.outlineText}>{t('Tirar dos guardados')}</Text>}</Pressable>
+     {restoring===item.postId?<ActivityIndicator color={C.mint}/>:<Text style={styles.outlineText}>{t('Remover dos guardados')}</Text>}</Pressable>
    </View>
   </View>)}
  </Page>;
