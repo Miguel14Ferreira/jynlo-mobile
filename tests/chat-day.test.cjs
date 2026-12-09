@@ -10,8 +10,9 @@ test('a separator only at the start of each local day',()=>{
  assert.equal(chatDayLabel(local(2026,12,9,10,0),local(2026,12,9,9,0),t,'pt-PT',now),'');
  assert.equal(chatDayLabel(local(2026,12,8,10,0),null,t,'pt-PT',now),'Ontem');
  const older=chatDayLabel(local(2026,12,5,10,0),null,t,'pt-PT',now);
- assert.match(older,/5/);assert.doesNotMatch(older,/2026/);
- assert.match(chatDayLabel(local(2025,12,5,10,0),null,t,'pt-PT',now),/2025/);
+ assert.equal(older,'5 de dezembro');
+ assert.equal(chatDayLabel(local(2026,12,5,10,0),null,t,'en-GB',now),'5 December');
+ assert.equal(chatDayLabel(local(2025,12,5,10,0),null,t,'pt-PT',now),'5 de dezembro de 2025');
 });
 
 test('bubbles show only the time and never invent one',()=>{
