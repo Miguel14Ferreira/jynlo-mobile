@@ -1,3 +1,4 @@
+import {currentLanguage} from '../src/lib/i18n-core.cjs';
 import React,{useRef,useState} from 'react';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput,View} from 'react-native';
@@ -33,7 +34,7 @@ export default function RegisterScreen(){
     username:username.trim(),email:email.trim(),password,nickname:nickname.trim()||null,
     dateOfBirth:dateOfBirth.trim(),country:country.trim(),
     indicativePhone:null,phone:null,gender,acceptedLegalTerms:true,
-    returnSessionId:null,returnCommunityId:null
+    returnSessionId:null,returnCommunityId:null,language:currentLanguage()
    });
    setPassword('');setConfirmPassword('');setRegistered(true);
   }catch(e){setError(e instanceof Error?e.message:t('Não foi possível criar a conta.'));}

@@ -39,3 +39,11 @@ test('espanhol: textos legais completos e no seletor de idioma',()=>{
  const sw=fs.readFileSync(path.join(__dirname,'../src/components/LanguageSwitch.tsx'),'utf8');
  assert.match(sw,/\{value:'es',label:'Español'\}/);
 });
+test('emails no idioma da app: a app envia o idioma no registo e sempre que muda',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const layout=fs.readFileSync(path.join(__dirname,'../app/_layout.tsx'),'utf8');
+ assert.match(layout,/<ProfileLanguageSync\/>/);
+ assert.match(layout,/request\('\/api\/profile-language\/me',\{token:auth\.token,method:'PUT',body:\{language\}\}\)/);
+ const register=fs.readFileSync(path.join(__dirname,'../app/register.tsx'),'utf8');
+ assert.match(register,/language:currentLanguage\(\)/);
+});

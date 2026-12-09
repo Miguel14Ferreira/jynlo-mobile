@@ -1,3 +1,4 @@
+import {DEMO_MODE,request} from '../src/lib/api';
 import {IS_LIGHT} from '../src/lib/theme-mode';
 import React,{useEffect,useRef} from 'react';
 import {IncomingCallWatcher} from '../src/components/IncomingCallWatcher';
@@ -88,6 +89,20 @@ function PushNavigation(){
 installGlobalErrorReporting();
 startNetworkMonitoring();
 /** Keeps the server's copy of the app language in step for lock-screen notifications. */
+/** Tells the server the app language, so emails to this person are written in it. */
+function ProfileLanguageSync(){
+  const auth=useAuth(),{language}=useLanguage();
+  const synced=useRef<string|null>(null);
+  useEffect(()=>{
+    if(DEMO_MODE||!auth.ready||!auth.token||!auth.username)return;
+    const key=auth.username.toLowerCase()+'|'+language;
+    if(synced.current===key)return;
+    synced.current=key;
+    void request('/api/profile-language/me',{token:auth.token,method:'PUT',body:{language}}).catch(()=>{synced.current=null;});
+  },[auth.ready,auth.token,auth.username,language]);
+  return null;
+}
+
 function PushLanguageSync(){
   const auth=useAuth(),{language}=useLanguage();
   const synced=useRef<string|null>(null);
@@ -145,7 +160,7 @@ function CallAwareInsets({children}:{children:React.ReactNode}){
     </SafeAreaInsetsContext.Provider>
   </View>;
 }
-function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCallWatcher/><JynloCameraHost/><PushLanguageSync/><PushAutoOptIn/><ErrorRouteTracker/><OfflineBanner/>
+function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCallWatcher/><JynloCameraHost/><PushLanguageSync/><ProfileLanguageSync/><PushAutoOptIn/><ErrorRouteTracker/><OfflineBanner/>
   <StatusBar style={IS_LIGHT?'dark':'light'}/>
   <CallAwareInsets>
   <Stack key={auth.username||"visitor"} screenOptions={{headerStyle:{backgroundColor:C.background},headerTintColor:C.white,

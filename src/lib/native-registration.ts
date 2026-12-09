@@ -4,6 +4,8 @@ export type NativeRegistrationInput={
  username:string;password:string;nickname:string|null;dateOfBirth:string;
  country:string;indicativePhone:null;phone:null;gender:string|null;
  email:string;acceptedLegalTerms:true;returnSessionId:null;returnCommunityId:null;
+ /** App language, so the confirmation email is written in it. */
+ language?:'pt'|'en'|'es';
 };
 
 export function validAdultDate(date:string,now=new Date()):boolean{
