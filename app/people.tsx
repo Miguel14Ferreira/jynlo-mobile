@@ -44,12 +44,12 @@ export default function DiscoverPeople(){
     return()=>{generation.current++;setPeople([]);setKnown([]);setSuggestions([]);};
   },[load]));
   async function add(s:PeopleSuggestion){
-    if(s.requestSent||busy)return;
+    if(s.requestSent||s.followed||busy)return;
     setBusy(s.username);setActionError('');
     try{
       // Following is how people connect now; following back makes you friends.
-      await changeFollow(s.username,true,auth.token);
-      setSuggestions(list=>list.map(x=>x.username===s.username?{...x,requestSent:true}:x));
+      const r=await changeFollow(s.username,true,auth.token);
+      setSuggestions(list=>list.map(x=>x.username===s.username?(r?.followedByMe?{...x,followed:true}:{...x,requestSent:true}):x));
     }catch{setActionError(t('Não foi possível enviar o pedido a @{u}. Tenta novamente.',{u:s.username}));}
     finally{setBusy(null);}
   }
@@ -105,10 +105,10 @@ export default function DiscoverPeople(){
               <Text numberOfLines={1} style={styles.reasonMuted}>{suggestionReasonText(s,t)}</Text>
             </View>
           </Pressable>
-          <Pressable accessibilityRole="button" disabled={s.requestSent||busy===s.username} onPress={()=>{void add(s);}}
-            style={[styles.add,s.requestSent&&styles.addSent]}>
-            <Text maxFontSizeMultiplier={1.3} style={[styles.addText,s.requestSent&&styles.addSentText]}>
-              {s.requestSent?t('A seguir ✓'):busy===s.username?t('A enviar…'):t('Seguir +')}</Text>
+          <Pressable accessibilityRole="button" disabled={s.requestSent||s.followed||busy===s.username} onPress={()=>{void add(s);}}
+            style={[styles.add,(s.requestSent||s.followed)&&styles.addSent]}>
+            <Text maxFontSizeMultiplier={1.3} style={[styles.addText,(s.requestSent||s.followed)&&styles.addSentText]}>
+              {s.followed?t('A seguir ✓'):s.requestSent?t('Pedido enviado ✓'):busy===s.username?t('A enviar…'):t('Seguir +')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Não me interessa: @{u}',{u:s.username})} hitSlop={8}
             onPress={()=>{void dismiss(s);}} style={styles.dismiss}><Text style={styles.dismissText}>✕</Text></Pressable>

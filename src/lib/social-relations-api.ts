@@ -127,7 +127,9 @@ export async function peopleYouMayKnow(token:string|null):Promise<KnownSuggestio
 /** "Sugestões para ti": each person with the strongest reason (played together, same community…). */
 export type SuggestionReason='PLAYED_TOGETHER'|'COMMUNITY'|'MUTUAL_FRIEND'|'FOLLOWED_BY'|'NEARBY_SPORT'|'NEW_ON_JYNLO'|'SUGGESTED';
 export type PeopleSuggestion={username:string;fullName:string|null;nickname:string|null;profilePicUrl:string|null;
- reason:SuggestionReason;detail:string|null;count:number;requestSent:boolean};
+ reason:SuggestionReason;detail:string|null;count:number;requestSent:boolean;
+ /** Set in the app after «Seguir +»: public profiles are followed at once, private ones get a request. */
+ followed?:boolean};
 export async function peopleSuggestions(token:string|null):Promise<PeopleSuggestion[]>{
  if(DEMO_MODE||!token)return [];
  const result=await request<PeopleSuggestion[]>('/api/people/suggestions?limit=30',{token});
@@ -142,7 +144,7 @@ export function suggestionReasonText(s:PeopleSuggestion,tr:(k:string,p?:Record<s
  switch(s.reason){
   case 'PLAYED_TOGETHER':return n>1?tr('Jogaram juntos {n} vezes',{n}):d?tr('Jogaram juntos a {d}',{d}):tr('Já jogaram juntos');
   case 'COMMUNITY':return n>1?tr('Está em {n} comunidades contigo',{n}):tr('Também está na comunidade {c}',{c:d});
-  case 'MUTUAL_FRIEND':return n>1?tr('Amigo de @{a} e mais {n}',{a:d,n:n-1}):tr('Amigo de @{a}',{a:d});
+  case 'MUTUAL_FRIEND':return n>1?tr('Contacto de @{a} e mais {n}',{a:d,n:n-1}):tr('Contacto de @{a}',{a:d});
   case 'FOLLOWED_BY':return n>1?tr('Seguido por @{a} e mais {n}',{a:d,n:n-1}):tr('Seguido por @{a}',{a:d});
   case 'NEARBY_SPORT':return tr('Joga {s} perto de ti',{s:d.toLowerCase()});
   case 'NEW_ON_JYNLO':return tr('Novo na Jynlo');
@@ -156,8 +158,9 @@ export type FriendshipState={friends:boolean;pendingRequest:boolean};
 export async function friendshipState(username:string,token:string|null):Promise<FriendshipState>{
  return request<FriendshipState>(`/api/friends/status/${encodeURIComponent(username)}`,{token});
 }
+/** «Seguir»: friend requests no longer exist (a private profile gets a follow request). */
 export async function sendFriendRequest(username:string,token:string|null):Promise<void>{
- await request<unknown>(`/api/friends/add/${encodeURIComponent(username)}`,{token,method:'POST'});
+ await request<unknown>(`/api/follows/${encodeURIComponent(username)}`,{token,method:'POST'});
 }
 export async function cancelFriendRequest(username:string,token:string|null):Promise<void>{
  await request<unknown>(`/api/friends/requests/${encodeURIComponent(username)}`,{token,method:'DELETE'});

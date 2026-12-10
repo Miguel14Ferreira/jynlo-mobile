@@ -217,8 +217,6 @@ const EN={
 "Já jogaram juntos":"You have played together",
 "Está em {n} comunidades contigo":"In {n} communities with you",
 "Também está na comunidade {c}":"Also in the {c} community",
-"Amigo de @{a} e mais {n}":"Friends with @{a} and {n} more",
-"Amigo de @{a}":"Friends with @{a}",
 "Joga {s} perto de ti":"Plays {s} near you",
 "Sugestões para ti":"Suggested for you",
 "Ainda não temos sugestões para ti.":"No suggestions for you yet.",
@@ -5564,5 +5562,7 @@ const EN={
   "Não foi possível criar o grupo. Confirma que segues estas pessoas e que elas te seguem, e tenta de novo.": "Couldn't create the group. Check that you and these people follow each other, then try again.",
   "Não foram encontradas conversas. Para trocar mensagens privadas, sigam-se um ao outro ou aceita um pedido de mensagem.": "No conversations found. To send private messages, follow each other or accept a message request.",
   "Novos contactos": "New contacts",
+  "Contacto de @{a} e mais {n}": "Contact of @{a} and {n} more",
+  "Contacto de @{a}": "Contact of @{a}",
 };
 module.exports={EN};

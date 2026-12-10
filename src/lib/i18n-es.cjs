@@ -556,8 +556,6 @@ const ES={
  "Amanhã":"Mañana",
  "Amarelo":"Amarilla",
  "Ambiente":"Entorno",
- "Amigo de @{a}":"Amigo de @{a}",
- "Amigo de @{a} e mais {n}":"Amigo de @{a} y {n} más",
  "Amigos ✓":"Amigos ✓",
  "Ampliar fotografia":"Ampliar foto",
  "Ampliar fotografia recebida":"Ampliar la foto recibida",
@@ -5654,5 +5652,7 @@ const ES={
   "Não foi possível criar o grupo. Confirma que segues estas pessoas e que elas te seguem, e tenta de novo.": "No se ha podido crear el grupo. Comprueba que os seguís mutuamente y vuelve a intentarlo.",
   "Não foram encontradas conversas. Para trocar mensagens privadas, sigam-se um ao outro ou aceita um pedido de mensagem.": "No se han encontrado conversaciones. Para enviar mensajes privados, seguíos mutuamente o acepta una solicitud de mensaje.",
   "Novos contactos": "Nuevos contactos",
+  "Contacto de @{a} e mais {n}": "Contacto de @{a} y {n} más",
+  "Contacto de @{a}": "Contacto de @{a}",
 };
 module.exports={ES};
