@@ -2703,7 +2703,7 @@ const EN={
   "Limpar ×": "Clear ×",
   "Limpar álbum": "Clear album",
   "Limpar álbum?": "Clear album?",
-  "Link de reserva (Playtomic, site do clube…)": "Booking link (Playtomic, club website…)",
+  "Link de reserva (site do clube, portal da câmara…)": "Booking link (club website, council portal…)",
   "Link exato Google Maps": "Exact Google Maps link",
   "Link inválido ou já usado.": "Invalid or already used link.",
   "Lisa": "Plain",

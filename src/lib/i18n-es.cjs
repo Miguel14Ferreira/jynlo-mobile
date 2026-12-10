@@ -2636,7 +2636,7 @@ const ES={
  "Limpar ×":"Borrar ×",
  "Limpar álbum":"Vaciar álbum",
  "Limpar álbum?":"¿Vaciar el álbum?",
- "Link de reserva (Playtomic, site do clube…)":"Enlace de reserva (Playtomic, web del club…)",
+ "Link de reserva (site do clube, portal da câmara…)":"Enlace de reserva (web del club, portal municipal…)",
  "Link exato Google Maps":"Enlace exacto de Google Maps",
  "Link inválido ou já usado.":"Enlace no válido o ya usado.",
  "Lisa":"Lisa",

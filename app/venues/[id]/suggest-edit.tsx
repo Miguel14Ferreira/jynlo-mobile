@@ -20,7 +20,7 @@ const FIELDS:FieldItem[]=[
  {key:'openingHours',label:'Horário de funcionamento',limit:1000},
  {key:'website',label:'Website HTTPS',limit:255},
  {key:'contact',label:'Contacto público',limit:255},
- {key:'bookingUrl',label:'Link de reserva (Playtomic, site do clube…)',limit:500},
+ {key:'bookingUrl',label:'Link de reserva (site do clube, portal da câmara…)',limit:500},
  {key:'freeAccess',label:'Acesso livre? (sim/não)',limit:3},
  {key:'coordinates',label:'Localização GPS',limit:30},
 ];
