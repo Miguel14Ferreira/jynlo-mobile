@@ -91,7 +91,7 @@ export default function DiscoverPeople(){
     {tab==='suggestions'?<>
       {!loading&&!error&&!suggestions.length?<View style={styles.empty}>
         <Text style={styles.name}>{t('Ainda não temos sugestões para ti.')}</Text>
-        <Text style={styles.note}>{t('Joga, entra em comunidades ou adiciona amigos e as sugestões aparecem aqui.')}</Text>
+        <Text style={styles.note}>{t('Joga, entra em comunidades ou segue pessoas e as sugestões aparecem aqui.')}</Text>
         <Pressable accessibilityRole="button" onPress={()=>setTab('search')} style={styles.ghost}><Text style={styles.ghostText}>{t('Procurar pessoas')}</Text></Pressable>
       </View>:null}
       {suggestions.map(s=>{

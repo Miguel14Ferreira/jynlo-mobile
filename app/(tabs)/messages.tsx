@@ -329,7 +329,7 @@ export default function MessagesScreen(){
   {chatWarning?<Message>{chatWarning}</Message>:null}
   {sameIdentity&&lastSyncedAt&&chatWarning?<Text style={styles.tiny}>{t('Última sincronização completa: {a}',{a:lastSyncedAt.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'})})}</Text>:null}
   {muteError?<Message tone="error">{muteError}</Message>:null}
-  {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas acessíveis. As mensagens privadas exigem que a amizade esteja ativa.')}</Message>:null}
+  {!loading&&sameIdentity&&items.length===0&&!error&&!chatWarning?<Message>{t('Não foram encontradas conversas. Para trocar mensagens privadas, sigam-se um ao outro ou aceita um pedido de mensagem.')}</Message>:null}
   {sameIdentity&&!loading&&items.length>0&&displayed.length===0&&search.trim().length<2?<Message>{t('Não foram encontradas conversas com estes filtros.')}</Message>:null}
   {/* Same as the website: a request still waiting for an answer shows at the top as «Pedido enviado». */}
   {sameIdentity&&!unreadOnly&&!showArchived&&(conversationKind==='all'||conversationKind==='direct')?sentRequests

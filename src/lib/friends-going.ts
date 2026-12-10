@@ -57,6 +57,6 @@ export function friendsGoingLabel(d:SessionFriends,t:(k:string,p?:Record<string,
  const f=d.friends[0];
  const name=(f?.fullName?.trim().split(/\s+/)[0])||f?.username||'';
  if(d.count<=1)return t('{name} vai',{name});
- if(d.count===2)return t('{name} e mais 1 amigo vão',{name});
- return t('{name} e mais {n} amigos vão',{name,n:d.count-1});
+ if(d.count===2)return t('{name} e mais 1 contacto vão',{name});
+ return t('{name} e mais {n} contactos vão',{name,n:d.count-1});
 }

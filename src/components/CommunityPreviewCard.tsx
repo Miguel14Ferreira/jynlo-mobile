@@ -14,7 +14,7 @@ export function previewFriendsLine(p:CommunityPreview):string|null{
   const friend=p.members.find(m=>m.friend);
   if(!friend)return null;
   const first=friend.nickname||friend.fullName||friend.username;
-  if(p.friendCount>1)return t('{a} e mais {n} amigos estão aqui',{a:first,n:p.friendCount-1});
+  if(p.friendCount>1)return t('{a} e mais {n} contactos estão aqui',{a:first,n:p.friendCount-1});
   const others=Math.max(0,p.memberCount-1);
   return others>0?t('{a} e mais {n} jogam aqui',{a:first,n:others}):t('{a} joga aqui',{a:first});
 }

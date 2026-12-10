@@ -125,7 +125,7 @@ export default function PublicSocialProfile(){
   try{
    if(friendship.pendingRequest){await cancelFriendRequest(name,auth.token);if(request===version.current)setFriendship({friends:false,pendingRequest:false});}
    else{await sendFriendRequest(name,auth.token);if(request===version.current)setFriendship({friends:false,pendingRequest:true});}
-  }catch{if(request===version.current)setFriendError(t('Não foi possível atualizar o pedido de amizade. Tenta novamente.'));}
+  }catch{if(request===version.current)setFriendError(t('Não foi possível atualizar. Tenta novamente.'));}
   finally{if(request===version.current)setFriendBusy(false);}
  }
  function toggleBlock(){

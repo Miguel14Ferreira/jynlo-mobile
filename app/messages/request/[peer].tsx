@@ -55,7 +55,7 @@ export default function MessageRequestCompose(){
     {photo?<Image source={{uri:photo}} style={styles.bigAvatar}/>:<View style={styles.bigAvatar}><Text maxFontSizeMultiplier={1.3} style={styles.bigLetter}>{initials}</Text></View>}
     <Text style={styles.name}>@{username}</Text>
     {fullName?<Text style={styles.muted}>{fullName}</Text>:null}
-    {!sentText&&!blocked?<Text style={styles.hint}>{t('Ainda não são amigos: a tua primeira mensagem chega como pedido de mensagem.')}</Text>:null}
+    {!sentText&&!blocked?<Text style={styles.hint}>{t('Ainda não se seguem um ao outro: a tua primeira mensagem chega como pedido de mensagem.')}</Text>:null}
    </Pressable>
    {sentText?<>
     <View style={styles.bubble}><Text style={styles.bubbleText}>{sentText}</Text></View>

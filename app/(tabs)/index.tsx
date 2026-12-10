@@ -572,7 +572,7 @@ export default function JynloFeedHome(){
    let active=true;
    setStoryFriends([]);setStoryFriendsBusy(true);setStoryFriendsError('');
    void storyMentionFriends(auth.token).then(friends=>{if(active)setStoryFriends(friends);})
-    .catch(()=>{if(active)setStoryFriendsError(t('Não foi possível carregar os amigos. Podes escrever os nomes manualmente.'));})
+    .catch(()=>{if(active)setStoryFriendsError(t('Não foi possível carregar os contactos. Podes escrever os nomes manualmente.'));})
     .finally(()=>{if(active)setStoryFriendsBusy(false);});
    return ()=>{active=false;};
   },[storyComposer,auth.token,auth.username]);
@@ -1631,7 +1631,7 @@ export default function JynloFeedHome(){
       <View style={styles.feedComposerPill}><Text style={styles.feedComposerTitle} numberOfLines={1}>{t('Em que estás a pensar?')}</Text></View>
       <JynloIcon name="post" color={TEAL} size={24}/>
     </Pressable>:null}
-    {!auth.token?<View style={styles.visitorCard}><Text style={styles.visitorDescription}>{t('Entra para partilhares momentos e acompanhares os teus amigos.')}</Text><Pressable onPress={()=>router.push('/login')} style={styles.visitorPrimary}><Text style={styles.visitorPrimaryText}>{t('Iniciar sessão')}</Text></Pressable></View>:null}
+    {!auth.token?<View style={styles.visitorCard}><Text style={styles.visitorDescription}>{t('Entra para partilhares momentos e acompanhares os teus contactos.')}</Text><Pressable onPress={()=>router.push('/login')} style={styles.visitorPrimary}><Text style={styles.visitorPrimaryText}>{t('Iniciar sessão')}</Text></Pressable></View>:null}
     <AttendanceDigest/>
     {identityMatches&&recentlyHidden?<View style={styles.hiddenNotice}>
       <Text style={styles.hiddenNoticeText}>{recentlyHidden?.startsWith('attendance:')?t('Atividade ocultada do teu feed neste dispositivo.'):
@@ -2018,14 +2018,14 @@ export default function JynloFeedHome(){
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir opções de publicação e identificação da Story')}
            accessibilityState={{expanded:storyDetailsOpen}} disabled={storyPublishing}
            onPress={()=>setStoryDetailsOpen(value=>!value)} style={styles.storyEditorDisclosure}>
-           <View style={styles.storyEditorDisclosureCopy}><JynloIcon name="settings" size={20} color={TEAL}/><Text style={styles.storyEditorDisclosureTitle}>{t('Localização, amigos e mais opções')}</Text></View>
+           <View style={styles.storyEditorDisclosureCopy}><JynloIcon name="settings" size={20} color={TEAL}/><Text style={styles.storyEditorDisclosureTitle}>{t('Localização, contactos e mais opções')}</Text></View>
            <JynloIcon name={storyDetailsOpen?'chevron-up':'chevron-down'} size={20} color={TEAL}/>
           </Pressable>
           {!storyDetailsOpen&&(storyPublishCommunityId!==null||storyPublishTeamId!==null||storyLocation.trim()||storyTags.trim())?<View style={styles.storyEditorSummary}>
            <Text style={styles.storiesIntro} numberOfLines={2}>{[
             storyPublishTeamId!==null?(t('Equipa: {v}',{v:(storyManagedTeams.find(team=>team.id===storyPublishTeamId)?.name||'selecionada')})):storyPublishCommunityId!==null?(t('Comunidade: {v}',{v:(storyManagedCommunities.find(group=>group.id===storyPublishCommunityId)?.name||'selecionada')})):t('O meu perfil'),
             storyLocation.trim()?(t('Local: {v}',{v:storyLocation.trim()})):null,
-            storyMentionUsernames(storyTags).length?(t('Amigos: {v}',{v:storyMentionUsernames(storyTags).map(name=>'@'+name).join(', ')})):null
+            storyMentionUsernames(storyTags).length?(t('Contactos: {v}',{v:storyMentionUsernames(storyTags).map(name=>'@'+name).join(', ')})):null
            ].filter(Boolean).join(' · ')}</Text>
           </View>:null}
           {storyDetailsOpen?<View style={styles.storyEditorAdvanced}>
@@ -2073,13 +2073,13 @@ export default function JynloFeedHome(){
           {storyLocation.trim()&&!verifiedStoryPlace&&!storyPlaceLoading&&storyPlaceOptions.length===0?
             <Text style={styles.storiesIntro}>{t('Seleciona uma localização real nas sugestões para publicar a Story.')}</Text>:null}
           <TextInput onFocus={event=>scrollComposerInput('story',event.target)} value={storyTags} onChangeText={value=>{storyTagsRef.current=value;setStoryTags(value);}}
-            placeholder={t('Identificar amigos: @ana, @joao')} accessibilityLabel={t('Identificar amigos na Story')}
+            placeholder={t('Identificar contactos: @ana, @joao')} accessibilityLabel={t('Identificar contactos na Story')}
             maxLength={500} autoCapitalize="none" autoCorrect={false} placeholderTextColor={MUTED} style={styles.storyCaptionInput}/>
           <Text style={styles.storiesIntro}>{t('Podes identificar até 5 perfis. Pesquisa pelo nome de utilizador ou seleciona uma sugestão.')}</Text>
           <TextInput onFocus={event=>scrollComposerInput('story',event.target)} value={storyFriendSearch} onChangeText={setStoryFriendSearch}
-           placeholder={t('Procurar amigos para identificar')} accessibilityLabel={t('Procurar amigos na Story')}
+           placeholder={t('Procurar contactos para identificar')} accessibilityLabel={t('Procurar contactos na Story')}
            autoCapitalize="none" placeholderTextColor={MUTED} style={styles.storyCaptionInput}/>
-          {storyFriendsBusy?<Text style={styles.storiesIntro}>{t('A carregar amigos…')}</Text>:null}
+          {storyFriendsBusy?<Text style={styles.storiesIntro}>{t('A carregar contactos…')}</Text>:null}
           {storyProfileSearchBusy?<Text style={styles.storiesIntro}>{t('A procurar perfis…')}</Text>:null}
           {storyFriendsError?<Text style={styles.storiesIntro}>{storyFriendsError}</Text>:null}
           {(storyFriendSearch.trim().length>=3

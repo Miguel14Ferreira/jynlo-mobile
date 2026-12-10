@@ -383,7 +383,7 @@ export default function GroupChatScreen(){
     <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>{setPanel(null);setPhoto(null);}}/>
    </View>:null}
    {panel==='add'&&auth.token?<View style={styles.panel}>
-    <Text style={styles.muted}>{t('Escolhe os amigos que queres juntar a esta conversa.')}</Text>
+    <Text style={styles.muted}>{t('Escolhe os contactos que queres juntar a esta conversa.')}</Text>
     <FriendPicker token={auth.token} group={group} selected={picked} onChange={setPicked} disabled={busy} max={MAX_MEMBERS-group.members.length}/>
     <Button title={busy?t('A adicionar…'):t('Adicionar ao grupo')} disabled={busy||!picked.length} onPress={()=>{void doAdd();}}/>
     <Button secondary title={t('Cancelar')} disabled={busy} onPress={()=>setPanel(null)}/>

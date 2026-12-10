@@ -39,6 +39,6 @@ test('chat inbox reports freshness without erasing loaded conversations on parti
 });
 
 test('partial sync failures never masquerade as an empty inbox',()=>{
- assert.match(source,/items\.length===0&&!error&&!chatWarning\?<Message>Não foram encontradas conversas acessíveis/);
+ assert.match(source,/items\.length===0&&!error&&!chatWarning\?<Message>Não foram encontradas conversas/);
  assert.match(source,/setChatWarning\(partial\?'Não foi possível sincronizar: '/);
 });

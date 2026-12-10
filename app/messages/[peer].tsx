@@ -643,7 +643,7 @@ export default function DirectConversation(){
     {auth.token&&!DEMO_MODE&&blockStatusKnown&&!blocked&&peer.toLowerCase()!==auth.username?.toLowerCase()?<CallButtons peer={peer}/>:null}
   </View>
   {notFriend?<View style={styles.friendBanner}>
-    <Text style={styles.friendBannerText}>{friendAsked?t('Já segues. Quando te seguir de volta, ficam amigos.'):t('Ainda não se seguem.')}</Text>
+    <Text style={styles.friendBannerText}>{friendAsked?t('Já segues. Quando te seguir de volta, ficam nos contactos um do outro.'):t('Ainda não se seguem.')}</Text>
     {!friendAsked?<Pressable accessibilityRole="button" disabled={friendBusy} onPress={()=>void addFriendHere()} style={styles.friendBannerButton}>
      <Text style={styles.friendBannerButtonText}>{t('Seguir +')}</Text></Pressable>:null}
   </View>:null}

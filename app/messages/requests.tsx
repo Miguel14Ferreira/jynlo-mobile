@@ -41,7 +41,7 @@ export default function MessageRequestsScreen(){
  }
  if(!token)return <Page><Message tone="error">{t('Inicia sessão para continuar.')}</Message></Page>;
  return <Page>
-  <Text style={styles.note}>{t('Mensagens de quem ainda não é teu amigo. Só depois de aceitares podem continuar a escrever.')}</Text>
+  <Text style={styles.note}>{t('Mensagens de quem ainda não está nos teus contactos. Só depois de aceitares podem continuar a escrever.')}</Text>
   {policy?<View style={styles.policyBox}>
    <Text style={styles.label}>{t('Quem te pode enviar pedidos')}</Text>
    <View style={styles.row}>{POLICIES.map(([value,label])=><Pressable key={value} accessibilityRole="radio" accessibilityState={{selected:policy===value,disabled:busy}}

@@ -36,11 +36,11 @@ export default function GroupsScreen(){
    const g=await createGroup(title,picked,auth.username,auth.token);
    setCreating(false);setTitle('');setPicked([]);
    router.push({pathname:'/groups/[id]',params:{id:String(g.id),title:g.title}});
-  }catch(e){setFormError((e instanceof Error?e.message:'')+' '+t('Não foi possível criar o grupo. Verifica as amizades e confirma a lista de grupos antes de tentar de novo.'));void load();}
+  }catch(e){setFormError((e instanceof Error?e.message:'')+' '+t('Não foi possível criar o grupo. Confirma que segues estas pessoas e que elas te seguem, e tenta de novo.'));void load();}
   finally{inFlight.current=false;setBusy(false);}
  }
  return <Page>
-  <Text style={styles.sub}>{t('Conversa com os teus amigos num espaço privado, fora das comunidades.')}</Text>
+  <Text style={styles.sub}>{t('Conversa com os teus contactos num espaço privado, fora das comunidades.')}</Text>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/groups'}})}/>:null}
   {auth.token&&!creating?<Button title={t('＋ Criar grupo')} onPress={()=>{setCreating(true);setFormError('');}}/>:null}
   {auth.token&&creating?<View style={styles.panel}>

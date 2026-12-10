@@ -17,7 +17,7 @@ test('Story editor prioritizes captured media and caption over advanced controls
  assert.match(story,/accessibilityState=\{\{expanded:storyStyleOpen\}\}/);
  assert.match(story,/accessibilityState=\{\{expanded:storyDetailsOpen\}\}/);
  assert.match(story,/Estilo e texto/);
- assert.match(story,/Localização, amigos e mais opções/);
+ assert.match(story,/Localização, contactos e mais opções/);
 });
 test('advanced Story options retain tags, locations, audience and accessibility',()=>{
  const home=read('app/(tabs)/index.tsx');
