@@ -5417,7 +5417,6 @@ const ES={
  "{v} está a ligar-te":"{v} te está llamando",
  "{v} ocupado":"{v} ocupado",
  "{who} e mais {n}":"{who} y {n} más",
- "© OpenStreetMap contributors · Os marcadores indicam zonas aproximadas, não pontos de encontro exatos.":"© OpenStreetMap contributors · Los marcadores indican zonas aproximadas, no puntos de encuentro exactos.",
  "«Automático» usa o Claro ou o Normal conforme o modo do telemóvel. «Escuro» é quase preto.":"«Automático» usa el Claro o el Normal según el modo del móvil. «Oscuro» es casi negro.",
  "«Só por convite» não está disponível porque partilhas o jogo com várias comunidades: os membros delas têm de o ver. Para ser só por convite, escolhe uma comunidade só.":"«Solo por invitación» no está disponible porque compartes el partido con varias comunidades: sus miembros tienen que verlo. Para que sea solo por invitación, elige una sola comunidad.",
  "À espera da imagem da transmissão…":"Esperando la imagen de la transmisión…",
@@ -5654,5 +5653,15 @@ const ES={
   "Novos contactos": "Nuevos contactos",
   "Contacto de @{a} e mais {n}": "Contacto de @{a} y {n} más",
   "Contacto de @{a}": "Contacto de @{a}",
+  "O que mostrar no mapa": "Qué mostrar en el mapa",
+  "Tudo": "Todo",
+  "Ver {n} recintos nesta zona": "Ver {n} instalaciones en esta zona",
+  "Ver o recinto {name}": "Ver la instalación {name}",
+  "Reservas na Jynlo": "Reservas en Jynlo",
+  "Reservar": "Reservar",
+  "Criar jogo aqui": "Crear partido aquí",
+  "+{n} recintos — aproxima o mapa": "+{n} instalaciones — acerca el mapa",
+  "© OpenStreetMap contributors · Os jogos aparecem em zonas aproximadas; os recintos, na morada pública.": "© OpenStreetMap contributors · Los partidos aparecen en zonas aproximadas; las instalaciones, en su dirección pública.",
+  "Com o mapa afastado só aparecem os recintos com reservas na Jynlo. Aproxima para veres todos.": "Con el mapa alejado solo aparecen las instalaciones con reservas en Jynlo. Acerca el mapa para verlas todas.",
 };
 module.exports={ES};

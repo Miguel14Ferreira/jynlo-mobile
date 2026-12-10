@@ -113,7 +113,6 @@ const EN={
  'Madeira':'Madeira',
  'Açores':'Azores',
  'Continente':'Mainland',
- '© OpenStreetMap contributors · Os marcadores indicam zonas aproximadas, não pontos de encontro exatos.':'© OpenStreetMap contributors · Markers show approximate areas, not exact meeting points.',
  'Ver {n} jogos nesta zona':'See {n} games in this area',
  '+{n} jogos — aproxima o mapa':'+{n} games — zoom in',
  'Mapa dos jogos':'Games map',
@@ -5564,5 +5563,15 @@ const EN={
   "Novos contactos": "New contacts",
   "Contacto de @{a} e mais {n}": "Contact of @{a} and {n} more",
   "Contacto de @{a}": "Contact of @{a}",
+  "O que mostrar no mapa": "What to show on the map",
+  "Tudo": "All",
+  "Ver {n} recintos nesta zona": "See {n} venues in this area",
+  "Ver o recinto {name}": "See the venue {name}",
+  "Reservas na Jynlo": "Bookings on Jynlo",
+  "Reservar": "Book",
+  "Criar jogo aqui": "Create a game here",
+  "+{n} recintos — aproxima o mapa": "+{n} venues — zoom in",
+  "© OpenStreetMap contributors · Os jogos aparecem em zonas aproximadas; os recintos, na morada pública.": "© OpenStreetMap contributors · Games appear in approximate areas; venues at their public address.",
+  "Com o mapa afastado só aparecem os recintos com reservas na Jynlo. Aproxima para veres todos.": "Zoomed out, only venues with bookings on Jynlo are shown. Zoom in to see them all.",
 };
 module.exports={EN};
