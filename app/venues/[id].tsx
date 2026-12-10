@@ -14,6 +14,7 @@ import type {VenuePhoto,VenueRatingSummary,VenueSportCondition,VenueSummary} fro
 import {sportName,sportNames,surfaceName,venueTypeName} from '../../src/lib/sport-names.cjs';
 import {venueBookingAction} from '../../src/lib/venue-booking.cjs';
 import VenueJynloBooking from '../../src/components/VenueJynloBooking';
+import {companyOfVenue} from '../../src/lib/company-api';
 
 const info=(label:string,value:unknown)=>{
  if(typeof value!=='string'||!value.trim())return null;
@@ -47,6 +48,7 @@ export default function VenueDetailScreen(){
  const bookingSession=typeof params.session==='string'&&/^[1-9]\d*$/.test(params.session)?Number(params.session):null;
  const id=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):NaN;
  const [venue,setVenue]=useState<VenueSummary|null>(null);
+ const [owner,setOwner]=useState<{id:number;name:string}|null>(null);
  const [photos,setPhotos]=useState<VenuePhoto[]>([]);
  const [conditions,setConditions]=useState<VenueSportCondition[]>([]);
  const [rating,setRating]=useState<VenueRatingSummary|null>(null);
@@ -67,6 +69,8 @@ export default function VenueDetailScreen(){
     const result=await venueDetails(id);
     if(!active)return;
     setVenue(result);
+    setOwner(null);
+    if(!DEMO_MODE)companyOfVenue(id).then(c=>{if(active&&c?.id&&c.name)setOwner({id:c.id,name:c.name});}).catch(()=>{});
     // Optional supplementary APIs must not hide the core venue details on failure.
     const extras=await Promise.allSettled([
       venuePhotos(id),venueSportConditions(id),venueRatingSummary(id)
@@ -121,6 +125,7 @@ export default function VenueDetailScreen(){
   {venue?<View style={styles.card}>
    <Text style={styles.name}>{venue.name}{venue.adultsOnly?<Text style={styles.adults} accessibilityLabel={t('Só para maiores de 18')}> +18</Text>:null}</Text>
    <Text style={styles.meta}>{[venue.city,venue.district].filter(Boolean).join(' · ')}</Text>
+   {owner?<Text style={styles.meta} accessibilityRole="link" onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:String(owner.id)}} as never)}>{t('Gerido por')} <Text style={{color:tc('#7cf6df'),fontWeight:'800'}}>{owner.name}</Text></Text>:null}
    {booking?.kind==='free'?<Text style={styles.free}>✓ {t('Acesso livre · não precisa de reserva')}</Text>:null}
    {booking?.kind==='link'?<Button title={t('Reservar campo')+' ↗'} onPress={()=>{void openExternal(booking.url);}}/>:null}
    {booking?.kind==='phone'?<View style={styles.bookRow}>

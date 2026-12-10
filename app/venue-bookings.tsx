@@ -107,6 +107,7 @@ export default function VenueBookingsScreen(){
     <Text style={[styles.chip,v.pendingRequests>0&&styles.chipAlert]}>
      {v.pendingRequests===1?t('1 pedido por responder'):t('{n} pedidos por responder',{n:v.pendingRequests})}</Text>
    </Pressable>)}
+   <Text style={styles.muted}>{t('Geres vários recintos?')} <Text style={{color:tc('#7cf6df'),fontWeight:'800'}} accessibilityRole="link" onPress={()=>router.push('/companies' as never)}>{t('Cria uma conta de empresa')}</Text> {t('para os ver todos num só painel.')}</Text>
   </View>:null}
   <View style={styles.card}>
    <Text style={styles.h2}>{t('Os meus pedidos')}</Text>

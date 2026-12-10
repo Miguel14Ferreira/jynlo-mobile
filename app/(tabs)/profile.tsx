@@ -25,6 +25,7 @@ import {myCommunities} from '../../src/lib/community-api';
 import type {CommunityGroup} from '../../src/lib/types';
 import {sportName} from '../../src/lib/sport-names.cjs';
 import {managedVenues,type ManagedVenue} from '../../src/lib/venue-jynlo-api';
+import {myCompanies,type MyCompany} from '../../src/lib/company-api';
 import {useBookingsOpen} from '../../src/lib/use-bookings-open';
 type ProfilePresentation={
   profilePicUrl?:string|null;fullName?:string|null;nickname?:string|null;
@@ -35,6 +36,8 @@ export default function ProfileScreen(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
   const router=useRouter();const auth=useAuth();
   const [myVenues,setMyVenues]=React.useState<ManagedVenue[]>([]);
+  const [companies,setCompanies]=React.useState<MyCompany[]>([]);
+  React.useEffect(()=>{if(!auth.token)return;let alive=true;myCompanies(auth.token).then(l=>{if(alive)setCompanies(l||[]);}).catch(()=>{});return()=>{alive=false;};},[auth.token]);
   const bookingsOpen=useBookingsOpen();
   const [isAdmin,setIsAdmin]=React.useState(false);
   React.useEffect(()=>{if(!auth.token||DEMO_MODE){setIsAdmin(false);return;}let alive=true;void hasAdminAccess(auth.token).then(ok=>{if(alive)setIsAdmin(ok);});return()=>{alive=false;};},[auth.token]);
@@ -200,6 +203,8 @@ export default function ProfileScreen(){
     {auth.username?<MenuGroup title={t('A minha atividade')}>
     {myVenues.length?<MenuItem icon="business-outline" title={(myVenues.length===1?t('O meu recinto'):t('Os meus recintos'))+(venuePending?' · '+(venuePending===1?t('1 pedido por responder'):t('{n} pedidos por responder',{n:venuePending})):'')}
      onPress={()=>myVenues.length===1?router.push({pathname:'/venues/[id]/manage',params:{id:String(myVenues[0]!.venueId)}} as never):router.push('/venue-bookings')}/>:null}
+    {companies.length||myVenues.length?<MenuItem icon="briefcase-outline" title={companies.length===1?t('A minha empresa')+' · '+companies[0]!.name:t('A minha empresa')}
+     onPress={()=>companies.length===1?router.push({pathname:'/companies/[id]',params:{id:String(companies[0]!.id)}} as never):router.push('/companies' as never)}/>:null}
     <MenuItem icon="football-outline" title={t('Os meus jogos')} onPress={()=>router.push('/my-sessions')}/>
     {auth.token?<MenuItem icon="bookmark-outline" title={t('Guardados')} onPress={()=>router.push('/feed-saved')}/>:null}
     {bookingsOpen?<MenuItem icon="calendar-outline" title={t('As minhas reservas')} onPress={()=>router.push('/venue-bookings')}/>:null}

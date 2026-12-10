@@ -213,6 +213,9 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="venues/[id]" options={{title:t("Recinto")}}/>
     <Stack.Screen name="venues/[id]/suggest-edit" options={{title:t("Sugerir correção")}}/>
     <Stack.Screen name="venues/[id]/manage" options={{title:t('Gestão do recinto')}}/>
+    <Stack.Screen name="companies/index" options={{title:t('A minha empresa')}}/>
+    <Stack.Screen name="companies/[id]" options={{title:t('Empresa')}}/>
+    <Stack.Screen name="companies/public/[id]" options={{title:t('Empresa')}}/>
     <Stack.Screen name="venue-bookings" options={{title:t('As minhas reservas')}}/>
     <Stack.Screen name="book-court" options={{title:t('Reservar campo')}}/>
     <Stack.Screen name="sessions/create" options={{title:t('Criar jogo')}}/>
