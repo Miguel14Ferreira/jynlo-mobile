@@ -109,6 +109,10 @@ export interface VenueCourtStats {courtId:number;name:string;sport:string|null;c
 /** Counts for the venue's managers; never player identities. */
 export interface VenueStats {venueId:number;days:number;requested:number;confirmed:number;declined:number;cancelled:number;pending:number;
  bookedMinutes:number;openMinutes:number;occupancyPercent:number|null;estimatedRevenueCents:number;paidConfirmed:number;
- players:number;returningPlayers:number;games:number;courts:VenueCourtStats[];confirmedByWeekday:number[];confirmedByHour:number[]}
-export const venueStats=(venueId:number,token:string,days:number)=>
- request<VenueStats>(`/api/venues/${venueId}/management/stats?days=${days}`,{token});
+ players:number;returningPlayers:number;games:number;courts:VenueCourtStats[];confirmedByWeekday:number[];confirmedByHour:number[];
+ courtId?:number|null;averageBookedHoursPerCourtPerDay?:number|null;unpaidPast?:number;unpaidPastCents?:number;
+ daily?:{date:string;confirmed:number;bookedMinutes:number;occupancyPercent:number|null}[];
+ previous?:{confirmed:number;occupancyPercent:number|null;estimatedRevenueCents:number;players:number}|null;
+ quietSlots?:{dayOfWeek:number;startTime:string;endTime:string;occupancyPercent:number|null;nextDate:string}[]}
+export const venueStats=(venueId:number,token:string,days:number,courtId?:number|null)=>
+ request<VenueStats>(`/api/venues/${venueId}/management/stats?days=${days}`+(courtId?`&courtId=${courtId}`:''),{token});

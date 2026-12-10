@@ -286,7 +286,7 @@ export default function VenueManageScreen(){
    </View>)}
    {requestError?<Text style={styles.error}>{requestError}</Text>:null}
   </View>:null}
-  {!adminSetup&&auth.token&&venueId>0?<VenueStatsPanel venueId={venueId} token={auth.token}/>:null}
+  {!adminSetup&&auth.token&&venueId>0?<VenueStatsPanel venueId={venueId} token={auth.token} sport={offer?.courts?.[0]?.sport??null}/>:null}
   {!adminSetup&&blocked.length?<View style={styles.card}>
    <Text style={styles.h2}>{t('Jogadores que já não podem reservar')}</Text>
    <Text style={styles.muted}>{t('Só o recinto vê esta lista.')}</Text>
