@@ -72,3 +72,8 @@ export function reminderBlocked(lastReminderAt:string|null,now=Date.now()):boole
 
 /** Paying in the app opens after the game. */
 export function payNotYet(opensAt?:string|null,now=Date.now()):boolean{const at=opensAt?Date.parse(opensAt):NaN;return Number.isFinite(at)&&now<at;}
+
+/** A game the player can pay now (payment opens 1h after the start). */
+export interface DuePayment{sessionId:number;sport:string|null;gameDate:string;amount:number;method:PaymentMethod}
+export const duePayments=(token:string|null):Promise<DuePayment[]>=>
+ DEMO_MODE||!token?Promise.resolve([]):request<DuePayment[]>('/api/payments/due',{token});

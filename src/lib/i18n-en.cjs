@@ -5487,5 +5487,9 @@ const EN={
  "Falta configurar":"Setup needed",
  "Alguém sai de um jogo da comunidade":"Someone leaves a community game",
  "Segue-te":"Follows you",
+  "Jogos por pagar": "Games to pay",
+  "Tens 1 jogo por pagar": "You have 1 game to pay",
+  "Tens {n} jogos por pagar": "You have {n} games to pay",
+  "Pagar": "Pay",
 };
 module.exports={EN};

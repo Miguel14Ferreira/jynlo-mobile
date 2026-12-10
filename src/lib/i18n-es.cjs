@@ -5578,5 +5578,9 @@ const ES={
  "Falta configurar":"Falta configurar",
  "Alguém sai de um jogo da comunidade":"Alguien sale de un partido de la comunidad",
  "Segue-te":"Te sigue",
+  "Jogos por pagar": "Partidos por pagar",
+  "Tens 1 jogo por pagar": "Tienes 1 partido por pagar",
+  "Tens {n} jogos por pagar": "Tienes {n} partidos por pagar",
+  "Pagar": "Pagar",
 };
 module.exports={ES};
