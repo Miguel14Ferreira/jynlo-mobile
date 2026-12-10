@@ -5485,5 +5485,6 @@ const EN={
  "Pagamentos e regras":"Payments and rules",
  "Definições":"Settings",
  "Falta configurar":"Setup needed",
+ "Alguém sai de um jogo da comunidade":"Someone leaves a community game",
 };
 module.exports={EN};

@@ -5576,5 +5576,6 @@ const ES={
  "Pagamentos e regras":"Pagos y normas",
  "Definições":"Ajustes",
  "Falta configurar":"Falta configurar",
+ "Alguém sai de um jogo da comunidade":"Alguien sale de un partido de la comunidad",
 };
 module.exports={ES};
