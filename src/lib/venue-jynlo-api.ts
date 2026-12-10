@@ -104,3 +104,11 @@ export const addVenueTeamMember=(venueId:number,username:string,token:string)=>
  request<VenueTeam>(`/api/venues/${venueId}/management/team`,{token,method:'POST',body:{username}});
 export const removeVenueTeamMember=(venueId:number,username:string,token:string)=>
  request<VenueTeam>(`/api/venues/${venueId}/management/team/${encodeURIComponent(username)}`,{token,method:'DELETE'});
+
+export interface VenueCourtStats {courtId:number;name:string;sport:string|null;confirmed:number;bookedMinutes:number;openMinutes:number;occupancyPercent:number|null}
+/** Counts for the venue's managers; never player identities. */
+export interface VenueStats {venueId:number;days:number;requested:number;confirmed:number;declined:number;cancelled:number;pending:number;
+ bookedMinutes:number;openMinutes:number;occupancyPercent:number|null;estimatedRevenueCents:number;paidConfirmed:number;
+ players:number;returningPlayers:number;games:number;courts:VenueCourtStats[];confirmedByWeekday:number[];confirmedByHour:number[]}
+export const venueStats=(venueId:number,token:string,days:number)=>
+ request<VenueStats>(`/api/venues/${venueId}/management/stats?days=${days}`,{token});

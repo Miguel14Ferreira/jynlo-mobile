@@ -12,6 +12,7 @@ import {answerBooking,cancelBookingByVenue,confirmBookingPaid,saveCancellationRu
 import {phoneLabel} from '../../../src/lib/session-payments-api';
 import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
 import {VenueTeamPanel} from '../../../src/components/VenueTeamPanel';
+import {VenueStatsPanel} from '../../../src/components/VenueStatsPanel';
 import {venueDetails} from '../../../src/lib/parity-api';
 import {formatPrice,lisbonDateTime,lisbonTime,parsePrice,priceField,validateHours} from '../../../src/lib/venue-jynlo-booking.cjs';
 
@@ -285,6 +286,7 @@ export default function VenueManageScreen(){
    </View>)}
    {requestError?<Text style={styles.error}>{requestError}</Text>:null}
   </View>:null}
+  {!adminSetup&&auth.token&&venueId>0?<VenueStatsPanel venueId={venueId} token={auth.token}/>:null}
   {!adminSetup&&blocked.length?<View style={styles.card}>
    <Text style={styles.h2}>{t('Jogadores que já não podem reservar')}</Text>
    <Text style={styles.muted}>{t('Só o recinto vê esta lista.')}</Text>

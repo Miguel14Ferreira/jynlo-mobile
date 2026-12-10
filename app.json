@@ -3,7 +3,7 @@
     "name": "Jynlo",
     "slug": "jynlo-mobile",
     "scheme": "jynlo",
-    "version": "1.6.49",
+    "version": "1.6.50",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/jynlo-icon.png",
@@ -40,7 +40,7 @@
         "foregroundImage": "./assets/jynlo-icon.png",
         "backgroundColor": "#07171D"
       },
-      "versionCode": 107,
+      "versionCode": 108,
       "intentFilters": [
         {
           "action": "VIEW",
