@@ -13,6 +13,7 @@ import {phoneLabel} from '../../../src/lib/session-payments-api';
 import {VenueDayCalendar} from '../../../src/components/VenueDayCalendar';
 import {VenueTeamPanel} from '../../../src/components/VenueTeamPanel';
 import {VenueStatsPanel} from '../../../src/components/VenueStatsPanel';
+import {VenueManageTabs,VENUE_MANAGE_TAB_IDS,type VenueManageTab} from '../../../src/components/VenueManageTabs';
 import {venueDetails} from '../../../src/lib/parity-api';
 import {formatPrice,lisbonDateTime,lisbonTime,parsePrice,priceField,validateHours} from '../../../src/lib/venue-jynlo-booking.cjs';
 
@@ -26,7 +27,7 @@ const BLOCK_REASONS=[{id:'NOT_PAID',label:'Não pagou'},{id:'NO_SHOW',label:'Nã
 export default function VenueManageScreen(){
  const auth=useAuth();
  const {language}=useLanguage();
- const params=useLocalSearchParams<{id:string}>();
+ const params=useLocalSearchParams<{id:string;tab?:string}>();
  const venueId=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):0;
  const [name,setName]=useState('');
  const [offer,setOffer]=useState<BookingOffer|null>(null);
@@ -61,6 +62,9 @@ export default function VenueManageScreen(){
  const [payMsg,setPayMsg]=useState(''),[payError,setPayError]=useState('');
  // Booking requests as a list or on a day calendar; on the calendar only the tapped booking is detailed below.
  const [view,setView]=useState<'list'|'calendar'>('list'),[selectedId,setSelectedId]=useState(0);
+ const [tab,setTab]=useState<VenueManageTab>(VENUE_MANAGE_TAB_IDS.includes(String(params.tab) as VenueManageTab)?String(params.tab) as VenueManageTab:'requests');
+ const visibleTabs=VENUE_MANAGE_TAB_IDS.filter(x=>!(adminSetup&&(x==='requests'||x==='stats'))&&!(x==='settings'&&!isManager));
+ useEffect(()=>{if(!visibleTabs.includes(tab))setTab(visibleTabs[0]??'courts');},[visibleTabs.join(','),tab]);
 
  function applyOffer(o:BookingOffer,withHours:boolean){
   setOffer(o);
@@ -227,7 +231,8 @@ export default function VenueManageScreen(){
 
   {adminSetup?<Text style={styles.admin}>{t('Estás a configurar este recinto como administração da Jynlo. As reservas só abrem quando o recinto tiver um responsável aprovado, e é ele que responde aos pedidos.')}</Text>:null}
   {offer&&!error?<>
-  {!adminSetup?<View style={styles.card}>
+  <VenueManageTabs tabs={visibleTabs} active={tab} onChange={setTab} pending={requests.filter(r=>r.status==='PENDING'&&!r.payBy).length} needsSetup={!offer.courts.length||!offer.hours.length}/>
+  {tab==='requests'&&!adminSetup?<View style={styles.card}>
    <Text style={styles.h2}>{t('Pedidos de reserva')}</Text>
    <View style={styles.chips}>
     {(['list','calendar'] as const).map(v=><Pressable key={v} accessibilityRole="radio" accessibilityState={{checked:view===v}}
@@ -286,8 +291,8 @@ export default function VenueManageScreen(){
    </View>)}
    {requestError?<Text style={styles.error}>{requestError}</Text>:null}
   </View>:null}
-  {!adminSetup&&auth.token&&venueId>0?<VenueStatsPanel venueId={venueId} token={auth.token} sport={offer?.courts?.[0]?.sport??null}/>:null}
-  {!adminSetup&&blocked.length?<View style={styles.card}>
+  {tab==='stats'&&!adminSetup&&auth.token&&venueId>0?<VenueStatsPanel venueId={venueId} token={auth.token} sport={offer?.courts?.[0]?.sport??null}/>:null}
+  {tab==='team'&&!adminSetup&&blocked.length?<View style={styles.card}>
    <Text style={styles.h2}>{t('Jogadores que já não podem reservar')}</Text>
    <Text style={styles.muted}>{t('Só o recinto vê esta lista.')}</Text>
    {blocked.map(x=><View key={x.id} style={styles.row}>
@@ -296,9 +301,9 @@ export default function VenueManageScreen(){
    </View>)}
   </View>:null}
 
-  {auth.token&&venueId>0?<VenueTeamPanel venueId={venueId} token={auth.token}/>:null}
+  {tab==='team'&&auth.token&&venueId>0?<VenueTeamPanel venueId={venueId} token={auth.token}/>:null}
 
-  <View style={styles.card}>
+  {tab==='courts'?<View style={styles.card}>
    <Text style={styles.h2}>{t('Campos')}</Text>
    <Text style={styles.muted}>{t('O preço é por reserva. Recebes por MB WAY ou no local, como escolheres em baixo. Deixa em branco se preferires combinar no local.')}</Text>
    {courts.map((c,i)=><View key={i} style={styles.row}>
@@ -325,9 +330,9 @@ export default function VenueManageScreen(){
    <Button title={t('Guardar campos')} disabled={busy} onPress={()=>{void storeCourts();}}/>
    {courtsMsg?<Text style={styles.ok}>{courtsMsg}</Text>:null}
    {courtsError?<Text style={styles.error}>{courtsError}</Text>:null}
-  </View>
+  </View>:null}
 
-  <View style={styles.card}>
+  {tab==='payments'?<View style={styles.card}>
    <Text style={styles.h2}>{t('Pagamento das reservas')}</Text>
    <Text style={styles.muted}>{t('Como queres receber as reservas? A Jynlo não cobra nada e não recebe nem guarda dinheiro.')}</Text>
    {(()=>{const manual=payMethod==='MBWAY'||payMethod==='IN_PERSON';return <>
@@ -366,8 +371,8 @@ export default function VenueManageScreen(){
    <Button title={t('Guardar pagamento')} disabled={busy||!payMethod||(payMethod==='ONLINE'&&!online?.chargesEnabled)} onPress={()=>{void storePayment();}}/>
    {payMsg?<Text style={styles.ok}>{payMsg}</Text>:null}
    {payError?<Text style={styles.error}>{payError}</Text>:null}
-  </View>
-  <View style={styles.card}>
+  </View>:null}
+  {tab==='payments'?<View style={styles.card}>
    <Text style={styles.h2}>{t('Regras de cancelamento')}</Text>
    <Text style={styles.muted}>{t('As regras são tuas. Os jogadores veem-nas antes de pedir a reserva.')}</Text>
    <Text style={styles.strong}>{t('Os jogadores podem cancelar uma reserva confirmada')}</Text>
@@ -388,8 +393,8 @@ export default function VenueManageScreen(){
    <Button title={t('Guardar regras')} disabled={busy} onPress={()=>{void storeRules();}}/>
    {rulesMsg?<Text style={styles.ok}>{rulesMsg}</Text>:null}
    {rulesError?<Text style={styles.error}>{rulesError}</Text>:null}
-  </View>
-  <View style={styles.card}>
+  </View>:null}
+  {tab==='courts'?<View style={styles.card}>
    <Text style={styles.h2}>{t('Horário de funcionamento')}</Text>
    <Text style={styles.muted}>{t('Os horários livres são criados a partir deste horário e da duração de cada campo.')}</Text>
    {week.map((ranges,d)=><View key={d} style={styles.row}>
@@ -412,8 +417,8 @@ export default function VenueManageScreen(){
    <Button title={t('Guardar horário')} disabled={busy} onPress={()=>{void storeHours();}}/>
    {hoursMsg?<Text style={styles.ok}>{hoursMsg}</Text>:null}
    {hoursError?<Text style={styles.error}>{hoursError}</Text>:null}
-  </View>
-  {isManager?<View style={styles.card}>
+  </View>:null}
+  {tab==='settings'&&isManager?<View style={styles.card}>
    <Text style={styles.h2}>{t('A tua presença na Jynlo')}</Text>
    <Text style={styles.muted}>{t('Sem custos e sem fidelização. Podes pausar ou sair quando quiseres.')}</Text>
    <View style={styles.row}>

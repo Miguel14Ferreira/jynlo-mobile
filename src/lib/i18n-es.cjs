@@ -5571,5 +5571,10 @@ const ES={
  "domingo":"domingo",
  "Este jogo já não aceita inscrições.":"Este partido ya no admite inscripciones.",
  "Este jogo já começou.":"Este partido ya ha empezado.",
+ "Pedidos":"Solicitudes",
+ "Campos e horário":"Pistas y horario",
+ "Pagamentos e regras":"Pagos y normas",
+ "Definições":"Ajustes",
+ "Falta configurar":"Falta configurar",
 };
 module.exports={ES};
