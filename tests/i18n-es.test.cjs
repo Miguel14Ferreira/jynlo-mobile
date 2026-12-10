@@ -47,3 +47,10 @@ test('emails no idioma da app: a app envia o idioma no registo e sempre que muda
  const register=fs.readFileSync(path.join(__dirname,'../app/register.tsx'),'utf8');
  assert.match(register,/language:currentLanguage\(\)/);
 });
+test('botão do Facebook mantém as cores da marca em todos os temas',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const login=fs.readFileSync(path.join(__dirname,'../app/login.tsx'),'utf8');
+ assert.match(login,/facebookButton:\{backgroundColor:'#1877F2'\}/);
+ assert.match(login,/<Path fill="#FFFFFF"/);
+ assert.doesNotMatch(login,/tc\('#1877F2'\)/);
+});
