@@ -5577,5 +5577,6 @@ const ES={
  "Definições":"Ajustes",
  "Falta configurar":"Falta configurar",
  "Alguém sai de um jogo da comunidade":"Alguien sale de un partido de la comunidad",
+ "Segue-te":"Te sigue",
 };
 module.exports={ES};

@@ -5486,5 +5486,6 @@ const EN={
  "Definições":"Settings",
  "Falta configurar":"Setup needed",
  "Alguém sai de um jogo da comunidade":"Someone leaves a community game",
+ "Segue-te":"Follows you",
 };
 module.exports={EN};

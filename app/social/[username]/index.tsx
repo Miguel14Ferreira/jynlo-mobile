@@ -159,6 +159,7 @@ export default function PublicSocialProfile(){
     <PostImageLightbox photos={zoomPhoto} onClose={()=>setZoomPhoto(null)}/>
     <Text maxFontSizeMultiplier={1.3} style={styles.name}>{displayName}</Text>
     <Text style={styles.handle}>@{name}</Text>
+    {!own&&status?.followsMe?<Text style={styles.followsYou}>{t('Segue-te')}</Text>:null}
     {[profile.location,profile.country].filter(Boolean).length?<Text style={styles.sub}><Glyph name="location-outline" size={13}/> {[profile.location,profile.country].filter(Boolean).join(' · ')}</Text>:null}
    </View>
    {status||activity?<View style={styles.metrics}>
@@ -191,7 +192,7 @@ export default function PublicSocialProfile(){
       {busy?t('A confirmar…'):t(RELATION_LABEL[relationState(status,!!friendship?.friends)])}
      </Text>
     </Pressable>:null}
-    {/* One button: following each other shows «Amigos ✓» (no separate badge, so every profile looks the same). */}
+    {/* One button: following each other shows «A seguir ✓» plus «Segue-te» (no separate badge, so every profile looks the same). */}
    </View>:null}
    {friendError?<Text style={styles.sub}>{friendError}</Text>:null}
    {!own&&auth.token?<View style={styles.primaryRow}>
@@ -300,7 +301,7 @@ const styles=StyleSheet.create({
  cover:{height:76,marginHorizontal:-18,backgroundColor:tc('#0C4650')},
  identity:{alignItems:'center',gap:4,marginTop:-62},storyRing:{padding:3,borderRadius:54,borderWidth:2,borderColor:'transparent',marginBottom:6},storyRingActive:{borderColor:T.accent},avatar:{height:96,width:96,borderRadius:48,borderWidth:4,borderColor:T.surface,backgroundColor:T.raised,alignItems:'center',justifyContent:'center',overflow:'hidden'},
  photo:{width:'100%',height:'100%'},letter:{fontSize:36,fontWeight:'900',color:T.accent},
- name:{fontSize:24,fontWeight:'900',color:T.text,textAlign:'center',letterSpacing:-0.4},handle:{color:T.accent,fontSize:14,fontWeight:'700'},bio:{fontSize:14,lineHeight:21,color:T.text,textAlign:'center'},sub:{fontSize:12,color:T.muted},
+ name:{fontSize:24,fontWeight:'900',color:T.text,textAlign:'center',letterSpacing:-0.4},handle:{color:T.accent,fontSize:14,fontWeight:'700'},followsYou:{overflow:'hidden',borderRadius:999,paddingHorizontal:10,paddingVertical:3,backgroundColor:'rgba(125,211,252,0.14)',color:T.text,fontSize:12,fontWeight:'800'},bio:{fontSize:14,lineHeight:21,color:T.text,textAlign:'center'},sub:{fontSize:12,color:T.muted},
  tags:{flexDirection:'row',flexWrap:'wrap',gap:8,justifyContent:'center'},tag:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:12,paddingVertical:8,backgroundColor:T.raised,borderRadius:MobileTheme.radius.pill},tagLabel:{color:T.accent,fontWeight:'800',fontSize:12},
  metrics:{flexDirection:'row',backgroundColor:T.raised,borderRadius:16,paddingVertical:4},metric:{flex:1,alignItems:'center',minHeight:62,justifyContent:'center',paddingHorizontal:8,paddingVertical:8,gap:2},
  metricDivided:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:T.border},

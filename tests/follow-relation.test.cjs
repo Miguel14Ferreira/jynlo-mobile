@@ -10,5 +10,5 @@ test('one relationship state for every pair of people',()=>{
  assert.equal(relationState(s({followedByMe:true}),true),'friends');
  assert.equal(relationState(s({requestPending:true})),'requested');
  assert.equal(relationState(null),'follow');
- assert.equal(RELATION_LABEL.friends,'Amigos ✓');
+ assert.equal(RELATION_LABEL.friends,'A seguir ✓');
 });
