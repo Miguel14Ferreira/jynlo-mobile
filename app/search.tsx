@@ -15,7 +15,7 @@ import {sportName} from '../src/lib/sport-names.cjs';
 const when=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':
  d.toLocaleDateString(currentLocale(),{weekday:'short',day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(currentLocale(),{hour:'2-digit',minute:'2-digit'});};
 
-/** One search box for people, communities, teams, venues and games. */
+/** One search box for people, communities, teams, companies, venues and games. */
 export default function SearchScreen(){
  const auth=useAuth(),router=useRouter();
  const [query,setQuery]=useState(''),[results,setResults]=useState<GlobalSearchResults|null>(null);
@@ -32,7 +32,7 @@ export default function SearchScreen(){
   },350);
   return()=>clearTimeout(timer);
  },[query,auth.token]);
- const view=results?sections({people:results.people,sessions:results.sessions,communities:results.communities,teams:results.teams,venues:results.venues}):null;
+ const view=results?sections({people:results.people,sessions:results.sessions,communities:results.communities,teams:results.teams,companies:results.companies,venues:results.venues}):null;
  return <Page>
   <View style={styles.box}>
    <JynloIcon name="search" size={20} color={C.muted}/>
@@ -54,6 +54,9 @@ export default function SearchScreen(){
     onPress={()=>router.push({pathname:'/communities/[id]',params:{id:String(c.id)}})}/>}/>
    <Section title={t('Equipas')} icon="championship" items={view.sections.teams} render={t=><Row key={t.id} title={t.name}
     subtitle={[sportName(t.sport),t.location].filter(Boolean).join(' · ')} onPress={()=>router.push({pathname:'/teams/[id]',params:{id:String(t.id)}})}/>}/>
+   <Section title={t('Empresas e clubes')} icon="venue" items={view.sections.companies} render={c=><Row key={c.id} title={c.name}
+    subtitle={[c.handle?'@'+c.handle:'',c.venues?t(c.venues===1?'1 recinto':'{n} recintos',{n:c.venues}):''].filter(Boolean).join(' · ')}
+    onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:c.handle||String(c.id)}} as never)}/>}/>
    <Section title={t('Recintos')} icon="venue" items={view.sections.venues} render={v=><Row key={v.id} title={v.name}
     subtitle={v.city} onPress={()=>router.push({pathname:'/venues/[id]',params:{id:String(v.id)}})}/>}/>
   </>:null}

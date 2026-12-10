@@ -1,0 +1,37 @@
+const test=require('node:test');
+const assert=require('node:assert');
+const fs=require('node:fs');
+const path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+
+test('company profile uses the public endpoint when signed out and the signed-in one otherwise',()=>{
+ const api=read('src/lib/company-api.ts');
+ assert.match(api,/token\?request<CompanyProfile>\(`\/api\/companies\/profile\/\$\{key\(k\)\}`/);
+ assert.match(api,/request<CompanyProfile>\(`\/api\/public\/companies\/profile\/\$\{key\(k\)\}`\)/);
+ assert.match(api,/form\.append\('image'/);
+ assert.match(api,/\/api\/companies\/following\/posts/);
+});
+
+test('company profile screen keeps venues visible and hides posts and members when private',()=>{
+ const screen=read('app/companies/public/[id].tsx');
+ assert.match(screen,/tab==='venues'\?<>/);
+ assert.match(screen,/tab==='posts'&&!c\.locked/);
+ assert.match(screen,/tab==='members'&&!c\.locked/);
+ assert.match(screen,/'Pedido enviado ✓'/);
+});
+
+test('companies appear in search, in the feed and in management',()=>{
+ assert.match(read('app/search.tsx'),/Empresas e clubes/);
+ assert.match(read('app/(tabs)/index.tsx'),/<CompanyPostsCard\/>/);
+ const manage=read('app/companies/[id].tsx');
+ assert.match(manage,/\{id:'profile',label:'Perfil'\}/);
+ assert.match(manage,/acceptCompanyRequest/);
+});
+
+test('company profile strings are translated',()=>{
+ const {EN}=require('../src/lib/i18n-en.cjs');
+ const {ES}=require('../src/lib/i18n-es.cjs');
+ for(const k of ['Novidades das empresas que segues','Esta empresa é privada','Perfil da empresa','Empresas e clubes']){
+  assert.ok(EN[k],'EN '+k);assert.ok(ES[k],'ES '+k);
+ }
+});

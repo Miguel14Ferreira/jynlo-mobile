@@ -36,6 +36,7 @@ import {groupStories,validateMedia} from '../../src/lib/social-feed-core.cjs';
 import {HomeUpNext} from '../../src/features/home-up-next';
 import {PushOffBanner} from '../../src/components/PushOffBanner';
 import {DuePaymentsCard} from '../../src/components/DuePaymentsCard';
+import {CompanyPostsCard} from '../../src/components/CompanyPostsCard';
 import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
 import {uncertainPostOutcome} from '../../src/lib/post-publish-uncertainty.cjs';
@@ -1617,6 +1618,7 @@ export default function JynloFeedHome(){
     <PushOffBanner/>
     <CallRingBanner/>
     <DuePaymentsCard/>
+    <CompanyPostsCard/>
     <View style={styles.storiesCard}>
       {visibleStoryGroups.length||visibleLives.length||auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRail}>{auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={openStoryComposer} style={styles.storyItem}><View style={styles.storyCreateRing}><CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={57}/><View style={styles.storyCreateBadge}><Text style={styles.storyCreatePlus}>＋</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{t('A tua')}</Text></Pressable>:null}{visibleLives.map(live=><Pressable key={'live-'+live.id} onPress={()=>router.push({pathname:'/live/[id]',params:{id:String(live.id)}})} style={styles.storyItem} accessibilityRole="button" accessibilityLabel={t('Ver o direto de {name}',{name:live.username})}>
         <View style={[styles.storyRing,styles.storyRingLive]}><CircleAvatar name={live.username} image={live.avatarUrl} size={57}/><View style={styles.storyLiveTag}><Text style={styles.storyLiveTagText}>{t('AO VIVO')}</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{live.username}</Text></Pressable>)}{visibleStoryGroups.map(group=><Pressable key={group.key} onPress={()=>setStoryViewer(group)} style={styles.storyItem} accessibilityLabel={t('Ver Stories de {name}',{name:group.name})}>

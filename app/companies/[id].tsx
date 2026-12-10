@@ -1,16 +1,18 @@
 import React,{useCallback,useState} from 'react';
-import {Alert,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import {Alert,Image,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {currentLocale,t} from '../../src/lib/i18n';
 import {useAuth} from '../../src/lib/auth';
 import {Button,Loader,Message,Page} from '../../src/components/UI';
 import {CompanyForm,companyStyles as s} from '../../src/components/CompanyForm';
+import {resolveJynloMedia} from '../../src/lib/social-feed-api';
 import {managedVenues,type ManagedVenue} from '../../src/lib/venue-jynlo-api';
 import {addCompanyMember,addCompanyVenue,changeCompanyRole,company,companyError,companyInputOf,companyOverview,removeCompanyMember,
- removeCompanyVenue,updateCompany,type CompanyInput,type CompanyOverview,type CompanyRole,type CompanyView} from '../../src/lib/company-api';
+ removeCompanyVenue,updateCompany,companyProfile,companyFollowRequests,acceptCompanyRequest,declineCompanyRequest,saveCompanyProfileSettings,
+ uploadCompanyImage,removeCompanyImage,type CompanyFollowRequest,type CompanyProfile,type CompanyVisibility,type CompanyInput,type CompanyOverview,type CompanyRole,type CompanyView} from '../../src/lib/company-api';
 
-type Tab='overview'|'venues'|'team'|'details';
-const TABS:{id:Tab;label:string}[]=[{id:'overview',label:'Resumo'},{id:'venues',label:'Recintos'},{id:'team',label:'Equipa'},{id:'details',label:'Dados'}];
+type Tab='overview'|'profile'|'venues'|'team'|'details';
+const TABS:{id:Tab;label:string}[]=[{id:'overview',label:'Resumo'},{id:'profile',label:'Perfil'},{id:'venues',label:'Recintos'},{id:'team',label:'Equipa'},{id:'details',label:'Dados'}];
 const euros=(cents:number)=>{try{return new Intl.NumberFormat(currentLocale(),{style:'currency',currency:'EUR',maximumFractionDigits:0}).format((cents||0)/100);}catch{return Math.round((cents||0)/100)+' €';}};
 
 /** One company: summary of all its venues, the venues, the team and the details. Same tabs as the website. */
@@ -27,7 +29,11 @@ export default function CompanyScreen(){
  const [form,setForm]=useState<CompanyInput|null>(null);
  const [newMember,setNewMember]=useState(''),[newRole,setNewRole]=useState<CompanyRole>('MANAGER');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [profile,setProfile]=useState<CompanyProfile|null>(null);
+ const [handle,setHandle]=useState(''),[visibility,setVisibility]=useState<CompanyVisibility>('PUBLIC');
+ const [requests,setRequests]=useState<CompanyFollowRequest[]>([]);
  const owner=view?.myRole==='OWNER';
+ const applyProfile=(p:CompanyProfile)=>{setProfile(p);setHandle(p.handle??'');setVisibility(p.visibility??'PUBLIC');};
 
  const loadOverview=useCallback((d:number)=>{
   if(!auth.token)return;
@@ -40,6 +46,8 @@ export default function CompanyScreen(){
   company(id,auth.token).then(c=>{if(alive){setView(c);setForm(companyInputOf(c));}}).catch(e=>{if(alive)setError(companyError(e,t('Não foi possível abrir a empresa.')));});
   managedVenues(auth.token).then(l=>{if(alive)setManaged(l??[]);}).catch(()=>{});
   loadOverview(days);
+  companyProfile(String(id),auth.token).then(p=>{if(alive)applyProfile(p);}).catch(()=>{});
+  companyFollowRequests(id,auth.token).then(l=>{if(alive)setRequests(l??[]);}).catch(()=>{});
   return()=>{alive=false;};
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[auth.token,id]));
@@ -50,6 +58,25 @@ export default function CompanyScreen(){
   try{const c=await action();if(c){setView(c);setForm(companyInputOf(c));}setNotice(t(done));if(refreshOverview)loadOverview(days);}
   catch(e){setError(companyError(e,t('Não foi possível guardar. Tenta outra vez.')));}
   finally{setBusy(false);}
+ }
+ async function act(action:()=>Promise<void>,done?:string){
+  if(busy||!auth.token)return;
+  setBusy(true);setError('');setNotice('');
+  try{await action();if(done)setNotice(t(done));}
+  catch(e){setError(companyError(e,t('Não foi possível guardar. Tenta outra vez.')));}
+  finally{setBusy(false);}
+ }
+ function pickImage(kind:'logo'|'cover'){
+  if(!auth.token||busy)return;
+  const token=auth.token;
+  void (async()=>{
+   try{
+    const ImagePicker=await import('expo-image-picker');
+    const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:kind==='logo'?[1,1]:[3,1],quality:0.85,exif:false});
+    if(result.canceled||!result.assets?.[0])return;
+    await act(async()=>{applyProfile(await uploadCompanyImage(id,kind,token,result.assets[0]!));},'Imagem guardada.');
+   }catch(e){setError(companyError(e,t('Não foi possível enviar a imagem.')));}
+  })();
  }
  function confirm(title:string,message:string,label:string,go:()=>void){
   Alert.alert(t(title),t(message),[{text:t('Cancelar'),style:'cancel'},{text:t(label),style:'destructive',onPress:go}]);
@@ -84,6 +111,43 @@ export default function CompanyScreen(){
      <Text style={s.hint}>{t('Reservas')}: {v.confirmed} · {t('Ocupação')}: {v.occupancyPercent==null?'—':v.occupancyPercent+'%'} · {t('Receita')}: {euros(v.estimatedRevenueCents)}{v.pendingRequests?' · '+t('{n} por responder',{n:v.pendingRequests}):''}</Text>
     </Pressable>)}
    </>}
+  </>:null}
+
+  {tab==='profile'?<>
+   <Text style={s.h2}>{t('Perfil da empresa')}</Text>
+   <Text style={s.hint}>{t('O perfil é como o de uma pessoa: as pessoas seguem a empresa e veem as publicações no feed. Os recintos aparecem sempre na pesquisa e no mapa.')}</Text>
+   {view.verified?<Button secondary title={t('Ver perfil')} onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:profile?.handle||String(view.id)}} as never)}/>:null}
+   <View style={[s.card,{gap:10}]}>
+    <Text style={s.label}>{t('Nome no perfil (@)')}</Text>
+    <TextInput value={handle} onChangeText={setHandle} editable={owner&&!busy} autoCapitalize="none" autoCorrect={false} maxLength={30} placeholder="padelclube"
+     placeholderTextColor="#7f9da2" style={s.input} accessibilityLabel={t('Nome no perfil (@)')}/>
+    <Text style={s.label}>{t('Quem pode ver')}</Text>
+    {(['PUBLIC','PRIVATE'] as CompanyVisibility[]).map(v=><Pressable key={v} disabled={!owner} onPress={()=>setVisibility(v)} accessibilityRole="radio" accessibilityState={{selected:visibility===v,disabled:!owner}}
+     style={[s.chip,visibility===v&&s.chipOn]}><Text style={[s.chipText,visibility===v&&s.chipTextOn]}>{t(v==='PUBLIC'?'Público: qualquer pessoa pode seguir':'Privado: seguir passa a ser um pedido')}</Text></Pressable>)}
+    {owner?<Button title={t('Guardar perfil')} disabled={busy} onPress={()=>{void act(async()=>{
+     const r=await saveCompanyProfileSettings(id,handle,visibility,token);
+     setHandle(r?.handle??'');setVisibility(r?.visibility??visibility);if(r?.visibility==='PUBLIC')setRequests([]);
+    },'Perfil guardado.');}}/>:null}
+   </View>
+   {([['logo','Logótipo'],['cover','Capa']] as const).map(([kind,label])=>{const url=resolveJynloMedia(kind==='logo'?profile?.logoUrl:profile?.coverUrl);return <View key={kind} style={[s.card,{gap:10}]}>
+    <Text style={s.label}>{t(label)}</Text>
+    {url?<Image source={{uri:url}} style={kind==='logo'?{width:88,height:88,borderRadius:20}:{width:'100%',height:110,borderRadius:12}} resizeMode="cover" accessibilityLabel={t(label)}/>:<Text style={s.hint}>{t('Sem imagem.')}</Text>}
+    {owner?<View style={s.chips}>
+     <Button compact secondary disabled={busy} title={t('Escolher imagem')} onPress={()=>pickImage(kind)}/>
+     {url?<Button compact secondary disabled={busy} title={t('Remover')} onPress={()=>{void act(async()=>{applyProfile(await removeCompanyImage(id,kind,token));},'Imagem removida.');}}/>:null}
+    </View>:null}
+   </View>;})}
+   {requests.length||visibility==='PRIVATE'?<>
+    <Text style={s.h2}>{t('Pedidos para seguir')}</Text>
+    {!requests.length?<Text style={s.hint}>{t('Sem pedidos pendentes.')}</Text>:null}
+    {requests.map(r=><View key={r.username} style={s.card}>
+     <Text style={s.name}>{r.displayName} <Text style={s.hint}>@{r.username}</Text></Text>
+     <View style={s.chips}>
+      <Button compact disabled={busy} title={t('Aceitar')} onPress={()=>{void act(async()=>setRequests(await acceptCompanyRequest(id,r.username,token)??[]));}}/>
+      <Button compact secondary disabled={busy} title={t('Recusar')} onPress={()=>{void act(async()=>setRequests(await declineCompanyRequest(id,r.username,token)??[]));}}/>
+     </View>
+    </View>)}
+   </>:null}
   </>:null}
 
   {tab==='venues'?<>
@@ -143,7 +207,7 @@ export default function CompanyScreen(){
     <Text style={s.hint}>{t('Mudar o nome ou o NIF faz a empresa voltar a «Por verificar».')}</Text>
     <Button title={busy?t('A guardar…'):t('Guardar')} disabled={busy} onPress={()=>{void run(()=>updateCompany(id,form,token),'Dados guardados.');}}/>
    </>:<Text style={s.hint}>{t('Só os donos podem mudar os dados da empresa.')}</Text>}
-   {view.verified?<Button secondary title={t('Ver página pública')} onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:String(view.id)}} as never)}/>:null}
+   {view.verified?<Button secondary title={t('Ver perfil')} onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:String(view.id)}} as never)}/>:null}
   </>:null}
 
   {notice?<Message>{notice}</Message>:null}
