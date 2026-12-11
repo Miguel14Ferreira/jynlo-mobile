@@ -219,10 +219,14 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
      isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):t('Ver fotografia')}</Text>
   </Pressable>:null}
   {mime?.startsWith('image/')&&uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Ampliar fotografia recebida')} onPress={()=>setExpanded(true)}><Image source={{uri}} resizeMode="cover" style={styles.inlineImage}/></Pressable>:null}
-  {isVideo(mime)&&uri&&expanded?<View style={{gap:8}}>
-   <Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}><ChatVideo uri={uri}/></Suspense>
-   <Pressable accessibilityRole="button" onPress={()=>setExpanded(false)} style={styles.button}><Text style={styles.action}>{t('Fechar vídeo')}</Text></Pressable>
-  </View>:null}
+  {/* Full screen, outside the message bubble: its long-press (reactions) no longer swallows the player's taps. */}
+  <Modal visible={isVideo(mime)&&!!uri&&expanded} animationType="fade" onRequestClose={()=>setExpanded(false)} supportedOrientations={['portrait','landscape']}>
+   <View style={styles.videoModal}>
+    {isVideo(mime)&&uri&&expanded?<Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}><ChatVideo uri={uri} autoPlay fill/></Suspense>:null}
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar vídeo')} onPress={()=>setExpanded(false)} style={styles.videoClose} hitSlop={10}>
+     <Text style={styles.videoCloseText}>✕ {t('Fechar vídeo')}</Text></Pressable>
+   </View>
+  </Modal>
   {error?<Text style={styles.error}>{error}</Text>:null}
   {isDocument(mime)&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar documento temporário')}</Text></Pressable>:null}
   <Modal visible={expanded&&!!uri&&!isVoice(mime)&&!isVideo(mime)&&!isDocument(mime)} transparent animationType="fade" onRequestClose={close}>
@@ -239,6 +243,9 @@ const clock=(sec:number)=>{const s=Math.max(0,Math.floor(sec));return Math.floor
 // A fixed, natural-looking waveform (the real one is not stored with the message).
 const VOICE_BARS=[8,14,20,12,24,16,10,22,28,18,12,26,20,14,24,10,18,26,16,12,22,14,8,18,24,12,16,10];
 const styles=StyleSheet.create({
+ videoModal:{flex:1,backgroundColor:'#000',justifyContent:'center'},
+ videoClose:{position:'absolute',top:48,right:16,paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:'rgba(0,0,0,.6)'},
+ videoCloseText:{color:'#fff',fontWeight:'800'},
  voice:{flexDirection:'row',alignItems:'center',gap:10,minWidth:230,paddingVertical:4},
  voicePlay:{width:42,height:42,borderRadius:21,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
  voicePlayText:{color:tc('#06231F'),fontWeight:'900'},

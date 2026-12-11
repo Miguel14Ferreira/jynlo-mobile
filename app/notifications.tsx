@@ -294,7 +294,19 @@ export default function NotificationsScreen(){
   const initialIdentity=auth.username+'|'+auth.token;
   const originalToken=auth.token;
   const destination=notificationDestination(item);
-  if(!destination){setNotice(t('Esta notificação não tem um destino disponível.'));return false;}
+  if(!destination){
+   // Nothing to open: «Bem-vindo» goes to «Jogar»; any other is simply marked as read.
+   const welcome=/bem-vindo|welcome|bienvenid/i.test(String(item.subject||''));
+   if(welcome)router.push('/(tabs)/explore');
+   if(!item.read){
+    void markNotificationRead(item.id,originalToken).then(()=>{
+     if(account.current!==initialIdentity)return;
+     notificationRevision.current++;
+     setItems(old=>old.map(n=>n.id===item.id?{...n,read:true}:n));
+    }).catch(()=>{/* stays unread; the user can still swipe it away */});
+   }
+   return welcome;
+  }
   try{
    // Navigation must never wait for a slow PUT /read. Use only routes derived
    // from a verified notification in this authenticated account's inbox.

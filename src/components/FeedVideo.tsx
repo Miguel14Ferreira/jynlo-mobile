@@ -7,13 +7,14 @@ import {StyleSheet,Text,View} from 'react-native';
 import {VideoView,useVideoPlayer} from 'expo-video';
 
 /** Loaded only for an actual feed/story video, never at tab startup. */
-export default function FeedVideo({uri,story=false,paused=false,muted=false,onEnd,onReady,onPlaybackError}:{uri:string;story?:boolean;paused?:boolean;muted?:boolean;onEnd?:()=>void;onReady?:()=>void;onPlaybackError?:()=>void}){
+export default function FeedVideo({uri,story=false,paused=false,muted=false,onEnd,onReady,onPlaybackError,autoPlay=false,fill=false}:{uri:string;story?:boolean;paused?:boolean;muted?:boolean;autoPlay?:boolean;fill?:boolean;onEnd?:()=>void;onReady?:()=>void;onPlaybackError?:()=>void}){
  const {token}=useAuth();
  const source=useMemo(()=>mediaRequestSource(uri,token),[uri,token]);
  const player=useVideoPlayer(source,p=>{
   // Stories must advance when playback finishes, not loop forever.
   p.loop=false;
   if(story){p.muted=muted;p.play();}
+  else if(autoPlay)p.play();
  });
  const ended=useRef(false);
  const readyOnce=useRef(false);
@@ -42,7 +43,7 @@ export default function FeedVideo({uri,story=false,paused=false,muted=false,onEn
  },[player,story,onEnd]);
  useEffect(()=>{if(story){if(paused)player.pause();else player.play();}},[paused,story,player]);
  useEffect(()=>{if(story)player.muted=muted;},[muted,story,player]);
- return <View style={story?styles.storyVideo:styles.postVideo}>
+ return <View style={story||fill?styles.storyVideo:styles.postVideo}>
   <VideoView player={player} style={styles.videoFill}
    contentFit="contain" nativeControls={!story}/>
   {videoFailed?<View style={styles.videoError}><Text style={styles.videoErrorText}>{t('Não foi possível reproduzir este vídeo.')}</Text></View>:null}
