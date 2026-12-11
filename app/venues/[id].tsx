@@ -135,7 +135,7 @@ export default function VenueDetailScreen(){
    {booking?.kind==='search'?<Button title={''+t('Procurar como reservar')} secondary onPress={()=>{void openExternal(booking.url);}}/>:null}
    {booking&&booking.kind!=='link'&&booking.kind!=='free'&&auth.token?<Button title={t('Sugerir link de reserva')} secondary
     onPress={()=>router.push({pathname:'/venues/[id]/suggest-edit',params:{id:String(id),field:'bookingUrl'}})}/>:null}
-   {!DEMO_MODE?<VenueJynloBooking venueId={id} token={auth.token} sessionId={bookingSession}/>:null}
+   {!DEMO_MODE?<VenueJynloBooking venueId={id} venueName={venue?.name} token={auth.token} sessionId={bookingSession}/>:null}
    {info('Modalidades',sportNames(venue.sports))}
    {info(t('Tipo de recinto'),venueTypeName(venue.venueType))}
    {info('Morada',venue.address)}

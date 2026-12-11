@@ -168,7 +168,7 @@ export default function CompanyScreen(){
     <Text style={s.name}>{v.name} <Text style={s.hint}>· {v.city}</Text></Text>
     <Button compact secondary title={t('Juntar à empresa')} disabled={busy} onPress={()=>{void run(()=>addCompanyVenue(id,v.venueId,token),'Recinto juntado à empresa.',true);}}/>
    </View>):<>
-    <Text style={s.hint}>{t('Para juntar um recinto, primeiro pede a gestão dele na página do recinto («Sou o responsável por este recinto»). Depois aparece aqui.')}</Text>
+    <Text style={s.hint}>{t('Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.')}</Text>
     <Button secondary title={t('Procurar recintos')} onPress={()=>router.push('/venues')}/>
    </>}
   </>:null}

@@ -5695,5 +5695,13 @@ const ES={
   "recinto": "instalación",
   "seguidor": "seguidor",
   "seguidores": "seguidores",
+  "O recinto «{name}» entra logo na empresa e ficas com o perfil do clube.": "La instalación «{name}» entra enseguida en la empresa y tienes el perfil del club.",
+  "Queres criar o perfil do teu clube?": "¿Quieres crear el perfil de tu club?",
+  "As pessoas passam a poder seguir-te e ver as tuas novidades no feed. Podes juntar outros recintos e a tua equipa.": "La gente podrá seguirte y ver tus novedades en el feed. Puedes añadir otras instalaciones y a tu equipo.",
+  "Criar o perfil do clube": "Crear el perfil del club",
+  "Em nome de": "En nombre de",
+  "Só eu (podes juntá-lo a uma empresa mais tarde)": "Solo yo (puedes añadirla a una empresa más tarde)",
+  "Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.": "Si eliges una empresa, la instalación entra en ella en cuanto se apruebe la solicitud.",
+  "Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.": "Para añadir una instalación, solicita gestionarla en su página («Gestionar esta instalación en Jynlo») en nombre de esta empresa. Cuando se apruebe, aparece aquí.",
 };
 module.exports={ES};

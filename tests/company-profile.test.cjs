@@ -35,3 +35,13 @@ test('company profile strings are translated',()=>{
   assert.ok(EN[k],'EN '+k);assert.ok(ES[k],'ES '+k);
  }
 });
+
+test('venue claim can be made on behalf of a company, and managers get the club-profile suggestion',()=>{
+ const panel=read('src/components/VenueJynloBooking.tsx');
+ assert.match(panel,/t\('Gerir este recinto na Jynlo'\)/);
+ assert.match(panel,/companyId:claimCompanyId/);
+ assert.match(panel,/status\.companyId===null&&!clubTipHidden/);
+ assert.match(read('src/lib/venue-jynlo-api.ts'),/companyId\?:number\|null\}\)=>/);
+ const create=read('app/companies/index.tsx');
+ assert.match(create,/addCompanyVenue\(c\.id,venueId,auth\.token\)/);
+});

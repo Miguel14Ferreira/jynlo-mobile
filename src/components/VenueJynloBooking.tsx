@@ -6,6 +6,7 @@ import {t,useLanguage} from '../lib/i18n';
 import {ApiError} from '../lib/api';
 import {Button} from './UI';
 import {C} from '../lib/theme';
+import {myCompanies,type MyCompany} from '../lib/company-api';
 import {bookingCheckout,bookingOffer,bookingSlots,claimVenue,claimVerification,resendVenueClaimCode,verifyVenueClaim,type ClaimRoleType,type ClaimVerification,managementStatus,requestBooking,venuePosterUrl,
  type BookingOffer,type BookingSlot,type BookingStatus,type CourtSlots,type DaySlots,type ManagementStatus} from '../lib/venue-jynlo-api';
 import {formatPrice,lisbonTime,nextLisbonDays} from '../lib/venue-jynlo-booking.cjs';
@@ -25,7 +26,7 @@ export function bookingStatusLabel(status:BookingStatus,forVenue:boolean):string
  * On a venue: book a free slot on Jynlo when the venue takes bookings, and
  * "Sou o responsável por este recinto" so the person running it can manage it.
  */
-export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:number;token:string|null;sessionId:number|null}){
+export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{venueId:number;venueName?:string;token:string|null;sessionId:number|null}){
  const router=useRouter();
  const {language}=useLanguage();
  const days=useMemo(()=>nextLisbonDays(14),[]);
@@ -40,6 +41,9 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
  const [claiming,setClaiming]=useState(false),[claimError,setClaimError]=useState('');
  const [claimName,setClaimName]=useState(''),[claimRoleType,setClaimRoleType]=useState<ClaimRoleType>('OWNER'),[claimCertidao,setClaimCertidao]=useState('');
  const [verification,setVerification]=useState<ClaimVerification|null>(null),[claimCode,setClaimCode]=useState('');
+ const [companies,setCompanies]=useState<MyCompany[]>([]),[claimCompanyId,setClaimCompanyId]=useState<number|null>(null);
+ const [clubTipHidden,setClubTipHidden]=useState(false);
+ function openClaim(){setClaimOpen(true);myCompanies(token).then(l=>setCompanies(l??[])).catch(()=>{/* optional */});}
  const loadVerification=()=>{if(token)claimVerification(venueId,token).then(v=>setVerification(v)).catch(()=>{/* optional */});};
 
  const loadSlots=useCallback(async(d:string)=>{
@@ -101,7 +105,7 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
   setClaiming(true);setClaimError('');
   try{
    await claimVenue(venueId,token,claimRole.trim(),claimPhone.trim()||null,
-    {fullName:claimName.trim(),roleType:claimRoleType,certidaoCode:claimCertidao.trim()||null});
+    {fullName:claimName.trim(),roleType:claimRoleType,certidaoCode:claimCertidao.trim()||null,companyId:claimCompanyId});
    setClaimOpen(false);
    setStatus(s=>({manager:false,decisionNote:null,acceptsBookings:s?.acceptsBookings??false,claimStatus:'PENDING'}));
    loadVerification();
@@ -165,6 +169,13 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
       onPress={()=>router.push({pathname:'/venues/[id]/manage',params:{id:String(venueId)}})}/>
      <Button secondary title={t('Cartaz com código QR')+' ↗'}
       onPress={()=>{Linking.openURL(venuePosterUrl(venueId)).catch(()=>{ /* no browser available */ });}}/>
+     {status.manager&&status.companyId===null&&!clubTipHidden?<View style={styles.confirm}>
+      <Text style={styles.courtName}>🏟️ {t('Queres criar o perfil do teu clube?')}</Text>
+      <Text style={styles.hint}>{t('As pessoas passam a poder seguir-te e ver as tuas novidades no feed. Podes juntar outros recintos e a tua equipa.')}</Text>
+      <Button title={t('Criar o perfil do clube')} onPress={()=>router.push({pathname:'/companies',params:{recinto:String(venueId),nome:venueName||''}} as never)}/>
+      <Button secondary title={t('Agora não')} onPress={()=>setClubTipHidden(true)}/>
+     </View>:status.manager&&status.companyId?<Button secondary title={t('A minha empresa')}
+      onPress={()=>router.push({pathname:'/companies/[id]',params:{id:String(status.companyId)}} as never)}/>:null}
     </>
    :status.claimStatus==='PENDING'?<View style={styles.confirm}>
      <Text style={styles.courtName}>{t('O teu pedido para gerir este recinto está a ser analisado.')}</Text>
@@ -180,8 +191,8 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
      {claimError?<Text style={styles.error}>{claimError}</Text>:null}
     </View>
    :!claimOpen?<>
-     <Pressable accessibilityRole="button" onPress={()=>setClaimOpen(true)} style={styles.link}>
-      <Text style={styles.linkText}>{t('Sou o responsável por este recinto')}</Text>
+     <Pressable accessibilityRole="button" onPress={openClaim} style={styles.link}>
+      <Text style={styles.linkText}>{t('Gerir este recinto na Jynlo')}</Text>
      </Pressable>
      {status.claimStatus==='REJECTED'?<Text style={styles.hint}>{t('O teu último pedido não foi aprovado.')}{status.decisionNote?' '+status.decisionNote:''}</Text>:null}
    </>:<View style={styles.confirm}>
@@ -198,6 +209,17 @@ export default function VenueJynloBooking({venueId,token,sessionId}:{venueId:num
         <Text style={{color:claimRoleType===value?C.mint:C.white,fontWeight:'700'}}>{label}</Text>
        </Pressable>)}
      </View>
+     {companies.length?<>
+      <Text style={styles.hint}>{t('Em nome de')}</Text>
+      <View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>
+       {[{id:null as number|null,name:t('Só eu (podes juntá-lo a uma empresa mais tarde)')},...companies.map(c=>({id:c.id as number|null,name:c.name}))].map(o=>
+        <Pressable key={String(o.id)} accessibilityRole="radio" accessibilityState={{selected:claimCompanyId===o.id}} onPress={()=>setClaimCompanyId(o.id)}
+         style={[styles.input,{minHeight:40,paddingVertical:8,borderColor:claimCompanyId===o.id?C.mint:C.border}]}>
+         <Text style={{color:claimCompanyId===o.id?C.mint:C.white,fontWeight:'700'}}>{o.name}</Text>
+        </Pressable>)}
+      </View>
+      <Text style={styles.hint}>{t('Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.')}</Text>
+     </>:null}
      <TextInput value={claimRole} onChangeText={setClaimRole} maxLength={300} multiline
       placeholder={t('Qual é a tua ligação ao recinto?')} placeholderTextColor={C.muted}
       accessibilityLabel={t('Qual é a tua ligação ao recinto?')} style={[styles.input,{minHeight:72}]}/>

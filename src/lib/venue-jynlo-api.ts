@@ -11,7 +11,7 @@ export type RefundMode='ALWAYS'|'NEVER'|'MANUAL';
 export interface BookingSlot {start:string;end:string;free:boolean}
 export interface CourtSlots {courtId:number;name:string;sport:string|null;priceCents:number|null;slotMinutes:number;slots:BookingSlot[]}
 export interface DaySlots {venueId:number;date:string;courts:CourtSlots[]}
-export interface ManagementStatus {manager:boolean;claimStatus:'PENDING'|'APPROVED'|'REJECTED'|null;decisionNote:string|null;acceptsBookings:boolean;adminSetup?:boolean;paused?:boolean;upcomingConfirmed?:number}
+export interface ManagementStatus {manager:boolean;claimStatus:'PENDING'|'APPROVED'|'REJECTED'|null;decisionNote:string|null;acceptsBookings:boolean;adminSetup?:boolean;paused?:boolean;upcomingConfirmed?:number;companyId?:number|null}
 export type BookingStatus='PENDING'|'CONFIRMED'|'DECLINED'|'CANCELLED';
 export interface VenueBooking {
  id:number;venueId:number;venueName:string|null;courtId:number;courtName:string|null;requesterUsername:string;
@@ -35,7 +35,7 @@ export const leaveVenueManagement=async(venueId:number,token:string)=>{
 };
 export type ClaimRoleType='OWNER'|'MANAGER'|'STAFF';
 export const claimVenue=(venueId:number,token:string,roleDescription:string,contactPhone:string|null,
- details?:{fullName:string;roleType:ClaimRoleType;certidaoCode:string|null})=>
+ details?:{fullName:string;roleType:ClaimRoleType;certidaoCode:string|null;companyId?:number|null})=>
  request<unknown>(`/api/venues/${venueId}/claims`,{token,method:'POST',body:{roleDescription,contactPhone,...(details??{})}});
 /** Proof that the person runs the venue: a code sent to the venue's public email. */
 export type ClaimVerification={claimId:number;status:'CODE_SENT'|'VERIFIED'|'WAITING_FOR_JYNLO';sentTo:string|null;sentAt:string|null;verifiedAt:string|null};
