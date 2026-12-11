@@ -5664,5 +5664,9 @@ const EN={
  "Criar jogo já":"Create game now",
  "Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».":"With the rest as it is now ({players} players, {price}). To change registration, payment or guests, use «More options».",
  "grátis":"free",
+  "Ganhou a Equipa A": "Team A won",
+  "Ganhou a Equipa B": "Team B won",
+  "Vê o jogo na Jynlo:": "See the game on Jynlo:",
+  "Partilhar resumo do jogo": "Share game recap",
 };
 module.exports={EN};

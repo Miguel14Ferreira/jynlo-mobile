@@ -22,6 +22,8 @@ import {Alert} from 'react-native';
 import {setCommunitySessionAudience} from '../lib/community-api';
 import {claimPayment,phoneLabel,sessionPayments,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
+import {gameRecapMessage} from '../lib/session-result-share.cjs';
+import {Share} from 'react-native';
 import {gameResultFormat} from '../lib/session-competition-result.cjs';
 
 type Props={
@@ -129,13 +131,19 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const hasTeams=roster.some(p=>p.team==='A')&&roster.some(p=>p.team==='B');
  const [score,setScore]=useState<{a:number;b:number}|null>(null);
  const [outcome,setOutcome]=useState<'A'|'B'|'DRAW'|null>(null);
+ const [goals,setGoals]=useState<number|null>(null);
  // Once the game has been played, the board shows the official score (when one was recorded).
  useEffect(()=>{
   if(!started||!token||!hasTeams||resultOpen)return;let live=true;
   sessionOfficialResult(s.id,token).then(r=>{if(!live)return;if(r.scoreA!=null&&r.scoreB!=null)setScore({a:r.scoreA,b:r.scoreB});
-   if(r.outcome==='A'||r.outcome==='B'||r.outcome==='DRAW')setOutcome(r.outcome);}).catch(()=>{});
+   if(r.outcome==='A'||r.outcome==='B'||r.outcome==='DRAW')setOutcome(r.outcome);
+   const total=(Array.isArray(r.contributions)?r.contributions:[]).reduce((n,c)=>n+(Number.isSafeInteger(c?.goals)&&c.goals>0?c.goals:0),0);
+   setGoals(total>0?total:null);}).catch(()=>{});
   return()=>{live=false;};
  },[s.id,token,started,hasTeams,resultOpen,s.status]);
+ // Recap players send to the group (no names; the link opens the game).
+ const recap=gameRecapMessage({id:s.id,sport:sportName(s.sport),gameDate:s.gameDate,place:s.venue?.name||s.city,status:s.status,
+  participantCount:s.participantCount,score,outcome,goals});
  const missing=Math.max(0,(s.minParticipants??s.maxParticipants)-s.participantCount);
  const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
 
@@ -277,6 +285,7 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
       </View>])}
     </View>
     {!score&&started&&s.status!=='CANCELLED'?<Text style={[styles.hint,{textAlign:'center'}]}>{outcome==='A'?t('Ganhou a Equipa A · marcador não indicado'):outcome==='B'?t('Ganhou a Equipa B · marcador não indicado'):outcome==='DRAW'?t('Empate · marcador não indicado'):t('Resultado por apontar')}</Text>:null}
+    {(s.joined||owner)&&recap?<Button secondary title={t('Partilhar resumo do jogo')} onPress={()=>{void Share.share({message:recap}).catch(()=>{});}}/>:null}
     <View style={styles.teamsRow}>{(['A','B'] as const).map(code=><View key={code} style={[styles.teamCol,{borderTopColor:code==='A'?C.mint:tc('#FFB547')}]}>
      {roster.filter(p=>p.team===code).map(p=>playerRow(p,true))}
     </View>)}</View>

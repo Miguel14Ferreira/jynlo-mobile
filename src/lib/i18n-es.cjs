@@ -5754,5 +5754,9 @@ const ES={
  "Criar jogo já":"Crear partido ya",
  "Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».":"Con el resto como está ahora ({players} jugadores, {price}). Para cambiar inscripciones, pago o invitados, usa «Más opciones».",
  "grátis":"gratis",
+  "Ganhou a Equipa A": "Ganó el Equipo A",
+  "Ganhou a Equipa B": "Ganó el Equipo B",
+  "Vê o jogo na Jynlo:": "Mira el partido en Jynlo:",
+  "Partilhar resumo do jogo": "Compartir resumen del partido",
 };
 module.exports={ES};
