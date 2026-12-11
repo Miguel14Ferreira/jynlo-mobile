@@ -1,6 +1,6 @@
 {
   "name": "jynlo-mobile",
-  "version": "1.6.64",
+  "version": "1.6.65",
   "private": true,
   "main": "index.ts",
   "scripts": {
