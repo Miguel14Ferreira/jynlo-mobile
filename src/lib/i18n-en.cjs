@@ -5642,5 +5642,7 @@ const EN={
  "{names} vão jogar.":"{names} are playing.",
  "{names} e mais {n} vão jogar.":"{names} and {n} more are playing.",
  "Zona aproximada. A morada exata aparece depois de entrares no jogo.":"Approximate area. The exact address shows once you join the game.",
+ "Mudar para o modo escuro":"Switch to dark mode",
+ "Mudar para o modo claro":"Switch to light mode",
 };
 module.exports={EN};
