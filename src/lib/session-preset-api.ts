@@ -17,3 +17,7 @@ export async function deletePreset(id:number,token:string):Promise<void>{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para gerires perfis.');
  await request<void>(`/api/sessions/presets/${validId(id)}`,{token,method:'DELETE'});
 }
+/** Share my configuration with a community I belong to, or stop sharing (null). */
+export async function sharePreset(id:number,communityId:number|null,token:string):Promise<SessionPreset>{
+ return request<SessionPreset>(`/api/sessions/presets/${validId(id)}/share`,{token,method:'PUT',body:{communityId}});
+}

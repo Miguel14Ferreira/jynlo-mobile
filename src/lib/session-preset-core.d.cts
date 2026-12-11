@@ -7,7 +7,9 @@ export interface SessionPresetSettings{
  recurrence:'NONE'|'WEEKLY'|'BIWEEKLY'|null;recurrenceOccurrences:number|null;weeklySessionsPerWeek:number|null;
  registrationOpeningMode:'IMMEDIATE'|'SCHEDULED'|'MANUAL'|null;
 }
-export interface SessionPreset{id:number;name:string;settings:SessionPresetSettings;createdAt:string;updatedAt:string;}
+export interface SessionPreset{id:number;name:string;settings:SessionPresetSettings;createdAt:string;updatedAt:string;
+ /** Shared with a community (members see it read-only); mine=false: someone else's. Same as the web. */
+ sharedCommunityId?:number|null;sharedCommunityName?:string|null;ownerUsername?:string|null;mine?:boolean;}
 export type PresetNote='community'|'weeklySlots'|'gps'|'registration';
 export const MAX_PRESETS:number;export const MAX_NAME:number;
 export function validatePresetName(name:string):string;

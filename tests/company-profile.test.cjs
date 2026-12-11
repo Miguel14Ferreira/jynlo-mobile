@@ -125,3 +125,11 @@ test('passwords: at most 72 bytes everywhere, clear message, and after changing 
  assert.match(change,/e instanceof ApiError&&e\.status===400/);
  assert.match(read('app/register.tsx'),/maxLength=\{72\}/);
 });
+
+test('configurations can be shared with the community and others see them read-only (same as the web)',()=>{
+ const c=read('app/sessions/create.tsx');
+ assert.match(c,/sharePreset\(chosenPreset\.id,target,auth\.token\)/);
+ assert.match(c,/chosenPreset\?\.mine===false\?<Text/);
+ assert.match(c,/presetId!==null&&chosenPreset\?\.mine!==false\?<Button/);
+ assert.match(read('src/lib/session-preset-api.ts'),/\/share`/);
+});

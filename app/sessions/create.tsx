@@ -25,7 +25,7 @@ import {availableSessionSports} from '../../src/lib/session-community-sports.cjs
 import {venues,venueDetails} from '../../src/lib/parity-api';
 import {linkBookingToSession,requestBooking} from '../../src/lib/venue-jynlo-api';
 import {VenueSlotPicker,type PickedVenueSlot} from '../../src/components/VenueSlotPicker';
-import {myPresets,createPreset,updatePreset,deletePreset} from '../../src/lib/session-preset-api';
+import {myPresets,createPreset,updatePreset,deletePreset,sharePreset} from '../../src/lib/session-preset-api';
 import {presetFromForm,formFromPreset,presetNotesText,validatePresetName,MAX_PRESETS,type SessionPreset} from '../../src/lib/session-preset-core.cjs';
 import {getCurrentSessionCoordinates,resolveSessionMapLink,describeSessionCoordinates,googleMapsPreview,validCoordinates} from '../../src/lib/session-location-api';
 import type {SessionCoordinates} from '../../src/lib/session-location-api';
@@ -509,6 +509,20 @@ export default function CreateSessionScreen(){
   setForm(prev=>({...prev,[key]:next}));
  };
  const selectedCommunity=communities.find(c=>c.id===form.communityId)||null;
+ const chosenPreset=presetId===null?null:presets.find(p=>p.id===presetId)??null;
+ /** Share my configuration with this game's community, so every member can use it with one tap (same as the web). */
+ async function togglePresetShare(){
+  if(!chosenPreset||chosenPreset.mine===false||presetBusy||!auth.token)return;
+  const target=chosenPreset.sharedCommunityId?null:(form.communityId??null);
+  if(!chosenPreset.sharedCommunityId&&!target)return;
+  setPresetBusy(true);setPresetError('');
+  try{
+   const updated=await sharePreset(chosenPreset.id,target,auth.token);
+   setPresets(old=>old.map(p=>p.id===updated.id?{...updated,mine:true}:p));
+   setPresetMessage(updated.sharedCommunityId?t('Partilhada com a comunidade: os membros já a veem quando criam um jogo.'):t('Deixaste de partilhar esta configuração.'));
+  }catch{setPresetError(t('Não foi possível partilhar a configuração. Tenta outra vez.'));}
+  finally{setPresetBusy(false);}
+ }
  const sharedIds=form.communityShareIds||[];
  const sharedCommunities=communities.filter(c=>sharedIds.includes(c.id));
  const hasCommunity=!!form.communityId||sharedIds.length>0;
@@ -720,12 +734,17 @@ export default function CreateSessionScreen(){
      <Text style={[styles.presetChipText,presetId===null&&styles.presetChipTextOn]}>{t('Criar sem perfil')}</Text></Pressable>
     {presets.map(p=><Pressable key={p.id} accessibilityRole="radio" accessibilityState={{checked:presetId===p.id,disabled:busy||presetBusy}}
      disabled={busy||presetBusy} onPress={()=>applyPreset(p.id)} style={[styles.presetChip,presetId===p.id&&styles.presetChipOn]}>
-     <Text style={[styles.presetChipText,presetId===p.id&&styles.presetChipTextOn]} numberOfLines={1}>{p.name}</Text></Pressable>)}
+     <Text style={[styles.presetChipText,presetId===p.id&&styles.presetChipTextOn]} numberOfLines={1}>{p.mine===false?p.name+' · '+(p.sharedCommunityName||t('comunidade')):p.name}</Text></Pressable>)}
    </View>
    {presetMessage?<Message>{presetMessage}</Message>:null}
    {presetNotes.map(n=><Text key={n} style={styles.note}>• {n}</Text>)}
    {presetError?<Message tone="error">{presetError}</Message>:null}
-   {presetId!==null?<Button danger={presetConfirmDelete} secondary={!presetConfirmDelete} disabled={busy||presetBusy}
+   {chosenPreset?.mine===false?<Text style={styles.note}>{t('Configuração partilhada por @{owner} na comunidade {community}.',{owner:chosenPreset.ownerUsername||'',community:chosenPreset.sharedCommunityName||''})}</Text>:null}
+   {chosenPreset&&chosenPreset.mine!==false&&(chosenPreset.sharedCommunityId||form.communityId)?<Button secondary disabled={busy||presetBusy}
+    title={chosenPreset.sharedCommunityId?t('Deixar de partilhar com {community}',{community:chosenPreset.sharedCommunityName||''})
+     :t('Partilhar com a comunidade {community}',{community:selectedCommunity?.name||''})}
+    onPress={()=>{void togglePresetShare();}}/>:null}
+   {presetId!==null&&chosenPreset?.mine!==false?<Button danger={presetConfirmDelete} secondary={!presetConfirmDelete} disabled={busy||presetBusy}
     title={presetConfirmDelete?t('Confirmar eliminação do perfil'):t('Eliminar este perfil')} onPress={()=>{void removePreset();}}/>:null}
   </View>:null}
   <View style={styles.panel}><Text style={styles.heading}>{t('Modalidade')}</Text>

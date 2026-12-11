@@ -5745,5 +5745,11 @@ const ES={
  "Introduz o código recebido por email e duas palavras-passe iguais (8 a 72 caracteres).":"Introduce el código recibido por email y dos contraseñas iguales (8 a 72 caracteres).",
  "OK":"OK",
  "A descarregar o vídeo… pode demorar um pouco":"Descargando el vídeo… puede tardar un poco",
+ "Configuração partilhada por @{owner} na comunidade {community}.":"Configuración compartida por @{owner} en la comunidad {community}.",
+ "Deixar de partilhar com {community}":"Dejar de compartir con {community}",
+ "Partilhar com a comunidade {community}":"Compartir con la comunidad {community}",
+ "Partilhada com a comunidade: os membros já a veem quando criam um jogo.":"Compartida con la comunidad: los miembros ya la ven al crear un partido.",
+ "Deixaste de partilhar esta configuração.":"Has dejado de compartir esta configuración.",
+ "Não foi possível partilhar a configuração. Tenta outra vez.":"No se pudo compartir la configuración. Inténtalo de nuevo.",
 };
 module.exports={ES};
