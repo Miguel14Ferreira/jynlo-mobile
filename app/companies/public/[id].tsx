@@ -67,11 +67,11 @@ export default function PublicCompanyScreen(){
   <View style={st.cover}>{cover?<Image source={{uri:cover}} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors/>:null}</View>
   <View style={st.idRow}>
    <View style={st.logo}>{logo?<Image source={{uri:logo}} style={st.logoImg} accessibilityLabel={t('Logótipo de {name}',{name:c.name})}/>:<Text style={st.logoText}>{initials(c.name)}</Text>}</View>
-   <View style={{flex:1,gap:2}}>
+  </View>
+  <View style={{gap:2,paddingHorizontal:8}}>
     <Text style={s.label}>{t(kind)}</Text>
     <Text style={s.h1}>{c.name}</Text>
     <Text style={c.verified?s.badgeOk:s.badgeWait}>{c.handle?'@'+c.handle+' · ':''}{c.verified?'✓ '+t('Verificada'):t('Por verificar')}</Text>
-   </View>
   </View>
   <Text style={s.hint}>{c.venues.length} {t(c.venues.length===1?'recinto':'recintos')} · {c.memberCount} {t(c.memberCount===1?'membro':'membros')} · {c.followers} {t(c.followers===1?'seguidor':'seguidores')}{c.visibility==='PRIVATE'?' · 🔒 '+t('Privada'):''}</Text>
   {c.canManage
