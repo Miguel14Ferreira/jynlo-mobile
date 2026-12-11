@@ -1,6 +1,7 @@
 import {sessionInvitePreview} from '../../src/lib/api';
 import {tc} from '../../src/lib/theme-mode';
 import {FriendsGoing} from '../../src/components/FriendsGoing';
+import {WhosGoing} from '../../src/components/WhosGoing';
 import {tapFeedback} from '../../src/lib/haptics';
 import {Glyph} from '../../src/components/Glyph';
 import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
@@ -639,6 +640,7 @@ export default function SessionScreen(){
         <View style={styles.info}><Text style={styles.label}>{t('PARTICIPANTES')}</Text><Text style={styles.value}>{s.participantCount??'—'}/{s.maxParticipants??'—'}</Text></View>
         <View style={styles.info}><Text style={styles.label}>{t('ESTADO')}</Text><Text style={styles.value}>{sessionParticipationLabel({status:s.status||'UNKNOWN',gameDate:s.gameDate,joined:false,waitlisted:false})}</Text></View>
       </View>
+      {!owner&&!detail?.joined&&s.status!=='CANCELLED'&&Number.isSafeInteger(id)&&id>0?<WhosGoing sessionId={id} total={Number(s.participantCount)||0} token={auth.token??null}/>:null}
       {minimum?<View style={styles.panel}>
         <View style={styles.minimumHeading}>
           <Eyebrow>{t('MÍNIMO DE JOGADORES')}</Eyebrow>

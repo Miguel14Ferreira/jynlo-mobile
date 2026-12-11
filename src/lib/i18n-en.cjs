@@ -5634,5 +5634,12 @@ const EN={
  "Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.":"On Jynlo, players already organise games here. We want them to be able to book the court directly in the future — at no cost to the venue.",
  "Fale connosco":"Get in touch",
  "Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:":"You can't book this venue through Jynlo yet — we're working on it. For now, contact the venue directly:",
+ "Quem vai jogar":"Who's playing",
+ "1 pessoa já vai jogar.":"1 person is already playing.",
+ "{n} pessoas já vão jogar.":"{n} people are already playing.",
+ "Entra para veres quem são":"Sign in to see who they are",
+ "{names} vai jogar.":"{names} is playing.",
+ "{names} vão jogar.":"{names} are playing.",
+ "{names} e mais {n} vão jogar.":"{names} and {n} more are playing.",
 };
 module.exports={EN};

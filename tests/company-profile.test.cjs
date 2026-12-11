@@ -90,3 +90,12 @@ test('venue screen tells players Jynlo bookings are not there yet and shows the 
  assert.match(read('src/components/VenueJynloBooking.tsx'),/onOffer\?\.\(o\)/);
  assert.match(read('src/lib/i18n-en.cjs'),/You can't book this venue through Jynlo yet/);
 });
+
+test('game screen shows who is playing (faces for signed-in people, only how many for visitors)',()=>{
+ const screen=read('app/sessions/[id].tsx');
+ assert.match(screen,/<WhosGoing sessionId=\{id\}/);
+ const c=read('src/components/WhosGoing.tsx');
+ assert.match(c,/if\(token&&total>0\)whosGoing/);
+ assert.match(c,/Entra para veres quem são/);
+ assert.match(read('src/lib/whos-going.ts'),/\/whos-going/);
+});
