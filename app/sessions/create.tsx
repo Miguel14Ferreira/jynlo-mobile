@@ -362,6 +362,9 @@ export default function CreateSessionScreen(){
      const patchFields=repeatFormPatch(detail);
      if(!patchFields)return;
      setForm(previous=>({...previous,...patchFields} as CreateSessionForm));
+     // Payment ways that need nothing else typed are copied too; then straight to the date and place.
+     if(detail&&(detail.paymentMethod==='ONLINE'||detail.paymentMethod==='IN_PERSON'))setPayMethod(detail.paymentMethod);
+     setStep(1);
      setRepeatNote(t('Copiámos o jogo anterior para {day} às {time}. Revê os dados; depois de criares, convidamos os jogadores da última vez.',{day:String(patchFields.day??''),time:String(patchFields.time??'')}));
     }).catch(()=>setRepeatNote(t('Não foi possível copiar o jogo anterior. Preenche os dados normalmente.')));
    }

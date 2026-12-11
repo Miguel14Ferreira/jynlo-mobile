@@ -5644,5 +5644,8 @@ const EN={
  "Zona aproximada. A morada exata aparece depois de entrares no jogo.":"Approximate area. The exact address shows once you join the game.",
  "Mudar para o modo escuro":"Switch to dark mode",
  "Mudar para o modo claro":"Switch to light mode",
+ "Novo jogo como o último":"New game like the last one",
+ "Copia o último jogo ({sport}, {when}): só escolhes a data e crias.":"Copies the last game ({sport}, {when}): just pick the date and create.",
+ "jogo":"game",
 };
 module.exports={EN};

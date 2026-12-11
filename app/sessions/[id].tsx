@@ -403,7 +403,9 @@ export default function SessionScreen(){
       {text:t('Manter sessão'),style:'cancel'},
       {text:t('Cancelar jogo'),style:'destructive',onPress:()=>{
         if(promptVersion!==detailRequestGeneration.current||promptEpoch!==actionEpoch.current)return;
-        void perform(()=>cancelSession(id,actorToken,actorUsername||undefined),
+        // Show «Cancelado» as soon as the server confirms, even before the screen reloads (slow networks).
+        void perform(async()=>{await cancelSession(id,actorToken,actorUsername||undefined);
+          setDetail(current=>current&&current.id===id?{...current,status:'CANCELLED'}:current);},
           t('Jogo cancelado. Os inscritos serão avisados na Jynlo; partilha também com convidados externos.'));
       }}
     ]);

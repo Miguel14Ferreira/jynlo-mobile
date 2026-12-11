@@ -5734,5 +5734,8 @@ const ES={
  "Zona aproximada. A morada exata aparece depois de entrares no jogo.":"Zona aproximada. La dirección exacta aparece cuando te unes al partido.",
  "Mudar para o modo escuro":"Cambiar al modo oscuro",
  "Mudar para o modo claro":"Cambiar al modo claro",
+ "Novo jogo como o último":"Nuevo partido como el último",
+ "Copia o último jogo ({sport}, {when}): só escolhes a data e crias.":"Copia el último partido ({sport}, {when}): solo eliges la fecha y lo creas.",
+ "jogo":"partido",
 };
 module.exports={ES};

@@ -197,6 +197,9 @@ export default function CommunityDetailScreen(){
   }
   const onlyOrganizersCreate=!!community&&'membersCanCreateSessions' in community&&(community as CommunityGroup).membersCanCreateSessions===false;
   const canCreateSession=owner||!onlyOrganizersCreate;
+  /** The community's most recent game (cancelled ones never come back from the server), for «Novo jogo como o último». */
+  const lastGame=[...sessions].filter(x=>x&&Number.isSafeInteger(x.id)&&Number.isFinite(Date.parse(x.gameDate)))
+   .sort((a,b)=>Date.parse(b.gameDate)-Date.parse(a.gameDate))[0]??null;
   async function toggleFollow(){
     if(!auth.token||!auth.username||!community||community.visibility!=='PUBLIC'||!followState||followBusy)return;
     const previous=followState,version=generation.current;
@@ -411,7 +414,9 @@ export default function CommunityDetailScreen(){
            <Text style={styles.quickLinkDescription}>{t('{a} jogadores',{a:(community as CommunityGroup).memberCount})}</Text>
           </Pressable>
         </View>
-        {canCreateSession?<Button title={t('Criar jogo nesta comunidade')} onPress={()=>router.push({pathname:'/sessions/create',params:{communityId:String(id)}})}/>
+        {canCreateSession&&lastGame?<Button title={t('Novo jogo como o último')} onPress={()=>router.push({pathname:'/sessions/create',params:{communityId:String(id),repeatFrom:String(lastGame.id)}})}/>:null}
+        {canCreateSession&&lastGame?<Text style={styles.muted}>{t('Copia o último jogo ({sport}, {when}): só escolhes a data e crias.',{sport:lastGame.sport||t('jogo'),when:new Date(lastGame.gameDate).toLocaleDateString('pt-PT',{weekday:'short',hour:'2-digit',minute:'2-digit'})})}</Text>:null}
+        {canCreateSession?<Button secondary={Boolean(lastGame)} title={t('Criar jogo nesta comunidade')} onPress={()=>router.push({pathname:'/sessions/create',params:{communityId:String(id)}})}/>
          :<Text style={styles.muted}>{t('Nesta comunidade, só os organizadores criam jogos.')}</Text>}
         {auth.token?<AvailabilityPanel kind="community" targetId={id} token={auth.token} communityId={id}/>:null}
         <Button secondary title={t('Ver competições por modalidade')} onPress={()=>router.push({pathname:'/communities/[id]/competitions',params:{id:String(id)}})}/>

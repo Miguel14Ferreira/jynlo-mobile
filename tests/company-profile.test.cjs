@@ -105,3 +105,12 @@ test('visitors see a small map of the game zone (never a pin), same as the web',
  assert.doesNotMatch(m,/Marker/);
  assert.match(read('app/sessions/[id].tsx'),/<SessionZoneMiniMap latitude=\{preview\.approxLatitude\}/);
 });
+
+test('community: «Novo jogo como o último» copies the latest game and goes straight to date and place; cancel shows at once',()=>{
+ const c=read('app/communities/[id].tsx');
+ assert.match(c,/params:\{communityId:String\(id\),repeatFrom:String\(lastGame\.id\)\}/);
+ const create=read('app/sessions/create.tsx');
+ assert.match(create,/setStep\(1\);/);
+ assert.match(create,/detail\.paymentMethod==='ONLINE'\|\|detail\.paymentMethod==='IN_PERSON'/);
+ assert.match(read('app/sessions/[id].tsx'),/\{\.\.\.current,status:'CANCELLED'\}/);
+});
