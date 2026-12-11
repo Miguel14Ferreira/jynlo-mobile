@@ -5706,5 +5706,16 @@ const ES={
   "Menções nos chats": "Menciones en los chats",
   "Nome de utilizador ou email": "Usuario o email",
   "Introduz o nome de utilizador ou o email.": "Introduce tu usuario o email.",
+  "Procurar pessoas, grupos ou comunidades": "Buscar personas, grupos o comunidades",
+  "Tirar {name}": "Quitar {name}",
+  "Sem resultados. Só podes partilhar com quem já conversas, nos teus grupos e comunidades.": "Sin resultados. Puedes compartir con quien ya conversas, tus grupos y comunidades.",
+  "Escreve uma mensagem (opcional)": "Escribe un mensaje (opcional)",
+  "Enviar a {n}": "Enviar a {n}",
+  "Copiar link": "Copiar enlace",
+  "Link copiado ✓": "Enlace copiado ✓",
+  "Enviado ✓": "Enviado ✓",
+  "Enviado para {n} conversas ✓": "Enviado a {n} conversaciones ✓",
+  "Não foi possível enviar para: {names}": "No se pudo enviar a: {names}",
+  "Podes enviar a até 15 conversas de cada vez.": "Puedes enviar a hasta 15 conversaciones a la vez.",
 };
 module.exports={ES};

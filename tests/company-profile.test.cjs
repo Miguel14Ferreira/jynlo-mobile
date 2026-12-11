@@ -56,3 +56,11 @@ test('mentions: suggestions in private chats and the first message, name above @
  const {notificationDestination}=require('../src/lib/notification-route.cjs');
  assert.deepEqual(notificationDestination({type:'CHAT_MENTION',sportsTeamId:3,relatedUsername:'ana'}),{kind:'team-chat',id:'3'});
 });
+
+test('share sheet: several conversations at once, note, copy link and WhatsApp, same endpoints as the web',()=>{
+ const sheet=read('src/components/SharePostSheet.tsx');
+ assert.match(sheet,/shareSend\(body,selected,token\)/);
+ assert.match(sheet,/https:\/\/wa\.me\/\?text=/);
+ assert.match(sheet,/Clipboard\.setStringAsync\(link\)/);
+ assert.match(read('src/lib/share-api.ts'),/\/api\/share\/targets/);
+});

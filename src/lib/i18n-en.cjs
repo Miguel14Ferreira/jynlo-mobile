@@ -5616,5 +5616,16 @@ const EN={
   "Menções nos chats": "Mentions in chats",
   "Nome de utilizador ou email": "Username or email",
   "Introduz o nome de utilizador ou o email.": "Enter your username or email.",
+  "Procurar pessoas, grupos ou comunidades": "Search people, groups or communities",
+  "Tirar {name}": "Remove {name}",
+  "Sem resultados. Só podes partilhar com quem já conversas, nos teus grupos e comunidades.": "No results. You can share with people you already chat with, your groups and communities.",
+  "Escreve uma mensagem (opcional)": "Write a message (optional)",
+  "Enviar a {n}": "Send to {n}",
+  "Copiar link": "Copy link",
+  "Link copiado ✓": "Link copied ✓",
+  "Enviado ✓": "Sent ✓",
+  "Enviado para {n} conversas ✓": "Sent to {n} conversations ✓",
+  "Não foi possível enviar para: {names}": "Couldn't send to: {names}",
+  "Podes enviar a até 15 conversas de cada vez.": "You can send to up to 15 conversations at a time.",
 };
 module.exports={EN};

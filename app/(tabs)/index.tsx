@@ -1721,7 +1721,7 @@ export default function JynloFeedHome(){
       onSubmit={async reason=>{const target=reportTarget;if(!target||target.kind!=='post'||!auth.token)return;
         await reportPost(target.postId,reason,auth.token);}}/>
 
-    <SharePostSheet text={shareText} token={auth.token} onClose={sentTo=>{setShareText(null);if(sentTo)Alert.alert(t('Enviado'),t('Publicação enviada a @{user}.',{user:sentTo}));}}/>
+    <SharePostSheet text={shareText} token={auth.token} onClose={summary=>{setShareText(null);if(summary)Alert.alert(t('Partilhar'),summary);}}/>
     <Modal visible={identityMatches&&!!postMenuItem} transparent animationType="fade" onRequestClose={()=>setPostMenuItem(null)}>
       <View style={styles.commentsModal}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar opções da publicação')} style={styles.commentsBackdrop} onPress={()=>setPostMenuItem(null)}/>
@@ -1739,7 +1739,7 @@ export default function JynloFeedHome(){
             <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{const post=postMenuItem;setPostMenuItem(null);toggleSaved(post);}}>
               <Text style={styles.postMenuText}>{savedIds.includes(postMenuItem.postId)?t('Tirar dos guardados'):t('Guardar publicação')}</Text></Pressable>
             <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{const post=postMenuItem;setPostMenuItem(null);setShareText(sharePostMessage(post));}}>
-              <Text style={styles.postMenuText}>{t('Enviar por mensagem')}</Text></Pressable>
+              <Text style={styles.postMenuText}>{t('Partilhar')}</Text></Pressable>
             <Pressable accessibilityRole="button" style={styles.postMenuAction} onPress={()=>{setPostMenuItem(null);router.push('/feed-saved');}}>
               <Text style={styles.postMenuText}>{t('Ver guardados')}</Text></Pressable>
           </>:null}
