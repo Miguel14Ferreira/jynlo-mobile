@@ -9,6 +9,7 @@ import {Message,Page} from '../../../src/components/UI';
 import {JynloIcon} from '../../../src/components/JynloIcon';
 import {publicSportsProfile} from '../../../src/lib/social-relations-api';
 import {resolveJynloMedia} from '../../../src/lib/social-feed-api';
+import {ChatMentionSuggestions,ChatMentionText} from '../../../src/components/ChatMentions';
 import {messageAvailability,sendMessageRequest,sentMessageRequests} from '../../../src/lib/message-requests-api';
 
 /** New conversation with someone who is not a friend (Instagram style): the first message goes as a request. */
@@ -53,16 +54,17 @@ export default function MessageRequestCompose(){
   <ScrollView style={{flex:1}} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
    <Pressable accessibilityRole="link" onPress={()=>router.push({pathname:'/social/[username]',params:{username}})} style={styles.intro}>
     {photo?<Image source={{uri:photo}} style={styles.bigAvatar}/>:<View style={styles.bigAvatar}><Text maxFontSizeMultiplier={1.3} style={styles.bigLetter}>{initials}</Text></View>}
-    <Text style={styles.name}>@{username}</Text>
-    {fullName?<Text style={styles.muted}>{fullName}</Text>:null}
+    <Text style={styles.name}>{fullName||username}</Text>
+    {fullName?<Text style={styles.muted}>@{username}</Text>:null}
     {!sentText&&!blocked?<Text style={styles.hint}>{t('Ainda não se seguem um ao outro: a tua primeira mensagem chega como pedido de mensagem.')}</Text>:null}
    </Pressable>
    {sentText?<>
-    <View style={styles.bubble}><Text style={styles.bubbleText}>{sentText}</Text></View>
+    <View style={styles.bubble}><ChatMentionText body={sentText} style={styles.bubbleText}/></View>
     <Text style={styles.status}>{t('Pedido enviado. Quando for aceite, a conversa aparece em Mensagens.')}</Text>
    </>:null}
    {note?<Text style={styles.warn}>{note}</Text>:null}
   </ScrollView>
+  {!sentText&&!blocked?<ChatMentionSuggestions draft={text} token={auth.token} onChange={setText} disabled={busy}/>:null}
   {!sentText&&!blocked?<View style={styles.composer}>
    <TextInput value={text} onChangeText={setText} maxLength={1000} multiline placeholder={t('Escreve uma mensagem…')} placeholderTextColor={C.muted}
     style={styles.input} accessibilityLabel={t('Mensagem')}/>

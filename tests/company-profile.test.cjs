@@ -45,3 +45,14 @@ test('venue claim can be made on behalf of a company, and managers get the club-
  const create=read('app/companies/index.tsx');
  assert.match(create,/addCompanyVenue\(c\.id,venueId,auth\.token\)/);
 });
+
+test('mentions: suggestions in private chats and the first message, name above @username, preference and routing',()=>{
+ assert.match(read('app/messages/[peer].tsx'),/<ChatMentionSuggestions draft=\{draft\}/);
+ const req=read('app/messages/request/[peer].tsx');
+ assert.match(req,/<ChatMentionSuggestions draft=\{text\}/);
+ assert.match(req,/\{fullName\|\|username\}/);
+ const {PREFERENCE_TYPES}=require('../src/lib/notification-preferences-core.cjs');
+ assert.ok(PREFERENCE_TYPES.includes('CHAT_MENTION'));
+ const {notificationDestination}=require('../src/lib/notification-route.cjs');
+ assert.deepEqual(notificationDestination({type:'CHAT_MENTION',sportsTeamId:3,relatedUsername:'ana'}),{kind:'team-chat',id:'3'});
+});

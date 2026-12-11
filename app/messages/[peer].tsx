@@ -7,7 +7,7 @@ import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
 import {KeyboardFrame} from '../../src/components/KeyboardFrame';
 import {useChatTyping} from '../../src/lib/chat-typing';
-import {ChatMentionText} from '../../src/components/ChatMentions';
+import {ChatMentionSuggestions,ChatMentionText} from '../../src/components/ChatMentions';
 import {useChatViewing} from '../../src/lib/chat-viewing';
 import {chatLocationAccuracy,chatLocationText,chatLocationUrl} from '../../src/lib/chat-location.cjs';
 import {t} from '../../src/lib/i18n';
@@ -833,6 +833,7 @@ export default function DirectConversation(){
   </View>:null}
   {replyTarget?<View style={styles.replyPreview}><View style={{flex:1,gap:4}}><Text style={styles.replyPreviewTitle}>{t('A responder a {a}',{a:replyTarget.sender})}</Text><Text numberOfLines={2} style={styles.replyPreviewText}>{replyTarget.text}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar resposta')} onPress={()=>setReplyTarget(null)} style={styles.replyCancel}><JynloIcon name="close" size={19} color={C.mint}/></Pressable></View>:null}
   {typing.label?<TypingBubble label={typing.label}/>:null}
+  {auth.token&&!blocked?<View style={{paddingHorizontal:12}}><ChatMentionSuggestions draft={draft} token={auth.token} onChange={setDraft} disabled={sending}/></View>:null}
   {auth.token&&!blocked?<View style={styles.composer}>
    {blockStatusKnown?<Pressable accessibilityRole="button"
     accessibilityState={{expanded:attachmentsOpen}} onPress={()=>setAttachmentsOpen(value=>!value)}

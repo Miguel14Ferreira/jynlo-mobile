@@ -5703,5 +5703,6 @@ const ES={
   "Só eu (podes juntá-lo a uma empresa mais tarde)": "Solo yo (puedes añadirla a una empresa más tarde)",
   "Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.": "Si eliges una empresa, la instalación entra en ella en cuanto se apruebe la solicitud.",
   "Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.": "Para añadir una instalación, solicita gestionarla en su página («Gestionar esta instalación en Jynlo») en nombre de esta empresa. Cuando se apruebe, aparece aquí.",
+  "Menções nos chats": "Menciones en los chats",
 };
 module.exports={ES};
