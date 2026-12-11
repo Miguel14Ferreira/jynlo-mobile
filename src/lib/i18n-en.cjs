@@ -5671,5 +5671,6 @@ const EN={
   "{n}% de chuva": "{n}% chance of rain",
   "Previsão": "Forecast",
   "Fonte: IPMA": "Source: IPMA",
+  "▶ Ver vídeo": "▶ Watch video",
 };
 module.exports={EN};

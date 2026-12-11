@@ -5761,5 +5761,6 @@ const ES={
   "{n}% de chuva": "{n}% de lluvia",
   "Previsão": "Previsión",
   "Fonte: IPMA": "Fuente: IPMA",
+  "▶ Ver vídeo": "▶ Ver vídeo",
 };
 module.exports={ES};

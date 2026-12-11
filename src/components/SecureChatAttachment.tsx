@@ -17,6 +17,7 @@ type Props={scope:Scope;conversationId:string|number;messageId:number;token:stri
 const isVoice=(mime:string|null|undefined)=>typeof mime==='string'&&mime.startsWith('audio/');
 const isVideo=(mime:string|null|undefined)=>mime==='video/mp4'||mime==='video/webm';
 const ChatVideo=lazy(()=>import('./FeedVideo'));
+const InlineVideo=lazy(()=>import('./ChatInlineVideo'));
 const maxAttachmentSize=(mime:string|null|undefined)=>isVideo(mime)?20*1024*1024:isVoice(mime)?12*1024*1024:mime?.startsWith('application/vnd.openxmlformats-officedocument.')?10*1024*1024:5*1024*1024;
 const formats:Record<string,string>={
  'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif',
@@ -49,6 +50,8 @@ function attachmentPath(scope:Scope,id:string|number,messageId:number,index=0,ki
 
 /** Authenticated downloads use temporary app cache; native PDF viewer may run outside the app. */
 export default function SecureChatAttachment({scope,conversationId,messageId,token,name,mime,size,index=0,autoPreview=false,kind='chat',onAuthorizationError}:Props){
+ // After full screen, the video waits in its message instead of starting again by itself.
+ const [seenFull,setSeenFull]=React.useState(false);
  const [uri,setUri]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [expanded,setExpanded]=useState(false);
  const [focusTick,setFocusTick]=useState(0);
@@ -165,7 +168,8 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
      player.play();
     }
     setUri(cached.current.uri);
-    if(!auto&&!isVoice(mime))setExpanded(true);
+    // Videos play inside the message (WhatsApp style); full screen only on request.
+    if(!auto&&!isVoice(mime)&&!isVideo(mime))setExpanded(true);
    }
   }catch(e){
    if(generation.current===version){
@@ -213,10 +217,12 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
     </View>
    </View>
   </View>:null}
-  {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
+  {isVideo(mime)&&uri&&!expanded?<Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}>
+   <InlineVideo uri={uri} autoPlay={!seenFull} onFullScreen={()=>{setSeenFull(true);setExpanded(true);}}/></Suspense>:null}
+  {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)&&!(isVideo(mime)&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
    <Text style={styles.action}>{busy?(isVideo(mime)?t('A descarregar o vídeo… pode demorar um pouco'):t('A abrir anexo…')):isVoice(mime)?
      (uri?(playback.playing?t('❚❚ Pausar voz'):t('▶ Reproduzir voz')):t('▶ Ouvir mensagem de voz')):
-     isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):t('Ver fotografia')}</Text>
+     isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('▶ Ver vídeo')+(size?' · '+Math.max(1,Math.round(size/1048576))+' MB':''):t('Ver fotografia')}</Text>
   </Pressable>:null}
   {mime?.startsWith('image/')&&uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Ampliar fotografia recebida')} onPress={()=>setExpanded(true)}><Image source={{uri}} resizeMode="cover" style={styles.inlineImage}/></Pressable>:null}
   {/* Full screen, outside the message bubble: its long-press (reactions) no longer swallows the player's taps. */}
