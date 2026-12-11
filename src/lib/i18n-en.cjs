@@ -5654,5 +5654,6 @@ const EN={
  "Entre 8 e 72 caracteres.":"Between 8 and 72 characters.",
  "Introduz o código recebido por email e duas palavras-passe iguais (8 a 72 caracteres).":"Enter the code from the email and the same password twice (8 to 72 characters).",
  "OK":"OK",
+ "A descarregar o vídeo… pode demorar um pouco":"Downloading the video… this can take a moment",
 };
 module.exports={EN};

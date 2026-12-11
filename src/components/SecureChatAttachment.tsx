@@ -115,7 +115,8 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   const version=generation.current;
   pending.current=true;setBusy(true);setError('');
   const controller=new AbortController();abort.current=controller;
-  const timeout=setTimeout(()=>controller.abort(),20000);
+  // A video of up to 20 MB on mobile data needs much longer than a photo; 20 s cut it off half-way.
+  const timeout=setTimeout(()=>controller.abort(),isVideo(mime)?180000:20000);
   let file:File|null=null;
   try{
    const path=attachmentPath(scope,conversationId,messageId,index,kind);
@@ -213,7 +214,7 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
    </View>
   </View>:null}
   {!isVoice(mime)&&!(mime?.startsWith('image/')&&uri)?<Pressable accessibilityRole="button" disabled={busy||!token} onPress={()=>{void open();}} style={styles.button}>
-   <Text style={styles.action}>{busy?t('A abrir anexo…'):isVoice(mime)?
+   <Text style={styles.action}>{busy?(isVideo(mime)?t('A descarregar o vídeo… pode demorar um pouco'):t('A abrir anexo…')):isVoice(mime)?
      (uri?(playback.playing?t('❚❚ Pausar voz'):t('▶ Reproduzir voz')):t('▶ Ouvir mensagem de voz')):
      isDocument(mime)?t('Abrir documento · {v}',{v:name}):isVideo(mime)?t('Ver vídeo · {v}',{v:name}):t('Ver fotografia')}</Text>
   </Pressable>:null}
