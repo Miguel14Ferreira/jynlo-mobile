@@ -6,7 +6,7 @@ export interface BookingHours {dayOfWeek:number;openTime:string;closeTime:string
 export type VenuePayMethod='MBWAY'|'IN_PERSON'|'ONLINE';
 export interface VenueOnlineStatus {available:boolean;connected:boolean;chargesEnabled:boolean}
 export interface VenueBlock {id:number;username:string;reason:'NOT_PAID'|'NO_SHOW'|'BEHAVIOUR'|'OTHER';createdAt:string;createdBy:string}
-export interface BookingOffer {venueId:number;acceptsBookings:boolean;courts:BookingCourt[];hours:BookingHours[];paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null;cancelHours?:number;refundMode?:RefundMode}
+export interface BookingOffer {venueId:number;acceptsBookings:boolean;courts:BookingCourt[];hours:BookingHours[];paymentMethod?:VenuePayMethod|null;mbwayPhone?:string|null;cancelHours?:number;refundMode?:RefundMode;managed?:boolean}
 export type RefundMode='ALWAYS'|'NEVER'|'MANUAL';
 export interface BookingSlot {start:string;end:string;free:boolean}
 export interface CourtSlots {courtId:number;name:string;sport:string|null;priceCents:number|null;slotMinutes:number;slots:BookingSlot[]}

@@ -73,3 +73,12 @@ test('falta um: organiser switch on the game screen and the new notice in prefer
  const {PREFERENCE_TYPES}=require('../src/lib/notification-preferences-core.cjs');
  assert.ok(PREFERENCE_TYPES.includes('SESSION_SPOT_OPEN'));
 });
+
+test('venue page invites whoever runs an unmanaged venue, in both signed-in and signed-out views',()=>{
+ const c=read('src/components/VenueJynloBooking.tsx');
+ assert.match(c,/offer&&!offer\.managed&&status\.claimStatus!=='REJECTED'/);
+ assert.match(c,/!token&&offer&&!offer\.managed/);
+ assert.match(c,/sem custos para o recinto/);
+ assert.match(read('src/lib/i18n-en.cjs'),/Do you run this venue\?/);
+ assert.match(read('src/lib/i18n-es.cjs'),/Gestiona este recinto/);
+});

@@ -5720,5 +5720,8 @@ const ES={
   "Falta um: lugares livres em jogos do teu círculo ou perto de ti": "Falta uno: plazas libres en partidos de tu círculo o cerca de ti",
   "Procurar substitutos automaticamente": "Buscar sustitutos automáticamente",
   "Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.": "Si alguien se va y no hay lista de espera, Jynlo avisa a tus contactos y a la comunidad, y después a jugadores cercanos (solo partidos públicos). El primero en entrar se queda la plaza.",
+ "Gere este recinto?":"¿Gestiona este recinto?",
+ "Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.":"En Jynlo los jugadores ya organizan partidos aquí. Queremos que, en el futuro, también puedan reservar la pista directamente, sin coste para el recinto.",
+ "Fale connosco":"Contáctenos",
 };
 module.exports={ES};

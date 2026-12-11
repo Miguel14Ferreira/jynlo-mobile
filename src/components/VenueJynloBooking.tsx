@@ -163,6 +163,11 @@ export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{v
    </View>:null}
    {sendError?<Text style={styles.error}>{sendError}</Text>:null}
   </View>:null}
+  {!token&&offer&&!offer.managed?<View style={styles.invite} testID="venue-owner-invite">
+      <Text style={styles.courtName}>{t('Gere este recinto?')}</Text>
+      <Text style={styles.hint}>{t('Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.')}</Text>
+      <Button title={t('Fale connosco')} onPress={()=>{void Linking.openURL('https://jynlosports.com/for-venues');}}/>
+     </View>:null}
   {token&&status?<View style={{gap:8}}>
    {status.manager||status.adminSetup?<>
      <Button secondary title={status.manager?t('Gerir campos e reservas'):t('Configurar campos e horário (administração)')}
@@ -191,9 +196,13 @@ export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{v
      {claimError?<Text style={styles.error}>{claimError}</Text>:null}
     </View>
    :!claimOpen?<>
-     <Pressable accessibilityRole="button" onPress={openClaim} style={styles.link}>
+     {offer&&!offer.managed&&status.claimStatus!=='REJECTED'?<View style={styles.invite} testID="venue-owner-invite">
+      <Text style={styles.courtName}>{t('Gere este recinto?')}</Text>
+      <Text style={styles.hint}>{t('Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.')}</Text>
+      <Button title={t('Fale connosco')} onPress={openClaim}/>
+     </View>:<Pressable accessibilityRole="button" onPress={openClaim} style={styles.link}>
       <Text style={styles.linkText}>{t('Gerir este recinto na Jynlo')}</Text>
-     </Pressable>
+     </Pressable>}
      {status.claimStatus==='REJECTED'?<Text style={styles.hint}>{t('O teu último pedido não foi aprovado.')}{status.decisionNote?' '+status.decisionNote:''}</Text>:null}
    </>:<View style={styles.confirm}>
      <Text style={styles.courtName}>{t('Gerir este recinto na Jynlo')}</Text>
@@ -243,6 +252,7 @@ export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{v
 }
 
 const styles=StyleSheet.create({
+ invite:{gap:8,padding:14,borderRadius:14,borderWidth:1,borderColor:'rgba(45,212,191,.35)',backgroundColor:'rgba(4,24,34,.6)'},
  panel:{gap:10,padding:16,borderRadius:16,backgroundColor:C.surface},
  head:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8},
  title:{color:C.white,fontSize:18,fontWeight:'900'},
