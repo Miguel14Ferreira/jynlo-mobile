@@ -5661,5 +5661,8 @@ const EN={
  "Partilhada com a comunidade: os membros já a veem quando criam um jogo.":"Shared with the community: members now see it when they create a game.",
  "Deixaste de partilhar esta configuração.":"You stopped sharing this configuration.",
  "Não foi possível partilhar a configuração. Tenta outra vez.":"Could not share the configuration. Try again.",
+ "Criar jogo já":"Create game now",
+ "Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».":"With the rest as it is now ({players} players, {price}). To change registration, payment or guests, use «More options».",
+ "grátis":"free",
 };
 module.exports={EN};

@@ -557,40 +557,39 @@ export default function CreateSessionScreen(){
   :[];
  const visibleCommunities=communities.filter(c=>!communitySearch.trim()||
   (c.name+' '+(c.sport||'')).toLocaleLowerCase('pt-PT').includes(communitySearch.trim().toLocaleLowerCase('pt-PT')));
- function nextStep(){
-  if(busy)return;
-  setError('');
-  if(step===0){
-   if(!form.sport.trim()){setError(t('Escolhe uma modalidade.'));return;}
+ /** What stops step n from being valid (null = fine). Shared by «Seguinte» and «Criar já». */
+ function stepProblem(n:number):string|null{
+  if(n===0){
+   if(!form.sport.trim()){return t('Escolhe uma modalidade.');}
    if(customSportMode&&!customSportValid){
-    setError(t('Corrige o nome do desporto (2–60 caracteres) ou seleciona uma modalidade existente.'));return;
+    return t('Corrige o nome do desporto (2–60 caracteres) ou seleciona uma modalidade existente.');
    }
    if(!customSportMode&&!SPORTS.includes(form.sport)){
-    setError(t('Seleciona uma modalidade do catálogo ou escolhe a opção Outro.'));return;
+    return t('Seleciona uma modalidade do catálogo ou escolhe a opção Outro.');
    }
-   if(communityMode!=='INDEPENDENT'&&!hasCommunity){setError(t('Seleciona pelo menos uma comunidade ou escolhe jogo independente.'));return;}
-   if(form.communityId&&!selectedCommunity){setError(t('Seleciona novamente a comunidade.'));return;}
+   if(communityMode!=='INDEPENDENT'&&!hasCommunity){return t('Seleciona pelo menos uma comunidade ou escolhe jogo independente.');}
+   if(form.communityId&&!selectedCommunity){return t('Seleciona novamente a comunidade.');}
    if(selectedCommunity&&!communityAllowsSport(selectedCommunity,form.sport)){
-    setError(t('Escolhe uma modalidade permitida nesta comunidade.'));return;
+    return t('Escolhe uma modalidade permitida nesta comunidade.');
    }
    if(sharedCommunities.some(c=>!communityAllowsSport(c,form.sport))){
-    setError(t('A modalidade tem de pertencer a todas as comunidades selecionadas.'));return;
+    return t('A modalidade tem de pertencer a todas as comunidades selecionadas.');
    }
-   if(sharedCommunities.length!==sharedIds.length){setError(t('Atualiza a seleção de comunidades.'));return;}
+   if(sharedCommunities.length!==sharedIds.length){return t('Atualiza a seleção de comunidades.');}
   }
-  if(step===1){
+  if(n===1){
    // Plain words before the format check: a missing day or hour is not «something went wrong».
-   if(!form.day.trim()){setError(t('Escolhe o dia do jogo.'));return;}
-   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.time.trim())){setError(t('Escolhe a hora do jogo (por exemplo 19:30).'));return;}
+   if(!form.day.trim()){return t('Escolhe o dia do jogo.');}
+   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.time.trim())){return t('Escolhe a hora do jogo (por exemplo 19:30).');}
    try{
     parseSessionDate(form.day,form.time);
     if(!form.city.trim()||!form.address.trim())throw new Error(t('Indica a localidade e a morada.'));
     if(locationLoading||(locationMode!=='saved'&&(form.latitude==null||form.longitude==null||form.locationConfirmed!==true)))throw Error(t('Confirma o ponto no mapa antes de continuar.'));
     if(form.venueId&&(!venueChosen||venueChosen.id!==form.venueId||!venueSupportsSport(venueChosen,form.sport)))
      throw new Error(t('O recinto selecionado já não é compatível com a modalidade.'));
-   }catch(e){setError(e instanceof Error?e.message:t('Verifica a data e o local.'));return;}
+   }catch(e){return e instanceof Error?e.message:t('Verifica a data e o local.');}
   }
-  if(step===2){
+  if(n===2){
    try{
     if(hasExistingPlayers&&Number(form.externalConfirmedParticipants)<1)
      throw Error(t('Indica quantos jogadores já tens confirmados, sem contar contigo.'));
@@ -600,12 +599,30 @@ export default function CreateSessionScreen(){
     if(paid&&payMethod==='TRANSFER'&&!validIban(payIban))throw Error(t('IBAN inválido. Confirma se o copiaste bem.'));
     if(paid&&payMethod==='TRANSFER'&&payIbanHolder.trim().length<2)throw Error(t('Indica o nome do titular da conta.'));
     createSessionPayload(form,SPORTS);
-   }catch(e){setError(e instanceof Error?e.message:t('Verifica as informações do jogo.'));return;}
+   }catch(e){return e instanceof Error?e.message:t('Verifica as informações do jogo.');}
   }
+  return null;
+ }
+ function nextStep(){
+  if(busy)return;
+  setError('');
+  const problem=stepProblem(step);
+  if(problem){setError(problem);return;}
   setStep(current=>Math.min(3,current+1));
  }
- function confirm(){
-  if(step!==3||locked.current||busy||DEMO_MODE||!auth.token||!auth.username||confirmedCreation.current)return;
+ /** «Criar já»: the usual settings for the rest (participation, registration, payment as they are now). */
+ function quickCreate(){
+  if(busy)return;
+  setError('');
+  for(const n of [0,1,2]){
+   const problem=stepProblem(n);
+   if(problem){setStep(n);setError(problem);return;}
+  }
+  setStep(3);
+  confirm(true);
+ }
+ function confirm(quick=false){
+  if((step!==3&&!quick)||locked.current||busy||DEMO_MODE||!auth.token||!auth.username||confirmedCreation.current)return;
   let payload:ReturnType<typeof createSessionPayload>;
   try{
    if(hasExistingPlayers&&Number(form.externalConfirmedParticipants)<1)
@@ -1166,15 +1183,22 @@ export default function CreateSessionScreen(){
    {presetId!==null?<Button secondary title={presetBusy?t('A guardar…'):t('Atualizar perfil')} disabled={busy||presetBusy||!presetName.trim()} onPress={()=>{void savePreset(true);}}/>:null}
    <Button secondary title={presetBusy?t('A guardar…'):t('Guardar novo perfil')} disabled={busy||presetBusy||!presetName.trim()} onPress={()=>{void savePreset(false);}}/>
   </View>:null}
+  {/* Quick path: once the day and place are set, create straight away; the rest keeps its usual values. */}
+  {step===1&&auth.token&&!DEMO_MODE?<View style={styles.quickCreate} testID="quick-create">
+   <Button title={busy?t('A criar…'):t('Criar jogo já')} disabled={busy||!auth.username||!form.sport} onPress={quickCreate}/>
+   <Text style={styles.note}>{t('Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».',
+    {players:form.maxParticipants||'—',price:paid?(form.price+' €'):t('grátis')})}</Text>
+  </View>:null}
   <View style={styles.actions}>
    {step>0?<Pressable accessibilityRole="button" accessibilityLabel={t('Anterior')} disabled={busy} hitSlop={6} onPress={()=>{setStep(current=>Math.max(0,current-1));setError('');}} style={styles.backBtn}>
     <Text style={styles.backText}>‹ {t('Anterior')}</Text></Pressable>:null}
-   <View style={{flex:1}}>{step<3?<Button title={t('Continuar')} disabled={busy} onPress={nextStep}/>:
-    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={confirm}/>}</View>
+   <View style={{flex:1}}>{step<3?<Button secondary={step===1&&!!auth.token&&!DEMO_MODE} title={step===1&&auth.token&&!DEMO_MODE?t('Mais opções'):t('Continuar')} disabled={busy} onPress={nextStep}/>:
+    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={()=>confirm()}/>}</View>
   </View>
  </Page>;
 }
 const styles=StyleSheet.create({
+ quickCreate:{gap:6,padding:12,borderRadius:14,borderWidth:1,borderColor:tc('rgba(45,212,191,.35)')},
  courtCheck:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,marginTop:6},
  courtBox:{width:24,height:24,borderRadius:7,borderWidth:2,borderColor:C.mint,alignItems:'center',justifyContent:'center'},
  courtBoxOn:{backgroundColor:C.mint},courtTick:{color:C.background,fontWeight:'900',fontSize:14},

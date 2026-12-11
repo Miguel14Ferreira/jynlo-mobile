@@ -98,7 +98,7 @@ test('preselected community cannot inherit an unsupported sport from a previous 
 
 test('confirmed session creation cannot be submitted twice after navigation fails',()=>{
  assert.match(source,/const confirmedCreation=useRef<\{id:number;identity:string\}\|null>\(null\)/);
- assert.match(source,/if\(step!==3\|\|locked\.current\|\|busy\|\|DEMO_MODE\|\|!auth\.token\|\|!auth\.username\|\|confirmedCreation\.current\)return/);
+ assert.match(source,/if\(\(step!==3&&!quick\)\|\|locked\.current\|\|busy\|\|DEMO_MODE\|\|!auth\.token\|\|!auth\.username\|\|confirmedCreation\.current\)return/);
  assert.match(source,/if\(locked\.current\|\|confirmedCreation\.current\|\|/);
  assert.match(source,/confirmedCreation\.current=\{id:result\.id,identity\}/);
  assert.match(source,/setCreatedId\(result\.id\)/);

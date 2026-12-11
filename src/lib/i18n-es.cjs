@@ -5751,5 +5751,8 @@ const ES={
  "Partilhada com a comunidade: os membros já a veem quando criam um jogo.":"Compartida con la comunidad: los miembros ya la ven al crear un partido.",
  "Deixaste de partilhar esta configuração.":"Has dejado de compartir esta configuración.",
  "Não foi possível partilhar a configuração. Tenta outra vez.":"No se pudo compartir la configuración. Inténtalo de nuevo.",
+ "Criar jogo já":"Crear partido ya",
+ "Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».":"Con el resto como está ahora ({players} jugadores, {price}). Para cambiar inscripciones, pago o invitados, usa «Más opciones».",
+ "grátis":"gratis",
 };
 module.exports={ES};

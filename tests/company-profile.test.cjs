@@ -133,3 +133,11 @@ test('configurations can be shared with the community and others see them read-o
  assert.match(c,/presetId!==null&&chosenPreset\?\.mine!==false\?<Button/);
  assert.match(read('src/lib/session-preset-api.ts'),/\/share`/);
 });
+
+test('quick create: «Criar jogo já» checks every step, then creates with the rest as it is (same as the web)',()=>{
+ const c=read('app/sessions/create.tsx');
+ assert.match(c,/function stepProblem\(n:number\):string\|null/);
+ assert.match(c,/for\(const n of \[0,1,2\]\)\{\n   const problem=stepProblem\(n\);\n   if\(problem\)\{setStep\(n\);setError\(problem\);return;\}/);
+ assert.match(c,/onPress=\{\(\)=>confirm\(\)\}/);
+ assert.match(c,/t\('Criar jogo já'\)/);
+});
