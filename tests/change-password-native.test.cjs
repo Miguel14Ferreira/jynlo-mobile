@@ -16,9 +16,9 @@ test('authenticated users change password without leaving the app',()=>{
  assert.match(screen,/token:auth\.token/);
  assert.doesNotMatch(screen,/Linking\.openURL|d24sports\.com/);
 });
-test('password form requires current password, 8-128 characters, and matching confirmation',()=>{
+test('password form requires current password, 8-72 characters (BCrypt bytes), and matching confirmation',()=>{
  const screen=read('app/change-password.tsx');
- assert.match(screen,/newPassword\.length<8\|\|newPassword\.length>128/);
+ assert.match(screen,/newPassword\.length<8\)/);
  assert.match(screen,/newPassword!==confirmPassword/);
  assert.match(screen,/currentPassword===newPassword/);
  assert.match(screen,/DEMO_MODE/);

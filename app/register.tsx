@@ -60,9 +60,9 @@ export default function RegisterScreen(){
    <Text style={styles.label}>{t('Email *')}</Text>
    <TextInput style={styles.input} value={email} onChangeText={setEmail} maxLength={254} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoCorrect={false} placeholder={t('o.teu@email.com')} placeholderTextColor={C.muted}/>
    <Text style={styles.label}>{t('Palavra-passe *')}</Text>
-   <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry maxLength={128} autoComplete="new-password" placeholder={t('Mínimo de 8 caracteres')} placeholderTextColor={C.muted}/>
+   <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry maxLength={72} autoComplete="new-password" placeholder={t('Mínimo de 8 caracteres')} placeholderTextColor={C.muted}/>
    <Text style={styles.label}>{t('Confirmar palavra-passe *')}</Text>
-   <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry maxLength={128} autoComplete="new-password" placeholder={t('Repetir palavra-passe')} placeholderTextColor={C.muted}/>
+   <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry maxLength={72} autoComplete="new-password" placeholder={t('Repetir palavra-passe')} placeholderTextColor={C.muted}/>
    <Text style={styles.label}>{t('Nome pelo qual queres ser tratado')}</Text>
    <TextInput style={styles.input} value={nickname} onChangeText={setNickname} maxLength={80} placeholder={t('Opcional')} placeholderTextColor={C.muted}/>
    <Text style={styles.label}>{t('Data de nascimento *')}</Text>

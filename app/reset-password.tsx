@@ -1,4 +1,5 @@
 import React,{useRef,useState} from 'react';
+import {passwordTooLong} from '../src/lib/password-rules';
 import {t} from '../src/lib/i18n';
 import {StyleSheet,Text,TextInput} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
@@ -26,8 +27,8 @@ export default function ResetPasswordScreen(){
  }
  async function finishReset(){
   if(requestInFlight.current)return;
-  if(!token.trim()||password.length<8||password.length>128||password!==confirmPassword){
-   setError(t('Introduz o código recebido por email e duas palavras-passe iguais (8 a 128 caracteres).'));return;
+  if(!token.trim()||password.length<8||passwordTooLong(password)||password!==confirmPassword){
+   setError(t('Introduz o código recebido por email e duas palavras-passe iguais (8 a 72 caracteres).'));return;
   }
   requestInFlight.current=true;setBusy(true);setError('');setMessage('');
   try{await confirmNativePasswordReset(token,password);setPassword('');setConfirmPassword('');setToken('');
@@ -48,9 +49,9 @@ export default function ResetPasswordScreen(){
   <Text style={styles.label}>{t('Token de recuperação')}</Text>
   <TextInput style={styles.input} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} placeholderTextColor={C.muted} placeholder={t('Token do email')}/>
   <Text style={styles.label}>{t('Nova palavra-passe')}</Text>
-  <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Mínimo 8 caracteres')}/>
+  <TextInput style={styles.input} value={password} onChangeText={setPassword} maxLength={72} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Mínimo 8 caracteres')}/>
   <Text style={styles.label}>{t('Confirmar nova palavra-passe')}</Text>
-  <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Repetir palavra-passe')}/>
+  <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} maxLength={72} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Repetir palavra-passe')}/>
   <Button title={busy?t('A guardar…'):t('Alterar palavra-passe')} disabled={busy} onPress={()=>{void finishReset();}}/>
   <Button title={t('Voltar ao login')} secondary onPress={()=>router.replace('/login')}/>
  </Page>;

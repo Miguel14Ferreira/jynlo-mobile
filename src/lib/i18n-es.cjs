@@ -5737,5 +5737,12 @@ const ES={
  "Novo jogo como o último":"Nuevo partido como el último",
  "Copia o último jogo ({sport}, {when}): só escolhes a data e crias.":"Copia el último partido ({sport}, {when}): solo eliges la fecha y lo creas.",
  "jogo":"partido",
+ "A palavra-passe tem de ter pelo menos 8 caracteres.":"La contraseña debe tener al menos 8 caracteres.",
+ "A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.":"La contraseña puede tener como máximo 72 caracteres (menos si lleva acentos o emojis). Elige una más corta.",
+ "A nova palavra-passe tem de ter pelo menos 8 caracteres.":"La nueva contraseña debe tener al menos 8 caracteres.",
+ "Entra outra vez com a nova palavra-passe.":"Vuelve a iniciar sesión con la nueva contraseña.",
+ "Entre 8 e 72 caracteres.":"Entre 8 y 72 caracteres.",
+ "Introduz o código recebido por email e duas palavras-passe iguais (8 a 72 caracteres).":"Introduce el código recibido por email y dos contraseñas iguales (8 a 72 caracteres).",
+ "OK":"OK",
 };
 module.exports={ES};

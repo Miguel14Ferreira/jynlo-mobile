@@ -114,3 +114,14 @@ test('community: «Novo jogo como o último» copies the latest game and goes st
  assert.match(create,/detail\.paymentMethod==='ONLINE'\|\|detail\.paymentMethod==='IN_PERSON'/);
  assert.match(read('app/sessions/[id].tsx'),/\{\.\.\.current,status:'CANCELLED'\}/);
 });
+
+test('passwords: at most 72 bytes everywhere, clear message, and after changing it you go back to «Entrar»',()=>{
+ const rules=read('src/lib/password-rules.ts');
+ assert.match(rules,/PASSWORD_MAX_BYTES=72/);
+ assert.match(rules,/c<0x80\?1:c<0x800\?2:c<0x10000\?3:4/);
+ assert.match(read('src/lib/native-registration.ts'),/passwordTooLong\(input\.password\)/);
+ const change=read('app/change-password.tsx');
+ assert.match(change,/auth\.logout\(\)\.finally\(\(\)=>router\.replace\('\/login'/);
+ assert.match(change,/e instanceof ApiError&&e\.status===400/);
+ assert.match(read('app/register.tsx'),/maxLength=\{72\}/);
+});

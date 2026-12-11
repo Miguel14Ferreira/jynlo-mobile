@@ -1,3 +1,4 @@
+import {passwordTooLong} from './password-rules';
 import {DEMO_MODE,request} from './api';
 
 export type NativeRegistrationInput={
@@ -23,7 +24,8 @@ export function validateNativeRegistration(input:{
  username:string;password:string;confirmPassword:string;email:string;dateOfBirth:string;country:string;acceptedLegalTerms:boolean;
 }):string|null{
  if(input.username.trim().length<3||input.username.trim().length>50)return 'O nome de utilizador deve ter entre 3 e 50 caracteres.';
- if(input.password.length<8||input.password.length>128)return 'A palavra-passe deve ter entre 8 e 128 caracteres.';
+ if(input.password.length<8)return 'A palavra-passe tem de ter pelo menos 8 caracteres.';
+ if(passwordTooLong(input.password))return 'A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.';
  if(input.password!==input.confirmPassword)return 'As palavras-passe não coincidem.';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())||input.email.trim().length>254)return 'Introduz um email válido.';
  if(!validAdultDate(input.dateOfBirth))return 'Tens de ter pelo menos 18 anos. Confirma a data no formato AAAA-MM-DD.';
