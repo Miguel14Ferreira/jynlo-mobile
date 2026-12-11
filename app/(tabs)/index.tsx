@@ -1683,8 +1683,12 @@ export default function JynloFeedHome(){
           {commentsLoading?<ActivityIndicator color={TEAL} style={{marginVertical:24}}/>:
             <ScrollView style={styles.commentsList} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.commentsListContent}>
               {comments.length?comments.map(c=><View key={c.id} style={styles.comment}>
-                <CircleAvatar name={c.authorUsername} image={c.authorProfilePicUrl} size={34}/>
-                <View style={{flex:1,gap:5}}><Text style={styles.commentAuthor}>@{c.authorUsername}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Ver perfil de {a}',{a:c.authorUsername})} hitSlop={6}
+                 onPress={()=>{closeComments();router.push({pathname:'/social/[username]',params:{username:c.authorUsername}});}}>
+                 <CircleAvatar name={c.authorUsername} image={c.authorProfilePicUrl} size={34}/></Pressable>
+                <View style={{flex:1,gap:5}}><Pressable testID="comment-author" accessibilityRole="button" accessibilityLabel={t('Ver perfil de {a}',{a:c.authorUsername})} style={{alignSelf:'flex-start'}} hitSlop={6}
+                 onPress={()=>{closeComments();router.push({pathname:'/social/[username]',params:{username:c.authorUsername}});}}>
+                 <Text style={styles.commentAuthor}>@{c.authorUsername}</Text></Pressable>
                   {editingComment===c.id?<><TextInput value={editCommentDraft} onChangeText={setEditCommentDraft}
                     maxLength={500} multiline style={styles.commentInput} placeholder={t('Editar comentário')} placeholderTextColor={MUTED}/>
                     <View style={{flexDirection:'row',gap:12}}>
