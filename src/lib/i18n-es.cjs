@@ -5704,5 +5704,7 @@ const ES={
   "Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.": "Si eliges una empresa, la instalación entra en ella en cuanto se apruebe la solicitud.",
   "Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.": "Para añadir una instalación, solicita gestionarla en su página («Gestionar esta instalación en Jynlo») en nombre de esta empresa. Cuando se apruebe, aparece aquí.",
   "Menções nos chats": "Menciones en los chats",
+  "Nome de utilizador ou email": "Usuario o email",
+  "Introduz o nome de utilizador ou o email.": "Introduce tu usuario o email.",
 };
 module.exports={ES};

@@ -41,7 +41,7 @@ export default function ConfirmEmailScreen(){
    autoCorrect={false} placeholder={t('Token recebido por email')} placeholderTextColor={C.muted}/>
   <Button title={busy?t('A confirmar…'):t('Confirmar email')} disabled={!token.trim()||busy} onPress={()=>{void confirm();}}/>
   <Text style={styles.label}>{t('Não recebeste o email?')}</Text>
-  <TextInput style={styles.input} value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} placeholder={t('Nome de utilizador')} placeholderTextColor={C.muted}/>
+  <TextInput style={styles.input} value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} placeholder={t('Nome de utilizador ou email')} placeholderTextColor={C.muted}/>
   <Button title={t('Reenviar confirmação')} secondary disabled={busy||!username.trim()||Date.now()-lastResend<60000} onPress={()=>{void resend();}}/>
   <Button title={t('Voltar ao login')} secondary onPress={()=>router.replace('/login')}/>
  </Page>;

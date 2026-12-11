@@ -5614,5 +5614,7 @@ const EN={
   "Se escolheres uma empresa, o recinto entra logo nela quando o pedido for aprovado.": "If you choose a company, the venue joins it as soon as the request is approved.",
   "Para juntar um recinto, pede a gestão dele na página do recinto («Gerir este recinto na Jynlo») em nome desta empresa. Quando for aprovado, entra logo aqui.": "To add a venue, request to manage it on the venue's page («Manage this venue on Jynlo») on behalf of this company. Once approved, it shows up here.",
   "Menções nos chats": "Mentions in chats",
+  "Nome de utilizador ou email": "Username or email",
+  "Introduz o nome de utilizador ou o email.": "Enter your username or email.",
 };
 module.exports={EN};

@@ -40,7 +40,7 @@ export async function registerNative(input:NativeRegistrationInput):Promise<void
 export async function resendRegistrationConfirmation(username:string):Promise<void>{
  if(DEMO_MODE)throw Error('Indisponível no modo de demonstração.');
  const cleaned=username.trim();
- if(!cleaned)throw Error('Introduz o nome de utilizador.');
+ if(!cleaned)throw Error('Introduz o nome de utilizador ou o email.');
  await request('/api/auth/register/resend-confirmation?username='+encodeURIComponent(cleaned),
   {method:'POST',body:null});
 }
