@@ -26,7 +26,7 @@ export function bookingStatusLabel(status:BookingStatus,forVenue:boolean):string
  * On a venue: book a free slot on Jynlo when the venue takes bookings, and
  * "Sou o responsável por este recinto" so the person running it can manage it.
  */
-export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{venueId:number;venueName?:string;token:string|null;sessionId:number|null}){
+export default function VenueJynloBooking({venueId,venueName,token,sessionId,onOffer}:{venueId:number;venueName?:string;token:string|null;sessionId:number|null;onOffer?:(offer:BookingOffer)=>void}){
  const router=useRouter();
  const {language}=useLanguage();
  const days=useMemo(()=>nextLisbonDays(14),[]);
@@ -55,7 +55,7 @@ export default function VenueJynloBooking({venueId,venueName,token,sessionId}:{v
 
  useEffect(()=>{
   let alive=true;setOffer(null);setStatus(null);setSlots(null);setPicked(null);
-  bookingOffer(venueId).then(o=>{if(!alive)return;setOffer(o);if(o.acceptsBookings)void loadSlots(days[0]??'');}).catch(()=>{/* optional */});
+  bookingOffer(venueId).then(o=>{if(!alive)return;setOffer(o);onOffer?.(o);if(o.acceptsBookings)void loadSlots(days[0]??'');}).catch(()=>{/* optional */});
   if(token)managementStatus(venueId,token).then(s=>{if(alive){setStatus(s);if(s.claimStatus==='PENDING'&&!s.manager)loadVerification();}}).catch(()=>{/* optional */});
   return()=>{alive=false;};
  },[venueId,token,loadSlots,days]);

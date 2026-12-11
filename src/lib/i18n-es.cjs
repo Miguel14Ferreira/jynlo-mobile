@@ -5723,5 +5723,6 @@ const ES={
  "Gere este recinto?":"¿Gestiona este recinto?",
  "Na Jynlo os jogadores já organizam jogos aqui. Queremos que, no futuro, também possam reservar o campo diretamente — sem custos para o recinto.":"En Jynlo los jugadores ya organizan partidos aquí. Queremos que, en el futuro, también puedan reservar la pista directamente, sin coste para el recinto.",
  "Fale connosco":"Contáctenos",
+ "Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:":"Todavía no se puede reservar este recinto a través de Jynlo — estamos trabajando en ello. Por ahora, contacta directamente con el recinto:",
 };
 module.exports={ES};

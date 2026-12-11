@@ -82,3 +82,11 @@ test('venue page invites whoever runs an unmanaged venue, in both signed-in and 
  assert.match(read('src/lib/i18n-en.cjs'),/Do you run this venue\?/);
  assert.match(read('src/lib/i18n-es.cjs'),/Gestiona este recinto/);
 });
+
+test('venue screen tells players Jynlo bookings are not there yet and shows the number on the call button',()=>{
+ const v=read('app/venues/[id].tsx');
+ assert.match(v,/jynloBook\?\.venueId===id&&!jynloBook\.accepts/);
+ assert.match(v,/callNumber\(booking\.url\)/);
+ assert.match(read('src/components/VenueJynloBooking.tsx'),/onOffer\?\.\(o\)/);
+ assert.match(read('src/lib/i18n-en.cjs'),/You can't book this venue through Jynlo yet/);
+});

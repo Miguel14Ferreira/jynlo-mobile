@@ -41,6 +41,9 @@ async function openExternal(url:string){
  try{await Linking.openURL(url);}
  catch{ /* The device may not have an app to open this kind of link. */ }
 }
+/** «912 345 678» from a tel: link, so the number is visible on the button. */
+function callNumber(telUrl:string){const raw=String(telUrl||'').replace(/^tel:/i,'');const m=raw.match(/^\+351(\d{3})(\d{3})(\d{3})$/);return m?`${m[1]} ${m[2]} ${m[3]}`:raw;}
+
 export default function VenueDetailScreen(){
  const auth=useAuth();
  const router=useRouter();
@@ -49,6 +52,7 @@ export default function VenueDetailScreen(){
  const id=typeof params.id==='string'&&/^[1-9]\d*$/.test(params.id)?Number(params.id):NaN;
  const [venue,setVenue]=useState<VenueSummary|null>(null);
  const [owner,setOwner]=useState<{id:number;name:string}|null>(null);
+ const [jynloBook,setJynloBook]=useState<{venueId:number;accepts:boolean}|null>(null);
  const [photos,setPhotos]=useState<VenuePhoto[]>([]);
  const [conditions,setConditions]=useState<VenueSportCondition[]>([]);
  const [rating,setRating]=useState<VenueRatingSummary|null>(null);
@@ -128,14 +132,15 @@ export default function VenueDetailScreen(){
    {owner?<Text style={styles.meta} accessibilityRole="link" onPress={()=>router.push({pathname:'/companies/public/[id]',params:{id:String(owner.id)}} as never)}>{t('Gerido por')} <Text style={{color:tc('#7cf6df'),fontWeight:'800'}}>{owner.name}</Text></Text>:null}
    {booking?.kind==='free'?<Text style={styles.free}>✓ {t('Acesso livre · não precisa de reserva')}</Text>:null}
    {booking?.kind==='link'?<Button title={t('Reservar campo')+' ↗'} onPress={()=>{void openExternal(booking.url);}}/>:null}
+   {booking?.kind==='phone'&&jynloBook?.venueId===id&&!jynloBook.accepts?<Text style={styles.meta} testID="venue-no-jynlo-booking">{t('Ainda não é possível reservar este recinto pela Jynlo — estamos a trabalhar para isso. Por agora, fala diretamente com o recinto:')}</Text>:null}
    {booking?.kind==='phone'?<View style={styles.bookRow}>
-    <Button title={''+t('Ligar para reservar')} onPress={()=>{void openExternal(booking.url);}}/>
+    <Button title={t('Ligar para reservar')+' · '+callNumber(booking.url)} onPress={()=>{void openExternal(booking.url);}}/>
     {booking.whatsapp?<Button title={t('WhatsApp')} secondary onPress={()=>{void openExternal(booking.whatsapp!);}}/>:null}
    </View>:null}
    {booking?.kind==='search'?<Button title={''+t('Procurar como reservar')} secondary onPress={()=>{void openExternal(booking.url);}}/>:null}
    {booking&&booking.kind!=='link'&&booking.kind!=='free'&&auth.token?<Button title={t('Sugerir link de reserva')} secondary
     onPress={()=>router.push({pathname:'/venues/[id]/suggest-edit',params:{id:String(id),field:'bookingUrl'}})}/>:null}
-   {!DEMO_MODE?<VenueJynloBooking venueId={id} venueName={venue?.name} token={auth.token} sessionId={bookingSession}/>:null}
+   {!DEMO_MODE?<VenueJynloBooking venueId={id} venueName={venue?.name} token={auth.token} sessionId={bookingSession} onOffer={o=>setJynloBook({venueId:o.venueId,accepts:o.acceptsBookings})}/>:null}
    {info('Modalidades',sportNames(venue.sports))}
    {info(t('Tipo de recinto'),venueTypeName(venue.venueType))}
    {info('Morada',venue.address)}
