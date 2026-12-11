@@ -16,3 +16,10 @@ test('map shows Tudo | Jogos | Recintos and venue actions like the web',()=>{
  assert.match(map,/pathname:'\/sessions\/create',params:\{venueId/);
  assert.match(map,/bookableOnly|zoomedOut/);
 });
+test('zoomed out the map loads every venue of the country once and big bubbles zoom in (same as the web)',()=>{
+ assert.match(src,/COUNTRY_AREA=\{minLat:29\.5,maxLat:42\.5,minLon:-31\.8,maxLon:-6\.0\}/);
+ assert.match(map,/zoomedOut\?COUNTRY_AREA:/);
+ assert.match(map,/mapVenues\(area,false\)/);
+ assert.match(map,/pin\.items\.length>VENUE_LIST_MAX/);
+ assert.doesNotMatch(map,/acceptsBookings\),center/);
+});

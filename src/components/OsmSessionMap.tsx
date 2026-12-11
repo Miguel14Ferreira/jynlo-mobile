@@ -2,7 +2,7 @@ import {tc} from '../lib/theme-mode';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {useRouter} from 'expo-router';
 import {useAuth} from '../lib/auth';
-import {ALL_VENUES_ZOOM,mapVenues,venueArea,type MapVenue} from '../lib/venue-map-api';
+import {ALL_VENUES_ZOOM,COUNTRY_AREA,VENUE_LIST_MAX,mapVenues,venueArea,type MapVenue} from '../lib/venue-map-api';
 import {Image,PanResponder,Pressable,StyleSheet,Text,View,type GestureResponderEvent} from 'react-native';
 import {t} from '../lib/i18n';
 import {C} from '../lib/theme';
@@ -98,18 +98,18 @@ export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:P
   const timer=setTimeout(()=>{
    const c=core.project(center.latitude,center.longitude,zoom);
    const nw=core.unproject(c.x-width/2,c.y-HEIGHT/2,zoom),se=core.unproject(c.x+width/2,c.y+HEIGHT/2,zoom);
-   const area=venueArea(nw.latitude,se.latitude,nw.longitude,se.longitude,center);
-   const key=[area.minLat,area.maxLat,area.minLon,area.maxLon].map(n=>n.toFixed(3)).join(',')+(zoomedOut?':b':'');
+   const area=zoomedOut?COUNTRY_AREA:venueArea(nw.latitude,se.latitude,nw.longitude,se.longitude,center);
+   const key=zoomedOut?'country':[area.minLat,area.maxLat,area.minLon,area.maxLon].map(n=>n.toFixed(3)).join(',');
    if(key===venueKey.current)return;
    venueKey.current=key;
-   mapVenues(area,zoomedOut).then(list=>{if(alive)setVenues(list);}).catch(()=>{venueKey.current='';});
+   mapVenues(area,false).then(list=>{if(alive)setVenues(list);}).catch(()=>{venueKey.current='';});
   },350);
   return()=>{alive=false;clearTimeout(timer);};
  },[center,zoom,width,layer,zoomedOut]);
 
  const tiles=core.tilesFor(center,zoom,width,HEIGHT);
  const pins=layer==='venues'?[]:core.pinsFor(sessions,center,zoom,width,HEIGHT,34);
- const venuePins=layer==='games'?[]:core.pinsFor(venues.filter(v=>!zoomedOut||v.acceptsBookings),center,zoom,width,HEIGHT,34);
+ const venuePins=layer==='games'?[]:core.pinsFor(venues,center,zoom,width,HEIGHT,34);
  const firstVenue=selectedVenues?.[0];
  const selectedVenuePin=firstVenue?venuePins.find(p=>p.items.some(i=>i.id===firstVenue.id)):null;
  const venueCardLeft=selectedVenuePin?Math.max(8,Math.min(width-248,selectedVenuePin.x-120)):0;
@@ -139,8 +139,8 @@ export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:P
    {tiles.map(tile=><Image key={tile.key} source={{uri:tile.url,headers:TILE_HEADERS}} style={[styles.tile,{left:tile.left,top:tile.top}]}/>)}
    {venuePins.map(pin=>{const book=pin.items.some(v=>v.acceptsBookings);const head=pin.items.find(v=>v.acceptsBookings)??pin.items[0]!;const many=pin.items.length>1;return <Pressable key={'v'+head.id} accessibilityRole="button"
      accessibilityLabel={many?t('Ver {n} recintos nesta zona',{n:pin.items.length}):t('Ver o recinto {name}',{name:head.name})}
-     onPress={()=>{setSelected(null);setSelectedVenues([...pin.items].sort((a,b)=>Number(b.acceptsBookings)-Number(a.acceptsBookings)||a.name.localeCompare(b.name,'pt')));}}
-     hitSlop={8} style={[styles.venuePin,many&&styles.venueCluster,book&&styles.venueBook,{left:pin.x-(many?18:13),top:pin.y-(many?36:26)}]}>
+     onPress={()=>{setSelected(null);if(pin.items.length>VENUE_LIST_MAX&&zoom<16){setSelectedVenues(null);const lat=pin.items.reduce((n,v)=>n+v.latitude,0)/pin.items.length,lon=pin.items.reduce((n,v)=>n+v.longitude,0)/pin.items.length;move({latitude:lat,longitude:lon},Math.min(16,zoom+2));return;}setSelectedVenues([...pin.items].sort((a,b)=>Number(b.acceptsBookings)-Number(a.acceptsBookings)||a.name.localeCompare(b.name,'pt')));}}
+     hitSlop={8} style={[styles.venuePin,many&&styles.venueCluster,book&&styles.venueBook,{left:pin.x-(many?(String(pin.items.length).length>2?24:18):13),top:pin.y-(many?36:26)}]}>
      <Text style={styles.venuePinText}>{many?pin.items.length:'⌂'}</Text>
    </Pressable>;})}
    {pins.map(pin=>{const head=pin.items[0]!;return <Pressable key={head.id} accessibilityRole="button"
@@ -191,7 +191,6 @@ export default function OsmSessionMap({sessions,onOpen,onRegion,onInteraction}:P
    </View>
   </View>
   <Text style={styles.credit}>{t('© OpenStreetMap contributors · Os jogos aparecem em zonas aproximadas; os recintos, na morada pública.')}</Text>
-  {layer!=='games'&&zoomedOut?<Text style={styles.credit}>{t('Com o mapa afastado só aparecem os recintos com reservas na Jynlo. Aproxima para veres todos.')}</Text>:null}
  </View>;
 }
 const styles=StyleSheet.create({
@@ -203,7 +202,7 @@ const styles=StyleSheet.create({
  layerText:{color:C.white,fontWeight:'800',fontSize:13},
  layerTextOn:{color:C.background},
  venuePin:{position:'absolute',width:26,height:26,borderRadius:7,borderWidth:2,borderColor:'#FFF7E6',backgroundColor:'#F59E0B',alignItems:'center',justifyContent:'center'},
- venueCluster:{width:36,height:36},
+ venueCluster:{minWidth:36,width:'auto',paddingHorizontal:7,borderRadius:18,height:36},
  venueBook:{backgroundColor:'#FB923C',borderColor:'#2CE0C6'},
  venuePinText:{color:'#3B2300',fontWeight:'900',fontSize:12},
  venueItem:{gap:2,paddingVertical:8,paddingRight:16},

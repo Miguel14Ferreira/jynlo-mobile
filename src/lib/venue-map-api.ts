@@ -2,8 +2,12 @@ import {DEMO_MODE,request} from './api';
 
 /** A venue on the «Jogar» map: at its public address (games use approximate zones). */
 export type MapVenue={id:number;name:string;city:string|null;sports:string|null;latitude:number;longitude:number;acceptsBookings:boolean};
-/** Below this zoom only the venues that take bookings in Jynlo are loaded (there are thousands). Same as the web. */
+/** Below this zoom the whole country is loaded once and grouped into bubbles; closer in, only the visible area. Same as the web. */
 export const ALL_VENUES_ZOOM=10;
+/** Portugal with the Azores and Madeira: one request covers every venue when the map is zoomed out. */
+export const COUNTRY_AREA={minLat:29.5,maxLat:42.5,minLon:-31.8,maxLon:-6.0};
+/** Tapping a bubble with more venues than this zooms in instead of listing them. */
+export const VENUE_LIST_MAX=25;
 
 /** The visible area, kept inside what the server accepts (about Portugal with the islands at most). */
 export function venueArea(lat1:number,lat2:number,lon1:number,lon2:number,centre:{latitude:number;longitude:number}){
