@@ -5668,5 +5668,8 @@ const EN={
   "Ganhou a Equipa B": "Team B won",
   "Vê o jogo na Jynlo:": "See the game on Jynlo:",
   "Partilhar resumo do jogo": "Share game recap",
+  "{n}% de chuva": "{n}% chance of rain",
+  "Previsão": "Forecast",
+  "Fonte: IPMA": "Source: IPMA",
 };
 module.exports={EN};

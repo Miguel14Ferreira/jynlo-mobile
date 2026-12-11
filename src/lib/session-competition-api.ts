@@ -70,3 +70,22 @@ export async function blockCommunityPlayer(communityId:number,player:string,days
  if(!Number.isSafeInteger(communityId)||communityId<=0)throw Error('Comunidade inválida.');
  return request<unknown>('/api/communities/'+communityId+'/player-blocks',{token,method:'POST',body:{player,days}});
 }
+
+export type SessionWeather={date:string;minC:number|null;maxC:number|null;rainChance:number|null;weatherType:number;
+ descriptionPt:string;descriptionEn:string;place:string;source:string};
+/** IPMA forecast for an outdoor game in the next 5 days; null when there is none (204). */
+export async function sessionWeather(sessionId:number,token:string|null):Promise<SessionWeather|null>{
+ if(!Number.isSafeInteger(sessionId)||sessionId<=0||!token||DEMO_MODE)return null;
+ const w=await request<SessionWeather|null>('/api/sessions/'+sessionId+'/weather',{token});
+ return w&&typeof w==='object'&&w.weatherType>0?w:null;
+}
+/** «8°–15° · Períodos de chuva · 81% de chuva». */
+export function weatherLine(w:SessionWeather|null,english:boolean,rainLabel:(n:number)=>string):string{
+ if(!w)return '';
+ const parts:string[]=[];
+ if(w.minC!=null&&w.maxC!=null)parts.push(w.minC+'°–'+w.maxC+'°');
+ const d=english?(w.descriptionEn||w.descriptionPt):w.descriptionPt;
+ if(d)parts.push(d);
+ if(w.rainChance!=null&&w.rainChance>=20)parts.push(rainLabel(w.rainChance));
+ return parts.join(' · ');
+}

@@ -5758,5 +5758,8 @@ const ES={
   "Ganhou a Equipa B": "Ganó el Equipo B",
   "Vê o jogo na Jynlo:": "Mira el partido en Jynlo:",
   "Partilhar resumo do jogo": "Compartir resumen del partido",
+  "{n}% de chuva": "{n}% de lluvia",
+  "Previsão": "Previsión",
+  "Fonte: IPMA": "Fuente: IPMA",
 };
 module.exports={ES};

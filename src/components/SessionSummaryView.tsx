@@ -5,7 +5,8 @@ import {Glyph} from './Glyph';
 import {SportIcon} from './SportIcon';
 import {sportFamily} from '../lib/competition-settings-core.cjs';
 import {Image,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
-import {sessionOfficialResult} from '../lib/session-competition-api';
+import {sessionOfficialResult,sessionWeather,weatherLine,type SessionWeather} from '../lib/session-competition-api';
+import {currentLocale} from '../lib/i18n';
 import Svg,{Defs,LinearGradient,Rect,Stop} from 'react-native-svg';
 import {resolveJynloMedia} from '../lib/social-feed-api';
 import {useRouter} from 'expo-router';
@@ -132,6 +133,14 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const [score,setScore]=useState<{a:number;b:number}|null>(null);
  const [outcome,setOutcome]=useState<'A'|'B'|'DRAW'|null>(null);
  const [goals,setGoals]=useState<number|null>(null);
+ // IPMA forecast (outdoor games, next 5 days): the server decides; nothing shown otherwise.
+ const [weather,setWeather]=useState<SessionWeather|null>(null);
+ useEffect(()=>{
+  if(!token||s.status==='CANCELLED'||Date.parse(s.gameDate)<Date.now()-3*3600_000)return;let live=true;
+  sessionWeather(s.id,token).then(w=>{if(live)setWeather(w);}).catch(()=>{});
+  return()=>{live=false;};
+ },[s.id,token,s.status,s.gameDate]);
+ const weatherText=weatherLine(weather,currentLocale().startsWith('en'),n=>t('{n}% de chuva',{n}));
  // Once the game has been played, the board shows the official score (when one was recorded).
  useEffect(()=>{
   if(!started||!token||!hasTeams||resultOpen)return;let live=true;
@@ -186,6 +195,8 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <Text maxFontSizeMultiplier={1.15} style={styles.heroTime}>{when?.time||'—'}</Text>
    {place?<View style={styles.heroPlace}><Glyph name="location-outline" size={15} color={tc('#D4F6F2')}/><Text style={styles.heroPlaceText} numberOfLines={2}>{place}{s.canSeeExactAddress&&s.address&&s.address!==place?' · '+s.address:''}</Text></View>:null}
    {mapsUrl?<Pressable accessibilityRole="link" onPress={()=>void Linking.openURL(mapsUrl)}><Text style={styles.heroLink}>{t('Abrir no Google Maps')} ↗</Text></Pressable>:null}
+   {weatherText?<View style={styles.heroPlace} testID="session-weather"><Glyph name="partly-sunny-outline" size={15} color={tc('#D4F6F2')}/>
+    <Text style={styles.heroPlaceText} numberOfLines={2}>{t('Previsão')}: {weatherText} <Text style={styles.heroLink} accessibilityRole="link" onPress={()=>void Linking.openURL('https://www.ipma.pt')}>{t('Fonte: IPMA')}</Text></Text></View>:null}
   </View>
   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
   <Text style={styles.hint}>{kind}{communities?' · '+communities:''}{s.creatorUsername?' · ':''}{s.creatorUsername?<Text style={styles.link} onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>@{s.creatorUsername}</Text>:null}</Text>
