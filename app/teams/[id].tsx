@@ -25,10 +25,12 @@ import {sportsTeamCommunities,answerTeamCommunityMembership,removeTeamCommunityM
 import {sportName} from '../../src/lib/sport-names.cjs';
 import {GroupCallBar} from '../../src/components/GroupCallBar';
 import {ConversationMembersLine} from '../../src/components/ConversationMembersLine';
+import {GroupChatDetails} from '../../src/components/GroupChatDetails';
 
 export default function TeamDetail(){
  const {id,tab}=useLocalSearchParams<{id:string;tab?:string}>(),router=useRouter(),auth=useAuth();
  const teamId=Number(id);const [team,setTeam]=useState<SportsTeam|null>(null);
+ const [teamDetailsOpen,setTeamDetailsOpen]=useState(false);
  // Alerts and the Messages list open the team chat directly.
  const [activeTab,setActiveTab]=useState<'OVERVIEW'|'TROPHIES'|'FEED'|'CHAT'|'CHALLENGES'|'BRANDING'>(tab==='CHAT'?'CHAT':tab==='FEED'?'FEED':'OVERVIEW');
  const tabRail=useRef<React.ElementRef<typeof ScrollView>|null>(null),tabPositions=useRef<Record<string,number>>({});
@@ -747,10 +749,11 @@ export default function TeamDetail(){
    {activeTab==='CHAT'?<View style={styles.panel}><Text style={styles.heading}>{t('Mensagens da equipa')}</Text>
     {team.chatEnabled&&isMember&&auth.token&&teamId>0?<>
      <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
-      <View style={{flex:1}}><ConversationMembersLine kind="team" id={teamId} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>
+      <View style={{flex:1}}><ConversationMembersLine kind="team" id={teamId} token={auth.token} me={auth.username??''} style={{fontSize:13}} onPress={()=>setTeamDetailsOpen(true)}/></View>
       <CallButtons group={{kind:'team',id:teamId}} title={team.name}/>
      </View>
      <GroupCallBar kind="team" id={teamId} title={team.name} token={auth.token}/>
+     <GroupChatDetails visible={teamDetailsOpen} onClose={()=>setTeamDetailsOpen(false)} kind="team" id={teamId} token={auth.token} title={team.name} files={[]}/>
     </>:null}
     {team.chatEnabled&&isMember&&auth.token?<Pressable accessibilityRole="button" disabled={chatMuteBusy} onPress={()=>{void toggleChatMute();}}
      accessibilityLabel={chatMuted?t('Ativar avisos do chat da equipa'):t('Silenciar o chat da equipa')} style={styles.muteChip}>

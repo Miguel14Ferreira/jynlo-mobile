@@ -29,6 +29,7 @@ import {GroupCallBar} from './GroupCallBar';
 import ChatVoiceComposer from './ChatVoiceComposer';
 import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
+import {GroupChatDetails} from './GroupChatDetails';
 import {Button,DemoBanner,Loader,Message} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
@@ -120,6 +121,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
  const [canSendPhoto,setCanSendPhoto]=useState(false),[uploading,setUploading]=useState(false);
  const [attachmentsOpen,setAttachmentsOpen]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
+ const [detailsOpen,setDetailsOpen]=useState(false);
  const [refreshWarning,setRefreshWarning]=useState('');
  const [muted,setMuted]=useState(false),[muteKnown,setMuteKnown]=useState(false),[muteBusy,setMuteBusy]=useState(false);
  const [muteError,setMuteError]=useState(''),[locationBusy,setLocationBusy]=useState(false);
@@ -700,12 +702,15 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
    <DemoBanner/>
    <View style={styles.header}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Voltar')} onPress={()=>router.back()} style={styles.headerIcon}><JynloIcon name="back" size={23} color={C.white}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Detalhes do grupo')} disabled={accessRevoked||!auth.token}
+      onPress={()=>setDetailsOpen(true)} style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:10}}>
     <View style={styles.headerAvatar}><JynloIcon name="community" size={22} color={C.mint}/></View>
     <View style={{flex:1,minWidth:0}}>
      <Text maxFontSizeMultiplier={1.2} style={styles.headerTitle} numberOfLines={1}>{name}</Text>
-     {connection==='online'&&auth.token&&id>0?<ConversationMembersLine kind="community" id={id} token={auth.token} me={auth.username??''}/>
+     {connection==='online'&&auth.token&&id>0?<ConversationMembersLine kind="community" id={id} token={auth.token} me={auth.username??''} onPress={()=>setDetailsOpen(true)}/>
       :<Text maxFontSizeMultiplier={1.2} style={styles.headerStatus} numberOfLines={1}>{status}</Text>}
     </View>
+    </Pressable>
     {auth.token&&!accessRevoked&&id>0?<CallButtons group={{kind:'community',id}} title={name||t('Comunidade')}/>:null}
     <Pressable accessibilityRole="button" accessibilityState={{expanded:searchOpen}} accessibilityLabel={searchOpen?t('Fechar pesquisa'):t('Pesquisar no chat')}
       onPress={()=>setSearchOpen(value=>!value)} style={styles.headerIcon}><JynloIcon name={searchOpen?'close':'search'} size={22} color={C.mint}/></Pressable>
@@ -713,6 +718,11 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
       disabled={muteBusy} onPress={toggleMute} style={styles.headerIcon}>
       <JynloIcon name="notifications" size={22} color={muted?C.muted:C.mint} active={!muted}/></Pressable>:null}
    </View>
+   <GroupChatDetails visible={detailsOpen} onClose={()=>setDetailsOpen(false)} kind="community" id={id} token={auth.token} title={name||t('Comunidade')}
+    open={{label:t('Comunidade'),icon:'community',onPress:()=>router.push({pathname:'/communities/[id]',params:{id:String(id)}})}}
+    onSearch={()=>setSearchOpen(true)}
+    mute={auth.token&&muteKnown&&!accessRevoked?{muted,busy:muteBusy,onToggle:toggleMute}:null}
+    files={messages.filter(m=>!m.deletedAt).flatMap(m=>chatAttachmentList(m).map(a=>({messageId:m.id,...a}))).reverse()}/>
    {searchOpen?<View style={styles.searchWrap}><ChatSearchPanel kind="community" conversationId={String(id)} token={auth.token} enabled={!accessRevoked}/></View>:null}
    {auth.token&&!accessRevoked&&id>0?<GroupCallBar kind="community" id={id} title={name||t('Comunidade')} token={auth.token}/>:null}
    {alerts}

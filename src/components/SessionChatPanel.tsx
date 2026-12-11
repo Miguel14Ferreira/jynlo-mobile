@@ -24,6 +24,7 @@ import ChatVoiceComposer from './ChatVoiceComposer';
 import {Glyph} from './Glyph';
 import {CallButtons} from './CallButtons';
 import {ConversationMembersLine} from './ConversationMembersLine';
+import {GroupChatDetails} from './GroupChatDetails';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
@@ -53,6 +54,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const auth=useAuth(),router=useRouter();
  useChatViewing('session',Number.isSafeInteger(id)&&id>0?id:null,auth.token);
  const [entries,setEntries]=useState<SessionChatEntry[]>([]);
+ const [detailsOpen,setDetailsOpen]=useState(false);
  const [uncertainSend,setUncertainSend]=useState<{identity:string;body:string;replyId:number|null}|null>(null);
  const uncertainSendRef=useRef<{identity:string;body:string;replyId:number|null}|null>(null);
  // Keep embedded message history readable as the Android keyboard opens.
@@ -479,7 +481,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const content=<>{!embedded?<DemoBanner/>:null}
   {embedded?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Conversa do jogo')}</Text>:null}
   <View style={styles.headerRow}>
-   {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}}/></View>:null}
+   {auth.token&&id>0?<View style={{flex:1,minWidth:0}}><ConversationMembersLine kind="session" id={id} token={auth.token} me={auth.username??''} style={{fontSize:13}} onPress={()=>setDetailsOpen(true)}/></View>:null}
    <ChatSearchPanel kind="session" conversationId={String(id)} token={auth.token} enabled={!closed}/>
    {auth.token&&id>0&&!closed?<CallButtons group={{kind:'session',id}} title={t('Conversa do jogo')}/>:null}
    {auth.token&&muteKnown&&!closed?<Pressable accessibilityRole="button" disabled={muteBusy} onPress={toggleMute} style={styles.muteIcon}
@@ -488,6 +490,10 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
   </View>
   {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
   {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
+  <GroupChatDetails visible={detailsOpen} onClose={()=>setDetailsOpen(false)} kind="session" id={id} token={auth.token} title={t('Conversa do jogo')}
+   open={embedded?undefined:{label:t('Jogo'),icon:'session',onPress:()=>router.push({pathname:'/sessions/[id]',params:{id:String(id)}})}}
+   mute={auth.token&&muteKnown&&!closed?{muted,busy:muteBusy,onToggle:toggleMute}:null}
+   files={entries.filter(m=>!m.deletedAt).flatMap(m=>chatAttachmentList(m).map(a=>({messageId:m.id,...a}))).reverse()}/>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {muteError&&!closed?<Message tone="error">{muteError}</Message>:null}
   {loading?<Loader/>:null}{error?<Message tone="error">{error}</Message>:null}

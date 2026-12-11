@@ -8,7 +8,9 @@ import {resolveJynloMedia} from '../lib/social-feed-api';
 import {conversationMembers,membersLine,type ConversationMember,type GroupCallKind} from '../lib/direct-call-api';
 
 /** The members line under a group chat's name; tapping it opens the full list. */
-export function ConversationMembersLine({kind,id,token,me,style}:{kind:GroupCallKind;id:string|number;token:string|null;me:string;style?:object}){
+export function ConversationMembersLine({kind,id,token,me,style,onPress}:{kind:GroupCallKind;id:string|number;token:string|null;me:string;style?:object;
+ /** Opens the group's «Detalhes» instead of the small members sheet. */
+ onPress?:()=>void}){
  const router=useRouter();
  const [data,setData]=useState<{total:number;members:ConversationMember[]}|null>(null);
  const [open,setOpen]=useState(false);
@@ -21,7 +23,7 @@ export function ConversationMembersLine({kind,id,token,me,style}:{kind:GroupCall
  const line=data?membersLine(data.total,data.members,me,t):'';
  if(!line)return null;
  return <>
-  <Pressable accessibilityRole="button" accessibilityLabel={t('Ver membros')} onPress={()=>setOpen(true)}>
+  <Pressable accessibilityRole="button" accessibilityLabel={onPress?t('Detalhes do grupo'):t('Ver membros')} onPress={()=>{if(onPress)onPress();else setOpen(true);}}>
    <Text style={[styles.line,style]} numberOfLines={1}>{line}</Text>
   </Pressable>
   <Modal visible={open} transparent animationType="fade" onRequestClose={()=>setOpen(false)}>
