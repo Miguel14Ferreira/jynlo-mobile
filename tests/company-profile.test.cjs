@@ -64,3 +64,12 @@ test('share sheet: several conversations at once, note, copy link and WhatsApp, 
  assert.match(sheet,/Clipboard\.setStringAsync\(link\)/);
  assert.match(read('src/lib/share-api.ts'),/\/api\/share\/targets/);
 });
+
+test('falta um: organiser switch on the game screen and the new notice in preferences',()=>{
+ const screen=read('app/sessions/[id].tsx');
+ assert.match(screen,/Procurar substitutos automaticamente/);
+ assert.match(screen,/setAutoFill\(id,value,token\)/);
+ assert.match(read('src/lib/spot-fill-api.ts'),/\/auto-fill/);
+ const {PREFERENCE_TYPES}=require('../src/lib/notification-preferences-core.cjs');
+ assert.ok(PREFERENCE_TYPES.includes('SESSION_SPOT_OPEN'));
+});

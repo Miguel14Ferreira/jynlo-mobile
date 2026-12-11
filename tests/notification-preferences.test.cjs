@@ -5,9 +5,9 @@ const fs=require('node:fs');const path=require('node:path');
 const read=f=>untranslate(fs.readFileSync(path.join(__dirname,'..',f),'utf8'));
 const core=require('../src/lib/notification-preferences-core.cjs');
 
-test('same 35 types as the web, each with a label, no duplicates',()=>{
- assert.equal(core.PREFERENCE_TYPES.length,35);
- assert.equal(new Set(core.PREFERENCE_TYPES).size,35);
+test('same 36 types as the web, each with a label, no duplicates',()=>{
+ assert.equal(core.PREFERENCE_TYPES.length,36);
+ assert.equal(new Set(core.PREFERENCE_TYPES).size,36);
  // Cross-check with the web only when both repositories are checked out side by side.
  const webFile=path.join(__dirname,'../../jynlo-web-fe/src/app/pages/notifications/notifications.component.ts');
  const web=fs.existsSync(webFile)?untranslate(fs.readFileSync(webFile,'utf8')):'';

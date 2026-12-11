@@ -5627,5 +5627,8 @@ const EN={
   "Enviado para {n} conversas ✓": "Sent to {n} conversations ✓",
   "Não foi possível enviar para: {names}": "Couldn't send to: {names}",
   "Podes enviar a até 15 conversas de cada vez.": "You can send to up to 15 conversations at a time.",
+  "Falta um: lugares livres em jogos do teu círculo ou perto de ti": "One player short: free spots in games from your circle or near you",
+  "Procurar substitutos automaticamente": "Look for replacements automatically",
+  "Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.": "If someone leaves and there is no waiting list, Jynlo tells your contacts and the community, then players nearby (public games only). The first to join gets the spot.",
 };
 module.exports={EN};

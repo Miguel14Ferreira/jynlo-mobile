@@ -5717,5 +5717,8 @@ const ES={
   "Enviado para {n} conversas ✓": "Enviado a {n} conversaciones ✓",
   "Não foi possível enviar para: {names}": "No se pudo enviar a: {names}",
   "Podes enviar a até 15 conversas de cada vez.": "Puedes enviar a hasta 15 conversaciones a la vez.",
+  "Falta um: lugares livres em jogos do teu círculo ou perto de ti": "Falta uno: plazas libres en partidos de tu círculo o cerca de ti",
+  "Procurar substitutos automaticamente": "Buscar sustitutos automáticamente",
+  "Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.": "Si alguien se va y no hay lista de espera, Jynlo avisa a tus contactos y a la comunidad, y después a jugadores cercanos (solo partidos públicos). El primero en entrar se queda la plaza.",
 };
 module.exports={ES};

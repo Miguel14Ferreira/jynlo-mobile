@@ -7,7 +7,8 @@ import {gameResultFormat} from '../../src/lib/session-competition-result.cjs';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {sessionShareUrl} from '../../src/lib/share-links.cjs';
 import {t} from '../../src/lib/i18n';
-import {Alert,AppState,Image,Pressable,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,AppState,Image,Pressable,Share,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
+import {autoFillStatus,setAutoFill} from '../../src/lib/spot-fill-api';
 import {watchSession} from '../../src/lib/session-live';
 import GuestPayPick from '../../src/components/GuestPayPick';
 import * as WebBrowser from 'expo-web-browser';
@@ -108,6 +109,13 @@ export default function SessionScreen(){
   const teamsInFlight=useRef(false),teamsOperation=useRef(0);
   const [teamsMessage,setTeamsMessage]=useState('');
   const owner=isOrganizer(detail,auth.username);
+ const [autoFill,setAutoFillState]=useState(true),[autoFillBusy,setAutoFillBusy]=useState(false);
+ useEffect(()=>{
+  if(!owner||!auth.token||!id)return;
+  let alive=true;
+  void autoFillStatus(id,auth.token).then(r=>{if(alive)setAutoFillState(r?.enabled!==false);}).catch(()=>{});
+  return()=>{alive=false;};
+ },[owner,auth.token,id]);
   /** Administrators can withdraw a game that should not be public (test games, abuse). */
   const [isAdmin,setIsAdmin]=useState(false);
   useEffect(()=>{if(!auth.token||DEMO_MODE){setIsAdmin(false);return;}let alive=true;
@@ -742,6 +750,15 @@ export default function SessionScreen(){
       </View>:null}
       {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()?<View style={styles.panel}>
         <Eyebrow>{t('FERRAMENTAS DO ORGANIZADOR')}</Eyebrow>
+        <View style={styles.autoFill}>
+         <View style={{flex:1,gap:2}}>
+          <Text style={styles.autoFillTitle}>{t('Procurar substitutos automaticamente')}</Text>
+          <Text style={styles.hint}>{t('Se alguém sair e não houver lista de espera, a Jynlo avisa os teus contactos e a comunidade, e depois jogadores perto (só em jogos públicos). O primeiro a entrar fica com o lugar.')}</Text>
+         </View>
+         <Switch value={autoFill} disabled={autoFillBusy} accessibilityLabel={t('Procurar substitutos automaticamente')}
+          onValueChange={value=>{const token=auth.token;if(!token)return;const before=autoFill;setAutoFillState(value);setAutoFillBusy(true);
+           void setAutoFill(id,value,token).then(r=>setAutoFillState(r?.enabled??value)).catch(()=>setAutoFillState(before)).finally(()=>setAutoFillBusy(false));}}/>
+        </View>
         <Button title={t('Editar dados do jogo')} secondary disabled={busy||loading}
           onPress={()=>router.push({pathname:'/sessions/[id]/edit',params:{id:String(id)}})}/>
         <Button title={t('Partilhar convite do jogo')} secondary onPress={share}/>
@@ -943,6 +960,8 @@ export default function SessionScreen(){
   </Page>;
 }
 const styles=StyleSheet.create({
+ autoFill:{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderRadius:12,borderWidth:1,borderColor:C.border},
+ autoFillTitle:{color:C.white,fontWeight:'800'},
   switchLink:{color:C.muted,fontSize:13,textAlign:'center',textDecorationLine:'underline',paddingTop:4},
  teamPlayerName:{color:C.white,fontSize:15,fontWeight:'800'},teamPlayerHandle:{color:C.muted,fontSize:12},
  levelLine:{color:C.mint,fontSize:13,fontWeight:'800'},
