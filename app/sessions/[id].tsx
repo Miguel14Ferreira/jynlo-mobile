@@ -35,6 +35,7 @@ import {JynloIcon} from '../../src/components/JynloIcon';
 import SessionChatPanel from '../../src/components/SessionChatPanel';
 import SessionMemoriesPanel from '../../src/components/SessionMemoriesPanel';
 import SessionLocationPanel from '../../src/components/SessionLocationPanel';
+import SessionZoneMiniMap from '../../src/components/SessionZoneMiniMap';
 import SessionPaymentsPanel from '../../src/components/SessionPaymentsPanel';
 import SessionSummaryView from '../../src/components/SessionSummaryView';
 import PreviousUnpaidWarning from '../../src/components/PreviousUnpaidWarning';
@@ -667,6 +668,7 @@ export default function SessionScreen(){
       {detail&&auth.token&&(owner||detail.joined)&&s.status!=='CANCELLED'?
         <SessionCourtBooking sessionId={id} token={auth.token} venueId={detail.venue?.id??null}
           past={typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()}/>:null}
+      {!detail&&preview&&preview.approxLatitude!=null&&preview.approxLongitude!=null?<SessionZoneMiniMap latitude={preview.approxLatitude} longitude={preview.approxLongitude}/>:null}
       {detail?<SessionLocationPanel session={detail} token={auth.token}
          canEdit={owner} onSaved={updated=>{setDetail(updated);setFeedback(t('Localização Google Maps atualizada.'));}}/>:null}
       {detail&&auth.token&&(owner||detail.joined)&&s.status!=='CANCELLED'&&

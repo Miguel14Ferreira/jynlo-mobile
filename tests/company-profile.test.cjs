@@ -99,3 +99,9 @@ test('game screen shows who is playing (faces for signed-in people, only how man
  assert.match(c,/Entra para veres quem são/);
  assert.match(read('src/lib/whos-going.ts'),/\/whos-going/);
 });
+
+test('visitors see a small map of the game zone (never a pin), same as the web',()=>{
+ const m=read('src/components/SessionZoneMiniMap.tsx');
+ assert.doesNotMatch(m,/Marker/);
+ assert.match(read('app/sessions/[id].tsx'),/<SessionZoneMiniMap latitude=\{preview\.approxLatitude\}/);
+});

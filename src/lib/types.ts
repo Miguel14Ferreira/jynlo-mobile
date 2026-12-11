@@ -30,6 +30,9 @@ export interface SessionSummary {
 }
 export interface PublicSessionPreview {
   id: number;
+  /** Centre of the coarse zone (never the exact place), for a small map of the area. */
+  approxLatitude?: number | null;
+  approxLongitude?: number | null;
   sport: string | null;
   city: string | null;
   gameDate: string | null;

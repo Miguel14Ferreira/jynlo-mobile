@@ -5641,5 +5641,6 @@ const EN={
  "{names} vai jogar.":"{names} is playing.",
  "{names} vão jogar.":"{names} are playing.",
  "{names} e mais {n} vão jogar.":"{names} and {n} more are playing.",
+ "Zona aproximada. A morada exata aparece depois de entrares no jogo.":"Approximate area. The exact address shows once you join the game.",
 };
 module.exports={EN};
