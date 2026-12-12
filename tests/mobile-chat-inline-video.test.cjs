@@ -13,3 +13,10 @@ test('chat videos play inside the message; full screen only on request', ()=>{
   assert.match(v,/testID="chat-inline-video-fullscreen"/);
   assert.doesNotMatch(v,/mediaRequestSource|Authorization/);
 });
+
+test('full-screen chat video keeps its controls above the Android navigation buttons', ()=>{
+  const a=read('src/components/SecureChatAttachment.tsx');
+  assert.match(a,/<SafeAreaView edges=\{\['top','bottom','left','right'\]\} style=\{styles\.videoModal\}>/);
+  assert.match(a,/statusBarTranslucent navigationBarTranslucent>/);
+  assert.doesNotMatch(a,/videoClose:\{position:'absolute'/);
+});

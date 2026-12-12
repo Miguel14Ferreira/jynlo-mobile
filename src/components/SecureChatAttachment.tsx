@@ -2,6 +2,7 @@ import {tc} from '../lib/theme-mode';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {AppState,Image,Modal,Pressable,StyleSheet,Text,View} from 'react-native';
+import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import {File,Paths} from 'expo-file-system';
 import {fetch as expoFetch} from 'expo/fetch';
 import {useAudioPlayer,useAudioPlayerStatus} from 'expo-audio';
@@ -226,12 +227,19 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   </Pressable>:null}
   {mime?.startsWith('image/')&&uri?<Pressable accessibilityRole="button" accessibilityLabel={t('Ampliar fotografia recebida')} onPress={()=>setExpanded(true)}><Image source={{uri}} resizeMode="cover" style={styles.inlineImage}/></Pressable>:null}
   {/* Full screen, outside the message bubble: its long-press (reactions) no longer swallows the player's taps. */}
-  <Modal visible={isVideo(mime)&&!!uri&&expanded} animationType="fade" onRequestClose={()=>setExpanded(false)} supportedOrientations={['portrait','landscape']}>
-   <View style={styles.videoModal}>
-    {isVideo(mime)&&uri&&expanded?<Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}><ChatVideo uri={uri} autoPlay fill/></Suspense>:null}
+  <Modal visible={isVideo(mime)&&!!uri&&expanded} animationType="fade" onRequestClose={()=>setExpanded(false)} supportedOrientations={['portrait','landscape']}
+   statusBarTranslucent navigationBarTranslucent>
+   {/* Own safe-area inside the Modal: the player's bottom bar (time, settings, full screen)
+       must sit above Android's navigation buttons, never under them. */}
+   <SafeAreaProvider>
+   <SafeAreaView edges={['top','bottom','left','right']} style={styles.videoModal}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar vídeo')} onPress={()=>setExpanded(false)} style={styles.videoClose} hitSlop={10}>
      <Text style={styles.videoCloseText}>✕ {t('Fechar vídeo')}</Text></Pressable>
-   </View>
+    <View style={styles.videoStage}>
+     {isVideo(mime)&&uri&&expanded?<Suspense fallback={<Text style={styles.note}>{t('A preparar reprodução…')}</Text>}><ChatVideo uri={uri} autoPlay fill/></Suspense>:null}
+    </View>
+   </SafeAreaView>
+   </SafeAreaProvider>
   </Modal>
   {error?<Text style={styles.error}>{error}</Text>:null}
   {isDocument(mime)&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar documento temporário')}</Text></Pressable>:null}
@@ -250,7 +258,8 @@ const clock=(sec:number)=>{const s=Math.max(0,Math.floor(sec));return Math.floor
 const VOICE_BARS=[8,14,20,12,24,16,10,22,28,18,12,26,20,14,24,10,18,26,16,12,22,14,8,18,24,12,16,10];
 const styles=StyleSheet.create({
  videoModal:{flex:1,backgroundColor:'#000',justifyContent:'center'},
- videoClose:{position:'absolute',top:48,right:16,paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:'rgba(0,0,0,.6)'},
+ videoStage:{flex:1,justifyContent:'center'},
+ videoClose:{alignSelf:'flex-end',marginTop:8,marginRight:16,marginBottom:8,paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:'rgba(0,0,0,.6)'},
  videoCloseText:{color:'#fff',fontWeight:'800'},
  voice:{flexDirection:'row',alignItems:'center',gap:10,minWidth:230,paddingVertical:4},
  voicePlay:{width:42,height:42,borderRadius:21,backgroundColor:C.mint,alignItems:'center',justifyContent:'center'},
