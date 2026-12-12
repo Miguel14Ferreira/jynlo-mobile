@@ -950,14 +950,16 @@ export default function JynloFeedHome(){
   const visibleStoryGroups=identityMatches?storyGroups:[];
   // People live right now go first in the stories rail, with a red "AO VIVO" ring.
   const [livesNow,setLivesNow]=useState<PersonalLiveEvent[]>([]);
-  useEffect(()=>{
+  // Asked again every time the home screen comes back (e.g. right after ending your own live),
+  // and every 15 s while it stays open.
+  useFocusEffect(useCallback(()=>{
     if(!auth.token){setLivesNow([]);return;}
     const token=auth.token;let alive=true;
     const load=()=>{if(AppState.currentState!=='active')return;
       void activePersonalLives(token).then(items=>{if(alive)setLivesNow(items.filter(item=>item.status==='LIVE'));}).catch(()=>{});};
-    load();const timer=setInterval(load,30000);
+    load();const timer=setInterval(load,15000);
     return()=>{alive=false;clearInterval(timer);};
-  },[auth.token]);
+  },[auth.token]));
   const visibleLives=identityMatches?livesNow:[];
   const visiblePosts=identityMatches&&hiddenReady?posts.filter(item=>{
     const key=feedEntryKey(item);return !key||!hiddenKeys.includes(key);

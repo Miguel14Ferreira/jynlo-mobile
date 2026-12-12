@@ -2,7 +2,8 @@ import {tc} from '../../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
 import {t} from '../../src/lib/i18n';
-import {Alert,Animated,AppState,Easing,KeyboardAvoidingView,Pressable,ScrollView,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
+import {Alert,Animated,AppState,BackHandler,Easing,Pressable,ScrollView,StyleSheet,Text,TextInput,useWindowDimensions,View} from 'react-native';
+import {KeyboardStickyView} from 'react-native-keyboard-controller';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from 'expo-router';
 import {JynloIcon} from '../../src/components/JynloIcon';
@@ -242,6 +243,13 @@ export default function PersonalLiveRoom(){
    }}
   ]);
  };
+ // The host leaving with Android's back button must not leave the live «on» for everyone:
+ // ask to end it, like the «Terminar» button.
+ useEffect(()=>{
+  if(!host)return;
+  const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(endingRef.current)return true;end();return true;});
+  return()=>sub.remove();
+ });
  const send=async()=>{
   const message=draft.trim();
   if(!auth.token||!connection||!message||sendLock.current||controls?.mutedByHost||(!host&&controls?.chatEnabled===false))return;
@@ -287,7 +295,7 @@ export default function PersonalLiveRoom(){
   {!loading?<Button title={t('Voltar aos diretos')} secondary onPress={leave}/>:null}
  </Page>;
  const chatBlocked=controls?.mutedByHost===true||(!host&&controls?.chatEnabled===false);
- return <KeyboardAvoidingView behavior="padding" style={styles.fullScreen}>
+ return <View style={styles.fullScreen}>
   {ready?<LiveKitRoom key={id+'-'+role} serverUrl={connection.serverUrl}
    token={connection.token} connect audio={host||role==='GUEST'} video={host||role==='GUEST'}
    onDisconnected={()=>{if(active.current&&!endingRef.current&&connectionRole.current===role)setError(t('A ligação ao vídeo terminou. Volta à lista para entrar novamente.'));}}
@@ -341,7 +349,9 @@ export default function PersonalLiveRoom(){
     </View>)}
   </ScrollView>:null}
   {/* Bottom: the latest messages over the video, then reactions and the message box. */}
-  <View style={[styles.bottom,{paddingBottom:insets.bottom+10}]}>
+  {/* The chat composer rides on top of the keyboard (Android draws edge-to-edge: the window is not resized). */}
+  <KeyboardStickyView offset={{closed:0,opened:insets.bottom}} style={styles.bottomDock}>
+  <View style={[styles.bottomPanel,{paddingBottom:insets.bottom+10}]}>
    {showChat?<View style={styles.chatOverlay} accessibilityLabel={t('Chat do direto')}>
     {messages.slice(-6).map(message=><View key={message.id} style={styles.message}>
      <Text style={styles.author}>@{message.username}</Text><Text style={styles.messageText}>{message.message}</Text>
@@ -371,7 +381,8 @@ export default function PersonalLiveRoom(){
       onPress={()=>void send()}><JynloIcon name="send" size={20} color={C.background}/></Pressable>
    </View>
   </View>
- </KeyboardAvoidingView>;
+  </KeyboardStickyView>
+ </View>;
 }
 const styles=StyleSheet.create({
  header:{gap:4},heading:{color:tc('#FF838C'),fontWeight:'900',fontSize:19},
@@ -402,7 +413,8 @@ const styles=StyleSheet.create({
  requestRow:{gap:8,paddingVertical:8,borderBottomWidth:1,borderColor:C.border},
  reactionLayer:{position:'absolute',right:0,bottom:150,width:90,height:340},
  reaction:{position:'absolute',bottom:0,fontSize:30},
- bottom:{position:'absolute',left:0,right:0,bottom:0,gap:8,paddingHorizontal:12,paddingTop:30},
+ bottomDock:{position:'absolute',left:0,right:0,bottom:0},
+ bottomPanel:{gap:8,paddingHorizontal:12,paddingTop:30},
  chatOverlay:{gap:4,maxWidth:'78%'},
  message:{flexDirection:'row',flexWrap:'wrap',gap:6,alignSelf:'flex-start',backgroundColor:tc('rgba(0,0,0,0.38)'),borderRadius:12,paddingHorizontal:10,paddingVertical:5},
  author:{color:C.mint,fontSize:13,fontWeight:'900'},messageText:{color:C.white,fontSize:13,flexShrink:1},
