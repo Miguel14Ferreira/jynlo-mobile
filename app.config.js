@@ -40,6 +40,7 @@ module.exports = ({config}) => {
   if (androidStoreBuild && !firebaseConfigFile)
     throw new Error('BUILD BLOQUEADO: falta GOOGLE_SERVICES_JSON para notificações Android na Google Play. Configura o ficheiro Firebase no EAS.');
   const plugins = [
+    './plugins/with-allow-backup-replace',
     ...(config.plugins || []).map(plugin => plugin === '@react-native-google-signin/google-signin' && googleIosUrlScheme
       ? ['@react-native-google-signin/google-signin', {iosUrlScheme: googleIosUrlScheme}] : plugin),
     ...(mapsKey ? [['react-native-maps', {androidGoogleMapsApiKey: mapsKey}]] : []),
