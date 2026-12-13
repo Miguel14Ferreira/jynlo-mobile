@@ -5680,5 +5680,9 @@ const EN={
   "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Even after shrinking it, the video is over 20 MB. Pick a shorter video.",
   "A preparar o vídeo…": "Preparing the video…",
   "O chat do jogo aparece quando entrares.": "The game chat appears once you join.",
+  "Falta 1 jogador": "1 player missing",
+  "Faltam {n} jogadores": "{n} players missing",
+  "Conheces alguém que queira jogar? Partilha o jogo.": "Know someone who wants to play? Share the game.",
+  "Convidar amigos": "Invite friends",
 };
 module.exports={EN};

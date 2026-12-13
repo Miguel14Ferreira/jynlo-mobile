@@ -5770,5 +5770,9 @@ const ES={
   "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Incluso reducido, el vídeo supera los 20 MB. Elige un vídeo más corto.",
   "A preparar o vídeo…": "Preparando el vídeo…",
   "O chat do jogo aparece quando entrares.": "El chat del partido aparece cuando entres.",
+  "Falta 1 jogador": "Falta 1 jugador",
+  "Faltam {n} jogadores": "Faltan {n} jugadores",
+  "Conheces alguém que queira jogar? Partilha o jogo.": "¿Conoces a alguien que quiera jugar? Comparte el partido.",
+  "Convidar amigos": "Invitar amigos",
 };
 module.exports={ES};

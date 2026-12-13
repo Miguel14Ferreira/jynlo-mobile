@@ -77,6 +77,8 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const [chat,setChat]=useState(false);
  const [payments,setPayments]=useState(false);
  const [resultOpen,setResultOpen]=useState(false);
+ /** «Agora não» on the bring-a-friend card (this screen only). */
+ const [bringFriendHidden,setBringFriendHidden]=useState(false);
  // Same as the website: the MB WAY number to send the money to, right under the price.
  const [pay,setPay]=useState<SessionPayments|null>(null),[copied,setCopied]=useState(false),[payBusy,setPayBusy]=useState(false);
  useEffect(()=>{
@@ -316,6 +318,14 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
       <Text style={styles.facesInvite}>{t('Convidar')} ›</Text></Pressable>:null}
     </View>
     <View style={styles.playerGrid}>{roster.map(p=>playerRow(p,roster.length===1))}</View>
+    {open&&s.joined&&!owner&&s.canSharePublicly&&!bringFriendHidden&&s.maxParticipants>roster.length?<View style={styles.bringFriend} testID="bring-friend">
+     <Text style={styles.bringFriendTitle}>{s.maxParticipants-roster.length===1?t('Falta 1 jogador'):t('Faltam {n} jogadores',{n:String(s.maxParticipants-roster.length)})}</Text>
+     <Text style={styles.hint}>{t('Conheces alguém que queira jogar? Partilha o jogo.')}</Text>
+     <View style={styles.bringFriendRow}>
+      <Button title={t('Convidar amigos')} onPress={()=>router.push({pathname:'/sessions/[id]/invite',params:{id:String(s.id),free:String(s.maxParticipants-roster.length),...(s.communityId?{communityId:String(s.communityId)}:{})}})}/>
+      <Pressable accessibilityRole="button" hitSlop={10} onPress={()=>setBringFriendHidden(true)}><Text style={styles.hint}>{t('Agora não')}</Text></Pressable>
+     </View>
+    </View>:null}
    </>}
    {waitlist.length?<View style={styles.waitlist}>
     <Text style={styles.waitTitle}>{t('Lista de espera')} ({waitlist.length})</Text>
@@ -357,6 +367,9 @@ const styles=StyleSheet.create({
  teamsRow:{flexDirection:'row',gap:8},teamCol:{flex:1,minWidth:0,gap:4,borderTopWidth:3,paddingTop:6},teamPlayer:{width:'100%'},
  faces:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',rowGap:6},
  face:{width:38,height:38,borderRadius:19,backgroundColor:C.surface2,borderWidth:2,borderColor:C.background,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+ bringFriend:{marginTop:12,padding:12,borderRadius:14,borderWidth:1,borderColor:'rgba(94,230,200,.45)',backgroundColor:'rgba(44,224,198,.08)',gap:6},
+ bringFriendTitle:{color:C.white,fontSize:15,fontWeight:'800'},
+ bringFriendRow:{flexDirection:'row',alignItems:'center',gap:14,marginTop:4},
  facesInvite:{marginLeft:10,color:tc('#FFB547'),fontSize:14,fontWeight:'800',alignSelf:'center'},
  faceFree:{borderStyle:'dashed',borderColor:tc('#FFB547'),backgroundColor:'transparent'},faceFreeText:{color:tc('#FFB547'),fontSize:12,fontWeight:'800'},
  stats:{flexDirection:'row',gap:8},
