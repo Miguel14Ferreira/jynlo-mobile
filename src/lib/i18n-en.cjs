@@ -5675,5 +5675,9 @@ const EN={
   "Responder a @{v}": "Reply to @{v}",
   "A responder a @{v}": "Replying to @{v}",
   "Escrever resposta…": "Write a reply…",
+  "Vídeo demasiado longo": "Video too long",
+  "As stories têm até {n} segundos. Escolhe um vídeo mais curto.": "Stories can be up to {n} seconds. Pick a shorter video.",
+  "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Even after shrinking it, the video is over 20 MB. Pick a shorter video.",
+  "A preparar o vídeo…": "Preparing the video…",
 };
 module.exports={EN};

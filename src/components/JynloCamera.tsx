@@ -124,6 +124,7 @@ function CameraScreen({options,onDone}:{options:JynloCameraOptions;onDone:(r:Jyn
 
  return <View style={styles.screen} {...(options.gallery?swipe.panHandlers:{})}>
   <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} mode={mode} mirror={facing==='front'}
+   videoQuality="720p" videoBitrate={2_500_000}
    onCameraReady={()=>setReady(true)} onMountError={()=>setError(t('Não foi possível abrir a câmara.'))}/>
   <View style={[styles.top,{paddingTop:insets.top+10}]}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar câmara')} onPress={cancel} hitSlop={10} style={styles.round}>

@@ -43,7 +43,7 @@ test('Story camera and picker share safe MIME checks, and post videos are uncrop
  const feed=read('app/(tabs)/index.tsx');
  const camera=read('src/components/StoryCameraCapture.tsx');
  const player=read('src/components/FeedVideo.tsx');
- assert.match(feed,/const mime=pickerMediaMime\(asset\)/);
+ assert.match(feed,/let mime=pickerMediaMime\(asset\)/);
  assert.match(feed,/Os formatos MOV e HEIC ainda não são aceites/);
  // The native camera uses the same MIME whitelist as the picker: MOV/HEIC are rejected there.
  assert.match(camera,/const mime=pickerMediaMime\(asset\)/);

@@ -5765,5 +5765,9 @@ const ES={
   "Responder a @{v}": "Responder a @{v}",
   "A responder a @{v}": "Respondiendo a @{v}",
   "Escrever resposta…": "Escribir respuesta…",
+  "Vídeo demasiado longo": "Vídeo demasiado largo",
+  "As stories têm até {n} segundos. Escolhe um vídeo mais curto.": "Las stories duran hasta {n} segundos. Elige un vídeo más corto.",
+  "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Incluso reducido, el vídeo supera los 20 MB. Elige un vídeo más corto.",
+  "A preparar o vídeo…": "Preparando el vídeo…",
 };
 module.exports={ES};

@@ -1,6 +1,7 @@
 import {tc} from '../lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {launchJynloCamera} from './JynloCamera';
+import {needsCompression,prepareVideo} from '../lib/video-prepare';
 import {t} from '../lib/i18n';
 import {ActivityIndicator,Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -26,6 +27,7 @@ const when=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())
 export function CommunityFeedPanel({communityId,token,username,canManage}:{communityId:number;token:string;username:string;canManage:boolean}){
  const router=useRouter();
  const [posts,setPosts]=useState<CommunityPost[]>([]);
+ const [videoPreparing,setVideoPreparing]=useState<number|null>(null);
  const [loading,setLoading]=useState(true),[error,setError]=useState('');
  const [draft,setDraft]=useState(''),[media,setMedia]=useState<MobileMedia[]>([]),[posting,setPosting]=useState(false);
  const [editing,setEditing]=useState<CommunityPost|null>(null),[editText,setEditText]=useState(''),[busy,setBusy]=useState(false);
@@ -66,12 +68,18 @@ export function CommunityFeedPanel({communityId,token,username,canManage}:{commu
    const prepared:MobileMedia[]=[];
    for(const asset of result.assets){
     const kind=asset.type==='video'?'video':'image';
-    const mime=pickerMediaMime(asset);
+    let mime=pickerMediaMime(asset);
+    let size=asset.fileSize||0,uri=asset.uri;
+    // Big or non-MP4 videos are reduced (≈720p) first, so a phone video fits the 20 MB limit.
+    if(kind==='video'&&needsCompression(size,mime)){
+     setVideoPreparing(0);
+     const ready=await prepareVideo(asset.uri,p=>setVideoPreparing(p)).finally(()=>setVideoPreparing(null));
+     if(ready){uri=ready.uri;size=ready.fileSize;mime=ready.mimeType;}
+    }
     if(!mime){Alert.alert(t('Formato não suportado'),t('Escolhe JPG, PNG, WebP, MP4 ou WebM.'));return;}
-    const size=asset.fileSize||0;
     const fault=size>0?validateMedia(mime,size,false):null;
-    if(fault){Alert.alert(t('Ficheiro não aceite'),fault);return;}
-    prepared.push({uri:asset.uri,type:kind,mimeType:mime,fileName:asset.fileName||`${kind==='video'?'video':'foto'}-${Date.now()}.${kind==='video'?'mp4':'jpg'}`,fileSize:size});
+    if(fault){Alert.alert(t('Ficheiro não aceite'),kind==='video'?t('Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.'):fault);return;}
+    prepared.push({uri,type:kind,mimeType:mime,fileName:uri!==asset.uri?`video-${Date.now()}.mp4`:asset.fileName||`${kind==='video'?'video':'foto'}-${Date.now()}.${kind==='video'?'mp4':'jpg'}`,fileSize:size});
    }
    const next=appendAlbumSelection(media,prepared);
    if(next.error){Alert.alert(t('Álbum não aceite'),next.error);return;}
@@ -115,6 +123,7 @@ export function CommunityFeedPanel({communityId,token,username,canManage}:{commu
  }
 
  return <View style={styles.wrap}>
+  {videoPreparing!==null?<Text style={{color:C.muted}} accessibilityLiveRegion="polite">{t('A preparar o vídeo…')} {Math.round(videoPreparing*100)}%</Text>:null}
   <View style={styles.composer}>
    <Text style={styles.title}>{t('Escrever no feed')}</Text>
    <TextInput value={draft} onChangeText={setDraft} multiline maxLength={MAX_POST} editable={!posting}
