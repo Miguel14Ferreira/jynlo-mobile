@@ -5672,5 +5672,8 @@ const EN={
   "Previsão": "Forecast",
   "Fonte: IPMA": "Source: IPMA",
   "▶ Ver vídeo": "▶ Watch video",
+  "Responder a @{v}": "Reply to @{v}",
+  "A responder a @{v}": "Replying to @{v}",
+  "Escrever resposta…": "Write a reply…",
 };
 module.exports={EN};

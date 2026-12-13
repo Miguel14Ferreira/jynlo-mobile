@@ -264,7 +264,8 @@ export interface SocialStory {
   showTime?:boolean;altText?:string|null;
   locationLabel?:string|null;taggedUsernames?:string|null;
 }
-export interface SocialComment {id:number;postId:number;authorUsername:string;authorDisplayName:string;authorProfilePicUrl:string|null;content:string;createdAt:string;editedAt?:string|null;likeCount?:number;likedByMe?:boolean;}
+export interface SocialComment {id:number;postId:number;authorUsername:string;authorDisplayName:string;authorProfilePicUrl:string|null;content:string;createdAt:string;editedAt?:string|null;likeCount?:number;likedByMe?:boolean;
+  /** Thread (top-level comment) this reply belongs to; null for top-level. */ parentId?:number|null;replyToUsername?:string|null;}
 export interface FeedUserSuggestion {username:string;displayName:string;photoUrl:string|null;sport?:string|null;city?:string|null;}
 export interface MobileMedia {uri:string;type:'image'|'video';mimeType:string;fileName:string;fileSize:number;}
 

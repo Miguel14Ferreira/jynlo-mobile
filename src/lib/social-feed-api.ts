@@ -245,12 +245,13 @@ export async function postComments(postId:number,token:string|null):Promise<Soci
   if(DEMO_MODE)return [...(demoComments.get(postId)||[])];
   return requireSocialCollection(await request<unknown>(`/api/feed/posts/${postId}/comments`,{token}),'comment');
 }
-export async function addPostComment(postId:number,content:string,token:string|null,username:string|null):Promise<SocialComment>{
+export async function addPostComment(postId:number,content:string,token:string|null,username:string|null,parentId:number|null=null):Promise<SocialComment>{
   requireViewer(token,username);
   const message=content.trim();if(!message||message.length>500)throw new Error('Escreve um comentário até 500 caracteres.');
   if(DEMO_MODE){const item:SocialComment={id:nextDemoCommentId++,postId,authorUsername:username!,authorDisplayName:username!,authorProfilePicUrl:null,content:message,createdAt:nowIso()};
     demoComments.set(postId,[...(demoComments.get(postId)||[]),item]);return item;}
-  const result=await request<SocialComment>(`/api/feed/posts/${postId}/comments`,{token,method:'POST',body:{content:message}});
+  const reply=Number.isSafeInteger(parentId)&&(parentId as number)>0?parentId:null;
+  const result=await request<SocialComment>(`/api/feed/posts/${postId}/comments`,{token,method:'POST',body:reply?{content:message,parentId:reply}:{content:message}});
   if(!verifiedCommentReceipt(result,{postId,username,content:message}))
    throw Error('O servidor não confirmou o comentário. Verifica antes de repetir.');
   return result;

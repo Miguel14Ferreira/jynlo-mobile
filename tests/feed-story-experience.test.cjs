@@ -107,7 +107,7 @@ test('feed comments use a dismissible bottom sheet instead of expanding under th
  assert.match(post,/accessibilityLabel="Abrir comentários"/);
  assert.match(sheet,/onRequestClose=\{closeComments\}/);
  assert.match(sheet,/styles\.commentsBackdrop/);
- assert.match(sheet,/comments\.map\(c=>/);
+ assert.match(sheet,/threadComments\(comments\)\.map\(c=>/);
  assert.match(sheet,/accessibilityLabel="Enviar comentário"/);
  assert.match(sheet,/submitComment\(expandedComments\)/);
  assert.match(feed,/function closeComments\(\)\{commentsRequest\.current\+\+/);

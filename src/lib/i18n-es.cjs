@@ -5762,5 +5762,8 @@ const ES={
   "Previsão": "Previsión",
   "Fonte: IPMA": "Fuente: IPMA",
   "▶ Ver vídeo": "▶ Ver vídeo",
+  "Responder a @{v}": "Responder a @{v}",
+  "A responder a @{v}": "Respondiendo a @{v}",
+  "Escrever resposta…": "Escribir respuesta…",
 };
 module.exports={ES};

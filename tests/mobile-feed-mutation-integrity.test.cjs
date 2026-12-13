@@ -35,7 +35,7 @@ test('comment form admits one in-flight submission and checks its server receipt
  const submit=source.slice(start,end);
  assert.match(submit,/commentWriteLock\.current\|\|!commentText\.trim\(\)/);
  assert.match(submit,/commentWriteLock\.current=true;setBusyPost\(postId\)/);
- assert.match(submit,/const created=await addPostComment\(postId,body,auth\.token,auth\.username\)/);
+ assert.match(submit,/const created=await addPostComment\(postId,body,auth\.token,auth\.username,replyTo\?\.id\?\?null\)/);
  assert.match(submit,/created\.postId!==postId/);
  assert.match(submit,/created\.content\?\.trim\(\)!==body/);
  assert.match(submit,/account===feedIdentity\.current&&requestId===commentsRequest\.current/);
