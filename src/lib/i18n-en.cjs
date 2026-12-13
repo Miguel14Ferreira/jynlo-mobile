@@ -5679,5 +5679,6 @@ const EN={
   "As stories têm até {n} segundos. Escolhe um vídeo mais curto.": "Stories can be up to {n} seconds. Pick a shorter video.",
   "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Even after shrinking it, the video is over 20 MB. Pick a shorter video.",
   "A preparar o vídeo…": "Preparing the video…",
+  "O chat do jogo aparece quando entrares.": "The game chat appears once you join.",
 };
 module.exports={EN};

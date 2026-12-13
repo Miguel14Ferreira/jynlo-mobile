@@ -5769,5 +5769,6 @@ const ES={
   "As stories têm até {n} segundos. Escolhe um vídeo mais curto.": "Las stories duran hasta {n} segundos. Elige un vídeo más corto.",
   "Mesmo depois de reduzido, o vídeo passa dos 20 MB. Escolhe um vídeo mais curto.": "Incluso reducido, el vídeo supera los 20 MB. Elige un vídeo más corto.",
   "A preparar o vídeo…": "Preparando el vídeo…",
+  "O chat do jogo aparece quando entrares.": "El chat del partido aparece cuando entres.",
 };
 module.exports={ES};

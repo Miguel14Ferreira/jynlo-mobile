@@ -23,6 +23,7 @@ import {Alert} from 'react-native';
 import {setCommunitySessionAudience} from '../lib/community-api';
 import {claimPayment,phoneLabel,sessionPayments,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 import {SessionOfficialResultCard} from './SessionOfficialResultCard';
+import {WhosGoing} from './WhosGoing';
 import {gameRecapMessage} from '../lib/session-result-share.cjs';
 import {Share} from 'react-native';
 import {gameResultFormat} from '../lib/session-competition-result.cjs';
@@ -323,8 +324,10 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>:<View style={styles.box}>
    <Text style={styles.boxTitle}>{t('Quem vai')} · {s.participantCount}/{s.maxParticipants}</Text>
    {s.creatorUsername?<Text style={styles.value}>@{s.creatorUsername} <Text style={styles.hint}>· {t('Organizador')}</Text></Text>:null}
-   {s.participantCount>1?<Text style={styles.hint}>{t('+ {n} jogadores',{n:s.participantCount-1})}</Text>:null}
-   <Text style={styles.hint}>{t('Os outros jogadores e o chat aparecem quando entrares no jogo.')}</Text>
+   {/* Faces and first names of who is going (signed in; private profiles excluded by the server). */}
+   {s.status!=='CANCELLED'?<WhosGoing sessionId={s.id} total={Number(s.participantCount)||0} token={token??null}/>
+    :s.participantCount>1?<Text style={styles.hint}>{t('+ {n} jogadores',{n:s.participantCount-1})}</Text>:null}
+   <Text style={styles.hint}>{t('O chat do jogo aparece quando entrares.')}</Text>
   </View>}
 
   {insider&&!started&&s.status!=='CANCELLED'?<View style={styles.box}>

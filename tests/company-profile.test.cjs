@@ -92,8 +92,9 @@ test('venue screen tells players Jynlo bookings are not there yet and shows the 
 });
 
 test('game screen shows who is playing (faces for signed-in people, only how many for visitors)',()=>{
- const screen=read('app/sessions/[id].tsx');
- assert.match(screen,/<WhosGoing sessionId=\{id\}/);
+ // In the «Quem vai» card people actually see (the game summary), not in a hidden legacy block.
+ const screen=read('src/components/SessionSummaryView.tsx');
+ assert.match(screen,/<WhosGoing sessionId=\{s\.id\}/);
  const c=read('src/components/WhosGoing.tsx');
  assert.match(c,/if\(token&&total>0\)whosGoing/);
  assert.match(c,/Entra para veres quem são/);
