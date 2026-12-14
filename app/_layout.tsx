@@ -166,7 +166,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
   <Stack key={auth.username||"visitor"} screenOptions={{headerStyle:{backgroundColor:C.background},headerTintColor:C.white,
     headerShadowVisible:false,contentStyle:{backgroundColor:C.background}}}>
     <Stack.Screen name="(tabs)" options={{headerShown:false}}/>
-    <Stack.Screen name="welcome" options={{headerShown:false}}/>
+    <Stack.Screen name="welcome" options={{headerShown:false,title:t('Início')}}/>
     <Stack.Screen name="sessions/[id]" options={{title:t('Detalhes do jogo')}}/>
     <Stack.Screen name="sessions/[id]/edit" options={{title:t('Editar jogo')}}/>
     <Stack.Screen name="sessions/[id]/chat" options={{title:t('Chat do jogo')}}/>
