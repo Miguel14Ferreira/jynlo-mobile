@@ -65,7 +65,8 @@
       "distribution": "store",
       "environment": "production",
       "env": {
-        "JYNLO_REQUIRE_REAL_API": "1"
+        "JYNLO_REQUIRE_REAL_API": "1",
+        "JYNLO_GOOGLE_IOS_CLIENT_ID": "762886252473-k5ac2sb0j9hhbdl9gpkibensn8959g0b.apps.googleusercontent.com"
       },
       "ios": {},
       "autoIncrement": true
