@@ -16,3 +16,11 @@ test('feed comments offer «Responder» and send the answered comment', ()=>{
   const api=fs.readFileSync(path.join(__dirname,'../src/lib/social-feed-api.ts'),'utf8');
   assert.match(api,/body:reply\?\{content:message,parentId:reply\}:\{content:message\}/);
 });
+
+test('the post detail screen (from a profile) also threads, replies and reports comments', ()=>{
+  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/posts/[postId]/index.tsx'),'utf8');
+  assert.match(s,/threadComments\(comments\)/);
+  assert.match(s,/addPostComment\(id,original,auth\.token,auth\.username,replyTo\?\.id\?\?null\)/);
+  assert.match(s,/testID="post-replying"/);
+  assert.match(s,/setReportTarget\(\{kind:'comment'/);
+});

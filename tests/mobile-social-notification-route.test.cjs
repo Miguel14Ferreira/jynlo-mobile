@@ -47,7 +47,7 @@ test('social post route uses server lookup, safe account-scoped state and explic
  assert.match(post,/socialPostById\(id,auth\.token\)/);
  assert.match(post,/generation\.current/);
  assert.match(post,/post\.authorUsername/);
- assert.match(post,/await addPostComment\(id,original,auth\.token,auth\.username\)/);
+ assert.match(post,/await addPostComment\(id,original,auth\.token,auth\.username,replyTo\?\.id\?\?null\)/);
 });
 
 test('post detail respects authors hidden liker list without disabling heart',()=>{

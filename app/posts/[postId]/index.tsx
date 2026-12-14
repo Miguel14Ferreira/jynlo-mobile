@@ -14,6 +14,7 @@ import {postMediaItems} from '../../../src/lib/post-album.cjs';
 import {sharedPostLink} from '../../../src/lib/shared-post-link.cjs';
 import PostEditSheet from '../../../src/components/PostEditSheet';
 import {ReportSheet} from '../../../src/components/ReportSheet';
+import {threadComments} from '../../../src/lib/comment-threads.cjs';
 import {reportComment,reportPost} from '../../../src/lib/user-safety-api';
 import AdaptivePostPhoto from '../../../src/components/AdaptivePostPhoto';
 import ProtectedPostMedia from '../../../src/components/ProtectedPostMedia';
@@ -33,6 +34,7 @@ export default function NotificationPost(){
  const [post,setPost]=useState<FeedItem|null>(null);
  const [comments,setComments]=useState<SocialComment[]>([]);
  const [draft,setDraft]=useState('');
+ const [replyTo,setReplyTo]=useState<{id:number;username:string}|null>(null);
  const [editingComment,setEditingComment]=useState<number|null>(null),[editDraft,setEditDraft]=useState('');
  const [loading,setLoading]=useState(true),[commentsLoading,setCommentsLoading]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -52,7 +54,7 @@ export default function NotificationPost(){
  },[id,valid,auth.token]);
  useFocusEffect(useCallback(()=>{
   const version=++generation.current;
-  setPost(null);setComments([]);setExpandedImage(null);setEditingPost(null);setDraft('');setError('');setLoading(true);setCommentsLoading(true);
+  setPost(null);setComments([]);setExpandedImage(null);setEditingPost(null);setDraft('');setReplyTo(null);setError('');setLoading(true);setCommentsLoading(true);
   writing.current=false;setBusy(false);
   if(!valid||!auth.token){setLoading(false);setCommentsLoading(false);return()=>{generation.current++;};}
   void refresh(version).finally(()=>{if(version===generation.current)setLoading(false);});
@@ -130,8 +132,8 @@ export default function NotificationPost(){
   const original=draft;writing.current=true;setBusy(true);setError('');
   const version=generation.current;
   try{
-   await addPostComment(id,original,auth.token,auth.username);
-   if(version===generation.current){setDraft(current=>current===original?'':current);await refresh(version);}
+   await addPostComment(id,original,auth.token,auth.username,replyTo?.id??null);
+   if(version===generation.current){setDraft(current=>current===original?'':current);setReplyTo(null);await refresh(version);}
   }catch{if(version===generation.current)setError(t('Envio não confirmado. Consulta os comentários antes de repetir.'));}
   finally{if(version===generation.current){writing.current=false;setBusy(false);}}
  }
@@ -193,17 +195,19 @@ export default function NotificationPost(){
    {post?<Text style={styles.heading}>{t('Comentários')}</Text>:null}
    {post&&commentsLoading?<ActivityIndicator color={T.accent}/>:null}
    {post&&!commentsLoading&&comments.length===0?<Text style={styles.note}>{t('Ainda não há comentários.')}</Text>:null}
-   {post?comments.map(c=><View key={c.id} style={styles.comment}>
+   {post?threadComments(comments).map(c=><View key={c.id} style={[styles.comment,c.isReply&&styles.reply]} testID={c.isReply?'post-comment-reply':undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Ver perfil de {a}',{a:c.authorUsername})} onPress={()=>router.push({pathname:'/social/[username]',params:{username:c.authorUsername}})}><Text style={styles.author}>@{c.authorUsername}</Text></Pressable>
     {editingComment===c.id?<><TextInput multiline maxLength={2000} value={editDraft} onChangeText={setEditDraft}
       style={styles.input} placeholder={t('Editar comentário')} placeholderTextColor={T.muted}/>
       <View style={styles.actions}>
        <Pressable accessibilityRole="button" disabled={busy||!editDraft.trim()} onPress={()=>void saveEditedComment(c)}><Text style={styles.link}>{t('Guardar')}</Text></Pressable>
        <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setEditingComment(null);setEditDraft('');}}><Text style={styles.link}>{t('Cancelar')}</Text></Pressable>
-      </View></>:<Text style={styles.body}>{c.content}{c.editedAt?' · '+t('editado'):''}</Text>}
+      </View></>:<Text style={styles.body}>{c.isReply&&c.replyToUsername?<Text style={styles.replyTo}>@{c.replyToUsername} </Text>:null}{c.content}{c.editedAt?' · '+t('editado'):''}</Text>}
     <View style={styles.actions}>
      <Pressable accessibilityRole="button" accessibilityLabel={c.likedByMe?t('Retirar gosto do comentário'):t('Gostar do comentário')} disabled={busy||!auth.token}
       onPress={()=>void commentLike(c)}><Text style={styles.link}>{c.likedByMe?'♥':'♡'} {c.likeCount||0}</Text></Pressable>
+     {auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Responder a @{v}',{v:c.authorUsername})} disabled={busy}
+       onPress={()=>{setReplyTo({id:c.id,username:c.authorUsername});commentInput.current?.focus();}}><Text style={styles.link}>{t('Responder')}</Text></Pressable>:null}
      {auth.username&&c.authorUsername.toLowerCase()===auth.username.toLowerCase()&&editingComment!==c.id?
       <Pressable accessibilityRole="button" accessibilityLabel={t('Editar o meu comentário')} disabled={busy}
        onPress={()=>{setEditingComment(c.id);setEditDraft(c.content);}}><Text style={styles.link}>{t('Editar')}</Text></Pressable>:null}
@@ -212,6 +216,10 @@ export default function NotificationPost(){
        onPress={()=>setReportTarget({kind:'comment',commentId:c.id,author:c.authorUsername})}><Text style={[styles.link,{color:T.danger}]}>{t('Denunciar')}</Text></Pressable>:null}
     </View>
    </View>):null}
+   {post&&auth.token&&replyTo?<View style={styles.replying} testID="post-replying">
+    <Text style={styles.note}>{t('A responder a @{v}',{v:replyTo.username})}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Cancelar resposta')} hitSlop={10} onPress={()=>setReplyTo(null)}><Text style={styles.link}>×</Text></Pressable>
+   </View>:null}
    {post&&auth.token?<View style={styles.editor}>
     <TextInput ref={commentInput} multiline maxLength={2000} placeholder={t('Escrever comentário…')} placeholderTextColor={T.muted} value={draft} onChangeText={setDraft} style={styles.input} accessibilityLabel={t('Escrever comentário')}/>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar comentário')} disabled={busy||!draft.trim()} onPress={()=>{void comment();}} style={[styles.send,(busy||!draft.trim())&&styles.disabled]}>
@@ -244,6 +252,9 @@ const styles=StyleSheet.create({
  actions:{flexDirection:'row',alignItems:'center',gap:12,flexWrap:'wrap'},
  action:{minHeight:MobileTheme.touchTarget,justifyContent:'center'},link:{color:T.accent,fontWeight:'800',fontSize:13},
  note:{color:T.muted,fontSize:12,lineHeight:18},heading:{color:T.text,fontSize:18,fontWeight:'900'},
+ reply:{marginLeft:24},
+ replyTo:{color:T.accent,fontWeight:'700'},
+ replying:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  comment:{padding:12,gap:7,backgroundColor:T.surface,borderRadius:MobileTheme.radius.md},
  privacy:{padding:12,minHeight:MobileTheme.touchTarget,borderWidth:1,borderColor:T.border,borderRadius:MobileTheme.radius.md,gap:5},
  editor:{flexDirection:'row',gap:10,alignItems:'flex-end'},input:{flex:1,minHeight:MobileTheme.touchTarget,maxHeight:130,padding:12,color:T.text,borderWidth:1,borderColor:T.border,backgroundColor:T.surface,borderRadius:MobileTheme.radius.md},
