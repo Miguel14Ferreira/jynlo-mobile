@@ -1,0 +1,32 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {profileShareUrl}=require('../src/lib/share-links.cjs');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+
+test('profiles can be shared, own or someone else\'s, with a link that has a preview card',()=>{
+ const screen=read('app/social/[username]/index.tsx');
+ assert.equal((screen.match(/testID="share-profile"/g)||[]).length,2);
+ assert.match(screen,/Share\.share\(\{message:profileShareUrl\(name\)\}\)/);
+ assert.equal(profileShareUrl('TMF14'),'https://api.jynlosports.com/api/share/profiles/TMF14');
+ assert.equal(profileShareUrl('Blas Manuel'),'https://api.jynlosports.com/api/share/profiles/Blas%20Manuel');
+});
+
+test('older usernames with a space (e.g. "Blas Manuel") open, instead of "Utilizador inválido"',()=>{
+ const screen=read('app/social/[username]/index.tsx');
+ const pattern=screen.match(/const name=typeof username==='string'&&\/(.+?)\/\.test\(username\)/)[1];
+ const re=new RegExp(pattern);
+ for(const ok of ['Blas Manuel','TMF14','joao.silva','a'])assert.equal(re.test(ok),true,ok);
+ for(const bad of [' x','x ','a/b','',"a'b"])assert.equal(re.test(bad),false,bad);
+});
+
+test('community admins see pending join requests at a glance (badge on ⚙ and a banner), not only inside Gerir',()=>{
+ const screen=read('app/communities/[id].tsx');
+ assert.match(screen,/testID="join-requests-badge"/);
+ assert.match(screen,/testID="join-requests-banner"/);
+ assert.match(screen,/onPress=\{\(\)=>setActiveSection\('MANAGE'\)\}/);
+ // Invited people can accept or refuse from Convites.
+ const invites=read('app/communities/invites.tsx');
+ assert.match(invites,/respondCommunityInvite\(inviteId,action,auth\.token,auth\.username\)/);
+});

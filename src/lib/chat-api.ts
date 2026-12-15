@@ -172,7 +172,7 @@ export async function directInbox(token:string):Promise<JynloInboxSummary[]>{
  // Never let a malformed peer invalidate the entire inbox request.
  const seen=new Set<string>();
  const peers=rawPeers.filter(peer=>{
-  if(typeof peer!=='string'||!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))return false;
+  if(typeof peer!=='string'||!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))return false;
   const key=peer.toLowerCase();
   if(seen.has(key))return false;
   seen.add(key);
@@ -195,12 +195,12 @@ export async function directInbox(token:string):Promise<JynloInboxSummary[]>{
 }
 export async function directChatHistory(peer:string,token:string):Promise<DirectChatEntry[]>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão para ver as mensagens privadas.');
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))throw Error('Conversa inválida.');
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error('Conversa inválida.');
  return request<DirectChatEntry[]>('/api/chat/me/'+encodeURIComponent(peer),{token});
 }
 export async function sendDirectChat(peer:string,text:string,token:string):Promise<DirectChatEntry>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão para enviar mensagens.');
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))throw Error('Conversa inválida.');
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error('Conversa inválida.');
  const body=text.trim();
  if(!body||body.length>2000)throw Error('Escreve uma mensagem até 2000 caracteres.');
  // Do not automatically repeat an uncertain POST, to avoid duplicated messages.
@@ -211,7 +211,7 @@ export async function sendDirectChat(peer:string,text:string,token:string):Promi
 /** Reply within an authorized conversation; the backend checks the quoted message. */
 export async function sendDirectChatReply(peer:string,text:string,token:string,replyToMessageId:number):Promise<DirectChatEntry>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão para responder.');
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))throw Error('Conversa inválida.');
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error('Conversa inválida.');
  if(!Number.isSafeInteger(replyToMessageId)||replyToMessageId<=0)throw Error('Mensagem original inválida.');
  const body=text.trim();
  if(!body||body.length>2000)throw Error('Escreve uma mensagem até 2000 caracteres.');
@@ -222,7 +222,7 @@ export async function sendDirectChatReply(peer:string,text:string,token:string,r
 /** Edit only your own recent text messages; backend rechecks author and 15-minute policy. */
 export async function editDirectChatMessage(peer:string,messageId:number,text:string,token:string):Promise<DirectChatEntry>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão para editar mensagens.');
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer)||!Number.isSafeInteger(messageId)||messageId<=0)
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer)||!Number.isSafeInteger(messageId)||messageId<=0)
   throw Error('Mensagem inválida.');
  const body=text.trim();
  if(!body||body.length>2000||body.startsWith('[JYNLO:GIPHY:1]'))
@@ -234,7 +234,7 @@ export async function editDirectChatMessage(peer:string,messageId:number,text:st
 /** Authorized soft delete; other participants see a redacted message. */
 export async function deleteDirectChatMessage(peer:string,messageId:number,token:string):Promise<DirectChatEntry>{
  if(!token||DEMO_MODE)throw Error('Inicia sessão para apagar mensagens.');
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer)||!Number.isSafeInteger(messageId)||messageId<=0)
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer)||!Number.isSafeInteger(messageId)||messageId<=0)
   throw Error('Mensagem inválida.');
  return request<DirectChatEntry>('/api/chat/me/'+encodeURIComponent(peer)+'/messages/'+messageId,{
   token,method:'DELETE'
@@ -242,7 +242,7 @@ export async function deleteDirectChatMessage(peer:string,messageId:number,token
 }
 export async function markDirectRead(peer:string,lastSeenMessageId:number,token:string):Promise<void>{
  if(!token||DEMO_MODE||!Number.isSafeInteger(lastSeenMessageId)||lastSeenMessageId<=0)return;
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))return;
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))return;
  await request('/api/messages/inbox/read',{
   token,method:'PUT',body:{kind:'direct',id:peer.toLowerCase(),lastSeenMessageId}
  });

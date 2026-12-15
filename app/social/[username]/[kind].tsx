@@ -7,6 +7,6 @@ export default function SocialRelationScreen(){
  const params=useLocalSearchParams<{username:string;kind:string}>();
  const username=typeof params.username==='string'?params.username:'';
  const kind=typeof params.kind==='string'?params.kind:'';
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(username)||(kind!=='followers'&&kind!=='following'))return <Page><Message tone="error">{t('Lista social inválida.')}</Message></Page>;
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(username)||(kind!=='followers'&&kind!=='following'))return <Page><Message tone="error">{t('Lista social inválida.')}</Message></Page>;
  return <SocialPeopleList username={username} kind={kind}/>;
 }

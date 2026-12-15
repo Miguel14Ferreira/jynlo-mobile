@@ -5705,5 +5705,11 @@ const EN={
   "Tirar a sugestão de @{u}": "Remove the suggestion of @{u}",
   "Seguir @{u}": "Follow @{u}",
   "Ver todos": "See all",
+  "Partilhar perfil": "Share profile",
+  "1 pedido para entrar": "1 request to join",
+  "{n} pedidos para entrar": "{n} requests to join",
+  "1 pedido para entrar. Ver pedidos": "1 request to join. See requests",
+  "{n} pedidos para entrar. Ver pedidos": "{n} requests to join. See requests",
+  "Ver pedidos": "See requests",
 };
 module.exports={EN};

@@ -4,4 +4,10 @@ const SHARE_API='https://api.jynlosports.com/api/share';
 const positiveId=id=>{const n=Number(id);if(!Number.isInteger(n)||n<1)throw Error('id inválido');return n;};
 const sessionShareUrl=id=>`${SHARE_API}/sessions/${positiveId(id)}`;
 const communityShareUrl=id=>`${SHARE_API}/communities/${positiveId(id)}`;
-module.exports={SHARE_API,sessionShareUrl,communityShareUrl};
+/** Profile link with a preview card (photo, name, sports); usernames may contain spaces on older accounts. */
+const profileShareUrl=username=>{
+ const name=String(username||'').trim();
+ if(!name||name.length>128)throw Error('utilizador inválido');
+ return `${SHARE_API}/profiles/${encodeURIComponent(name)}`;
+};
+module.exports={SHARE_API,sessionShareUrl,communityShareUrl,profileShareUrl};

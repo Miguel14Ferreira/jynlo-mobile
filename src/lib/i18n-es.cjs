@@ -5795,5 +5795,11 @@ const ES={
   "Tirar a sugestão de @{u}": "Quitar la sugerencia de @{u}",
   "Seguir @{u}": "Seguir a @{u}",
   "Ver todos": "Ver todos",
+  "Partilhar perfil": "Compartir perfil",
+  "1 pedido para entrar": "1 solicitud para entrar",
+  "{n} pedidos para entrar": "{n} solicitudes para entrar",
+  "1 pedido para entrar. Ver pedidos": "1 solicitud para entrar. Ver solicitudes",
+  "{n} pedidos para entrar. Ver pedidos": "{n} solicitudes para entrar. Ver solicitudes",
+  "Ver pedidos": "Ver solicitudes",
 };
 module.exports={ES};

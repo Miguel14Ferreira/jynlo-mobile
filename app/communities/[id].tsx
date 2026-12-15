@@ -347,9 +347,16 @@ export default function CommunityDetailScreen(){
             onPress={()=>setActiveSection(activeSection==='MANAGE'?'OVERVIEW':'MANAGE')} hitSlop={6}
             style={[styles.manageButton,activeSection==='MANAGE'&&styles.manageButtonOn]}>
             <JynloIcon name="settings" size={22} color={activeSection==='MANAGE'?C.background:C.mint}/>
+            {requests.length>0?<View style={styles.requestBadge} testID="join-requests-badge"><Text maxFontSizeMultiplier={1.2} style={styles.requestBadgeText}>{requests.length>9?'9+':requests.length}</Text></View>:null}
           </Pressable>:null}
         </View>
         {community.description||role?<Text style={styles.subtitle}>{community.description||t('Mais do que desporto, uma forma de encontrar pessoas.')}</Text>:null}
+        {owner&&requests.length>0&&activeSection!=='MANAGE'?<Pressable testID="join-requests-banner" accessibilityRole="button"
+          accessibilityLabel={requests.length===1?t('1 pedido para entrar. Ver pedidos'):t('{n} pedidos para entrar. Ver pedidos',{n:requests.length})}
+          onPress={()=>setActiveSection('MANAGE')} style={styles.requestBanner}>
+          <Text maxFontSizeMultiplier={1.3} style={styles.requestBannerText}>{requests.length===1?t('1 pedido para entrar'):t('{n} pedidos para entrar',{n:requests.length})}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.requestBannerLink}>{t('Ver pedidos')} →</Text>
+        </Pressable>:null}
         <View style={styles.stats}>
           {typeof (community as {memberCount?:number}).memberCount==='number'?<View style={styles.stat}>
             <Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{(community as {memberCount:number}).memberCount}</Text><Text style={styles.statLabel}>{t('Membros')}</Text></View>:null}
@@ -549,6 +556,11 @@ export default function CommunityDetailScreen(){
   </Page>;
 }
 const styles=StyleSheet.create({
+ requestBadge:{position:'absolute',top:-4,right:-4,minWidth:18,height:18,paddingHorizontal:4,borderRadius:9,alignItems:'center',justifyContent:'center',backgroundColor:tc('#FF6B6B')},
+ requestBadgeText:{color:tc('#FFFFFF'),fontSize:11,fontWeight:'900'},
+ requestBanner:{marginTop:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingVertical:12,paddingHorizontal:14,borderRadius:14,borderWidth:1,borderColor:tc('rgba(255,184,77,.55)'),backgroundColor:tc('rgba(255,184,77,.12)')},
+ requestBannerText:{color:C.white,fontWeight:'900',flexShrink:1},
+ requestBannerLink:{color:C.mint,fontWeight:'900'},
   audienceHint:{color:C.muted,fontSize:12,lineHeight:17},
   identityCard:{gap:14},
   stats:{flexDirection:'row',gap:8},stat:{flex:1,minWidth:0,backgroundColor:C.surface,borderRadius:14,paddingVertical:12,paddingHorizontal:12,gap:2},

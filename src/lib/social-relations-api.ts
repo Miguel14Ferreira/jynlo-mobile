@@ -3,7 +3,7 @@ export type SocialPerson={username:string;fullName:string|null;nickname:string|n
 export type PeopleListKind='followers'|'following';
 const usernamePath=(username:string)=>{
  const cleaned=username.trim();
- if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(cleaned))throw new Error('Utilizador inválido.');
+ if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(cleaned))throw new Error('Utilizador inválido.');
  return encodeURIComponent(cleaned);
 };
 export async function followingPeople(username:string,kind:PeopleListKind,token:string|null):Promise<SocialPerson[]>{

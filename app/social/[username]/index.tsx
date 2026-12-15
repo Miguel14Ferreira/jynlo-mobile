@@ -6,7 +6,8 @@ import {Glyph} from '../../../src/components/Glyph';
 import {SportIcon} from '../../../src/components/SportIcon';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
-import {Alert,Image,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Alert,Image,Pressable,Share,StyleSheet,Text,View} from 'react-native';
+import {profileShareUrl} from '../../../src/lib/share-links.cjs';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Button,Loader,Message,Page} from '../../../src/components/UI';
 import PostImageLightbox,{type ExpandedPostPhotos} from '../../../src/components/PostImageLightbox';
@@ -28,7 +29,7 @@ const T=MobileTheme.colors;
 export default function PublicSocialProfile(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
  const {username}=useLocalSearchParams<{username:string}>();
- const name=typeof username==='string'&&/^[a-zA-Z0-9_.@-]{1,128}$/.test(username)?username:'';
+ const name=typeof username==='string'&&/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(username)?username:'';
  const auth=useAuth(),router=useRouter();
  const [profile,setProfile]=useState<PublicSportsProfile|null>(null);
  const [inviting,setInviting]=useState(false),[moreOpen,setMoreOpen]=useState(false);
@@ -115,6 +116,10 @@ export default function PublicSocialProfile(){
    if(request===version.current)setError(t('Não foi possível confirmar a alteração. Verifica o estado antes de repetir.'));
   }finally{if(request===version.current){inFlight.current=false;setBusy(false);}}
  }
+ async function shareProfile(){
+  try{await Share.share({message:profileShareUrl(name)});}
+  catch{Alert.alert(t('Não foi possível abrir a partilha. Tenta novamente.'));}
+ }
  if(!name)return <Page><Message tone="error">{t('Utilizador inválido.')}</Message></Page>;
  const displayName=profile?.nickname?.trim()||profile?.fullName?.trim()||name;
  const image=resolveJynloMedia(profile?.profilePicUrl);
@@ -180,6 +185,9 @@ export default function PublicSocialProfile(){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Editar perfil')} onPress={()=>router.push('/edit-profile')} style={[styles.relationButton,styles.friendBadge]}>
      <Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Editar perfil')}</Text>
     </Pressable>
+    <Pressable testID="share-profile" accessibilityRole="button" accessibilityLabel={t('Partilhar perfil')} onPress={shareProfile} style={[styles.relationButton,styles.friendBadge]}>
+     <Text maxFontSizeMultiplier={1.3} style={styles.unfollowText}>{t('Partilhar perfil')}</Text>
+    </Pressable>
    </View>:null}
    {auth.token?<ProfileHighlights username={name} token={auth.token} canEdit={own}/>:null}
    <PlayerStatsRow username={name} token={auth.token}/>
@@ -206,6 +214,9 @@ export default function PublicSocialProfile(){
     <Pressable accessibilityRole="button" disabled={safetyBusy||blocked===null} onPress={toggleBlock}
      accessibilityLabel={blocked?t('Desbloquear @{v}',{v:name}):t('Bloquear @{v}',{v:name})} style={[styles.safetyAction,(safetyBusy||blocked===null)&&styles.disabled]}>
      <Text style={styles.safetyText}>{safetyBusy?t('A confirmar…'):blocked?t('Desbloquear'):t('Bloquear')}</Text>
+    </Pressable>
+    <Pressable testID="share-profile" accessibilityRole="button" accessibilityLabel={t('Partilhar perfil')} onPress={shareProfile} style={styles.safetyAction}>
+     <Text style={styles.safetyText}>{t('Partilhar perfil')}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Denunciar perfil de @{v}',{v:name})} onPress={()=>setReporting(true)} style={styles.safetyAction}>
      <Text style={styles.safetyText}>{t('Denunciar')}</Text>

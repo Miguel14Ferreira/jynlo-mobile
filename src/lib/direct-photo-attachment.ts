@@ -7,7 +7,7 @@ import {prepareChatPhoto} from './chat-photo-source';
 import {confirmedSingleChatPhotoReply} from './chat-attachments-core.cjs';
 
 const MAX_BYTES=5*1024*1024;
-const PEER=/^[a-zA-Z0-9_.@-]{1,128}$/;
+const PEER=/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/;
 const MIMES=['image/jpeg','image/png','image/webp','image/gif'];
 
 function base(peer:string):string{

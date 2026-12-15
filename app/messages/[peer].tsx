@@ -177,7 +177,7 @@ export default function DirectConversation(){
    pendingRefresh.current=true;
    return;
   }
-  if(!auth.token||!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer)){
+  if(!auth.token||!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer)){
    if(version===generation.current){setLoading(false);setMessages([]);}
    return;
   }

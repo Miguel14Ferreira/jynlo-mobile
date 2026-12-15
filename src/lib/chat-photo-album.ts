@@ -10,7 +10,7 @@ export type AlbumChatTarget={scope:'direct'|'community'|'session'|'team'|'privat
 function albumEndpoint(target:AlbumChatTarget):string{
  if(target.scope==='direct'){
   const peer=String(target.id);
-  if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(peer))throw Error('Conversa inválida.');
+  if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error('Conversa inválida.');
   return '/api/chat/me/'+encodeURIComponent(peer)+'/attachments/batch';
  }
  const id=Number(target.id);

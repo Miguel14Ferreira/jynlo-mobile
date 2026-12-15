@@ -31,7 +31,7 @@ import {useAudioPlayer} from 'expo-audio';
 // Register native WebRTC globals only when a call connects, not while Expo Router registers routes.
 let liveKitGlobalsRegistered=false;
 
-const PEER=/^[a-zA-Z0-9_.@-]{1,128}$/;
+const PEER=/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/;
 async function ensureCallPermissions(media:DirectCallMedia):Promise<void>{
  if(Platform.OS!=='android')return;
  const needed:Array<typeof PermissionsAndroid.PERMISSIONS.RECORD_AUDIO|typeof PermissionsAndroid.PERMISSIONS.CAMERA>=[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO];
