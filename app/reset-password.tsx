@@ -45,9 +45,9 @@ export default function ResetPasswordScreen(){
   <TextInput style={styles.input} value={email} onChangeText={setEmail} autoCapitalize="none"
    autoComplete="email" keyboardType="email-address" placeholder={t('o.teu@email.com')} placeholderTextColor={C.muted}/>
   <Button title={busy?t('A enviar…'):t('Enviar email de recuperação')} onPress={()=>{void requestReset();}} disabled={busy||!email.trim()}/>
-  <Text style={styles.hint}>{t('Recebeste um link de recuperação? Introduz abaixo o código indicado nesse email e escolhe a nova palavra-passe.')}</Text>
-  <Text style={styles.label}>{t('Token de recuperação')}</Text>
-  <TextInput style={styles.input} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} placeholderTextColor={C.muted} placeholder={t('Token do email')}/>
+  <Text style={styles.hint}>{t('No email, carrega em «Definir palavra-passe» e a app abre com tudo preenchido. Se não abrir, copia para aqui o código que aparece no email.')}</Text>
+  <Text style={styles.label}>{t('Código do email')}</Text>
+  <TextInput style={styles.input} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} placeholderTextColor={C.muted} placeholder={t('Código de recuperação')}/>
   <Text style={styles.label}>{t('Nova palavra-passe')}</Text>
   <TextInput style={styles.input} value={password} onChangeText={setPassword} maxLength={72} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Mínimo 8 caracteres')}/>
   <Text style={styles.label}>{t('Confirmar nova palavra-passe')}</Text>
