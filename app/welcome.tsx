@@ -1,4 +1,5 @@
 import {tc} from '../src/lib/theme-mode';
+import {LanguageQuickSwitch} from '../src/components/LanguageSwitch';
 import React from 'react';
 import {t} from '../src/lib/i18n';
 import {ActivityIndicator,ImageBackground,ScrollView,StyleSheet,Text,View,Platform} from 'react-native';
@@ -15,6 +16,7 @@ export default function WelcomeScreen(){
  const explore=()=>{auth.browseAsGuest();router.replace('/(tabs)/explore');};
  const register=()=>router.push('/register');
  return <SafeAreaView style={styles.page} edges={['top','bottom']}><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+  <LanguageQuickSwitch style={{alignSelf:'flex-end'}}/>
   <Brand subtitle={t('ENCONTRA AS TUAS PESSOAS')}/>
   <ImageBackground source={require('../assets/jynlo-feed-sports.png')} style={styles.hero} imageStyle={styles.heroImage}>
    <View style={styles.heroShade}><Text style={styles.eyebrow}>{t('JYNLO · DESPORTO E COMUNIDADE')}</Text>

@@ -52,3 +52,9 @@ test('people search (e.g. to invite to a community) keeps older usernames with a
  assert.equal(re.test(' x'),false);
  assert.equal(re.test('a/b'),false);
 });
+
+test('PT · EN · ES is easy to find, like on the website: account menu and welcome screen',()=>{
+ assert.match(read('src/components/AccountMenu.tsx'),/<LanguageQuickSwitch\/>/);
+ assert.match(read('app/welcome.tsx'),/<LanguageQuickSwitch /);
+ assert.match(read('src/components/LanguageSwitch.tsx'),/setLanguage\(o\.value\)/);
+});

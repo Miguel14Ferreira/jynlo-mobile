@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {LanguageQuickSwitch} from './LanguageSwitch';
 import React,{useState} from 'react';
 import {Alert,Modal,Pressable,StyleSheet,Text,View,type StyleProp,type ViewStyle} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -30,6 +31,8 @@ export function AccountMenu({style,children}:{style?:StyleProp<ViewStyle>;childr
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/my-sessions')}><Text style={styles.itemText}>{t('Os meus jogos')}</Text></Pressable>
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={()=>go('/teams')}><Text style={styles.itemText}>{t('Equipas e torneios')}</Text></Pressable>
      <View style={styles.divider}/>
+     <View style={styles.language}><Text style={styles.languageLabel}>Idioma · Language</Text><LanguageQuickSwitch/></View>
+     <View style={styles.divider}/>
      <Pressable accessibilityRole="menuitem" style={styles.item} onPress={logout}><Text style={styles.logout}>{t('Terminar sessão')}</Text></Pressable>
     </View>
    </Pressable>
@@ -43,5 +46,7 @@ const styles=StyleSheet.create({
  item:{minHeight:46,justifyContent:'center',paddingHorizontal:16},
  itemText:{color:C.white,fontSize:15,fontWeight:'700'},
  logout:{color:tc('#FF9999'),fontSize:15,fontWeight:'800'},
+ language:{gap:8,paddingHorizontal:16,paddingVertical:8},
+ languageLabel:{color:C.muted,fontSize:12,fontWeight:'800'},
  divider:{height:1,backgroundColor:tc('rgba(255,255,255,.1)'),marginVertical:4},
 });
