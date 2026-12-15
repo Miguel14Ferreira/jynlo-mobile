@@ -2,6 +2,7 @@ import {tc} from '../../src/lib/theme-mode';
 import {SportIcon} from '../../src/components/SportIcon';
 import {tapFeedback} from '../../src/lib/haptics';
 import {AccountMenu} from '../../src/components/AccountMenu';
+import {PeopleToMeetRail} from '../../src/components/PeopleToMeetRail';
 import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {activePersonalLives,type PersonalLiveEvent} from '../../src/lib/personal-live-api';
@@ -1655,6 +1656,7 @@ export default function JynloFeedHome(){
     </Pressable>:null}
     {!auth.token?<View style={styles.visitorCard}><Text style={styles.visitorDescription}>{t('Entra para partilhares momentos e acompanhares os teus contactos.')}</Text><Pressable onPress={()=>router.push('/login')} style={styles.visitorPrimary}><Text style={styles.visitorPrimaryText}>{t('Iniciar sessão')}</Text></Pressable></View>:null}
     <AttendanceDigest/>
+    <PeopleToMeetRail/>
     {identityMatches&&recentlyHidden?<View style={styles.hiddenNotice}>
       <Text style={styles.hiddenNoticeText}>{recentlyHidden?.startsWith('attendance:')?t('Atividade ocultada do teu feed neste dispositivo.'):
         recentlyHidden?.startsWith('post:')?t('Publicação ocultada na tua conta.'):t('Ocultado do teu feed neste dispositivo.')}</Text>

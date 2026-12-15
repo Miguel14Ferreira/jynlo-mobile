@@ -5791,5 +5791,9 @@ const ES={
   "Objetos": "Objetos",
   "Símbolos": "Símbolos",
   "Bandeiras": "Banderas",
+  "Ver todas as sugestões de pessoas": "Ver todas las sugerencias de personas",
+  "Tirar a sugestão de @{u}": "Quitar la sugerencia de @{u}",
+  "Seguir @{u}": "Seguir a @{u}",
+  "Ver todos": "Ver todos",
 };
 module.exports={ES};

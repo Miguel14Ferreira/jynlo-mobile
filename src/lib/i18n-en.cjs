@@ -5701,5 +5701,9 @@ const EN={
   "Objetos": "Objects",
   "Símbolos": "Symbols",
   "Bandeiras": "Flags",
+  "Ver todas as sugestões de pessoas": "See all people suggestions",
+  "Tirar a sugestão de @{u}": "Remove the suggestion of @{u}",
+  "Seguir @{u}": "Follow @{u}",
+  "Ver todos": "See all",
 };
 module.exports={EN};
