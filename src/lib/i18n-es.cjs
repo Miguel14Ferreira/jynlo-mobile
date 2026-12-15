@@ -5801,5 +5801,13 @@ const ES={
   "1 pedido para entrar. Ver pedidos": "1 solicitud para entrar. Ver solicitudes",
   "{n} pedidos para entrar. Ver pedidos": "{n} solicitudes para entrar. Ver solicitudes",
   "Ver pedidos": "Ver solicitudes",
+  "Convites para ti": "Invitaciones para ti",
+  "Convite aceite. Estás no jogo!": "Invitación aceptada. ¡Estás en el partido!",
+  "Entraste na comunidade {c}.": "Has entrado en la comunidad {c}.",
+  "Não foi possível responder ao convite. Tenta novamente.": "No se ha podido responder a la invitación. Inténtalo de nuevo.",
+  "Convite para a comunidade · @{a}": "Invitación a la comunidad · @{a}",
+  "Ver convite": "Ver invitación",
+  "Esconder este convite": "Ocultar esta invitación",
+  "Ver todos os convites ({n})": "Ver todas las invitaciones ({n})",
 };
 module.exports={ES};

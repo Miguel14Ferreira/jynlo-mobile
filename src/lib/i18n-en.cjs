@@ -5711,5 +5711,13 @@ const EN={
   "1 pedido para entrar. Ver pedidos": "1 request to join. See requests",
   "{n} pedidos para entrar. Ver pedidos": "{n} requests to join. See requests",
   "Ver pedidos": "See requests",
+  "Convites para ti": "Invites for you",
+  "Convite aceite. Estás no jogo!": "Invite accepted. You are in the game!",
+  "Entraste na comunidade {c}.": "You joined the community {c}.",
+  "Não foi possível responder ao convite. Tenta novamente.": "Could not answer the invite. Try again.",
+  "Convite para a comunidade · @{a}": "Community invite · @{a}",
+  "Ver convite": "See invite",
+  "Esconder este convite": "Hide this invite",
+  "Ver todos os convites ({n})": "See all invites ({n})",
 };
 module.exports={EN};

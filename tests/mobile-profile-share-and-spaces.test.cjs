@@ -30,3 +30,15 @@ test('community admins see pending join requests at a glance (badge on ⚙ and a
  const invites=read('app/communities/invites.tsx');
  assert.match(invites,/respondCommunityInvite\(inviteId,action,auth\.token,auth\.username\)/);
 });
+
+test('the feed shows "Convites para ti" (games and communities) with Aceitar/Recusar until answered',()=>{
+ const home=read('app/(tabs)/index.tsx');
+ assert.match(home,/<InvitesForYouCard\/>/);
+ const card=read('src/components/InvitesForYouCard.tsx');
+ assert.match(card,/pendingSessionInvites\(token,username\)/);
+ assert.match(card,/myCommunityInvites\(token,username\)/);
+ assert.match(card,/answerSessionInvite\(row\.invite\.sessionId,row\.invite\.id,accept,auth\.token,auth\.username\)/);
+ assert.match(card,/respondCommunityInvite\(row\.invite\.id,accept\?'accept':'reject',auth\.token,auth\.username\)/);
+ // An accepted game must be confirmed by the server before the invite disappears.
+ assert.match(card,/confirmedSessionJoin\(response\)/);
+});

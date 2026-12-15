@@ -3,6 +3,7 @@ import {SportIcon} from '../../src/components/SportIcon';
 import {tapFeedback} from '../../src/lib/haptics';
 import {AccountMenu} from '../../src/components/AccountMenu';
 import {PeopleToMeetRail} from '../../src/components/PeopleToMeetRail';
+import {InvitesForYouCard} from '../../src/components/InvitesForYouCard';
 import {SharePostSheet} from '../../src/components/SharePostSheet';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {activePersonalLives,type PersonalLiveEvent} from '../../src/lib/personal-live-api';
@@ -1646,6 +1647,7 @@ export default function JynloFeedHome(){
         <View style={styles.storyRing}><CircleAvatar name={group.name} image={group.avatar} size={57}/></View><Text style={styles.storyItemName} numberOfLines={1}>{group.name}</Text></Pressable>)}</ScrollView>
         :<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={()=>requireLogin()&&openStoryComposer()} style={styles.emptyStories}><View style={styles.storyEmptyIcon}><JynloIcon name={auth.token?'plus':'camera'} color={TEAL} size={23}/></View><View style={{flex:1}}><Text style={styles.storiesEmptyTitle}>{auth.token?t('Partilha o teu primeiro momento'):t('Descobre os momentos da comunidade')}</Text><Text style={styles.storiesEmptyText}>{auth.token?t('Fotografias e vídeos que duram 24 horas.'):t('Entra com a tua conta para veres e partilhares Stories.')}</Text></View></Pressable>}
     </View>
+    <InvitesForYouCard/>
     <HomeUpNext/>
     {auth.token?<Pressable accessibilityRole="button"
       accessibilityLabel={t('Criar publicação no Feed')} onPress={()=>openPostComposer()}
