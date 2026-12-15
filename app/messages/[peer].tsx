@@ -48,6 +48,7 @@ import {encodeCallUp,readCallUp} from '../../src/lib/chat-callup.cjs';
 import {CallUpCard} from '../../src/components/CallUpCard';
 import {CallUpPicker} from '../../src/components/CallUpPicker';
 import {ChatSticker,ChatStickerPicker} from '../../src/components/ChatSticker';
+import {EmojiCatalog} from '../../src/components/EmojiCatalog';
 import {encodeSticker,readSticker} from '../../src/lib/chat-stickers.cjs';
 import {ChatReactionRow,useChatReactions} from '../../src/components/ChatReactionRow';
 import {ChatDayDivider,chatBubbleTime} from '../../src/components/ChatDayDivider';
@@ -126,6 +127,7 @@ export default function DirectConversation(){
  const [loading,setLoading]=useState(true),[sending,setSending]=useState(false);
  const [callUpOpen,setCallUpOpen]=useState(false);
  const [stickersOpen,setStickersOpen]=useState(false);
+ const [emojisOpen,setEmojisOpen]=useState(false);
  const [error,setError]=useState('');
  const [syncWarning,setSyncWarning]=useState('');
  const historyError=useRef<string|null>(null);
@@ -822,6 +824,11 @@ export default function DirectConversation(){
   {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
      style={styles.iconAction} disabled={sending||photoBusy}
      onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="pricetag-outline" size={21} color={tc('#D4F6F2')}/></Pressable>:null}
+  {auth.token&&!blocked&&blockStatusKnown?<Pressable testID="composer-emoji" accessibilityRole="button" accessibilityLabel={t('Emojis')}
+     style={styles.iconAction} disabled={sending||photoBusy}
+     onPress={()=>{setAttachmentsOpen(false);setEmojisOpen(true);}}><Text style={{fontSize:21}}>🙂</Text></Pressable>:null}
+  <EmojiCatalog visible={emojisOpen} onClose={()=>setEmojisOpen(false)}
+   onPick={emoji=>{setEmojisOpen(false);setDraft(current=>(current+emoji).length>2000?current:current+emoji);}}/>
   <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={id=>void sendSticker(id)}/>
   <CallUpPicker visible={callUpOpen} token={auth.token} username={auth.username} onClose={()=>setCallUpOpen(false)} onPick={id=>void sendCallUp(id)}/>
 

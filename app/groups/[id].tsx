@@ -1,4 +1,5 @@
 import {tc} from '../../src/lib/theme-mode';
+import {EmojiCatalog} from '../../src/components/EmojiCatalog';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
@@ -69,6 +70,7 @@ export default function GroupChatScreen(){
  const [loading,setLoading]=useState(true),[loadingOlder,setLoadingOlder]=useState(false);
  const [error,setError]=useState(''),[actionError,setActionError]=useState(''),[gone,setGone]=useState(false);
  const [draft,setDraft]=useState(''),[sending,setSending]=useState(false);
+ const [emojisOpen,setEmojisOpen]=useState(false);
  const typing=useChatTyping('private',Number.isSafeInteger(groupId)&&groupId>0?groupId:null,auth.token,auth.username);
  useEffect(()=>{typing.onInput(draft);},[draft]);
  const [panel,setPanel]=useState<null|'rename'|'add'|'photo'>(null);
@@ -338,6 +340,10 @@ export default function GroupChatScreen(){
      onPress={prepareLocation} style={styles.tool}><JynloIcon name="location" size={23} color={C.mint}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending}
      onPress={()=>setPollOpen(true)} style={styles.tool}><Glyph name="stats-chart-outline" size={20} color={tc('#D4F6F2')}/></Pressable>
+    <Pressable testID="composer-emoji" accessibilityRole="button" accessibilityLabel={t('Emojis')} disabled={sending}
+     onPress={()=>{setAttachOpen(false);setEmojisOpen(true);}} style={styles.tool}><Text style={{fontSize:21}}>🙂</Text></Pressable>
+    <EmojiCatalog visible={emojisOpen} onClose={()=>setEmojisOpen(false)}
+     onPick={emoji=>{setEmojisOpen(false);setDraft(current=>(current+emoji).length>MAX_MESSAGE?current:current+emoji);}}/>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>{void sendPoll(text);}}/>
    </View>
    {typing.label?<TypingBubble label={typing.label} showName/>:null}

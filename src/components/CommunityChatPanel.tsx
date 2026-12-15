@@ -22,6 +22,7 @@ import {ActivityIndicator,Alert,AppState,Image,Keyboard,Linking,Platform,Pressab
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {KeyboardFrame} from './KeyboardFrame';
 import {CHAT_REACTION_EMOJIS} from '../lib/chat-reactions-api';
+import {EmojiCatalog} from './EmojiCatalog';
 import type {ScrollViewInstance} from 'react-native';
 import type * as ImagePicker from 'expo-image-picker';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
@@ -106,6 +107,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
  useEffect(()=>{typing.onInput(draft);},[draft]);
  const [reply,setReply]=useState<CommunityChatEntry|null>(null);
  const [expandedMessageActions,setExpandedMessageActions]=useState<number|null>(null);
+ const [reactCatalogFor,setReactCatalogFor]=useState<number|null>(null);
  const [editing,setEditing]=useState<CommunityChatEntry|null>(null),[editText,setEditText]=useState('');
  const [mutationBusy,setMutationBusy]=useState(false),mutationLock=useRef(false);
  const mutationOwner=useRef(''),mutationEpoch=useRef(0);
@@ -530,6 +532,9 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
           onPress={()=>{setExpandedMessageActions(null);void reactions.react(m.id,reactions.summaries[m.id]?.myEmoji===emoji?null:emoji);}}
           style={[styles.quickReaction,reactions.summaries[m.id]?.myEmoji===emoji&&styles.quickReactionOn]}>
           <Text style={styles.quickReactionText}>{emoji}</Text></Pressable>)}
+        <Pressable testID="reaction-more" accessibilityRole="button" accessibilityLabel={t('Mais emojis')}
+          disabled={reactions.busyIds.has(m.id)} onPress={()=>{setExpandedMessageActions(null);setReactCatalogFor(m.id);}}
+          style={styles.quickReaction}><Text style={[styles.quickReactionText,{color:C.mint,fontWeight:'900'}]}>＋</Text></Pressable>
        </View>
        <View style={styles.contextRow}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Responder a {v}',{v:m.username})}
@@ -730,6 +735,8 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
    {newMessagesPill}
    {footer}
   </KeyboardFrame>
+ <EmojiCatalog visible={reactCatalogFor!==null} title={t('Reagir')} onClose={()=>setReactCatalogFor(null)}
+  onPick={emoji=>{const id=reactCatalogFor;setReactCatalogFor(null);if(id!==null)void reactions.react(id,reactions.summaries[id]?.myEmoji===emoji?null:emoji);}}/>
  </SafeAreaView>;
 }
 const styles=StyleSheet.create({

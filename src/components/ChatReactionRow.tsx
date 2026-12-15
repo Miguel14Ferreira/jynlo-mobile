@@ -3,7 +3,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Pressable,StyleSheet,Text,View} from 'react-native';
 import {C} from '../lib/theme';
-import {CHAT_REACTION_EMOJIS,changeChatReaction,chatReactionParticipants,listChatReactions} from '../lib/chat-reactions-api';
+import {CHAT_REACTION_EMOJIS,changeChatReaction,chatReactionParticipants,listChatReactions,reactionOrder} from '../lib/chat-reactions-api';
+import {EmojiCatalog} from './EmojiCatalog';
 import type {ChatReactionEmoji,ChatReactionKind,ChatReactionSummary} from '../lib/chat-reactions-api';
 
 type ReactionState={
@@ -83,8 +84,9 @@ export function ChatReactionRow({id,summary,disabled=false,busy=false,onReact,on
  onInspect:(id:number,emoji:ChatReactionEmoji)=>Promise<void>;
 }){
  const [open,setOpen]=useState(false);
+ const [catalog,setCatalog]=useState(false);
  if(disabled)return null;
- const counts=CHAT_REACTION_EMOJIS.filter(emoji=>(summary?.counts[emoji]||0)>0);
+ const counts=reactionOrder(summary?.counts||{});
  if(hideAdd&&!counts.length)return null;
  const apply=(emoji:ChatReactionEmoji)=>{
   if(busy)return;
@@ -113,7 +115,13 @@ export function ChatReactionRow({id,summary,disabled=false,busy=false,onReact,on
       onPress={()=>apply(emoji)} style={[styles.choice,summary?.myEmoji===emoji&&styles.selected]}>
       <Text style={styles.choiceText}>{emoji}</Text>
     </Pressable>)}
+    <Pressable testID="reaction-more" accessibilityRole="button" accessibilityLabel={t('Mais emojis')} disabled={busy}
+      onPress={()=>setCatalog(true)} style={styles.choice}>
+      <Text style={[styles.choiceText,{color:C.mint,fontWeight:'900'}]}>＋</Text>
+    </Pressable>
    </View>:null}
+   <EmojiCatalog visible={catalog} title={t('Reagir')} onClose={()=>setCatalog(false)}
+     onPick={emoji=>{setCatalog(false);apply(emoji);}}/>
  </View>;
 }
 const styles=StyleSheet.create({
