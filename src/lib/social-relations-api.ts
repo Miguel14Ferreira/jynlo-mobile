@@ -94,7 +94,7 @@ export async function storyMentionFriends(token:string|null):Promise<StoryFriend
  const result=await request<StoryFriend[]>('/api/friends/me',{token});
  if(!Array.isArray(result))throw Error('Não foi possível carregar a lista de amigos.');
  return result.filter(person=>person&&typeof person.username==='string'&&
-  /^[a-zA-Z0-9_.-]{2,45}$/.test(person.username)&&!person.chatBlocked&&!person.blockedByMe);
+  /^[a-zA-Z0-9_.-][a-zA-Z0-9_. -]{0,43}[a-zA-Z0-9_.-]$/.test(person.username)&&!person.chatBlocked&&!person.blockedByMe);
 }
 
 /** Stories can mention discoverable profiles, not only existing friendships.
@@ -183,7 +183,7 @@ export async function searchPeople(query:string,token:string|null):Promise<Perso
  if(!token||term.length<2||DEMO_MODE)return [];
  const response=await request<Array<Partial<PersonResult>>>('/api/profile/name/'+encodeURIComponent(term),{token});
  if(!Array.isArray(response))return [];
- return response.filter(p=>p&&typeof p.username==='string'&&/^[a-zA-Z0-9_.-]{2,45}$/.test(p.username))
+ return response.filter(p=>p&&typeof p.username==='string'&&/^[a-zA-Z0-9_.-][a-zA-Z0-9_. -]{0,43}[a-zA-Z0-9_.-]$/.test(p.username))
   .map(p=>({username:p.username!,fullName:p.fullName??null,profilePicUrl:p.profilePicUrl??null,location:p.location??null,favoriteSports:p.favoriteSports??null}));
 }
 /** Best matches first (username, then a name word starting with the term); never yourself or someone already listed. */

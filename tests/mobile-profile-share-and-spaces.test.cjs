@@ -42,3 +42,13 @@ test('the feed shows "Convites para ti" (games and communities) with Aceitar/Rec
  // An accepted game must be confirmed by the server before the invite disappears.
  assert.match(card,/confirmedSessionJoin\(response\)/);
 });
+
+test('people search (e.g. to invite to a community) keeps older usernames with a space',()=>{
+ const api=read('src/lib/social-relations-api.ts');
+ const m=api.match(/export async function searchPeople[\s\S]*?\.test\(p\.username\)/)[0];
+ const re=new RegExp(m.match(/&&\/(\^.+?\$)\/\.test\(p\.username\)/)[1]);
+ assert.equal(re.test('Blas Manuel'),true);
+ assert.equal(re.test('TMF14'),true);
+ assert.equal(re.test(' x'),false);
+ assert.equal(re.test('a/b'),false);
+});
