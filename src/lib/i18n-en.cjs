@@ -5721,6 +5721,20 @@ const EN={
   "Ver todos os convites ({n})": "See all invites ({n})",
   "Ficaste na Equipa A": "You are in Team A",
   "Ficaste na Equipa B": "You are in Team B",
-  "As equipas de um jogo teu estão feitas": "The teams of one of your games are set"
+  "As equipas de um jogo teu estão feitas": "The teams of one of your games are set",
+  "Não percas nenhum jogo": "Never miss a game",
+  "Com as notificações ligadas, a Jynlo avisa-te mesmo com a app fechada:": "With notifications on, Jynlo lets you know even when the app is closed:",
+  "Falta um jogador ou abriu uma vaga num jogo perto de ti": "A game near you is one player short or has a free spot",
+  "As equipas do teu jogo estão feitas": "The teams for your game are set",
+  "Convites para jogos e comunidades": "Invites to games and communities",
+  "Mensagens e chamadas dos teus amigos": "Messages and calls from your friends",
+  "Podes escolher o que recebes em Notificações, a qualquer momento.": "You can choose what you get in Notifications at any time.",
+  "As notificações estão bloqueadas nas definições do telemóvel. Abre as definições para as ligares.": "Notifications are blocked in your phone settings. Open settings to turn them on.",
+  "Não foi possível ativar as notificações. Tenta de novo.": "Couldn't turn on notifications. Try again.",
+  "A ativar…": "Turning on…",
+  "Queres saber quem entra no teu jogo?": "Want to know who joins your game?",
+  "Ativa as notificações e avisamos-te quando alguém entra, sai ou te escreve.": "Turn on notifications and we'll let you know when someone joins, leaves or messages you.",
+  "Queres saber quando as equipas estiverem feitas?": "Want to know when the teams are set?",
+  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Turn on notifications and we'll tell you about the teams, changes and messages for this game."
 };
 module.exports={EN};

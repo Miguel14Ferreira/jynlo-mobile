@@ -5811,6 +5811,20 @@ const ES={
   "Ver todos os convites ({n})": "Ver todas las invitaciones ({n})",
   "Ficaste na Equipa A": "Estás en el Equipo A",
   "Ficaste na Equipa B": "Estás en el Equipo B",
-  "As equipas de um jogo teu estão feitas": "Los equipos de uno de tus partidos están hechos"
+  "As equipas de um jogo teu estão feitas": "Los equipos de uno de tus partidos están hechos",
+  "Não percas nenhum jogo": "No te pierdas ningún partido",
+  "Com as notificações ligadas, a Jynlo avisa-te mesmo com a app fechada:": "Con las notificaciones activadas, Jynlo te avisa aunque la app esté cerrada:",
+  "Falta um jogador ou abriu uma vaga num jogo perto de ti": "Falta un jugador o se abrió una plaza en un partido cerca de ti",
+  "As equipas do teu jogo estão feitas": "Los equipos de tu partido están hechos",
+  "Convites para jogos e comunidades": "Invitaciones a partidos y comunidades",
+  "Mensagens e chamadas dos teus amigos": "Mensajes y llamadas de tus amigos",
+  "Podes escolher o que recebes em Notificações, a qualquer momento.": "Puedes elegir lo que recibes en Notificaciones en cualquier momento.",
+  "As notificações estão bloqueadas nas definições do telemóvel. Abre as definições para as ligares.": "Las notificaciones están bloqueadas en los ajustes del móvil. Abre los ajustes para activarlas.",
+  "Não foi possível ativar as notificações. Tenta de novo.": "No se pudieron activar las notificaciones. Inténtalo de nuevo.",
+  "A ativar…": "Activando…",
+  "Queres saber quem entra no teu jogo?": "¿Quieres saber quién se apunta a tu partido?",
+  "Ativa as notificações e avisamos-te quando alguém entra, sai ou te escreve.": "Activa las notificaciones y te avisamos cuando alguien se apunte, se vaya o te escriba.",
+  "Queres saber quando as equipas estiverem feitas?": "¿Quieres saber cuándo estén hechos los equipos?",
+  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Activa las notificaciones y te avisamos de los equipos, los cambios y los mensajes de este partido."
 };
 module.exports={ES};

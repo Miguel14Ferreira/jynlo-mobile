@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {offerPushAfter} from '../lib/push-context-ask';
 import React,{useCallback,useRef,useState} from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -52,6 +53,7 @@ export function InvitesForYouCard(){
    if(row.kind==='game'){
     const response=await answerSessionInvite(row.invite.sessionId,row.invite.id,accept,auth.token,auth.username);
     if(accept&&!confirmedSessionJoin(response))throw Error('unconfirmed');
+    if(accept)void offerPushAfter('invite',auth.username,auth.token);
     setNotice(accept?t('Convite aceite. Estás no jogo!'):t('Convite recusado.'));
    }else{
     await respondCommunityInvite(row.invite.id,accept?'accept':'reject',auth.token,auth.username);

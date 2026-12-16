@@ -179,9 +179,7 @@ export async function autoEnablePushOnce(username:string,token:string):Promise<v
 }
 
 const LAST_SYNC_KEY='jynlo.mobile.push.lastSync.';
-const LAST_ASK_KEY='jynlo.mobile.push.lastAsk.';
 const RESYNC_MS=12*60*60*1000;
-const REASK_MS=7*24*60*60*1000;
 
 /**
  * Keeps this phone able to receive notifications with the app closed. Runs on every start and when the
@@ -207,12 +205,8 @@ export async function keepPushRegistered(username:string,token:string):Promise<'
    return 'registered';
   }
   if(current.canAskAgain===false)return 'blocked';
-  const asked=Number(await SecureStore.getItemAsync(LAST_ASK_KEY+account)||0);
-  if(now-asked<REASK_MS)return 'skipped';
-  await SecureStore.setItemAsync(LAST_ASK_KEY+account,String(now));
-  await enableMobilePush(username,token);
-  await SecureStore.setItemAsync(LAST_SYNC_KEY+account,String(now));
-  return 'registered';
+  // Never a cold system prompt: the intro screen (first time) or a game moment asks with an explanation.
+  return 'skipped';
  }catch{
   return 'skipped';
  }
@@ -260,4 +254,30 @@ export async function configureForegroundNotifications():Promise<void>{
    shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false
   })});
  }catch{/* push is optional on this build */}
+}
+
+const INTRO_KEY='jynlo.mobile.push.introShown.';
+const CONTEXT_ASK_KEY='jynlo.mobile.push.contextAsk.';
+/** Game-moment questions ("queres saber quando as equipas estiverem feitas?") at most every 3 days. */
+const CONTEXT_ASK_MS=3*24*60*60*1000;
+const accountKey=(username:string)=>username.toLowerCase().replace(/[^a-z0-9._-]/g,'_');
+
+/** First time on a main screen with notifications off (and still askable): show the intro screen. */
+export async function pushIntroNeeded(username:string):Promise<boolean>{
+ if(!username||await pushPermissionState()!=='ask')return false;
+ try{return !(await SecureStore.getItemAsync(INTRO_KEY+accountKey(username)));}catch{return false;}
+}
+export async function markPushIntroShown(username:string):Promise<void>{
+ try{await SecureStore.setItemAsync(INTRO_KEY+accountKey(username),String(Date.now()));}catch{ /* shows again next time */ }
+}
+/** After joining or creating a game, or accepting an invite: may we ask now? Records the ask when yes. */
+export async function claimPushContextAsk(username:string):Promise<boolean>{
+ if(!username||await pushPermissionState()!=='ask')return false;
+ try{
+  const key=CONTEXT_ASK_KEY+accountKey(username);
+  const last=Number(await SecureStore.getItemAsync(key)||0);
+  if(Date.now()-last<CONTEXT_ASK_MS)return false;
+  await SecureStore.setItemAsync(key,String(Date.now()));
+  return true;
+ }catch{return false;}
 }

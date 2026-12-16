@@ -1,4 +1,5 @@
 import {tc} from '../../src/lib/theme-mode';
+import {offerPushAfter} from '../../src/lib/push-context-ask';
 import React,{useCallback,useRef,useState} from 'react';
 import {SportIcon} from '../../src/components/SportIcon';
 import {Glyph} from '../../src/components/Glyph';
@@ -665,6 +666,7 @@ export default function CreateSessionScreen(){
      // The server confirmed the creation. Never POST this draft again.
      confirmedCreation.current={id:result.id,identity};
      setCreatedId(result.id);
+     void offerPushAfter('create',actorUsername,actorToken);
      if(paid&&payMethod&&actorToken){
       // A failure here never blocks the game: the organizer can still set it in "Registar pagamentos".
       try{await setPaymentMethod(result.id,payMethod,payMethod==='MBWAY'?mbwayDigits:null,actorToken,

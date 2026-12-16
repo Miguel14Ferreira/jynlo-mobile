@@ -14,17 +14,29 @@ test('o dispositivo envia a língua da app no registo push',()=>{
  assert.match(layout,/<PushLanguageSync\/>/);
  assert.match(layout,/void refreshPushLanguage\(auth\.username,auth\.token\)/);
 });
-test('notificações ligadas por omissão: regista sempre que a permissão existe e volta a pedir no máximo uma vez por semana',()=>{
+test('notificações: regista sempre que a permissão existe e nunca pede a frio (ecrã de introdução ou momento de jogo)',()=>{
  const push=read('src/lib/mobile-push.ts');
  assert.match(push,/export async function keepPushRegistered/);
  assert.match(push,/current\.canAskAgain===false/);
- assert.match(push,/REASK_MS=7\*24\*60\*60\*1000/);
+ assert.doesNotMatch(push,/REASK_MS/);
+ assert.match(push,/CONTEXT_ASK_MS=3\*24\*60\*60\*1000/);
+ assert.match(push,/export async function pushIntroNeeded/);
  // Never takes over a device registered to another account.
  assert.match(push,/if\(other&&other!==username\.toLowerCase\(\)\)return 'skipped';/);
  const layout=read('app/_layout.tsx');
  assert.match(layout,/<PushAutoOptIn\/>/);
  assert.match(layout,/first-steps/);
+ assert.match(layout,/if\(await pushIntroNeeded\(username\)\)router\.push\('\/notifications-intro'\)/);
  assert.match(layout,/pushDeliveryReady\(token\)\.then\(ready=>\{if\(ready\)void keepPushRegistered/);
  assert.match(layout,/state==='active'/);
  assert.match(read('app/(tabs)/index.tsx'),/<PushOffBanner\/>/);
+});
+
+test('pede notificações no momento certo: entrar, criar jogo, aceitar convite',()=>{
+ assert.match(read('app/sessions/[id].tsx'),/offerPushAfter\('join'/);
+ assert.match(read('app/sessions/create.tsx'),/offerPushAfter\('create'/);
+ assert.match(read('src/components/InvitesForYouCard.tsx'),/offerPushAfter\('invite'/);
+ const intro=read('app/notifications-intro.tsx');
+ assert.match(intro,/Linking\.openSettings\(\)/);
+ assert.match(intro,/markPushIntroShown/);
 });

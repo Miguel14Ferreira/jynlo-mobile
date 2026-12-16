@@ -5,7 +5,7 @@ import {IncomingCallWatcher} from '../src/components/IncomingCallWatcher';
 import {JynloCameraHost} from '../src/components/JynloCamera';
 import {AppState,View} from 'react-native';
 import {LanguageProvider,t,useLanguage} from '../src/lib/i18n';
-import {configureForegroundNotifications,keepPushRegistered,refreshPushLanguage} from '../src/lib/mobile-push';
+import {configureForegroundNotifications,keepPushRegistered,pushIntroNeeded,refreshPushLanguage} from '../src/lib/mobile-push';
 import {pushDeliveryReady} from '../src/lib/push-device-api';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../src/lib/optional-notifications.cjs';
@@ -119,12 +119,12 @@ function PushLanguageSync(){
 }
 /** Phone notifications on by default: ask once, after first steps, on a main screen. */
 function PushAutoOptIn(){
-  const auth=useAuth(),pathname=usePathname();
+  const auth=useAuth(),pathname=usePathname(),router=useRouter();
   const attempted=useRef<string|null>(null);
   useEffect(()=>{
     if(!auth.ready||!auth.token||!auth.username)return;
     // Not on top of sign-in, sign-up or the first-steps questions.
-    if(/^\/(login|register|first-steps|welcome|confirm-email|mfa|reset-password|google-onboarding)/.test(pathname||''))return;
+    if(/^\/(login|register|first-steps|welcome|confirm-email|mfa|reset-password|google-onboarding|notifications-intro)/.test(pathname||''))return;
     const account=auth.username.toLowerCase();
     if(attempted.current===account)return;
     attempted.current=account;
@@ -133,11 +133,14 @@ function PushAutoOptIn(){
     const timer=setTimeout(()=>{
       fired=true;
       void configureForegroundNotifications();
-      void pushDeliveryReady(token).then(ready=>{if(ready)void keepPushRegistered(username,token);}).catch(()=>{});
+      // First time with notifications off: explain first (intro screen), never a cold system prompt.
+      void pushDeliveryReady(token).then(async ready=>{if(!ready)return;
+        if(await pushIntroNeeded(username))router.push('/notifications-intro');
+        else void keepPushRegistered(username,token);}).catch(()=>{});
     },2500);
     // Leaving the screen early re-arms the check; once it ran, it stays done for this account.
     return()=>{clearTimeout(timer);if(!fired&&attempted.current===account)attempted.current=null;};
-  },[auth.ready,auth.token,auth.username,pathname]);
+  },[auth.ready,auth.token,auth.username,pathname,router]);
   // Coming back to the app: make sure the phone is still registered (throttled inside).
   useEffect(()=>{
     if(!auth.ready||!auth.token||!auth.username)return;
@@ -208,6 +211,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="people" options={{title:t("Pessoas para conhecer")}}/>
     <Stack.Screen name="search" options={{title:t("Pesquisar")}}/>
     <Stack.Screen name="first-steps" options={{title:t("Primeiros passos")}}/>
+    <Stack.Screen name="notifications-intro" options={{headerShown:false,presentation:'modal',title:t('Notificações')}}/>
     <Stack.Screen name="venues" options={{title:t("Recintos")}}/>
     <Stack.Screen name="venues/create" options={{title:t("Sugerir recinto")}}/>
     <Stack.Screen name="venues/[id]" options={{title:t("Recinto")}}/>

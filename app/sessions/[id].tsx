@@ -1,5 +1,6 @@
 import {sessionInvitePreview} from '../../src/lib/api';
 import {tc} from '../../src/lib/theme-mode';
+import {offerPushAfter} from '../../src/lib/push-context-ask';
 import {FriendsGoing} from '../../src/components/FriendsGoing';
 import {tapFeedback} from '../../src/lib/haptics';
 import {Glyph} from '../../src/components/Glyph';
@@ -339,6 +340,7 @@ export default function SessionScreen(){
     const confirmed=confirmedSessionJoin(result);
     if(confirmed)tapFeedback('success');
     if(!confirmed)throw Error(t('O servidor respondeu, mas não confirmou a entrada no jogo. Verifica a lista de jogadores antes de repetir.'));
+    void offerPushAfter('join',actorUsername,actorToken);
     if(operationVersion===detailRequestGeneration.current&&operationEpoch===actionEpoch.current)
       setPassword(current=>current===submittedPassword?'':current);
     return confirmed;
