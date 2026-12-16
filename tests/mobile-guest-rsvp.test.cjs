@@ -76,7 +76,7 @@ test('registered invitation uses authenticated seat instead of anonymous guest R
  assert.match(detail,/token:auth\.token,method:'POST',body:\{token:guestToken\}/);
  assert.match(detail,/confirmedSessionJoin\(result\)/);
  // One «Participar» button: opened from an invitation it joins through the invitation.
- assert.match(detail,/if\(action==='join'&&invitedJoin\)\{joinWithGuestInvitation\(\);return;\}/);
+ assert.match(detail,/if\(next==='join'&&invitedJoin\)\{joinWithGuestInvitation\(\);return;\}/);
  assert.match(detail,/guestToken&&!auth\.token&&!loading/);
  assert.match(detail,/presence\.status==='PARTICIPANT'/);
  assert.match(detail,/presence\.status==='WAITLISTED'/);

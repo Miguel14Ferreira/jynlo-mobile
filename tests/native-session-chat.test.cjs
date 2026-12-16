@@ -18,7 +18,7 @@ test('native session chat only appears for confirmed participants before kickoff
  const routes=read('app/_layout.tsx');
  assert.match(detail,/owner\|\|detail\.joined/);
  assert.match(detail,/Date\.parse\(s\.gameDate\)>Date\.now\(\)/);
- assert.match(detail,/<SessionChatPanel embedded\/>/);
+ assert.match(detail,/<SessionChatPanel embedded organizer=\{owner\}\/>/);
  assert.match(screen,/sessionChatHistory\(id,auth\.token\)/);
  assert.match(screen,/const confirmed=await postSessionChat\(id,originalDraft,auth\.token,originalReplyId\)/);
  assert.match(screen,/markSessionChatRead\(id,latest,auth\.token\)/);

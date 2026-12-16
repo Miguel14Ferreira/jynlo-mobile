@@ -609,10 +609,12 @@ export default function SessionScreen(){
     {guestToken&&!auth.token&&!loading&&Number.isSafeInteger(id)&&id>0?<GuestSessionRSVP sessionId={id} guestToken={guestToken} onConfirmed={()=>void load()}/>:null}
     {detail&&!loading&&!manage&&!guestInvite?<SessionSummaryView detail={detail} participants={participants}
       guests={confirmedGuests} waitlist={waitlistEntries} owner={owner} token={auth.token}
-      onManage={action=>{
+      onManage={next=>{
         // Opened from an invitation link: «Participar» uses the invitation, as one single button.
-        if(action==='join'&&invitedJoin){joinWithGuestInvitation();return;}
-        setManage(true);if(action==='teams')setTeamsOpen(true);}}
+        if(next==='join'&&invitedJoin){joinWithGuestInvitation();return;}
+        // An ordinary open game: «Participar» joins right away (no second «Confirmar presença» screen).
+        if(next==='join'&&auth.token&&action.kind==='JOIN'){join();return;}
+        setManage(true);if(next==='teams')setTeamsOpen(true);}}
       joinBusy={busy}
       joinFooter={invitedJoin?<Pressable accessibilityRole="button" disabled={busy} onPress={switchInvitedPerson} hitSlop={8}>
         <Text style={styles.switchLink}>{auth.username?t('Não és @{u}? Inscrever outra pessoa',{u:auth.username}):t('Não és tu? Inscrever outra pessoa')}</Text>
@@ -667,7 +669,7 @@ export default function SessionScreen(){
           </View>
           <Text maxFontSizeMultiplier={1.3} style={styles.chatDisclosureSymbol}>{showSessionChat?'−':'+'}</Text>
          </Pressable>
-         {showSessionChat?<SessionChatPanel embedded/>:null}
+         {showSessionChat?<SessionChatPanel embedded organizer={owner}/>:null}
         </View>:null}
       {detail&&auth.token&&(owner||detail.joined)&&s.status!=='CANCELLED'?
         <SessionCourtBooking sessionId={id} token={auth.token} venueId={detail.venue?.id??null}

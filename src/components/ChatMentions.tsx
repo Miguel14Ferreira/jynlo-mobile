@@ -31,10 +31,13 @@ export function ChatMentionText({body,style}:{body:string;style?:StyleProp<TextS
 
 /** Same suggestion UI for community and permanent-team chats.
  * It offers discoverable public profiles, not only existing group members. */
-export function ChatMentionSuggestions({draft,token,onChange,disabled=false}:{
+export function ChatMentionSuggestions({draft,token,onChange,disabled=false,everyone=false}:{
  draft:string;token:string|null;onChange:(text:string)=>void;disabled?:boolean;
+ /** Game organiser: also offer «@todos» (every player is alerted, even with the chat muted). */
+ everyone?:boolean;
 }){
  const term=mentionTerm(draft);
+ const offerEveryone=everyone&&!!term&&'todos'.startsWith(term.toLowerCase());
  const [options,setOptions]=useState<StoryFriend[]>([]);
  const [loading,setLoading]=useState(false);
  useEffect(()=>{
@@ -50,8 +53,13 @@ export function ChatMentionSuggestions({draft,token,onChange,disabled=false}:{
   },250);
   return()=>{active=false;clearTimeout(timeout);};
  },[term,token,disabled]);
- if(!term||disabled||(!loading&&!options.length))return null;
+ if(!term||disabled||(!loading&&!options.length&&!offerEveryone))return null;
  return <View style={styles.box} accessibilityLabel={t('Sugestões de utilizadores a identificar')}>
+  {offerEveryone?<Pressable testID="mention-everyone" accessibilityRole="button" accessibilityLabel={t('Avisar todos os jogadores')}
+   onPress={()=>onChange(insertMention(draft,'todos'))} style={styles.choice}>
+    <Text style={styles.handle}>@todos</Text>
+    <Text numberOfLines={1} style={styles.name}>{t('Avisar todos os jogadores')}</Text>
+   </Pressable>:null}
   {loading?<Text style={styles.loading}>{t('A procurar perfis…')}</Text>:null}
   {options.map(person=><Pressable key={person.username} accessibilityRole="button"
    accessibilityLabel={t('Identificar @{v}',{v:person.username})}

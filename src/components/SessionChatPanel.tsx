@@ -50,7 +50,7 @@ import {ChatMentionText,ChatMentionSuggestions} from './ChatMentions';
 import {readPoll,isPollText} from '../lib/chat-poll.cjs';
 import {PollCard} from './PollCard';
 import {PollComposer} from './PollComposer';
-export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
+export default function SessionChatPanel({embedded=false,organizer=false}:{embedded?:boolean;organizer?:boolean}){
  const params=useLocalSearchParams<{id:string}>(),id=Number(params.id);
  const auth=useAuth(),router=useRouter();
  useChatViewing('session',Number.isSafeInteger(id)&&id>0?id:null,auth.token);
@@ -638,7 +638,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
        onFocus={()=>{composerFocused.current=true;if(inlineNearBottom.current)inlineHistoryRef.current?.scrollToEnd({animated:true});setAttachmentsOpen(false);}}
        onBlur={()=>{composerFocused.current=false;}}
       placeholderTextColor={C.muted} style={styles.input}/>
-     <ChatMentionSuggestions draft={draft} token={auth.token} onChange={setDraft} disabled={sending||uploading}/>
+     <ChatMentionSuggestions draft={draft} token={auth.token} onChange={setDraft} disabled={sending||uploading} everyone={organizer}/>
      {draft.trim()?<Pressable accessibilityRole="button" accessibilityLabel={sending?t('A enviar mensagem…'):t('Enviar mensagem')} style={styles.send}
        disabled={sending||uploading||sendingNow.current||pendingWrites.current.has(id+'|'+auth.token)||!draft.trim()||(uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null))}
        onPress={()=>{void send();}}><JynloIcon name="send" size={22} color={C.background}/></Pressable>

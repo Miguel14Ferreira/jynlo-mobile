@@ -44,8 +44,8 @@ test('authorized session chat is accessible near game details and remains realti
  assert.match(s,/const \[showSessionChat,setShowSessionChat\]=useState\(false\)/);
  assert.match(s,/accessibilityLabel=\{showSessionChat\?'Fechar chat do jogo':'Abrir chat do jogo'\}/);
  assert.match(s,/accessibilityState=\{\{expanded:showSessionChat\}\}/);
- assert.match(s,/showSessionChat\?<SessionChatPanel embedded\/>/);
- assert.ok(s.indexOf('showSessionChat?<SessionChatPanel embedded/>')<s.indexOf('<SessionLocationPanel'));
+ assert.match(s,/showSessionChat\?<SessionChatPanel embedded organizer=\{owner\}\/>/);
+ assert.ok(s.indexOf('showSessionChat?<SessionChatPanel embedded organizer={owner}/>')<s.indexOf('<SessionLocationPanel'));
  assert.match(s,/auth\.token&&detail&&\(owner\|\|detail\.joined\)/);
  assert.match(s,/s\.status!=='CANCELLED'&&s\.status!=='COMPLETED'/);
  assert.match(s,/setShowSessionChat\(false\);setShowParticipantRoster\(true\)/);

@@ -6,7 +6,7 @@ const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('session details contain the real chat; the community chat opens full screen',()=>{
  const session=read('app/sessions/[id].tsx'),community=read('app/communities/[id].tsx');
  assert.match(session,/import SessionChatPanel from/);
- assert.match(session,/<SessionChatPanel embedded\/>/);
+ assert.match(session,/<SessionChatPanel embedded organizer=\{owner\}\/>/);
  assert.doesNotMatch(session,/title="Abrir chat do jogo"/);
  assert.match(community,/router\.push\(\{pathname:'\/communities\/\[id\]\/chat'/);
  assert.doesNotMatch(community,/title="Abrir chat da comunidade"/);

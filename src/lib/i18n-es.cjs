@@ -5841,6 +5841,7 @@ const ES={
   "Explica o que significa, sem sair do jogo": "Explica qué significa, sin salir del partido",
   "O resultado deste jogo entra na classificação da comunidade{season}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "El resultado de este partido entra en la clasificación de la comunidad{season}: victorias, empates y derrotas suman puntos a cada jugador. Ves la tabla en la comunidad, en «Clasificación».",
   "Copiar texto": "Copiar texto",
-  "Texto copiado.": "Texto copiado."
+  "Texto copiado.": "Texto copiado.",
+  "Avisar todos os jogadores": "Avisar a todos los jugadores"
 };
 module.exports={ES};
