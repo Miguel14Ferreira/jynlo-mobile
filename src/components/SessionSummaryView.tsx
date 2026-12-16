@@ -1,4 +1,5 @@
 import {useAuth} from '../lib/auth';
+import {exactSessionMapsDestination} from '../lib/session-maps.cjs';
 import {tc,IS_LIGHT} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {Glyph} from './Glyph';
@@ -125,9 +126,12 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const communities=(context?.communities||[]).map(c=>c.name).join(', ');
  const communityPhoto=(()=>{const raw=(context?.communities||[]).find(c=>c.photoUrl)?.photoUrl;return raw?resolveJynloMedia(raw)||null:null;})();
  const place=s.venue?.name||(s.canSeeExactAddress&&s.address)||s.city||'';
- const mapsText=[s.canSeeExactAddress?s.address:null,s.venue?.name,s.city].filter(Boolean).join(', ');
- const mapsUrl=s.googleMapsUrl&&/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)?s.googleMapsUrl
-  :mapsText?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapsText):null;
+ // The venue name first: «Pavilhão X, Avenida Y» finds the field, the street alone only the avenue.
+ const mapsText=[s.venue?.name,s.canSeeExactAddress?s.address:null,s.city].filter(Boolean).join(', ');
+ // Exact pin (or the organiser's saved Google Maps link) first, like the website; the text search last.
+ const mapsUrl=exactSessionMapsDestination(s)
+  ||(s.googleMapsUrl&&/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(s.googleMapsUrl)?s.googleMapsUrl
+  :mapsText?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapsText):null);
  const roster:Player[]=[
   ...participants.filter(p=>!p.username.startsWith('guest:')).map(p=>({key:'m'+p.id,name:p.displayName||p.username,username:p.username,team:p.teamCode??null,guest:false,photo:resolveJynloMedia(p.profilePicUrl)})),
   ...guests.map(g=>({key:'g'+g.id,name:g.name,username:null,team:(g.teamCode==='A'||g.teamCode==='B')?g.teamCode as 'A'|'B':null,guest:true} as Player)),
