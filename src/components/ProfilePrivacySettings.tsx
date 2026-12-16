@@ -2,12 +2,13 @@ import React,{useCallback,useState} from 'react';
 import {Glyph} from './Glyph';
 import {t} from '../lib/i18n';
 import {Alert,Pressable,StyleSheet,Text,View} from 'react-native';
-import {useFocusEffect} from 'expo-router';
+import {useFocusEffect,useRouter} from 'expo-router';
 import {C,MobileTheme} from '../lib/theme';
 import {myProfilePrivacy,myPrivateMediaReadiness,pendingFollowRequests,updateProfilePrivacy,decideFollowRequest,
  type PendingFollowRequest,type ProfilePrivacyStatus,type PrivateMediaReadiness} from '../lib/profile-privacy-api';
 
 export default function ProfilePrivacySettings({token}:{token:string}){
+ const router=useRouter();
  const [privacy,setPrivacy]=useState<ProfilePrivacyStatus|null>(null);
  const [pending,setPending]=useState<PendingFollowRequest[]>([]);
  const [media,setMedia]=useState<PrivateMediaReadiness|null>(null);
@@ -86,17 +87,9 @@ export default function ProfilePrivacySettings({token}:{token:string}){
       :t('Quando ativares a privacidade, os novos seguidores terão de enviar um pedido.')}</Text>
     </View>:null}
    </>:null}
-   {pending.length>0?<View style={styles.requests}><Text style={styles.title}>{t('Pedidos para seguir ({a})',{a:pending.length})}</Text>
-     {pending.map(item=><View key={item.id} style={styles.request}>
-       <Text style={styles.username}>@{item.username}</Text>
-       <View style={styles.actions}>
-         <Pressable accessibilityRole="button" accessibilityLabel={t('Aceitar pedido de {a}',{a:item.username})}
-           disabled={busy} onPress={()=>decide(item.id,true)} style={styles.smallAction}><Text style={styles.actionText}>{t('Aceitar')}</Text></Pressable>
-         <Pressable accessibilityRole="button" accessibilityLabel={t('Recusar pedido de {a}',{a:item.username})}
-           disabled={busy} onPress={()=>decide(item.id,false)} style={styles.smallAction}><Text style={styles.actionText}>{t('Recusar')}</Text></Pressable>
-       </View>
-     </View>)}
-   </View>:null}
+   {pending.length>0?<Pressable testID="follow-requests-link" accessibilityRole="link" onPress={()=>router.push('/communities/invites')} style={styles.requests}>
+     <Text style={styles.requestsLink}>{pending.length===1?t('Tens 1 pedido para seguir · ver'):t('Tens {n} pedidos para seguir · ver',{n:pending.length})}</Text>
+   </Pressable>:null}
    {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
  </View>;
 }
@@ -117,7 +110,8 @@ const styles=StyleSheet.create({
  action:{minHeight:44,paddingHorizontal:16,paddingVertical:10,borderRadius:10,borderWidth:1,borderColor:C.mint,justifyContent:'center',alignItems:'center',alignSelf:'flex-start'},
  disabled:{opacity:.5,borderColor:C.border},
  actionText:{color:C.white,fontWeight:'800',fontSize:13},
- requests:{gap:12,marginTop:4},
+ requests:{marginTop:4,paddingVertical:8},
+ requestsLink:{color:C.mint,fontWeight:'800'},
  request:{gap:8,paddingTop:10,borderTopWidth:1,borderColor:C.border},
  username:{color:C.white,fontWeight:'700'},
  actions:{flexDirection:'row',gap:10},

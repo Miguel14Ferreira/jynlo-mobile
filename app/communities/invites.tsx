@@ -1,6 +1,7 @@
 import React,{useCallback,useRef,useState} from 'react';
 import {Glyph} from '../../src/components/Glyph';
 import FollowRequestsList from '../../src/components/FollowRequestsList';
+import {InvitesForYouCard} from '../../src/components/InvitesForYouCard';
 import {t} from '../../src/lib/i18n';
 import {Alert,StyleSheet,Text,View} from 'react-native';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -68,8 +69,9 @@ export default function CommunityInvitesScreen(){
     ]);
   }
   return <Page><DemoBanner/>
+    <Text style={styles.sub}>{t('Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.')}</Text>
+    <InvitesForYouCard gamesOnly/>
     <FollowRequestsList token={auth.token}/>
-    <Text style={styles.sub}>{t('Decide em que comunidades queres participar. Não entras automaticamente quando recebes um convite.')}</Text>
     {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push({pathname:'/login',params:{redirect:'/communities/invites'}})}/>:null}
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
@@ -77,7 +79,7 @@ export default function CommunityInvitesScreen(){
     {message?<Message>{message}</Message>:null}
     {!loading&&loaded&&!error&&auth.token&&invites.length===0?<View style={styles.empty}>
       <Glyph name="mail-open-outline" size={40} color={C.mint}/>
-      <Text style={styles.emptyTitle}>{t('Sem convites pendentes')}</Text>
+      <Text style={styles.emptyTitle}>{t('Sem convites para comunidades')}</Text>
       <Text style={styles.sub}>{t('Quando alguém te convidar para uma comunidade, o convite aparecerá aqui.')}</Text>
     </View>:null}
     {invites.map(invite=><View key={invite.id} style={styles.card}>

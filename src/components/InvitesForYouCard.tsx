@@ -22,7 +22,8 @@ const hiddenKeys=new Set<string>();
  * "Convites para ti" at the top of the feed: game and community invites stay here,
  * with Aceitar / Recusar, until the person answers (or the game has passed).
  */
-export function InvitesForYouCard(){
+/** gamesOnly: the «Convites e pedidos» screen, which lists community invites and follow requests itself. */
+export function InvitesForYouCard({gamesOnly=false}:{gamesOnly?:boolean}={}){
  const auth=useAuth();
  const router=useRouter();
  const [rows,setRows]=useState<Row[]>([]);
@@ -35,16 +36,16 @@ export function InvitesForYouCard(){
   const run=++generation.current;
   if(!auth.token||!auth.username){setRows([]);return;}
   const token=auth.token,username=auth.username;
-  void Promise.allSettled([pendingSessionInvites(token,username),myCommunityInvites(token,username)]).then(([games,communities])=>{
+  void Promise.allSettled([pendingSessionInvites(token,username),gamesOnly?Promise.resolve([] as CommunityInvite[]):myCommunityInvites(token,username)]).then(([games,communities])=>{
    if(run!==generation.current)return;
    const next:Row[]=[
     ...(games.status==='fulfilled'&&Array.isArray(games.value)?games.value:[]).map(invite=>({key:'g'+invite.id,kind:'game' as const,invite})),
     ...(communities.status==='fulfilled'&&Array.isArray(communities.value)?communities.value:[]).map(invite=>({key:'c'+invite.id,kind:'community' as const,invite})),
-   ].filter(r=>!hiddenKeys.has(r.key));
+   ].filter(r=>gamesOnly||!hiddenKeys.has(r.key));
    setRows(next);
   });
   return()=>{generation.current++;};
- },[auth.token,auth.username]));
+ },[auth.token,auth.username,gamesOnly]));
  if(!auth.token||(rows.length===0&&!notice))return null;
  async function answer(row:Row,accept:boolean){
   if(!auth.token||!auth.username||lock.current)return;
@@ -66,10 +67,10 @@ export function InvitesForYouCard(){
  function hide(row:Row){hiddenKeys.add(row.key);setRows(list=>list.filter(r=>r.key!==row.key));}
  const when=(date?:string|null)=>date?new Date(date).toLocaleString(currentLocale(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  return <View style={styles.box} testID="invites-for-you">
-  {rows.length?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Convites para ti')}</Text>:null}
+  {rows.length?<Text maxFontSizeMultiplier={1.3} style={styles.title}>{gamesOnly?t('Convites para jogos'):t('Convites para ti')}</Text>:null}
   {notice?<Text style={styles.notice} accessibilityRole="alert">{notice}</Text>:null}
   {error?<Text style={styles.error} accessibilityRole="alert">{error}</Text>:null}
-  {rows.slice(0,5).map(row=>{
+  {(gamesOnly?rows:rows.slice(0,5)).map(row=>{
    const game=row.kind==='game';
    const title=game?`${sportName(row.invite.sport)||t('Jogo')} · ${row.invite.city||t('Local a confirmar')}`:row.invite.communityName;
    const sub=game?t('Convidado por @{a}',{a:row.invite.inviterUsername})+(row.invite.gameDate?' · '+when(row.invite.gameDate):'')
@@ -91,12 +92,12 @@ export function InvitesForYouCard(){
      <Pressable testID="invite-decline" accessibilityRole="button" accessibilityLabel={t('Recusar')} disabled={busy!==null}
       onPress={()=>{void answer(row,false);}} style={styles.pill}>
       <Text maxFontSizeMultiplier={1.3} style={styles.pillText}>{t('Recusar')}</Text></Pressable>
-     <Pressable accessibilityRole="button" accessibilityLabel={t('Esconder este convite')} hitSlop={8} onPress={()=>hide(row)} style={styles.hide}>
-      <Text maxFontSizeMultiplier={1.2} style={styles.hideText}>×</Text></Pressable>
+     {gamesOnly?null:<Pressable accessibilityRole="button" accessibilityLabel={t('Esconder este convite')} hitSlop={8} onPress={()=>hide(row)} style={styles.hide}>
+      <Text maxFontSizeMultiplier={1.2} style={styles.hideText}>×</Text></Pressable>}
     </View>
    </View>;
   })}
-  {rows.length>5?<Pressable accessibilityRole="button" onPress={()=>router.push('/notifications')}>
+  {!gamesOnly&&rows.length>5?<Pressable accessibilityRole="button" onPress={()=>router.push('/communities/invites')}>
    <Text style={styles.more}>{t('Ver todos os convites ({n})',{n:rows.length})}</Text></Pressable>:null}
  </View>;
 }

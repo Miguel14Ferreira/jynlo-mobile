@@ -5825,6 +5825,10 @@ const ES={
   "Queres saber quem entra no teu jogo?": "¿Quieres saber quién se apunta a tu partido?",
   "Ativa as notificações e avisamos-te quando alguém entra, sai ou te escreve.": "Activa las notificaciones y te avisamos cuando alguien se apunte, se vaya o te escriba.",
   "Queres saber quando as equipas estiverem feitas?": "¿Quieres saber cuándo estén hechos los equipos?",
-  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Activa las notificaciones y te avisamos de los equipos, los cambios y los mensajes de este partido."
+  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Activa las notificaciones y te avisamos de los equipos, los cambios y los mensajes de este partido.",
+  "Sem convites para comunidades": "Sin invitaciones a comunidades",
+  "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide en qué partidos y comunidades quieres entrar y quién puede seguirte. Nada ocurre sin tu respuesta.",
+  "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
+  "Tens {n} pedidos para seguir · ver": "Tienes {n} solicitudes para seguirte · ver"
 };
 module.exports={ES};

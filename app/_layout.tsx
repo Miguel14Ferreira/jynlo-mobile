@@ -178,7 +178,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="tournaments/index" options={{title:t("Torneios")}}/>
     <Stack.Screen name="communities/create" options={{title:t("Criar comunidade")}}/>
     <Stack.Screen name="communities/[id]" options={{title:t("Comunidade")}}/>
-    <Stack.Screen name="communities/invites" options={{title:t("Convites")}}/>
+    <Stack.Screen name="communities/invites" options={{title:t("Convites e pedidos")}}/>
     <Stack.Screen name="communities/[id]/chat" options={{headerShown:false,title:t("Chat da comunidade")}}/>
     <Stack.Screen name="communities/[id]/live/index" options={{title:t("Diretos da comunidade")}}/>
     <Stack.Screen name="communities/[id]/live/[eventId]" options={{title:t("Em direto")}}/>

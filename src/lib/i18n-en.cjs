@@ -5735,6 +5735,10 @@ const EN={
   "Queres saber quem entra no teu jogo?": "Want to know who joins your game?",
   "Ativa as notificações e avisamos-te quando alguém entra, sai ou te escreve.": "Turn on notifications and we'll let you know when someone joins, leaves or messages you.",
   "Queres saber quando as equipas estiverem feitas?": "Want to know when the teams are set?",
-  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Turn on notifications and we'll tell you about the teams, changes and messages for this game."
+  "Ativa as notificações e avisamos-te das equipas, de mudanças e das mensagens deste jogo.": "Turn on notifications and we'll tell you about the teams, changes and messages for this game.",
+  "Sem convites para comunidades": "No community invites",
+  "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide which games and communities to join and who can follow you. Nothing happens without your answer.",
+  "Tens 1 pedido para seguir · ver": "You have 1 follow request · see",
+  "Tens {n} pedidos para seguir · ver": "You have {n} follow requests · see"
 };
 module.exports={EN};

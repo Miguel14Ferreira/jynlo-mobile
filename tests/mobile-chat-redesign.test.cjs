@@ -59,12 +59,16 @@ test('real-device UX: inbox mute controls do not occupy a full conversation tile
  assert.match(inbox,/onLongPress=\{\(\)=>toggleSelect\(item\)\}/);
  assert.match(inbox,/minHeight:70/);
 });
-test('real-device UX: profile privacy summary collapses, but follow requests remain visible',()=>{
+test('real-device UX: profile privacy summary collapses; follow requests point to «Convites e pedidos»',()=>{
  const privacy=source('src/components/ProfilePrivacySettings.tsx');
  assert.match(privacy,/detailsOpen,setDetailsOpen/);
  assert.match(privacy,/accessibilityState=\{\{expanded:detailsOpen\}\}/);
  assert.match(privacy,/privateModeAvailable/);
- assert.match(privacy,/pending\.map\(item=>/);
+ assert.match(privacy,/testID="follow-requests-link"/);
+ assert.match(privacy,/router\.push\('\/communities\/invites'\)/);
+ const invites=source('app/communities/invites.tsx');
+ assert.match(invites,/<InvitesForYouCard gamesOnly\/>/);
+ assert.match(invites,/<FollowRequestsList token=\{auth\.token\}\/>/);
 });
 test('real-device UX: native video call foreground and actions remain accessible',()=>{
  const call=source('src/features/direct-call-screen.tsx');
