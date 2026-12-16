@@ -892,6 +892,8 @@ export default function SessionScreen(){
         {confirmedTeams.unassigned.length>0?<Text style={styles.hint}>{t('{n} jogadores ainda sem equipa atribuída.',{n:confirmedTeams.unassigned.length})}</Text>:null}
       </View>:null}
       {detail&&canViewRoster(detail,auth.username)?<View style={styles.panel}>
+        {(()=>{const me=auth.username?.toLowerCase();const mine=me?participants.find(p=>p.username?.toLowerCase()===me&&(p.teamCode==='A'||p.teamCode==='B')):undefined;
+          return mine?<Text testID="my-team" accessibilityRole="header" style={styles.myTeam}>{mine.teamCode==='A'?t('Ficaste na Equipa A'):t('Ficaste na Equipa B')}</Text>:null;})()}
         <Pressable accessibilityRole="button" accessibilityLabel={showParticipantRoster?t('Ocultar participantes do jogo'):t('Mostrar participantes do jogo')}
           accessibilityState={{expanded:showParticipantRoster}} onPress={()=>setShowParticipantRoster(open=>!open)} style={styles.rosterDisclosure}>
           <View style={{flex:1,gap:3}}>
@@ -1014,6 +1016,7 @@ const styles=StyleSheet.create({
   memberInfo:{flex:1,gap:4},
   memberName:{color:C.white,fontSize:14,fontWeight:'700'},
   memberStatus:{color:C.muted,fontSize:13,lineHeight:18},
+  myTeam:{alignSelf:'flex-start',backgroundColor:'#61edce',color:'#07211c',fontWeight:'800',fontSize:15,paddingHorizontal:14,paddingVertical:8,borderRadius:999,overflow:'hidden',marginBottom:8},
   waitlistBox:{marginTop:10,padding:12,gap:6,borderRadius:14,borderWidth:1,borderStyle:'dashed',borderColor:tc('rgba(255,216,77,0.45)'),backgroundColor:tc('rgba(255,216,77,0.05)')},
   waitlistTitle:{color:tc('#ffe08a'),fontSize:15,fontWeight:'800'},
   guestAvatar:{width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:tc('#123b4a'),borderWidth:1,borderColor:tc('#2b6170')},

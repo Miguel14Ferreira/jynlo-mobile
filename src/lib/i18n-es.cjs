@@ -5809,5 +5809,8 @@ const ES={
   "Ver convite": "Ver invitación",
   "Esconder este convite": "Ocultar esta invitación",
   "Ver todos os convites ({n})": "Ver todas las invitaciones ({n})",
+  "Ficaste na Equipa A": "Estás en el Equipo A",
+  "Ficaste na Equipa B": "Estás en el Equipo B",
+  "As equipas de um jogo teu estão feitas": "Los equipos de uno de tus partidos están hechos"
 };
 module.exports={ES};

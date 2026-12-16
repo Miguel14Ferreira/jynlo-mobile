@@ -8,7 +8,7 @@ const code=untranslate(fs.readFileSync(path.join(__dirname,'../app/notifications
 
 test('notification and invitation lists are rendered only for the currently authenticated account',()=>{
  assert.match(code,/const sameAccount=Boolean\(auth\.token&&auth\.username&&account\.current===auth\.username\+'\|'\+auth\.token\)/);
- assert.match(code,/const visibleItems=sameAccount\?items:\[\]/);
+ assert.match(code,/const visibleItems=sameAccount\?items\.filter\(item=>!\(item\.type==='CHAT_MESSAGE'&&item\.subject!=='Pedido de mensagem'\)\):\[\]/);
  assert.match(code,/const visibleInvites=sameAccount\?invites:\[\]/);
  assert.match(code,/\{sameAccount\?<View style=\{styles\.list\}>/);
  assert.match(code,/visibleInvites\.map\(invite=>/);

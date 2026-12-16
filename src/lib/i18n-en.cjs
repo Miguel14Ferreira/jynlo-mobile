@@ -5719,5 +5719,8 @@ const EN={
   "Ver convite": "See invite",
   "Esconder este convite": "Hide this invite",
   "Ver todos os convites ({n})": "See all invites ({n})",
+  "Ficaste na Equipa A": "You are in Team A",
+  "Ficaste na Equipa B": "You are in Team B",
+  "As equipas de um jogo teu estão feitas": "The teams of one of your games are set"
 };
 module.exports={EN};

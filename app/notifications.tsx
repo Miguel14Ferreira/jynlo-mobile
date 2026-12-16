@@ -48,7 +48,8 @@ export default function NotificationsScreen(){
  // Gate private content during render, before the focus effect has time to
  // clear state left by a different signed-in account.
  const sameAccount=Boolean(auth.token&&auth.username&&account.current===auth.username+'|'+auth.token);
- const visibleItems=sameAccount?items:[];
+ // Plain chat messages already ring as push and live in Messages; only message requests stay here.
+ const visibleItems=sameAccount?items.filter(item=>!(item.type==='CHAT_MESSAGE'&&item.subject!=='Pedido de mensagem')):[];
  const unreadCount=visibleItems.filter(item=>!item.read).length;
  const filteredItems=unreadOnly?visibleItems.filter(item=>!item.read):visibleItems;
  const visibleInvites=sameAccount?invites:[];

@@ -29,7 +29,7 @@ const T=MobileTheme.colors;
 export default function PublicSocialProfile(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
  const {username}=useLocalSearchParams<{username:string}>();
- const name=typeof username==='string'&&/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(username)?username:'';
+ const name=typeof username==='string'&&/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(username)?username:'';
  const auth=useAuth(),router=useRouter();
  const [profile,setProfile]=useState<PublicSportsProfile|null>(null);
  const [inviting,setInviting]=useState(false),[moreOpen,setMoreOpen]=useState(false);
