@@ -5739,6 +5739,8 @@ const EN={
   "Sem convites para comunidades": "No community invites",
   "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide which games and communities to join and who can follow you. Nothing happens without your answer.",
   "Tens 1 pedido para seguir · ver": "You have 1 follow request · see",
-  "Tens {n} pedidos para seguir · ver": "You have {n} follow requests · see"
+  "Tens {n} pedidos para seguir · ver": "You have {n} follow requests · see",
+  "Ir para a mensagem original": "Go to the original message",
+  "A mensagem original já não está no histórico carregado.": "The original message is no longer in the loaded history."
 };
 module.exports={EN};

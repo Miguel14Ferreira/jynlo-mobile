@@ -5829,6 +5829,8 @@ const ES={
   "Sem convites para comunidades": "Sin invitaciones a comunidades",
   "Decide em que jogos e comunidades queres entrar e quem te pode seguir. Nada acontece sem a tua resposta.": "Decide en qué partidos y comunidades quieres entrar y quién puede seguirte. Nada ocurre sin tu respuesta.",
   "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
-  "Tens {n} pedidos para seguir · ver": "Tienes {n} solicitudes para seguirte · ver"
+  "Tens {n} pedidos para seguir · ver": "Tienes {n} solicitudes para seguirte · ver",
+  "Ir para a mensagem original": "Ir al mensaje original",
+  "A mensagem original já não está no histórico carregado.": "El mensaje original ya no está en el historial cargado."
 };
 module.exports={ES};

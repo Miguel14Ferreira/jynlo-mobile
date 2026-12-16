@@ -34,7 +34,7 @@ test('team chat composer is compact and feed publishing remains a separate actio
 test('session messages show structured quotes and use readable history dimensions',()=>{
  const session=read('src/components/SessionChatPanel.tsx');
  const community=read('src/components/CommunityChatPanel.tsx');
- assert.match(session,/\{m\.replyToText\?<View style=\{styles\.quote\}>/);
+ assert.match(session,/\{m\.replyToText\?<Pressable testID="quote-jump"[^>]*style=\{styles\.quote\}>/);
  assert.match(session,/quoteAuthor:\{fontSize:12,color:C\.mint/);
  assert.match(session,/quoteBody:\{fontSize:12,lineHeight:18/);
  assert.match(community,/historyScroll:\{flex:1\}/);

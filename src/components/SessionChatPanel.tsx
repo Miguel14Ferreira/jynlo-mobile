@@ -455,13 +455,21 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
  const [menuId,setMenuId]=useState<number|null>(null);
  const reactions=useChatReactions('session',String(id),auth.token,entries.slice(-historyLimit).map(m=>m.id),!closed);
  const shownEntries=entries.slice(-historyLimit);
+ // Where each message sits in the history, so tapping a quoted reply scrolls to the original.
+ const messageY=useRef(new Map<number,number>());
+ const jumpToQuoted=(target?:number|null)=>{
+  const y=target?messageY.current.get(target):undefined;
+  if(y===undefined){setError(t('A mensagem original já não está no histórico carregado.'));return;}
+  inlineHistoryRef.current?.scrollTo({y:Math.max(0,y-24),animated:true});
+ };
  const renderedMessages=shownEntries.map((m,i)=><React.Fragment key={m.id}><ChatDayDivider current={m.createdAt} previous={shownEntries[i-1]?.createdAt}/><Pressable accessibilityRole="button" delayLongPress={280}
     accessibilityLabel={t('Mensagem de {v}. Mantém pressionado para responder ou reagir.',{v:m.senderUsername})}
     accessibilityState={{expanded:menuId===m.id}}
     onLongPress={()=>{if(!m.deletedAt&&!closed)setMenuId(current=>current===m.id?null:m.id);}}
+    onLayout={e=>{messageY.current.set(m.id,e.nativeEvent.layout.y);}}
     style={[styles.message,m.senderUsername.toLowerCase()===auth.username?.toLowerCase()&&styles.mine]}>
     <Text style={styles.sender}>{m.senderUsername}{m.senderGuest?' · '+t('Convidado'):''}</Text>
-    {m.replyToText?<View style={styles.quote}><Text numberOfLines={1} style={styles.quoteAuthor}>{m.replyToSender||t('Mensagem anterior')}</Text><Text numberOfLines={2} style={styles.quoteBody}>{m.replyToText}</Text></View>:null}
+    {m.replyToText?<Pressable testID="quote-jump" accessibilityRole="button" accessibilityLabel={t('Ir para a mensagem original')} onPress={()=>jumpToQuoted(m.replyToMessageId)} style={styles.quote}><Text numberOfLines={1} style={styles.quoteAuthor}>{m.replyToSender||t('Mensagem anterior')}</Text><Text numberOfLines={2} style={styles.quoteBody}>{m.replyToText}</Text></Pressable>:null}
     {!m.deletedAt&&giphyImageUrl(m.body)?<Image source={{uri:giphyImageUrl(m.body)!}} resizeMode="contain" style={styles.gif}/>:null}
     {!m.deletedAt&&readSticker(m.body)?<ChatSticker sticker={readSticker(m.body)!} size={100}/>:
      !m.deletedAt&&readPoll(m.body)?<PollCard poll={readPoll(m.body)!} kind="session" conversationId={id} messageId={m.id} token={auth.token}/>:
