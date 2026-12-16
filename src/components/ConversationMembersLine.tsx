@@ -1,7 +1,7 @@
 import {tc} from '../lib/theme-mode';
-import React,{useEffect,useState} from 'react';
+import React,{useCallback,useState} from 'react';
 import {Image,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
-import {useRouter} from 'expo-router';
+import {useFocusEffect,useRouter} from 'expo-router';
 import {t} from '../lib/i18n';
 import {C} from '../lib/theme';
 import {resolveJynloMedia} from '../lib/social-feed-api';
@@ -14,12 +14,13 @@ export function ConversationMembersLine({kind,id,token,me,style,onPress}:{kind:G
  const router=useRouter();
  const [data,setData]=useState<{total:number;members:ConversationMember[]}|null>(null);
  const [open,setOpen]=useState(false);
- useEffect(()=>{
+ // Reloaded each time the chat comes back into view: people join and leave the game meanwhile.
+ useFocusEffect(useCallback(()=>{
   if(!token)return;
   let live=true;
   conversationMembers(kind,String(id),token).then(r=>{if(live)setData(r);}).catch(()=>{if(live)setData(null);});
   return()=>{live=false;};
- },[kind,id,token]);
+ },[kind,id,token]));
  const line=data?membersLine(data.total,data.members,me,t):'';
  if(!line)return null;
  return <>
