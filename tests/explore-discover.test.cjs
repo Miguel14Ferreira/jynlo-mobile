@@ -18,7 +18,10 @@ test('tab bar shows short names under the icons, never scaled, and every tab kee
  const tabs=read('app/(tabs)/_layout.tsx');
  assert.match(tabs,/tabBarShowLabel:true/);
  assert.match(tabs,/tabBarAllowFontScaling:false/);
- for(const t of ['Início','Jogar','Comunidades'])assert.ok(tabs.includes("tabBarAccessibilityLabel:'"+t+"'"),t);
+ for(const t of ['Início','Jogar'])assert.ok(tabs.includes("tabBarAccessibilityLabel:'"+t+"'"),t);
+ // Comunidades also says how many community games are waiting for an answer.
+ assert.ok(tabs.includes("tabBarAccessibilityLabel:communityGames?"),'Comunidades');
+ assert.match(tabs,/tabBarBadge:communityGames\?/);
  assert.match(tabs,/tabBarAccessibilityLabel:badge\?'Mensagens, '\+badge\+' por ler':'Mensagens'/);
  assert.match(tabs,/accessibilityLabel="Criar jogo"/);
 });

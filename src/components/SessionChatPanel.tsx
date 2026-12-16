@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {showMessageActions} from '../lib/message-actions';
 import {ChatLocationCard} from './ChatLocationCard';
 import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
@@ -328,7 +329,7 @@ export default function SessionChatPanel({embedded=false}:{embedded?:boolean}){
     t('Apagar mensagem para todos?'),t('O conteúdo ficará identificado como removido na conversa.'),
     [{text:t('Cancelar'),style:'cancel'},{text:t('Apagar'),style:'destructive',onPress:()=>void deleteMessage(message)}])});
   items.push({text:t('Cancelar'),style:'cancel'});
-  Alert.alert(t('A minha mensagem'),t('Seleciona uma ação.'),items);
+  showMessageActions(t('A minha mensagem'),t('Seleciona uma ação.'),items,message.deletedAt?null:message.body);
  }
  async function saveEdit(){
   if(!editing||!editable(editing)||!auth.token||mutationLock.current||sendingNow.current||uploading)return;

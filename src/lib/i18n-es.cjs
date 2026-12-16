@@ -5831,6 +5831,16 @@ const ES={
   "Tens 1 pedido para seguir · ver": "Tienes 1 solicitud para seguirte · ver",
   "Tens {n} pedidos para seguir · ver": "Tienes {n} solicitudes para seguirte · ver",
   "Ir para a mensagem original": "Ir al mensaje original",
-  "A mensagem original já não está no histórico carregado.": "El mensaje original ya no está en el historial cargado."
+  "A mensagem original já não está no histórico carregado.": "El mensaje original ya no está en el historial cargado.",
+  "Nas tuas comunidades": "En tus comunidades",
+  "Ver comunidades": "Ver comunidades",
+  "Ver e entrar": "Ver y entrar",
+  "{sport} em {city}, {when}. Faltam {n}.": "{sport} en {city}, {when}. Faltan {n}.",
+  "Comunidades, {n} jogos por responder": "Comunidades, {n} partidos por responder",
+  "Próximo jogo": "Próximo partido",
+  "Explica o que significa, sem sair do jogo": "Explica qué significa, sin salir del partido",
+  "O resultado deste jogo entra na classificação da comunidade{season}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "El resultado de este partido entra en la clasificación de la comunidad{season}: victorias, empates y derrotas suman puntos a cada jugador. Ves la tabla en la comunidad, en «Clasificación».",
+  "Copiar texto": "Copiar texto",
+  "Texto copiado.": "Texto copiado."
 };
 module.exports={ES};

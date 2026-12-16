@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {showMessageActions} from '../lib/message-actions';
 import {ChatLocationCard} from './ChatLocationCard';
 import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
@@ -392,7 +393,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
       [{text:t('Cancelar'),style:'cancel'},{text:t('Apagar'),style:'destructive',onPress:()=>void deleteMessage(message)}]);
   }});
   actions.push({text:t('Cancelar'),style:'cancel'});
-  Alert.alert(t('A minha mensagem'),t('Seleciona uma ação.'),actions);
+  showMessageActions(t('A minha mensagem'),t('Seleciona uma ação.'),actions,message.deletedAt?null:message.body);
  }
  async function saveEdit(){
   if(!editing||!editable(editing)||!auth.token||!auth.username||mutationLock.current||

@@ -5741,6 +5741,16 @@ const EN={
   "Tens 1 pedido para seguir · ver": "You have 1 follow request · see",
   "Tens {n} pedidos para seguir · ver": "You have {n} follow requests · see",
   "Ir para a mensagem original": "Go to the original message",
-  "A mensagem original já não está no histórico carregado.": "The original message is no longer in the loaded history."
+  "A mensagem original já não está no histórico carregado.": "The original message is no longer in the loaded history.",
+  "Nas tuas comunidades": "In your communities",
+  "Ver comunidades": "See communities",
+  "Ver e entrar": "See and join",
+  "{sport} em {city}, {when}. Faltam {n}.": "{sport} in {city}, {when}. {n} missing.",
+  "Comunidades, {n} jogos por responder": "Communities, {n} games to answer",
+  "Próximo jogo": "Next game",
+  "Explica o que significa, sem sair do jogo": "Explains what it means, without leaving the game",
+  "O resultado deste jogo entra na classificação da comunidade{season}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "The result of this game goes into the community ranking{season}: wins, draws and losses add points to each player. You can see the table in the community, under «Ranking».",
+  "Copiar texto": "Copy text",
+  "Texto copiado.": "Text copied."
 };
 module.exports={EN};

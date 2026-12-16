@@ -200,6 +200,10 @@ export default function CommunityDetailScreen(){
   /** The community's most recent game (cancelled ones never come back from the server), for «Novo jogo como o último». */
   const lastGame=[...sessions].filter(x=>x&&Number.isSafeInteger(x.id)&&Number.isFinite(Date.parse(x.gameDate)))
    .sort((a,b)=>Date.parse(b.gameDate)-Date.parse(a.gameDate))[0]??null;
+  /** The next game, first thing on «Geral» (the most important thing in a community is its game). */
+  const upcomingGames=[...sessions].filter(x=>x&&Number.isSafeInteger(x.id)&&x.status!=='CANCELLED'&&Number.isFinite(Date.parse(x.gameDate))&&Date.parse(x.gameDate)>Date.now())
+   .sort((a,b)=>Date.parse(a.gameDate)-Date.parse(b.gameDate));
+  const nextGame=upcomingGames[0]??null;
   async function toggleFollow(){
     if(!auth.token||!auth.username||!community||community.visibility!=='PUBLIC'||!followState||followBusy)return;
     const previous=followState,version=generation.current;
@@ -407,10 +411,16 @@ export default function CommunityDetailScreen(){
       </ScrollView>:null}
       {owner&&activeSection==='MANAGE'?<Text style={styles.manageTitle}>{t('Gerir comunidade')}</Text>:null}
       {role&&activeSection==='OVERVIEW'?<View style={styles.section}>
+        {nextGame?<View testID="community-next-game" style={{gap:6}}>
+         <Text style={styles.sectionTitle}>{t('Próximo jogo')}</Text>
+         <SessionCard session={nextGame} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(nextGame.id)}})}/>
+         {!nextGame.joinedByViewer&&!nextGame.waitlistedByViewer&&nextGame.status==='OPEN'?
+          <Button title={t('Ver e entrar')} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(nextGame.id)}})}/>:null}
+        </View>:null}
         <View style={styles.quickLinks}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Ver próximos jogos da comunidade')} onPress={()=>setActiveSection('SESSIONS')} style={styles.quickLink}>
            <JynloIcon name="calendar" size={22} color={C.mint}/><Text style={styles.quickLinkTitle}>{t('Jogos')}</Text>
-           <Text style={styles.quickLinkDescription}>{sessionsError?t('Por confirmar'):t('{n} agendadas',{n:sessions.length})}</Text>
+           <Text style={styles.quickLinkDescription}>{sessionsError?t('Por confirmar'):t('{n} agendadas',{n:upcomingGames.length})}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir chat da comunidade')} onPress={openChat} style={styles.quickLink}>
            <JynloIcon name="messages" size={22} color={C.mint}/><Text style={styles.quickLinkTitle}>{t('Chat')}</Text>

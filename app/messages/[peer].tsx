@@ -1,4 +1,5 @@
 import {ChatPostCard} from '../../src/components/ChatPostCard';
+import {showMessageActions} from '../../src/lib/message-actions';
 import {tc} from '../../src/lib/theme-mode';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {tapFeedback} from '../../src/lib/haptics';
@@ -414,7 +415,7 @@ export default function DirectConversation(){
    t('Apagar mensagem para todos?'),t('O conteúdo ficará identificado como removido na conversa.'),
    [{text:t('Cancelar'),style:'cancel'},{text:t('Apagar'),style:'destructive',onPress:()=>void deleteMessage(m)}])});
   items.push({text:t('Cancelar'),style:'cancel'});
-  Alert.alert(t('A minha mensagem'),t('Seleciona uma ação.'),items);
+  showMessageActions(t('A minha mensagem'),t('Seleciona uma ação.'),items,m.text);
  }
  async function saveEdit(){
   if(!editing||!editable(editing)||!auth.token||blocked||mutationLock.current||sendingNow.current||photoBusy)return;

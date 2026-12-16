@@ -10,6 +10,7 @@ import type {CommunityGroup} from '../../src/lib/types';
 import {MobileTheme} from '../../src/lib/theme';
 import {JynloIcon,type JynloIconName} from '../../src/components/JynloIcon';
 import {useUnreadMessages} from '../../src/lib/use-unread-messages';
+import {useCommunityOpenGames} from '../../src/lib/use-community-open-games';
 import {formatUnreadBadge} from '../../src/lib/inbox-filter.cjs';
 import {firstStepsDue} from '../../src/lib/first-steps-api';
 
@@ -28,6 +29,8 @@ export default function TabsLayout(){
  const [open,setOpen]=useState(false);
  const unread=useUnreadMessages(auth.token,auth.username);
  const badge=formatUnreadBadge(unread.count);
+ // Games of my communities that I have not answered yet (joined, waitlisted or created).
+ const communityGames=useCommunityOpenGames(auth.token,auth.username).length;
  const [eligible,setEligible]=useState<CommunityGroup[]>([]);
  const [checking,setChecking]=useState(false);
  const [checkError,setCheckError]=useState(false);
@@ -92,7 +95,8 @@ export default function TabsLayout(){
     <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir menu de criação')} onPress={()=>setOpen(true)} style={styles.createTab}>
      <View style={styles.createCircle}><JynloIcon name="plus" color={colors.background} size={32}/></View>
     </Pressable>)}}/>
-   <Tabs.Screen name="groups" options={{title:t('Comunidades'),tabBarLabel:({color})=><TabLabel text={t('Comunidades')} color={String(color)}/>,tabBarButtonTestID:'tab-communities',tabBarAccessibilityLabel:t('Comunidades'),tabBarIcon:({color,focused})=><TabSymbol name="community" color={String(color)} focused={focused}/>}}/>
+   <Tabs.Screen name="groups" options={{title:t('Comunidades'),tabBarLabel:({color})=><TabLabel text={t('Comunidades')} color={String(color)}/>,tabBarButtonTestID:'tab-communities',tabBarAccessibilityLabel:communityGames?t('Comunidades, {n} jogos por responder',{n:communityGames}):t('Comunidades'),
+    tabBarBadge:communityGames?(communityGames>9?'9+':communityGames):undefined,tabBarBadgeStyle:{backgroundColor:tc('#61EDCE'),color:tc('#07211C'),fontSize:10,fontWeight:'800'},tabBarIcon:({color,focused})=><TabSymbol name="community" color={String(color)} focused={focused}/>}}/>
    <Tabs.Screen name="messages" options={{title:t('Mensagens'),tabBarLabel:({color})=><TabLabel text={t('Mensagens')} color={String(color)}/>,tabBarButtonTestID:'tab-messages',tabBarAccessibilityLabel:badge?t('Mensagens, {count} por ler',{count:badge}):t('Mensagens'),
     tabBarBadge:badge||undefined,tabBarBadgeStyle:{backgroundColor:tc('#FF5A5F'),color:tc('#FFFFFF'),fontSize:10,fontWeight:'800'},tabBarIcon:({color,focused})=><TabSymbol name="messages" color={String(color)} focused={focused}/>}}/>
    {/* Perfil opens from the avatar at the top of Início; it keeps its screen but leaves the bar. */}

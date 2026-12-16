@@ -1,4 +1,5 @@
 import {tc} from '../../src/lib/theme-mode';
+import {showMessageActions} from '../../src/lib/message-actions';
 import {EmojiCatalog} from '../../src/components/EmojiCatalog';
 import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {Glyph} from '../../src/components/Glyph';
@@ -139,7 +140,7 @@ export default function GroupChatScreen(){
   items.push({text:t('Apagar para todos'),style:'destructive',onPress:()=>Alert.alert(t('Apagar mensagem para todos?'),
    t('O conteúdo ficará identificado como apagado no grupo.'),[{text:t('Cancelar'),style:'cancel'},{text:t('Apagar'),style:'destructive',onPress:()=>{void removeMessage(m);}}])});
   items.push({text:t('Cancelar'),style:'cancel'});
-  Alert.alert(own?t('A minha mensagem'):t('Mensagem do grupo'),own?t('Seleciona uma ação.'):t('Como criador do grupo, podes apagar esta mensagem.'),items);
+  showMessageActions(own?t('A minha mensagem'):t('Mensagem do grupo'),own?t('Seleciona uma ação.'):t('Como criador do grupo, podes apagar esta mensagem.'),items,m.text);
  }
  async function saveEdit(){
   if(!editing||!auth.token||busy)return;

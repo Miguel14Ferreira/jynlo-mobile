@@ -108,6 +108,11 @@ export async function respondCommunityInvite(inviteId:number,action:'accept'|'re
   }
   return request<CommunityGroup|void>(`${root}/invites/${uid(inviteId)}/${action}`,{token,method:'POST',body:null});
 }
+/** Open games of my communities I am not in yet, next 14 days (Início and the Comunidades badge). */
+export async function myCommunityOpenSessions(token:string,username:string):Promise<SessionSummary[]>{
+  auth(token,username);if(DEMO_MODE)return [];
+  return request<SessionSummary[]>(`${root}/mine/open-sessions`,{token});
+}
 export async function communitySessions(id:number,token:string,username:string):Promise<SessionSummary[]>{
   auth(token,username);if(DEMO_MODE)return uid(id)===930001?demoSessions({sport:'Futebol'},username).slice(0,1):[];
   return request<SessionSummary[]>(`${root}/${uid(id)}/sessions`,{token});

@@ -203,7 +203,9 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
   </View>
   {s.canSeeExactAddress&&s.meetingPointInstructions?<Text style={styles.meeting}><Glyph name="location-outline" size={14}/> {s.meetingPointInstructions}</Text>:null}
   <Text style={styles.hint}>{kind}{communities?' · '+communities:''}{s.creatorUsername?' · ':''}{s.creatorUsername?<Text style={styles.link} onPress={()=>router.push(`/social/${encodeURIComponent(s.creatorUsername!)}` as never)}>@{s.creatorUsername}</Text>:null}</Text>
-  {context?.seasonGame?<View style={styles.seasonRow}><Text style={styles.season}>{t('Conta para a classificação')}</Text><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
+  {context?.seasonGame?<View style={styles.seasonRow}><Pressable testID="ranking-info" accessibilityRole="button" accessibilityHint={t('Explica o que significa, sem sair do jogo')} hitSlop={8}
+    onPress={()=>Alert.alert(t('Conta para a classificação'),t('O resultado deste jogo entra na classificação da comunidade{season}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».',{season:context.seasonName?' ('+context.seasonName+')':''}),[{text:t('Percebi')}],{cancelable:true})}>
+    <Text style={styles.season}>{t('Conta para a classificação')} ⓘ</Text></Pressable><Text style={styles.hint}>{context.seasonName||''}</Text></View>:null}
 
   <View style={styles.stats}>
    <View style={styles.stat}><Text style={styles.statLabel}>{t('Jogadores')}</Text><Text maxFontSizeMultiplier={1.2} style={styles.statValue}>{s.participantCount}<Text style={styles.statMax}>/{s.maxParticipants}</Text></Text>{s.courtBooked?<Text style={styles.statHint} numberOfLines={1}>{t('✓ Campo reservado')}</Text>:null}</View>
