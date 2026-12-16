@@ -1,7 +1,7 @@
 import {DEMO_MODE,request} from './api';
 export type PlayerStats={games:number;wins:number;goals:number;assists:number;mvps:number};
 export type MonthLeader={name:string;username:string|null;games:number;goals:number;assists:number;mvps:number;score:number};
-const safeUser=(u:string)=>{if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(u.trim()))throw new Error('Utilizador inválido.');return encodeURIComponent(u.trim());};
+const safeUser=(u:string)=>{if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(u.trim()))throw new Error('Utilizador inválido.');return encodeURIComponent(u.trim());};
 export async function playerStats(username:string,token:string|null):Promise<PlayerStats|null>{
  if(DEMO_MODE||!token)return null;
  return request<PlayerStats>(`/api/players/${safeUser(username)}/stats`,{token});

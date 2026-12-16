@@ -9,7 +9,7 @@ export function privatePdfEndpoint(target:PdfChatTarget):string{
  const {scope,id}=target;
  if(scope==='direct'){
   const peer=String(id);
-  if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error('Conversa inválida.');
+  if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(peer))throw Error('Conversa inválida.');
   return '/api/chat/me/'+encodeURIComponent(peer)+'/attachments';
  }
  const numeric=Number(id);

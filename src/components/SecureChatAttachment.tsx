@@ -37,7 +37,7 @@ function attachmentPath(scope:Scope,id:string|number,messageId:number,index=0,ki
  if(!Number.isSafeInteger(messageId)||messageId<=0)throw Error(t('Anexo inválido.'));
  if(scope==='direct'){
   const peer=String(id);
-  if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(peer))throw Error(t('Conversa inválida.'));
+  if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(peer))throw Error(t('Conversa inválida.'));
   return '/api/chat/me/'+encodeURIComponent(peer)+'/attachments/'+messageId+(index?'/'+index:'');
  }
  const numeric=Number(id);

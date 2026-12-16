@@ -40,7 +40,7 @@ export async function socialFeed(token:string|null,username:string|null):Promise
 }
 export async function profilePosts(username:string,token:string|null,page=0):Promise<FeedItem[]>{
  if(!Number.isSafeInteger(page)||page<0||page>1000)throw Error('Página inválida.');
- if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(username))throw Error('Perfil inválido.');
+ if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(username))throw Error('Perfil inválido.');
  if(!token)throw Error('Inicia sessão para consultar as publicações.');
  if(DEMO_MODE)return demoPosts.filter(item=>item.authorUsername.toLowerCase()===username.toLowerCase()).slice(page*20,(page+1)*20);
  return requireSocialCollection(await request<unknown>('/api/feed/users/'+encodeURIComponent(username)+'/posts?page='+page,{token}),'feed');
@@ -68,7 +68,7 @@ export async function storyFeed(token:string|null,username:string|null=null):Pro
 /** Active personal Stories of one person (server checks privacy and blocks). */
 export async function profileStories(username:string,token:string|null):Promise<SocialStory[]>{
   if(DEMO_MODE||!token)return [];
-  if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(username))return [];
+  if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(username))return [];
   return requireSocialCollection(await request<unknown>('/api/stories/profile/'+encodeURIComponent(username),{token}),'story');
 }
 export async function myStories(token:string|null,username:string|null):Promise<SocialStory[]>{

@@ -1,6 +1,6 @@
 'use strict';
 const validId=value=>Number.isSafeInteger(value)&&value>0;
-const validPeer=value=>typeof value==='string'&&/^[a-zA-Z0-9_.@-]{1,128}$/.test(value);
+const validPeer=value=>typeof value==='string'&&/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(value);
 function notificationDestination(item){
  if(!item||typeof item!=='object')return null;
  const type=typeof item.type==='string'?item.type.toUpperCase():'';

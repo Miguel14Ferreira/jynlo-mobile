@@ -24,7 +24,7 @@ export interface DirectCallMembers {
  participants:{username:string;identity:string}[];
  pending:string[];
 }
-const PEER=/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/;
+const PEER=/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function requireToken(token:string){
  if(DEMO_MODE||!token)throw Error('Inicia sessão para gerir chamadas.');

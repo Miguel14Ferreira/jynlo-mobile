@@ -58,3 +58,11 @@ test('PT · EN · ES is easy to find, like on the website: account menu and welc
  assert.match(read('app/welcome.tsx'),/<LanguageQuickSwitch /);
  assert.match(read('src/components/LanguageSwitch.tsx'),/setLanguage\(o\.value\)/);
 });
+
+test('usernames with accents and spaces (e.g. "Vasco Coração") can be followed, opened and invited',()=>{
+ const api=read('src/lib/social-relations-api.ts');
+ const re=new RegExp(api.match(/if\(!\/(\^\[a-zA-Z0-9_\.@\\u00C0.+?\$)\/\.test\(cleaned\)\)/)[1]);
+ for(const ok of ['Vasco Coração','Blas Manuel','joão.silva','TMF14'])assert.equal(re.test(ok),true,ok);
+ for(const bad of [' x','x ','a/b','a?b','a#b'])assert.equal(re.test(bad),false,bad);
+ assert.equal(profileShareUrl('Vasco Coração'),'https://api.jynlosports.com/api/share/profiles/Vasco%20Cora%C3%A7%C3%A3o');
+});

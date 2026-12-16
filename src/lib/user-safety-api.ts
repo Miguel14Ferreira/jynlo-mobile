@@ -4,7 +4,7 @@ import {DEMO_MODE,request} from './api';
  * All operations require a real authenticated session. */
 function validPeer(peer:string):string {
  const name=peer.trim();
- if(!/^[a-zA-Z0-9_.@-](?:[a-zA-Z0-9_.@ -]{0,126}[a-zA-Z0-9_.@-])?$/.test(name))throw new Error('Utilizador inválido.');
+ if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(name))throw new Error('Utilizador inválido.');
  return encodeURIComponent(name);
 }
 function requireSession(token:string):void {

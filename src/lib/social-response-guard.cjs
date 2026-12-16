@@ -47,7 +47,7 @@ function safeDiscoveredPeople(raw,limit=12){
   if(!person||typeof person!=='object'||Array.isArray(person))continue;
   if(typeof person.username!=='string')continue;
   const username=person.username.trim();
-  if(!/^[a-zA-Z0-9_.@-]{1,128}$/.test(username)||seen.has(username.toLowerCase()))continue;
+  if(!/^[a-zA-Z0-9_.@\u00C0-\u024F-](?:[a-zA-Z0-9_.@\u00C0-\u024F -]{0,126}[a-zA-Z0-9_.@\u00C0-\u024F-])?$/.test(username)||seen.has(username.toLowerCase()))continue;
   seen.add(username.toLowerCase());
   const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
   const displayName=text(person.nickname,100)||text(person.fullName,100)||username;
