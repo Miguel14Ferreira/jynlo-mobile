@@ -15,9 +15,9 @@ export type DetailsDanger={key:string;label:string;onPress:()=>void;disabled?:bo
  * Big photo and name, a row of quick actions, members (groups), shared files, and at the bottom
  * the rarely used, destructive options (block, report, leave). Same layout on the website.
  */
-export function ConversationDetails({visible,onClose,title,subtitle,photo,group=false,actions,members,onOpenMember,
+export function ConversationDetails({visible,onClose,title,subtitle,onSubtitlePress,photo,group=false,actions,members,onOpenMember,
  media,danger,children}:{
- visible:boolean;onClose:()=>void;title:string;subtitle?:string|null;photo?:string|null;group?:boolean;
+ visible:boolean;onClose:()=>void;title:string;subtitle?:string|null;onSubtitlePress?:()=>void;photo?:string|null;group?:boolean;
  actions:DetailsAction[];members?:DetailsMember[];onOpenMember?:(username:string)=>void;
  media?:React.ReactNode;danger:DetailsDanger[];children?:React.ReactNode;
 }){
@@ -37,7 +37,9 @@ export function ConversationDetails({visible,onClose,title,subtitle,photo,group=
        <Text maxFontSizeMultiplier={1.3} style={styles.initial}>{(title||'?').trim().charAt(0).toUpperCase()}</Text>}
      </View>
      <Text maxFontSizeMultiplier={1.3} style={styles.name} numberOfLines={2}>{title}</Text>
-     {subtitle?<Text style={styles.sub} numberOfLines={1}>{subtitle}</Text>:null}
+     {subtitle&&onSubtitlePress?<Pressable accessibilityRole="link" accessibilityLabel={subtitle} onPress={onSubtitlePress} hitSlop={8}
+      style={styles.subLink}><Glyph name="calendar-outline" size={15} color={C.mint}/><Text style={[styles.sub,{color:C.mint,fontWeight:'600'}]} numberOfLines={1}>{subtitle}</Text></Pressable>
+     :subtitle?<Text style={styles.sub} numberOfLines={1}>{subtitle}</Text>:null}
     </View>
     {actions.length?<View style={styles.actions}>
      {actions.map(a=><Pressable key={a.key} accessibilityRole="button" accessibilityLabel={a.label} disabled={a.disabled}
@@ -86,6 +88,7 @@ const styles=StyleSheet.create({
  initial:{color:C.mint,fontSize:44,fontWeight:'800'},
  name:{color:C.white,fontSize:24,fontWeight:'800',textAlign:'center',marginTop:6},
  sub:{color:C.muted,fontSize:14},
+ subLink:{flexDirection:'row',alignItems:'center',gap:6,paddingVertical:4,paddingHorizontal:10,borderRadius:999},
  actions:{flexDirection:'row',justifyContent:'center',gap:10,flexWrap:'wrap'},
  action:{alignItems:'center',gap:6,width:76},
  actionIcon:{width:52,height:52,borderRadius:26,backgroundColor:C.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.border},

@@ -14,10 +14,12 @@ export type SharedChatFile={messageId:number;index:number;name:string;mime:strin
  * «Detalhes» of a group chat (community, game, team), the same screen private chats have:
  * photo and name, quick actions, photos and files shared in the chat, and every member.
  */
-export function GroupChatDetails({visible,onClose,kind,id,token,title,photo,open,onSearch,mute,files}:{
+export function GroupChatDetails({visible,onClose,kind,id,token,title,photo,open,onSearch,mute,files,when,onWhenPress}:{
  visible:boolean;onClose:()=>void;kind:Exclude<GroupCallKind,'private'>;id:number;token:string|null;title:string;photo?:string|null;
  /** Shortcut to the community / game / team page. */
  open?:{label:string;icon:JynloIconName;onPress:()=>void};
+ /** Game chats: «sáb., 20/12 · 21:00», tappable to open the game. */
+ when?:string|null;onWhenPress?:()=>void;
  onSearch?:()=>void;mute?:{muted:boolean;busy:boolean;onToggle:()=>void}|null;files:SharedChatFile[];
 }){
  const router=useRouter();
@@ -37,7 +39,8 @@ export function GroupChatDetails({visible,onClose,kind,id,token,title,photo,open
  ];
  const images=files.filter(f=>f.mime?.startsWith('image/')===true),others=files.filter(f=>f.mime?.startsWith('image/')!==true);
  return <ConversationDetails visible={visible} onClose={onClose} group title={title} photo={photo||null}
-  subtitle={data?t('{n} membros',{n:String(data.total)}):null}
+  subtitle={when||(data?t('{n} membros',{n:String(data.total)}):null)}
+  onSubtitlePress={when&&onWhenPress?()=>{onClose();onWhenPress();}:undefined}
   actions={actions}
   members={people.map(m=>({username:m.username!,name:m.fullName||m.username,photo:resolveJynloMedia(m.profilePicUrl)||null}))}
   onOpenMember={username=>{onClose();router.push({pathname:'/social/[username]',params:{username}});}}

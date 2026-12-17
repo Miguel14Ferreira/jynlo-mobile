@@ -29,6 +29,7 @@ import {GroupChatDetails} from './GroupChatDetails';
 import {Brand,Button,DemoBanner,Eyebrow,Loader,Message,Page} from './UI';
 import {useAuth} from '../lib/auth';
 import {ApiError} from '../lib/api';
+import {sessionDetail} from '../lib/api';
 import {sessionChatHistory,postSessionChat,markSessionChatRead,editSessionChatMessage,deleteSessionChatMessage} from '../lib/session-chat-api';
 import {observeSessionChat} from '../lib/session-chat-realtime';
 import type {SessionChatEntry} from '../lib/session-chat-api';
@@ -99,6 +100,18 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
  const [mutationBusy,setMutationBusy]=useState(false),mutationLock=useRef(false);
  const [loading,setLoading]=useState(true),[sending,setSending]=useState(false);
  const [closed,setClosed]=useState(false),[error,setError]=useState('');
+ const [gameInfo,setGameInfo]=useState<{id:number;title:string;when:string}|null>(null);
+ useEffect(()=>{
+  if(!detailsOpen||!auth.token||!(id>0)||gameInfo?.id===id)return;let live=true;
+  sessionDetail(id,auth.token).then(d=>{
+   if(!live)return;
+   const date=new Date(d.gameDate||'');
+   const when=Number.isFinite(date.getTime())?date.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'2-digit'})
+    +' · '+date.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';
+   setGameInfo({id,title:[d.sport,d.city].filter(Boolean).join(' · '),when});
+  }).catch(()=>{});
+  return()=>{live=false;};
+ },[detailsOpen,auth.token,id,gameInfo?.id]);
  const historyError=useRef<string|null>(null);
  const [syncWarning,setSyncWarning]=useState('');
  const refreshing=useRef<number|null>(null),sendingNow=useRef(false),generation=useRef(0),pendingRefresh=useRef(false);
@@ -499,7 +512,8 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
   </View>
   {auth.token&&id>0&&!closed?<GroupCallBar kind="session" id={id} title={t('Conversa do jogo')} token={auth.token}/>:null}
   {!embedded?<Text style={styles.note} numberOfLines={1}>{t('Só para quem vai jogar · fecha quando o jogo começa')}</Text>:null}
-  <GroupChatDetails visible={detailsOpen} onClose={()=>setDetailsOpen(false)} kind="session" id={id} token={auth.token} title={t('Conversa do jogo')}
+  <GroupChatDetails visible={detailsOpen} onClose={()=>setDetailsOpen(false)} kind="session" id={id} token={auth.token} title={gameInfo?.title||t('Conversa do jogo')}
+   when={gameInfo?.when||null} onWhenPress={embedded?undefined:()=>router.push({pathname:'/sessions/[id]',params:{id:String(id)}})}
    open={embedded?undefined:{label:t('Jogo'),icon:'session',onPress:()=>router.push({pathname:'/sessions/[id]',params:{id:String(id)}})}}
    mute={auth.token&&muteKnown&&!closed?{muted,busy:muteBusy,onToggle:toggleMute}:null}
    files={entries.filter(m=>!m.deletedAt).flatMap(m=>chatAttachmentList(m).map(a=>({messageId:m.id,...a}))).reverse()}/>
