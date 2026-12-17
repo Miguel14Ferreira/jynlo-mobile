@@ -16,7 +16,7 @@ test('session chat UI exposes own-message edit policy and confirmed removal',()=
  const screen=read('src/components/SessionChatPanel.tsx');
  assert.match(screen,/function ownMessage\(/);
  assert.match(screen,/!message.senderGuest/);
- assert.match(screen,/message.senderUsername.toLowerCase\(\)===auth.username.toLowerCase\(\)/);
+ assert.match(screen,/\(message.senderUsername\|\|""\).toLowerCase\(\)===auth.username.toLowerCase\(\)/);
  assert.match(screen,/Date.now\(\)-created<=15\*60\*1000/);
  assert.match(screen,/!message.attachmentName/);
  assert.match(screen,/!message.attachments\?\.length/);

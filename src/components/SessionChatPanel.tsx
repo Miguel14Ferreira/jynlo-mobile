@@ -311,7 +311,7 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
  }
  function ownMessage(message:SessionChatEntry){
   return Boolean(auth.username&&!message.senderGuest&&
-    message.senderUsername.toLowerCase()===auth.username.toLowerCase()&&!message.deletedAt);
+    (message.senderUsername||"").toLowerCase()===auth.username.toLowerCase()&&!message.deletedAt);
  }
  function editable(message:SessionChatEntry){
   const created=Date.parse(message.createdAt);
@@ -468,7 +468,7 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
     accessibilityState={{expanded:menuId===m.id}}
     onLongPress={()=>{if(!m.deletedAt&&!closed)setMenuId(current=>current===m.id?null:m.id);}}
     onLayout={e=>{messageY.current.set(m.id,e.nativeEvent.layout.y);}}
-    style={[styles.message,m.senderUsername.toLowerCase()===auth.username?.toLowerCase()&&styles.mine]}>
+    style={[styles.message,(m.senderUsername||"").toLowerCase()===auth.username?.toLowerCase()&&styles.mine]}>
     <Text style={styles.sender}>{m.senderUsername}{m.senderGuest?' · '+t('Convidado'):''}</Text>
     {m.replyToText?<Pressable testID="quote-jump" accessibilityRole="button" accessibilityLabel={t('Ir para a mensagem original')} onPress={()=>jumpToQuoted(m.replyToMessageId)} style={styles.quote}><Text numberOfLines={1} style={styles.quoteAuthor}>{m.replyToSender||t('Mensagem anterior')}</Text><Text numberOfLines={2} style={styles.quoteBody}>{m.replyToText}</Text></Pressable>:null}
     {!m.deletedAt&&giphyImageUrl(m.body)?<Image source={{uri:giphyImageUrl(m.body)!}} resizeMode="contain" style={styles.gif}/>:null}
