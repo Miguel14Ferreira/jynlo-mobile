@@ -49,9 +49,9 @@ export default function ResetPasswordScreen(){
   <Text style={styles.label}>{t('Código do email')}</Text>
   <TextInput style={styles.input} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} placeholderTextColor={C.muted} placeholder={t('Código de recuperação')}/>
   <Text style={styles.label}>{t('Nova palavra-passe')}</Text>
-  <TextInput style={styles.input} value={password} onChangeText={setPassword} maxLength={72} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Mínimo 8 caracteres')}/>
+  <TextInput style={styles.input} value={password} onChangeText={setPassword} maxLength={72} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Mínimo 8 caracteres')}/>
   <Text style={styles.label}>{t('Confirmar nova palavra-passe')}</Text>
-  <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} maxLength={72} secureTextEntry autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Repetir palavra-passe')}/>
+  <TextInput style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword} maxLength={72} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" placeholderTextColor={C.muted} placeholder={t('Repetir palavra-passe')}/>
   <Button title={busy?t('A guardar…'):t('Alterar palavra-passe')} disabled={busy} onPress={()=>{void finishReset();}}/>
   <Button title={t('Voltar ao login')} secondary onPress={()=>router.replace('/login')}/>
  </Page>;
