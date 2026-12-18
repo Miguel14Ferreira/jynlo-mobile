@@ -37,6 +37,9 @@ export const claimPayment=async(id:number,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/me',{token:requireToken(token),method:'PUT',body:{paid}});
 export const confirmPayment=async(id:number,username:string,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/'+encodeURIComponent(username),{token:requireToken(token),method:'PUT',body:{paid}});
+/** Organiser: "Não recebi" — clears the player's "Já paguei" and tells them. */
+export const notReceivedPayment=async(id:number,username:string,token:string|null)=>
+ request<SessionPayments>(base(id)+'/players/'+encodeURIComponent(username)+'/not-received',{token:requireToken(token),method:'POST',body:{}});
 /** Marks every unpaid player (or only the usernames given, e.g. to undo) in one request. */
 export const confirmManyPayments=async(id:number,usernames:string[]|null,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/batch',{token:requireToken(token),method:'POST',body:{usernames,paid}});

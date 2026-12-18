@@ -5752,6 +5752,10 @@ const EN={
   "O resultado deste jogo entra na classificação da comunidade{season}: vitórias, empates e derrotas somam pontos a cada jogador. Vês a tabela na comunidade, em «Classificação».": "The result of this game goes into the community ranking{season}: wins, draws and losses add points to each player. You can see the table in the community, under «Ranking».",
   "Copiar texto": "Copy text",
   "Texto copiado.": "Text copied.",
-  "Avisar todos os jogadores": "Notify every player"
+  "Avisar todos os jogadores": "Notify every player",
+  "Dica: no MB WAY, usa «Dividir conta» para pedir o dinheiro a todos de uma vez. Cada um só tem de aceitar.": "Tip: in MB WAY, use «Dividir conta» (split bill) to request the money from everyone at once. Each player only has to accept.",
+  "✓ Confirmar os que dizem que pagaram ({n})": "✓ Confirm those who say they paid ({n})",
+  "Não recebi": "Not received",
+  "Não recebi o pagamento de {user}": "Payment from {user} not received"
 };
 module.exports={EN};

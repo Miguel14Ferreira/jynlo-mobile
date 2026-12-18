@@ -3,13 +3,14 @@ import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as IntentLauncher from 'expo-intent-launcher';
 import * as SecureStore from 'expo-secure-store';
 import IbanDetails from './IbanDetails';
 import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} from '../lib/iban';
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
+import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,notReceivedPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -79,6 +80,11 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
   try{await Clipboard.setStringAsync(phoneNumber);}catch{ /* the number stays on screen */ }
   awaitingMbway.current=true;
   setAskPaid(true);
+  // Android: open MB WAY itself; without it installed (or on iPhone), its store page.
+  if(Platform.OS==='android'){
+   try{await IntentLauncher.startActivityAsync('android.intent.action.MAIN',{packageName:'pt.sibs.android.mbway',category:'android.intent.category.LAUNCHER'});return;}
+   catch{ /* not installed: fall back to the Play Store */ }
+  }
   try{await Linking.openURL(Platform.OS==='android'?'market://details?id=pt.sibs.android.mbway':'https://apps.apple.com/pt/app/mb-way/id918126133');}
   catch{awaitingMbway.current=false;}
  }
@@ -86,6 +92,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  const showBody=!data.organiser||expanded;
  const amount=money(data.priceAmount??0);
  const pending=data.playerCount-data.confirmedCount;
+ const claimedPending=data.players.filter(p=>p.claimedAt&&!p.confirmedAt&&!p.paidOnline).map(p=>p.username);
  return <View style={styles.panel} accessibilityLabel={t('Pagamentos')}>
   <View style={styles.head}>
    <Text style={styles.title}>{t('Pagamentos')}</Text>
@@ -132,6 +139,9 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     <Button title={t('Guardar número')} disabled={busy||!phone.trim()} onPress={()=>void run(()=>setPaymentMethod(sessionId,'MBWAY',phone.trim(),token))}/>
     <Text style={styles.muted}>{t('Pode ser o teu ou o de outra pessoa do grupo. Só os jogadores inscritos veem este número.')}</Text>
    </>:null}
+   {data.method==='MBWAY'?<Text style={styles.muted}>{'💡 '+t('Dica: no MB WAY, usa «Dividir conta» para pedir o dinheiro a todos de uma vez. Cada um só tem de aceitar.')}</Text>:null}
+   {data.method!=='ONLINE'&&claimedPending.length>1?<Button title={t('✓ Confirmar os que dizem que pagaram ({n})',{n:claimedPending.length})} disabled={busy}
+    onPress={()=>{const batch=claimedPending;setLastBatch(batch);void run(()=>confirmManyPayments(sessionId,batch,true,token));}}/>:null}
    {/* «Na app»: Stripe marks each payment by itself, so there is nothing to mark by hand. */}
    {data.method!=='ONLINE'&&data.players.length>0&&pending>0?<Button title={t('✓ Marcar todos como pago ({n})',{n:pending})} disabled={busy}
     onPress={()=>{const batch=data.players.filter(p=>!p.confirmedAt).map(p=>p.username);setLastBatch(batch);void run(()=>confirmManyPayments(sessionId,batch,true,token));}}/>
@@ -155,6 +165,11 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
       onPress={()=>{setLastBatch([]);void run(()=>confirmPayment(sessionId,player.username,!player.confirmedAt,token));}}>
       <Text style={[styles.smallText,!player.confirmedAt&&styles.smallTextPrimary]}>{player.confirmedAt?t('Anular'):t('Marcar pago')}</Text>
      </Pressable>}
+     {player.claimedAt&&!player.confirmedAt&&!player.guest&&!player.paidOnline?<Pressable accessibilityRole="button" disabled={busy} style={styles.small}
+      accessibilityLabel={t('Não recebi o pagamento de {user}',{user:player.username})}
+      onPress={()=>{setLastBatch([]);void run(()=>notReceivedPayment(sessionId,player.username,token));}}>
+      <Text style={styles.smallText}>{t('Não recebi')}</Text>
+     </Pressable>:null}
     </View>)}
    {data.method&&pending>0?(reminderBlocked(data.lastReminderAt)
     ?<Text style={styles.muted}>{t('Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
