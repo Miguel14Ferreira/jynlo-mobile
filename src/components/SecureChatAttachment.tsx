@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {ZoomableImage} from './ZoomableImage';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {AppState,Image,Modal,Pressable,StyleSheet,Text,View} from 'react-native';
@@ -245,7 +246,7 @@ export default function SecureChatAttachment({scope,conversationId,messageId,tok
   {isDocument(mime)&&uri?<Pressable accessibilityRole="button" onPress={close} style={styles.button}><Text style={styles.action}>{t('Limpar documento temporário')}</Text></Pressable>:null}
   <Modal visible={expanded&&!!uri&&!isVoice(mime)&&!isVideo(mime)&&!isDocument(mime)} transparent animationType="fade" onRequestClose={close}>
    <View style={styles.overlay}>
-    {uri?<Image source={{uri}} resizeMode="contain" style={styles.image}/>:null}
+    {uri?<ZoomableImage source={{uri}} style={styles.image} accessibilityLabel={t('Fotografia recebida')}/>:null}
     <Pressable accessibilityRole="button" onPress={close} style={styles.close}>
      <Text style={styles.action}>{t('Fechar fotografia')}</Text>
     </Pressable>

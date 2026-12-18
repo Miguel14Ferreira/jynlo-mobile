@@ -19,7 +19,7 @@ test('post detail has device-width album pager, full-screen image and safe route
  assert.match(s,/useWindowDimensions\(\)/);
  assert.match(s,/Math.max\(220,screenWidth-64\)/);
  assert.match(s,/<ScrollView horizontal pagingEnabled/);
- assert.match(s,/resizeMode="contain"/);
+ assert.match(s,/resizeMode="contain"|<ZoomableImage /,'uncropped (ZoomableImage keeps resizeMode contain)');
  assert.match(read('src/components/PostAlbumCarousel.tsx'),/label=\{'Ampliar fotografia '\+\(index\+1\)/);
  assert.match(s,/onExpand=\{setExpandedImage\}/);
  assert.match(s,/visible=\{!!expandedImage&&!!post&&!!auth.token\}/);

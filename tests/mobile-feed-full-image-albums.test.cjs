@@ -23,7 +23,7 @@ test('Feed opens the selected photo in a full-screen album and closes it safely'
  assert.match(feed,/photos=\{identityMatches\?expandedPostImage:null\}/);
  assert.match(feed,/onClose=\{\(\)=>setExpandedPostImage\(null\)\}/);
  assert.match(viewer,/presentationStyle="fullScreen"/);
- assert.match(viewer,/resizeMode="contain"/);
+ assert.match(viewer,/resizeMode="contain"|<ZoomableImage /,'uncropped (ZoomableImage keeps resizeMode contain)');
  assert.match(viewer,/onRequestClose=\{onClose\}/);
  assert.match(viewer,/Fotografia seguinte/);
 });

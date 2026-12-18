@@ -1,4 +1,5 @@
 import {tc} from '../../../src/lib/theme-mode';
+import {ZoomableImage} from '../../../src/components/ZoomableImage';
 import React,{Suspense,lazy,useCallback,useRef,useState} from 'react';
 import {Glyph} from '../../../src/components/Glyph';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
@@ -237,7 +238,7 @@ export default function NotificationPost(){
    onClose={()=>setEditingPost(null)} onSaved={updated=>{setPost(current=>current?.postId===updated.postId?updated:current);setEditingPost(null);}}/>
   <Modal visible={!!expandedImage&&!!post&&!!auth.token} transparent animationType="fade" onRequestClose={()=>setExpandedImage(null)}>
    <View style={styles.photoOverlay}>
-    {expandedImage?<Image source={mediaRequestSource(expandedImage,auth.token)} resizeMode="contain" style={styles.fullImage}/>:null}
+    {expandedImage?<ZoomableImage source={mediaRequestSource(expandedImage,auth.token)} style={styles.fullImage} accessibilityLabel={t('Fotografia ampliada')}/>:null}
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar fotografia ampliada')} onPress={()=>setExpandedImage(null)} style={styles.closePhoto}><Text style={styles.closePhotoText}>{t('✕ Fechar')}</Text></Pressable>
    </View>
   </Modal>

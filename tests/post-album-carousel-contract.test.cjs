@@ -52,7 +52,7 @@ test('fullscreen gallery keeps images uncropped with visible close and album con
  const lightbox=read('src/components/PostImageLightbox.tsx');
  const feed=read('app/(tabs)/index.tsx');
  assert.match(lightbox,/presentationStyle="fullScreen"/);
- assert.match(lightbox,/resizeMode="contain"/);
+ assert.match(lightbox,/resizeMode="contain"|<ZoomableImage /,'uncropped (ZoomableImage keeps resizeMode contain)');
  assert.match(lightbox,/<CloseIconButton onPress=\{onClose\} label="Fechar fotografia ampliada"/);
  assert.match(lightbox,/accessibilityLabel="Fotografia anterior"/);
  assert.match(lightbox,/accessibilityLabel="Fotografia seguinte"/);
@@ -74,7 +74,7 @@ test('full-screen photos support swipe gestures, page buttons and rotation',()=>
  assert.match(viewer,/onMomentumScrollEnd=\{event=>/);
  assert.match(viewer,/contentOffset=\{\{x:index\*viewport.width,y:0\}\}/);
  assert.match(viewer,/scroll\.current\?\.scrollTo\(\{x:selected\*viewport.width,animated:true\}\)/);
- assert.match(viewer,/resizeMode="contain"/);
+ assert.match(viewer,/resizeMode="contain"|<ZoomableImage /,'uncropped (ZoomableImage keeps resizeMode contain)');
  assert.match(viewer,/onPress=\{\(\)=>moveTo\(index-1\)\}/);
  assert.match(viewer,/onPress=\{\(\)=>moveTo\(index\+1\)\}/);
 });

@@ -5756,6 +5756,10 @@ const EN={
   "Dica: no MB WAY, usa «Dividir conta» para pedir o dinheiro a todos de uma vez. Cada um só tem de aceitar.": "Tip: in MB WAY, use «Dividir conta» (split bill) to request the money from everyone at once. Each player only has to accept.",
   "✓ Confirmar os que dizem que pagaram ({n})": "✓ Confirm those who say they paid ({n})",
   "Não recebi": "Not received",
-  "Não recebi o pagamento de {user}": "Payment from {user} not received"
+  "Não recebi o pagamento de {user}": "Payment from {user} not received",
+  "Afasta dois dedos para ampliar; toca duas vezes para ampliar ou voltar": "Spread two fingers to zoom; double-tap to zoom in or back out",
+  "Afasta dois dedos para ampliar": "Spread two fingers to zoom",
+  "Fotografia recebida": "Received photo",
+  "Fotografia ampliada": "Enlarged photo"
 };
 module.exports={EN};

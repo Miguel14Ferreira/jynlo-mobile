@@ -5846,6 +5846,10 @@ const ES={
   "Dica: no MB WAY, usa «Dividir conta» para pedir o dinheiro a todos de uma vez. Cada um só tem de aceitar.": "Consejo: en MB WAY, usa «Dividir conta» para pedir el dinero a todos a la vez. Cada uno solo tiene que aceptar.",
   "✓ Confirmar os que dizem que pagaram ({n})": "✓ Confirmar a quienes dicen que pagaron ({n})",
   "Não recebi": "No lo he recibido",
-  "Não recebi o pagamento de {user}": "No he recibido el pago de {user}"
+  "Não recebi o pagamento de {user}": "No he recibido el pago de {user}",
+  "Afasta dois dedos para ampliar; toca duas vezes para ampliar ou voltar": "Separa dos dedos para ampliar; toca dos veces para ampliar o volver",
+  "Afasta dois dedos para ampliar": "Separa dos dedos para ampliar",
+  "Fotografia recebida": "Foto recibida",
+  "Fotografia ampliada": "Foto ampliada"
 };
 module.exports={ES};

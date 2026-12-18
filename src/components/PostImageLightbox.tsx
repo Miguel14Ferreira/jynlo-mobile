@@ -6,6 +6,7 @@ import type {ScrollViewInstance} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {JynloIcon} from './JynloIcon';
 import {CloseIconButton} from './CloseIconButton';
+import {ZoomableImage} from './ZoomableImage';
 import {useAuth} from '../lib/auth';
 import {mediaRequestSource} from '../lib/protected-media-source';
 
@@ -19,6 +20,8 @@ export default function PostImageLightbox({photos,onClose}:Props){
  const initial=Math.max(0,Math.min(entries.length-1,photos?.index??0));
  const [index,setIndex]=useState(initial);
  const [viewport,setViewport]=useState({width:0,height:0});
+ // While a photo is zoomed, one finger moves the photo instead of swiping the album.
+ const [zoomed,setZoomed]=useState(false);
  const scroll=useRef<ScrollViewInstance|null>(null);
  const moveTo=(next:number)=>{
   const selected=Math.max(0,Math.min(entries.length-1,next));
@@ -38,7 +41,7 @@ export default function PostImageLightbox({photos,onClose}:Props){
     if(width>0&&height>0&&(width!==viewport.width||height!==viewport.height))
      setViewport({width,height});
    }}>
-    {viewport.width>0&&viewport.height>0?<ScrollView ref={scroll} key={viewport.width+'x'+viewport.height} style={{flex:1}} horizontal pagingEnabled
+    {viewport.width>0&&viewport.height>0?<ScrollView ref={scroll} key={viewport.width+'x'+viewport.height} style={{flex:1}} horizontal pagingEnabled scrollEnabled={!zoomed}
       showsHorizontalScrollIndicator={false}
       contentOffset={{x:index*viewport.width,y:0}}
       onMomentumScrollEnd={event=>{
@@ -47,8 +50,8 @@ export default function PostImageLightbox({photos,onClose}:Props){
       }}
       accessibilityLabel={t('Fotografias ampliadas, {v}',{v:entries.length})+' imagens'}>
       {entries.map((uri,i)=><View key={uri+'-'+i} style={{width:viewport.width,height:viewport.height}}>
-       <Image source={mediaRequestSource(uri,token)} resizeMode="contain" style={{width:viewport.width,height:viewport.height}}
-        accessibilityLabel={'Fotografia '+(i+1)+' de '+entries.length}/>
+       <ZoomableImage source={mediaRequestSource(uri,token)} style={{width:viewport.width,height:viewport.height}}
+        accessibilityLabel={'Fotografia '+(i+1)+' de '+entries.length} onZoomChange={setZoomed}/>
       </View>)}
     </ScrollView>:null}
    </View>
@@ -62,7 +65,7 @@ export default function PostImageLightbox({photos,onClose}:Props){
      disabled={index===entries.length-1} onPress={()=>moveTo(index+1)} style={[styles.arrow,index===entries.length-1&&styles.disabled]}>
      <JynloIcon name="chevron-right" size={23} color={tc('#fff')}/>
     </Pressable>
-   </View>:<View style={styles.navigation}><Text style={styles.hint}>{t('Fotografia completa, sem cortes')}</Text></View>}
+   </View>:<View style={styles.navigation}><Text style={styles.hint}>{t('Afasta dois dedos para ampliar')}</Text></View>}
   </SafeAreaView>
  </Modal>;
 }
