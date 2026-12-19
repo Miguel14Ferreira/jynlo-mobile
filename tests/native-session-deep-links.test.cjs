@@ -44,3 +44,14 @@ test('Android manifest and Expo native intent handle shared session links',()=>{
  const screen=untranslate(fs.readFileSync(path.join(__dirname,'..','app','posts','[postId]','index.tsx'),'utf8'));
  assert.match(screen,/socialPostById\(id,auth.token\)/);
 });
+
+test('shared teams links (/equipas/:id?t=) open the teams screen in the app',()=>{
+ const {nativeRouteForWebLink}=require('../src/lib/native-app-links.cjs');
+ const tok='TXQkUcobaOzq5n9Kw30iqQH0nSOCVr0O61XMdEY0zzs';
+ assert.equal(nativeRouteForWebLink('https://jynlosports.com/equipas/3453?t='+tok),'/sessions/3453/teams?t='+tok);
+ assert.equal(nativeRouteForWebLink('https://jynlosports.com/equipas/3453?t=bad!'),'/sessions/3453');
+ const app=require('../app.json');
+ assert.ok(app.expo.android.intentFilters.some(f=>f.data.some(d=>d.pathPrefix==='/equipas/')));
+ const fs=require('node:fs');
+ assert.match(fs.readFileSync('app/sessions/[id]/teams.tsx','utf8'),/\/api\/public\/sessions\/\$\{id\}\/teams\?t=/);
+});

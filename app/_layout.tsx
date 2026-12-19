@@ -174,6 +174,7 @@ function Navigation(){const auth=useAuth();return <><PushNavigation/><IncomingCa
     <Stack.Screen name="sessions/[id]/edit" options={{title:t('Editar jogo')}}/>
     <Stack.Screen name="sessions/[id]/chat" options={{title:t('Chat do jogo')}}/>
     <Stack.Screen name="sessions/[id]/invite" options={{title:t('Convidar jogadores')}}/>
+    <Stack.Screen name="sessions/[id]/teams" options={{title:t('Equipas')}}/>
     <Stack.Screen name="communities/index" options={{title:t("Comunidades")}}/>
     <Stack.Screen name="tournaments/index" options={{title:t("Torneios")}}/>
     <Stack.Screen name="communities/create" options={{title:t("Criar comunidade")}}/>

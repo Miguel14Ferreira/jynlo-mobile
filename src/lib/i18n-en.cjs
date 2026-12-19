@@ -5794,6 +5794,8 @@ const EN={
   "Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.": "People without a Jynlo account can't confirm through the invite link. Useful to know who owes games and to remind everyone.",
   "Não foi possível guardar. Tenta de novo.": "Couldn't save. Try again.",
   "Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.": "Whoever paid in the app gets their money back automatically. The Stripe fee is not refunded.",
-  "Mais opções do jogo": "More game options"
+  "Mais opções do jogo": "More game options",
+  "Equipas indisponíveis": "Teams unavailable",
+  "O link já não é válido ou as equipas ainda não foram confirmadas.": "The link is no longer valid or the teams haven't been confirmed yet."
 };
 module.exports={EN};

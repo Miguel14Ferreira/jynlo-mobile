@@ -201,6 +201,26 @@
             "BROWSABLE",
             "DEFAULT"
           ]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "d24sports.com",
+              "pathPrefix": "/equipas/"
+            },
+            {
+              "scheme": "https",
+              "host": "jynlosports.com",
+              "pathPrefix": "/equipas/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "permissions": [

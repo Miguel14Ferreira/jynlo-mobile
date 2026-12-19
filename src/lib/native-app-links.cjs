@@ -55,6 +55,12 @@ function nativeRouteForWebLink(path){
     return '/sessions/'+organizerSession[1]+'?guest='+encodeURIComponent(guest);
    return '/sessions/'+organizerSession[1];
   }
+  // The teams the organiser shared on WhatsApp: shown in the app with the same signed token.
+  const teams=url.pathname.match(/^\/equipas\/([1-9]\d*)$/);
+  if(teams&&Number.isSafeInteger(Number(teams[1]))){
+   const t=url.searchParams.get('t');
+   return t&&/^[A-Za-z0-9_-]{20,64}$/.test(t)?'/sessions/'+teams[1]+'/teams?t='+encodeURIComponent(t):'/sessions/'+teams[1];
+  }
   const session=url.pathname.match(/^\/sessions\/([1-9]\d*)$/);
   if(session&&Number.isSafeInteger(Number(session[1]))){
    // Preserve a legitimate guest invitation on verified app links, without
