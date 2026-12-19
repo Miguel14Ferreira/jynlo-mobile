@@ -5889,6 +5889,20 @@ const ES={
   "O link já não é válido ou as equipas ainda não foram confirmadas.": "El enlace ya no es válido o los equipos aún no se han confirmado.",
   "Ver perfil de {name}": "Ver perfil de {name}",
   "Paga-o primeiro para criares jogos. O resto da app funciona normalmente.": "Págalo primero para crear partidos. El resto de la app funciona con normalidad.",
-  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Págalo primero para apuntarte a otros partidos. Después de pagar vuelves aquí."
+  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Págalo primero para apuntarte a otros partidos. Después de pagar vuelves aquí.",
+  "Conta criada.": "Cuenta creada.",
+  "Já podes iniciar sessão. Enviámos-te um email para confirmares o endereço: vais precisar dele para criar jogos e receber pagamentos.": "Ya puedes iniciar sesión. Te enviamos un email para confirmar la dirección: lo necesitarás para crear partidos y recibir pagos.",
+  "Continuar com Google ou Apple": "Continuar con Google o Apple",
+  "Um toque, sem palavra-passe nem email para confirmar.": "Un toque, sin contraseña ni email que confirmar.",
+  "ou com o teu email": "o con tu email",
+  "Como te tratam no jogo": "Cómo te llaman en el partido",
+  "Esconder": "Ocultar",
+  "Mostrar": "Mostrar",
+  "Mais detalhes (opcional): nome de utilizador e género": "Más detalles (opcional): nombre de usuario y género",
+  "Se deixares vazio, criamos um a partir do teu nome.": "Si lo dejas vacío, creamos uno a partir de tu nombre.",
+  "Confirma o teu email": "Confirma tu email",
+  "Enviámos um link para {email}. Precisas dele para criar jogos e receber pagamentos; o resto já funciona.": "Te enviamos un enlace a {email}. Lo necesitas para crear partidos y recibir pagos; lo demás ya funciona.",
+  "Enviado. Vê o teu email.": "Enviado. Revisa tu email.",
+  "Reenviar email": "Reenviar email"
 };
 module.exports={ES};

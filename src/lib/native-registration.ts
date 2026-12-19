@@ -21,12 +21,16 @@ export function validAdultDate(date:string,now=new Date()):boolean{
 }
 
 export function validateNativeRegistration(input:{
- username:string;password:string;confirmPassword:string;email:string;dateOfBirth:string;country:string;acceptedLegalTerms:boolean;
+ /** Optional: the server makes one from the name when empty. */
+ username:string;password:string;
+ /** Optional: the form has «Mostrar» instead of repeating the password. */
+ confirmPassword?:string;email:string;dateOfBirth:string;country:string;acceptedLegalTerms:boolean;
 }):string|null{
- if(input.username.trim().length<3||input.username.trim().length>50)return 'O nome de utilizador deve ter entre 3 e 50 caracteres.';
+ const user=input.username.trim();
+ if(user&&(user.length<3||user.length>50))return 'O nome de utilizador deve ter entre 3 e 50 caracteres.';
  if(input.password.length<8)return 'A palavra-passe tem de ter pelo menos 8 caracteres.';
  if(passwordTooLong(input.password))return 'A palavra-passe pode ter no máximo 72 caracteres (menos se tiver acentos ou emojis). Escolhe uma mais curta.';
- if(input.password!==input.confirmPassword)return 'As palavras-passe não coincidem.';
+ if(input.confirmPassword!==undefined&&input.confirmPassword!==''&&input.password!==input.confirmPassword)return 'As palavras-passe não coincidem.';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())||input.email.trim().length>254)return 'Introduz um email válido.';
  if(!validAdultDate(input.dateOfBirth))return 'Tens de ter pelo menos 18 anos. Confirma a data no formato AAAA-MM-DD.';
  if(!input.country.trim()||input.country.trim().length>100)return 'Seleciona um país válido.';

@@ -5799,6 +5799,20 @@ const EN={
   "O link já não é válido ou as equipas ainda não foram confirmadas.": "The link is no longer valid or the teams haven't been confirmed yet.",
   "Ver perfil de {name}": "See {name}'s profile",
   "Paga-o primeiro para criares jogos. O resto da app funciona normalmente.": "Pay it first to create games. The rest of the app works as usual.",
-  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Pay it first to sign up for other games. After paying you come back here."
+  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Pay it first to sign up for other games. After paying you come back here.",
+  "Conta criada.": "Account created.",
+  "Já podes iniciar sessão. Enviámos-te um email para confirmares o endereço: vais precisar dele para criar jogos e receber pagamentos.": "You can sign in now. We emailed you to confirm the address: you'll need it to create games and receive payments.",
+  "Continuar com Google ou Apple": "Continue with Google or Apple",
+  "Um toque, sem palavra-passe nem email para confirmar.": "One tap, no password and no email to confirm.",
+  "ou com o teu email": "or with your email",
+  "Como te tratam no jogo": "What people call you at the game",
+  "Esconder": "Hide",
+  "Mostrar": "Show",
+  "Mais detalhes (opcional): nome de utilizador e género": "More details (optional): username and gender",
+  "Se deixares vazio, criamos um a partir do teu nome.": "Leave it empty and we'll make one from your name.",
+  "Confirma o teu email": "Confirm your email",
+  "Enviámos um link para {email}. Precisas dele para criar jogos e receber pagamentos; o resto já funciona.": "We sent a link to {email}. You need it to create games and receive payments; everything else already works.",
+  "Enviado. Vê o teu email.": "Sent. Check your email.",
+  "Reenviar email": "Resend email"
 };
 module.exports={EN};

@@ -43,3 +43,11 @@ test('owing an in-app payment is shown on the create screen too',()=>{
  assert.match(create,/<UnpaidJoinGuard creating active=\{!!auth\.token\}\/>/);
  assert.match(fs.readFileSync('src/lib/session-payments-api.ts','utf8'),/'\/api\/payments\/unpaid-check'/);
 });
+test('sign-up is short: Google/Apple first, no username or repeated password needed, signed in straight away',()=>{
+ const reg=fs.readFileSync('app/register.tsx','utf8');
+ assert.doesNotMatch(reg,/confirmPassword/);
+ assert.match(reg,/await auth\.login\(email\.trim\(\),password\)/);
+ assert.match(reg,/Continuar com Google ou Apple/);
+ assert.match(fs.readFileSync('src/lib/native-registration.ts','utf8'),/if\(user&&\(user\.length<3/,'username optional');
+ assert.match(fs.readFileSync('app/(tabs)/index.tsx','utf8'),/<EmailConfirmBanner\/>/);
+});

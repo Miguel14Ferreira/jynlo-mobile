@@ -40,6 +40,7 @@ import {groupStories,validateMedia} from '../../src/lib/social-feed-core.cjs';
 import {HomeUpNext} from '../../src/features/home-up-next';
 import {PushOffBanner} from '../../src/components/PushOffBanner';
 import {DuePaymentsCard} from '../../src/components/DuePaymentsCard';
+import {EmailConfirmBanner} from '../../src/components/EmailConfirmBanner';
 import {CompanyPostsCard} from '../../src/components/CompanyPostsCard';
 import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
@@ -1639,6 +1640,7 @@ export default function JynloFeedHome(){
     {DEMO_MODE&&!STORE_SHOTS?<View style={styles.demoRibbon}><Text style={styles.demoRibbonText}>{t('◉ PRÉVIA LOCAL  ·  DADOS DE DEMONSTRAÇÃO')}</Text></View>:null}
     <PushOffBanner/>
     <CallRingBanner/>
+    <EmailConfirmBanner/>
     <DuePaymentsCard/>
     <CompanyPostsCard/>
     <View style={styles.storiesCard}>
