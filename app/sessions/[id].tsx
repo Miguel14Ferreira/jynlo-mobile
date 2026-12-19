@@ -59,7 +59,9 @@ function ParticipantAvatar({participant}:{participant:SessionParticipant}){
 const PROBLEM_LABELS:Record<'NOT_OCCURRED'|'VENUE_PROBLEM'|'OTHER',string>={NOT_OCCURRED:'O jogo não aconteceu',VENUE_PROBLEM:'Problema com o recinto',OTHER:'Outro problema'};
 export default function SessionScreen(){
  const [zoomPhoto,setZoomPhoto]=useState<ExpandedPostPhotos|null>(null);
-  const params=useLocalSearchParams<{id:string;guest?:string;join?:string;promote?:string;chat?:string;manage?:string;pagar?:string}>();
+  const params=useLocalSearchParams<{id:string;guest?:string;join?:string;promote?:string;chat?:string;manage?:string;pagar?:string;pagamento?:string}>();
+  // From «Pagar» on the feed card or a payment alert: scroll to the payments once they render.
+  const paymentsRef=useRef<React.ComponentRef<typeof View>|null>(null);
   const {id:rawId,guest:rawGuest}=params;
   // "Ver detalhes" shows the game at a glance; links to an action open the full page ("Gerir jogo").
   const [manage,setManage]=useState(Boolean(params.join||params.promote||params.chat||params.manage));
@@ -595,7 +597,7 @@ export default function SessionScreen(){
       await Share.share({message:url});
     }catch(e){Alert.alert(t('Não foi possível partilhar as equipas'),e instanceof Error?e.message:'');}
   }
-  return <Page>
+  return <Page focus={{ref:paymentsRef,key:params.pagamento==='1'?'payments-'+String(params.id):null}}>
     <DemoBanner/>
     {loading?<Loader/>:null}
     {error?<Message tone="error">{error}</Message>:null}
@@ -703,7 +705,7 @@ export default function SessionScreen(){
 
       {detail?.joined&&!owner&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ Estás inscrito.')}</Message>:null}
       {auth.token&&detail&&(owner||detail.joined)&&Number(s.priceAmount)>0&&Number.isSafeInteger(id)&&id>0
-       ?<SessionPaymentsPanel sessionId={id} token={auth.token}/>:null}
+       ?<View ref={paymentsRef} collapsable={false}><SessionPaymentsPanel sessionId={id} token={auth.token}/></View>:null}
       {detail?.waitlisted?<Message>{detail.waitlistPosition?t('Estás na lista de espera · posição {n}.',{n:detail.waitlistPosition}):t('Estás na lista de espera.')}</Message>:null}
       {/* Signed in, opened from the organiser's link, but the game is not visible yet (members only): the link itself lets them confirm. */}
       {auth.token&&!detail&&invitedJoin&&['OPEN','FULL'].includes(s.status||'')?<View style={styles.panel}>

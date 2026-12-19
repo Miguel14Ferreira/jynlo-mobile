@@ -3,7 +3,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as IntentLauncher from 'expo-intent-launcher';
+import {copyNumberAndOpenMbway} from '../lib/mbway';
 import * as SecureStore from 'expo-secure-store';
 import IbanDetails from './IbanDetails';
 import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} from '../lib/iban';
@@ -77,16 +77,11 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  }
  /** Copies the number, opens MB WAY and, back in Jynlo, asks "Já pagaste?" with a one-tap answer. */
  async function payByMbway(phoneNumber:string){
-  try{await Clipboard.setStringAsync(phoneNumber);}catch{ /* the number stays on screen */ }
   awaitingMbway.current=true;
   setAskPaid(true);
-  // Android: open MB WAY itself; without it installed (or on iPhone), its store page.
-  if(Platform.OS==='android'){
-   try{await IntentLauncher.startActivityAsync('android.intent.action.MAIN',{packageName:'pt.sibs.android.mbway',category:'android.intent.category.LAUNCHER'});return;}
-   catch{ /* not installed: fall back to the Play Store */ }
-  }
-  try{await Linking.openURL(Platform.OS==='android'?'market://details?id=pt.sibs.android.mbway':'https://apps.apple.com/pt/app/mb-way/id918126133');}
-  catch{awaitingMbway.current=false;}
+  // Android: MB WAY itself (startActivityAsync, package pt.sibs.android.mbway); else its store page
+  // (market://details?id=pt.sibs.android.mbway). See src/lib/mbway.ts.
+  if(!await copyNumberAndOpenMbway(phoneNumber))awaitingMbway.current=false;
  }
  if(!data)return error?<Message>{error}</Message>:null;
  const showBody=!data.organiser||expanded;

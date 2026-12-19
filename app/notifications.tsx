@@ -320,7 +320,7 @@ export default function NotificationsScreen(){
     case 'tournament-team':router.push({pathname:'/tournaments/[communityId]/[id]/teams/[teamId]',params:{communityId:destination.communityId!,id:destination.tournamentId!,teamId:destination.id!}});break;
     case 'championship-teams':router.push({pathname:'/communities/[id]/championships/teams',params:{id:destination.communityId!,championshipId:destination.id!}});break;
     case 'tournament':router.push({pathname:'/tournaments/[communityId]/[id]',params:{communityId:destination.communityId!,id:destination.id!}});break;
-    case 'session':router.push({pathname:'/sessions/[id]',params:{id:destination.id!}});break;
+    case 'session':router.push({pathname:'/sessions/[id]',params:item.type==='PAYMENT_REMINDER'?{id:destination.id!,pagamento:'1'}:{id:destination.id!}});break;
     case 'community-chat':router.push({pathname:'/communities/[id]/chat',params:{id:destination.id!}});break;
     case 'session-chat':router.push({pathname:'/sessions/[id]/chat',params:{id:destination.id!}});break;
     case 'group-chat':router.push({pathname:'/groups/[id]',params:{id:destination.id!}});break;

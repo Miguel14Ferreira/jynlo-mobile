@@ -21,9 +21,29 @@ import {sportName} from '../lib/sport-names.cjs';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
 import {KeyboardFrame} from './KeyboardFrame';
 
-export function Page({children,scroll=true,autoScrollToEnd=false}:{children:React.ReactNode;scroll?:boolean;autoScrollToEnd?:boolean}){
+/** A block to bring into view once it has rendered, e.g. a game's payments when opened from «Pagar». */
+type ViewRef=React.ComponentRef<typeof View>;
+export type PageFocus={ref:React.RefObject<ViewRef|null>;key:string|null};
+export function Page({children,scroll=true,autoScrollToEnd=false,focus}:{children:React.ReactNode;scroll?:boolean;autoScrollToEnd?:boolean;focus?:PageFocus}){
   const scrollRef=useRef<ScrollViewInstance|null>(null);
   const nearBottom=useRef(true);
+  const offset=useRef(0);
+  const frame=useRef<ViewRef|null>(null);
+  const focused=useRef<string|null>(null);
+  // Window positions of the block and of the page, plus how far it is scrolled, give the block's place in the content.
+  const bringIntoView=()=>{
+    const key=focus?.key,target=focus?.ref.current;
+    if(!key||focused.current===key||!target||!frame.current)return;
+    try{
+      target.measureInWindow((_x:number,y:number,_w:number,h:number)=>{
+        if(!h)return;
+        frame.current?.measureInWindow((_fx:number,fy:number)=>{
+          focused.current=key;
+          scrollRef.current?.scrollTo({y:Math.max(0,offset.current+y-fy-12),animated:true});
+        });
+      });
+    }catch{ /* no layout yet: the next content change tries again */ }
+  };
   // Under a native title bar the status bar is already covered: adding the top
   // safe-area inset again left an empty band below the bar on every pushed screen.
   const navigation=useNavigation();
@@ -40,16 +60,21 @@ export function Page({children,scroll=true,autoScrollToEnd=false}:{children:Reac
   const body=scroll ? <KeyboardAwareScrollView ref={scrollRef as never} bottomOffset={28} extraKeyboardSpace={16}
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
       onScroll={event=>{
+        offset.current=event.nativeEvent.contentOffset.y;
         if(!autoScrollToEnd)return;
         const {layoutMeasurement,contentOffset,contentSize}=event.nativeEvent;
         nearBottom.current=contentOffset.y+layoutMeasurement.height>=contentSize.height-90;
       }}
       scrollEventThrottle={50}
-      onContentSizeChange={()=>{if(autoScrollToEnd&&nearBottom.current)scrollRef.current?.scrollToEnd({animated:false});}}>
+      onContentSizeChange={()=>{
+        if(autoScrollToEnd&&nearBottom.current)scrollRef.current?.scrollToEnd({animated:false});
+        if(focus?.key&&focused.current!==focus.key)setTimeout(bringIntoView,250);
+      }}>
         {children}
       </KeyboardAwareScrollView>
       : <KeyboardFrame style={styles.keyboardFrame}><View style={[styles.content,{flex:1,paddingBottom:16}]}>{children}</View></KeyboardFrame>;
-  return <SafeAreaView style={styles.page} edges={underHeader?['bottom','left','right']:['top','bottom','left','right']}>{body}</SafeAreaView>;
+  return <SafeAreaView style={styles.page} edges={underHeader?['bottom','left','right']:['top','bottom','left','right']}>
+    <View ref={frame} style={{flex:1}} collapsable={false}>{body}</View></SafeAreaView>;
 }
 export function Brand({subtitle}:{subtitle?:string}){
   // Pushed screens already show the native title bar with a back arrow: a second

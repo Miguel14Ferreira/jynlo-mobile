@@ -4,8 +4,10 @@ test('MB WAY payments: open the app directly on Android, «Não recebi» and con
  const api=fs.readFileSync('src/lib/session-payments-api.ts','utf8');
  const cfg=fs.readFileSync('app.config.js','utf8');
  const plugin=fs.readFileSync('plugins/with-mbway-query.js','utf8');
- assert.match(panel,/startActivityAsync\('android\.intent\.action\.MAIN',\{packageName:'pt\.sibs\.android\.mbway'/);
- assert.match(panel,/market:\/\/details\?id=pt\.sibs\.android\.mbway/,'falls back to the Play Store');
+ const mbway=fs.readFileSync('src/lib/mbway.ts','utf8');
+ assert.match(panel,/copyNumberAndOpenMbway\(phoneNumber\)/);
+ assert.match(mbway,/startActivityAsync\('android\.intent\.action\.MAIN',\{packageName:'pt\.sibs\.android\.mbway'/);
+ assert.match(mbway,/market:\/\/details\?id=pt\.sibs\.android\.mbway/,'falls back to the Play Store');
  assert.match(panel,/notReceivedPayment\(sessionId,player\.username,token\)/);
  assert.match(panel,/Confirmar os que dizem que pagaram/);
  assert.match(panel,/Dividir conta/);
