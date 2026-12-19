@@ -1,4 +1,5 @@
 import {tc} from '../../src/lib/theme-mode';
+import {PaymentMethodGuide} from '../../src/components/PaymentMethodGuide';
 import {offerPushAfter} from '../../src/lib/push-context-ask';
 import React,{useCallback,useRef,useState} from 'react';
 import {SportIcon} from '../../src/components/SportIcon';
@@ -1017,6 +1018,7 @@ export default function CreateSessionScreen(){
        onPress={()=>setPayMethod(value)} style={[styles.levelChip,payMethod===value&&styles.levelChipSelected]}>
        <Text style={[styles.levelChipText,payMethod===value&&styles.levelChipTextSelected]}>{label}</Text></Pressable>)}
     </View>
+    <PaymentMethodGuide method={payMethod}/>
     {payMethod==='ONLINE'?<OnlinePaymentNote price={form.price} status={online} token={auth.token} returnPath="/menu/createEvent"/>:null}
     {payMethod==='TRANSFER'?<>
      <Text style={styles.label}>{t('IBAN que recebe')}</Text>

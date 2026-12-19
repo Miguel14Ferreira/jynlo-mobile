@@ -1,4 +1,5 @@
 import {tc} from '../lib/theme-mode';
+import {PaymentMethodGuide} from './PaymentMethodGuide';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -106,6 +107,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     {online?.available?<Choice label={t('Na app (MB WAY ou cartão)')} selected={onlineDraft} disabled={busy}
      onPress={()=>{setMbwayDraft(false);setTransferDraft(false);setOnlineDraft(true);if(online.chargesEnabled&&data.method!=='ONLINE')void run(()=>setPaymentMethod(sessionId,'ONLINE',null,token));}}/>:null}
    </View>
+   <PaymentMethodGuide method={onlineDraft?'ONLINE':transferDraft?'TRANSFER':mbwayDraft?'MBWAY':data.method}/>
    {onlineDraft?(online?.chargesEnabled
     ?<Text style={styles.muted}>{data.method==='ONLINE'?t('Os jogadores pagam na app e ficam marcados como pagos automaticamente.')
      :t('Os jogadores pagam aqui na Jynlo e ficam marcados como pagos automaticamente. O dinheiro vai direto para a tua conta Stripe, que cobra 1,5% + 0,25 € por pagamento.')}</Text>

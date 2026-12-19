@@ -1,4 +1,5 @@
 import {tc} from '../../../src/lib/theme-mode';
+import {PaymentMethodGuide} from '../../../src/components/PaymentMethodGuide';
 import React,{useCallback,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
@@ -157,6 +158,7 @@ export default function EditSession(){
        onPress={()=>setPayMethod(value)} style={[styles.payChip,payMethod===value&&styles.payChipOn]}>
        <Text style={[styles.pickerText,payMethod===value&&{color:C.background}]}>{label}</Text></Pressable>)}
     </View>
+    <PaymentMethodGuide method={payMethod}/>
     {payMethod==='ONLINE'?<OnlinePaymentNote price={draft.priceAmount} status={online} token={auth.token} returnPath={`/menu/events/${id}`}/>:null}
     {payMethod==='TRANSFER'?<>
      <Text style={styles.label}>{t('IBAN que recebe')}</Text>
