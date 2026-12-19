@@ -1139,15 +1139,10 @@ export default function JynloFeedHome(){
     setStoryTextGeometry({x:50,y:78,rotation:0,zoom:1});
     setStoryLocation('');setStoryTags('');storyLocationRef.current='';storyTagsRef.current='';setStoryStickers([]);
     setStoryFriendSearch('');setStorySearchedProfiles([]);
-    // No in-between screen: the Jynlo camera opens straight away, with the gallery button and swipe-up inside it.
-    let picked=false;
-    const revision=storyComposerRevision.current;
-    // Android cannot show the Story editor while the camera's own modal is still closing: it never appears
-    // and the person lands back on Início. Open the editor once the camera has gone.
-    void pickMedia(media=>{picked=!!media;setStoryMedia(media);if(media)setTimeout(()=>{
-      if(storyComposerRef.current&&storyComposerRevision.current===revision)setStoryComposer(true);},450);},'camera').finally(()=>{
-      if(!picked&&storyComposerRef.current){storyComposerRevision.current++;storyComposerRef.current=false;setStoryComposer(false);}
-    });
+    // The Story screen opens first and the Jynlo camera opens on top of it. When the camera closes, the editor is
+    // already on screen. (Opening the editor after the camera closed failed on some Android phones: the photo
+    // was taken and nothing appeared.)
+    setStoryMedia(null);setStoryComposer(true);
   }
   function closeStoryComposer(){
     if(storyInFlight.current)return;
@@ -1952,7 +1947,7 @@ export default function JynloFeedHome(){
         <View style={styles.storyComposerHead}><View style={{flex:1,gap:4}}><Text style={styles.storyComposerTitle}>{t('Criar Story')}</Text><Text style={styles.storiesIntro}>{t('Uma fotografia ou vídeo visível durante 24 horas.')}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={t('Fechar criação de Story')} disabled={storyPublishing} onPress={closeStoryComposer} style={styles.modalClose}><JynloIcon name="close" color={WHITE} size={25}/></Pressable></View>
         <ScrollView ref={storyComposerScrollRef} scrollEnabled={!storyEditing} style={{flex:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.mediaComposeBody}>
           {!storyMedia?<Suspense fallback={<View style={{height:440,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={TEAL}/></View>}>
-            <StoryCameraCapture key={storyComposerRevision.current} onCaptured={media=>{if(activeStoryAccount.current===auth.token&&storyComposerRef.current&&storyComposerRevision.current===storyCaptureRevision&&!storyInFlight.current)setStoryMedia(media);}} onPickGallery={()=>void pickMedia(setStoryMedia,'gallery')}/>
+            <StoryCameraCapture key={storyComposerRevision.current} onCaptured={media=>{if(activeStoryAccount.current===auth.token&&storyComposerRef.current&&storyComposerRevision.current===storyCaptureRevision&&!storyInFlight.current)setStoryMedia(media);}} onPickGallery={()=>void pickMedia(setStoryMedia,'gallery')} onCancel={()=>{if(!storyInFlight.current){storyComposerRevision.current++;storyComposerRef.current=false;setStoryComposer(false);}}}/>
           </Suspense>:null}
         </ScrollView></>:<View style={{flex:1}}>
           {/* Instagram-style: the Story full screen, tools on the right, details in sheets that slide up. */}

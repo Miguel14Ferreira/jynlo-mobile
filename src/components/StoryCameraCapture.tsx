@@ -8,15 +8,15 @@ import {pickerMediaMime} from '../lib/picker-media-format.cjs';
 import {validateMedia} from '../lib/social-feed-core.cjs';
 import {C} from '../lib/theme';
 
-type Props={onCaptured:(media:MobileMedia)=>void;onPickGallery:()=>void};
+type Props={onCaptured:(media:MobileMedia)=>void;onPickGallery:()=>void;onCancel?:()=>void};
 /**
  * Open the device's own camera UI rather than mounting a black CameraView
  * inside a tall Story modal. Keep a small retry/galeria choice on cancel.
  */
-export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
+export default function StoryCameraCapture({onCaptured,onPickGallery,onCancel}:Props){
  const alive=useRef(true),busyRef=useRef(false),autoOpened=useRef(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[permissionDenied,setPermissionDenied]=useState(false);
- const capture=async()=>{
+ const capture=async(auto=false)=>{
   if(!alive.current||busyRef.current)return;
   busyRef.current=true;setBusy(true);setError('');setPermissionDenied(false);
   try{
@@ -33,6 +33,8 @@ export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
     mediaTypes:['images','videos'],quality:.85,videoMaxDuration:30,
     exif:false,base64:false,gallery:true
    });
+   // Closing the camera the first time leaves the Story screen too (like Instagram).
+   if(alive.current&&auto&&(result.canceled||!result.assets?.length)){onCancel?.();return;}
    if(!alive.current||result.canceled||!result.assets?.length)return;
    const asset=result.assets[0];
    if(!asset)return;
@@ -70,7 +72,7 @@ export default function StoryCameraCapture({onCaptured,onPickGallery}:Props){
   // Allow the Story modal's opening transition to complete before Android
   // presents the operating system camera activity.
   const timer=setTimeout(()=>{
-   if(alive.current&&!autoOpened.current){autoOpened.current=true;void capture();}
+   if(alive.current&&!autoOpened.current){autoOpened.current=true;void capture(true);}
   },450);
   return()=>{alive.current=false;clearTimeout(timer);};
  },[]);
