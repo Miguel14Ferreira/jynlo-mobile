@@ -111,6 +111,8 @@ export default function SessionScreen(){
   const [showParticipantRoster,setShowParticipantRoster]=useState(true);
   const [teamSource,setTeamSource]=useState<'AUTO'|'RANDOM'|'TOP_BOTTOM'>('AUTO');
   const [teamsOpen,setTeamsOpen]=useState(false);
+  /** «Fazer equipas» opens a screen with only the teams, not the whole «Gerir jogo». */
+  const [teamsOnly,setTeamsOnly]=useState(false);
   const [teamPreview,setTeamPreview]=useState<SessionTeamSuggestion|null>(null);
   const [teamsBusy,setTeamsBusy]=useState(false),[teamsError,setTeamsError]=useState('');
   const teamsInFlight=useRef(false),teamsOperation=useRef(0);
@@ -599,6 +601,69 @@ export default function SessionScreen(){
       await Share.share({message:url});
     }catch(e){Alert.alert(t('Não foi possível partilhar as equipas'),e instanceof Error?e.message:'');}
   }
+  // Teams editor and confirmed teams: in «Gerir jogo» and on their own screen («Fazer equipas»).
+  const teamsPanels=<>
+      {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()&&
+        detail.participantCount>=4&&(detail.communityId || (
+          detail.playFormat !== 'INDIVIDUAL' &&
+          ['Andebol','Basebol','Basquetebol','Basquetebol 3x3','Corfebol','Cricket','Curling',
+           'Flag Football','Futebol','Futebol Americano','Futsal','Hóquei','Hóquei em Campo',
+           'Hóquei em Patins','Hóquei no Gelo','Lacrosse','Polo Aquático','Rugby',
+           'Rugby Sevens','Softbol','Voleibol','Voleibol de Praia'].includes(detail.sport) &&
+          detail.maxParticipants >= 4 && detail.maxParticipants % 2 === 0 &&
+          (detail.sport !== 'Basquetebol 3x3' || detail.maxParticipants === 6) &&
+          (detail.sport !== 'Rugby Sevens' || detail.maxParticipants === 14) &&
+          (detail.sport !== 'Voleibol de Praia' || detail.maxParticipants === 4)
+        ))?<View style={styles.panel}>
+        <Eyebrow>{t('EQUIPAS')}</Eyebrow>
+        {!hasConfirmedTeams&&detail.participantCount>=detail.maxParticipants?<Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>:null}
+        {detail.participantCount<detail.maxParticipants?<Text style={styles.hint}>{t('Ainda faltam {a}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.',{a:detail.maxParticipants-detail.participantCount})}</Text>:null}
+        {!teamsOpen?<Button secondary={hasConfirmedTeams} title={hasConfirmedTeams?t('Alterar equipas'):t('Formar equipas')} onPress={()=>setTeamsOpen(true)}/>:<View style={styles.editor}>
+          <Text style={styles.hint}>{t('A Jynlo divide os jogadores com base nos resultados anteriores do grupo. Também podes sortear equipas aleatórias. Só fica guardado quando confirmares.')}</Text>
+          {detail.teamBalanceSupported?
+          <Button title={t('Equilibrar equipas')} secondary={teamSource!=='AUTO'} disabled={teamsBusy}
+            onPress={()=>{setTeamSource('AUTO');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
+          {detail.teamBalanceSupported?
+          <Button title={t('Top {a} vs Bottom {b}',{a:Math.floor((detail.maxParticipants||10)/2),b:(detail.maxParticipants||10)-Math.floor((detail.maxParticipants||10)/2)})}
+            secondary={teamSource!=='TOP_BOTTOM'} disabled={teamsBusy}
+            onPress={()=>{setTeamSource('TOP_BOTTOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
+          <Button title={t('Equipas aleatórias')} secondary={teamSource!=='RANDOM'} disabled={teamsBusy}
+            onPress={()=>{setTeamSource('RANDOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>
+          <Button title={teamsBusy?t('A calcular…'):(!detail.teamBalanceSupported||teamSource==='RANDOM')?t('Sortear equipas'):t('Pré-visualizar equipas')} disabled={teamsBusy||busy}
+            onPress={()=>{void previewBalancedTeams();}}/>
+          {teamsError?<Message tone="error">{teamsError}</Message>:null}
+          {teamsMessage?<Message>{teamsMessage}</Message>:null}
+          {teamPreview?<View style={styles.editor}>
+            <Text style={styles.hint}>{(teamSource==='RANDOM'||!detail.teamBalanceSupported)?t('Sorteio sem classificação. Confirma para guardar estas equipas para todos os participantes.'):t('{n} de {total} jogadores com estatísticas.',{n:teamPreview.playersWithStats,total:teamPreview.totalPlayers})}</Text>
+            <View style={styles.versus}>
+              {renderTeam(t('Equipa A'),teamPreview.teamA,teamPreview.teamAScore)}
+              {renderTeam(t('Equipa B'),teamPreview.teamB,teamPreview.teamBScore)}
+            </View>
+            {(teamSource==='RANDOM'||!detail.teamBalanceSupported)?<Button secondary title={t('Sortear novamente')} disabled={teamsBusy||busy} onPress={()=>{void previewBalancedTeams();}}/>:null}
+            <Button title={t('Confirmar distribuição de equipas')} disabled={teamsBusy||busy} onPress={persistBalancedTeams}/>
+          </View>:null}
+        </View>}
+      </View>:null}
+      {detail&&canViewRoster(detail,auth.username)&&!rosterError&&hasConfirmedTeams?<View style={styles.panel}>
+        <Eyebrow>{t('EQUIPAS CONFIRMADAS')}</Eyebrow>
+        <View style={styles.versus}>
+          {(['A','B'] as const).map((team,index)=>[index===1?<View key="vs" style={styles.vsDivider}><Text style={styles.vsText}>{t('vs')}</Text></View>:null,
+          <View key={team} style={[styles.confirmedTeamCard,team==='B'&&styles.confirmedTeamCardB]}>
+            <View style={styles.teamTop}>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.teamLetter,team==='B'&&styles.teamLetterB]}>{team}</Text>
+              <Text style={styles.teamCount}>{confirmedTeams[team].length===1?t('1 jogador'):t('{n} jogadores',{n:confirmedTeams[team].length})}</Text>
+            </View>
+            {confirmedTeams[team].length?confirmedTeams[team].map(player=>{
+              const me=player.username.toLowerCase()===auth.username?.toLowerCase();
+              return <View key={player.id} accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}>
+                <ParticipantAvatar participant={player}/><Text numberOfLines={1} style={[styles.confirmedTeamName,me&&styles.confirmedTeamMe]}>{me?t('Tu'):(player.displayName||player.username)}</Text>
+              </View>;}):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
+          </View>])}
+        </View>
+        {owner&&auth.token?<Button secondary title={t('Partilhar equipas no WhatsApp')} disabled={busy} onPress={()=>{void shareTeams();}}/>:null}
+        {confirmedTeams.unassigned.length>0?<Text style={styles.hint}>{t('{n} jogadores ainda sem equipa atribuída.',{n:confirmedTeams.unassigned.length})}</Text>:null}
+      </View>:null}
+  </>;
   return <Page focus={{ref:paymentsRef,key:params.pagamento==='1'?'payments-'+String(params.id):null}}>
     <DemoBanner/>
     {loading?<Loader/>:null}
@@ -618,7 +683,7 @@ export default function SessionScreen(){
         if(next==='join'&&invitedJoin){joinWithGuestInvitation();return;}
         // An ordinary open game: «Participar» joins right away (no second «Confirmar presença» screen).
         if(next==='join'&&auth.token&&action.kind==='JOIN'){join();return;}
-        setManage(true);if(next==='teams')setTeamsOpen(true);}}
+        setTeamsOnly(next==='teams');setManage(true);if(next==='teams')setTeamsOpen(true);}}
       joinBusy={busy}
       joinFooter={invitedJoin?<Pressable accessibilityRole="button" disabled={busy} onPress={switchInvitedPerson} hitSlop={8}>
         <Text style={styles.switchLink}>{auth.username?t('Não és @{u}? Inscrever outra pessoa',{u:auth.username}):t('Não és tu? Inscrever outra pessoa')}</Text>
@@ -627,7 +692,15 @@ export default function SessionScreen(){
     {detail&&!loading&&!manage&&!guestInvite&&detail.joined&&!owner&&auth.token&&auth.username&&detail.status!=='CANCELLED'&&
       typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()?
       <PostGameCommunities sessionId={id} token={auth.token} username={auth.username}/>:null}
-    {s&&!loading&&(manage||guestInvite||!detail)?<>
+    {s&&!loading&&manage&&teamsOnly&&detail&&!guestInvite?<>
+      <Pressable accessibilityRole="button" onPress={()=>{setTeamsOnly(false);setManage(false);}} style={{alignSelf:'flex-start'}}>
+        <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>
+      <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('Equipas')}</Text>
+      {teamsPanels}
+      <Pressable accessibilityRole="button" onPress={()=>setTeamsOnly(false)} style={{alignSelf:'flex-start'}}>
+        <Text style={styles.communityLink}>{t('Mais opções do jogo')} →</Text></Pressable>
+    </>:null}
+    {s&&!loading&&(manage||guestInvite||!detail)&&!(manage&&teamsOnly&&detail&&!guestInvite)?<>
       {detail&&!guestInvite?<Pressable accessibilityRole="button" onPress={()=>setManage(false)} style={{alignSelf:'flex-start'}}>
         <Text style={styles.communityLink}>← {t('Resumo do jogo')}</Text></Pressable>:null}
       <View style={styles.hero}>
@@ -842,67 +915,7 @@ export default function SessionScreen(){
             onPress={()=>router.push({pathname:'/sessions/create',params:{repeatFrom:String(id),...(detail.communityId?{communityId:String(detail.communityId)}:{})}})}/>
           {detail.status==='COMPLETED'?<Button title={t('O jogo não se realizou')} secondary disabled={busy||loading} onPress={notPlayed}/>:null}
         </View>:null}
-      {/* Teams are made right next to the list of who is playing. */}
-      {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()&&
-        detail.participantCount>=4&&(detail.communityId || (
-          detail.playFormat !== 'INDIVIDUAL' &&
-          ['Andebol','Basebol','Basquetebol','Basquetebol 3x3','Corfebol','Cricket','Curling',
-           'Flag Football','Futebol','Futebol Americano','Futsal','Hóquei','Hóquei em Campo',
-           'Hóquei em Patins','Hóquei no Gelo','Lacrosse','Polo Aquático','Rugby',
-           'Rugby Sevens','Softbol','Voleibol','Voleibol de Praia'].includes(detail.sport) &&
-          detail.maxParticipants >= 4 && detail.maxParticipants % 2 === 0 &&
-          (detail.sport !== 'Basquetebol 3x3' || detail.maxParticipants === 6) &&
-          (detail.sport !== 'Rugby Sevens' || detail.maxParticipants === 14) &&
-          (detail.sport !== 'Voleibol de Praia' || detail.maxParticipants === 4)
-        ))?<View style={styles.panel}>
-        <Eyebrow>{t('EQUIPAS')}</Eyebrow>
-        {!hasConfirmedTeams&&detail.participantCount>=detail.maxParticipants?<Text style={styles.hint}>{t('As vagas estão preenchidas. Forma as duas equipas e partilha-as no grupo.')}</Text>:null}
-        {detail.participantCount<detail.maxParticipants?<Text style={styles.hint}>{t('Ainda faltam {a}. Quem entrar depois fica sem equipa até voltares a fazer as equipas.',{a:detail.maxParticipants-detail.participantCount})}</Text>:null}
-        {!teamsOpen?<Button secondary={hasConfirmedTeams} title={hasConfirmedTeams?t('Alterar equipas'):t('Formar equipas')} onPress={()=>setTeamsOpen(true)}/>:<View style={styles.editor}>
-          <Text style={styles.hint}>{t('A Jynlo divide os jogadores com base nos resultados anteriores do grupo. Também podes sortear equipas aleatórias. Só fica guardado quando confirmares.')}</Text>
-          {detail.teamBalanceSupported?
-          <Button title={t('Equilibrar equipas')} secondary={teamSource!=='AUTO'} disabled={teamsBusy}
-            onPress={()=>{setTeamSource('AUTO');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
-          {detail.teamBalanceSupported?
-          <Button title={t('Top {a} vs Bottom {b}',{a:Math.floor((detail.maxParticipants||10)/2),b:(detail.maxParticipants||10)-Math.floor((detail.maxParticipants||10)/2)})}
-            secondary={teamSource!=='TOP_BOTTOM'} disabled={teamsBusy}
-            onPress={()=>{setTeamSource('TOP_BOTTOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>:null}
-          <Button title={t('Equipas aleatórias')} secondary={teamSource!=='RANDOM'} disabled={teamsBusy}
-            onPress={()=>{setTeamSource('RANDOM');setTeamPreview(null);setTeamsMessage('');setTeamsError('');}}/>
-          <Button title={teamsBusy?t('A calcular…'):(!detail.teamBalanceSupported||teamSource==='RANDOM')?t('Sortear equipas'):t('Pré-visualizar equipas')} disabled={teamsBusy||busy}
-            onPress={()=>{void previewBalancedTeams();}}/>
-          {teamsError?<Message tone="error">{teamsError}</Message>:null}
-          {teamsMessage?<Message>{teamsMessage}</Message>:null}
-          {teamPreview?<View style={styles.editor}>
-            <Text style={styles.hint}>{(teamSource==='RANDOM'||!detail.teamBalanceSupported)?t('Sorteio sem classificação. Confirma para guardar estas equipas para todos os participantes.'):t('{n} de {total} jogadores com estatísticas.',{n:teamPreview.playersWithStats,total:teamPreview.totalPlayers})}</Text>
-            <View style={styles.versus}>
-              {renderTeam(t('Equipa A'),teamPreview.teamA,teamPreview.teamAScore)}
-              {renderTeam(t('Equipa B'),teamPreview.teamB,teamPreview.teamBScore)}
-            </View>
-            {(teamSource==='RANDOM'||!detail.teamBalanceSupported)?<Button secondary title={t('Sortear novamente')} disabled={teamsBusy||busy} onPress={()=>{void previewBalancedTeams();}}/>:null}
-            <Button title={t('Confirmar distribuição de equipas')} disabled={teamsBusy||busy} onPress={persistBalancedTeams}/>
-          </View>:null}
-        </View>}
-      </View>:null}
-      {detail&&canViewRoster(detail,auth.username)&&!rosterError&&hasConfirmedTeams?<View style={styles.panel}>
-        <Eyebrow>{t('EQUIPAS CONFIRMADAS')}</Eyebrow>
-        <View style={styles.versus}>
-          {(['A','B'] as const).map((team,index)=>[index===1?<View key="vs" style={styles.vsDivider}><Text style={styles.vsText}>{t('vs')}</Text></View>:null,
-          <View key={team} style={[styles.confirmedTeamCard,team==='B'&&styles.confirmedTeamCardB]}>
-            <View style={styles.teamTop}>
-              <Text maxFontSizeMultiplier={1.2} style={[styles.teamLetter,team==='B'&&styles.teamLetterB]}>{team}</Text>
-              <Text style={styles.teamCount}>{confirmedTeams[team].length===1?t('1 jogador'):t('{n} jogadores',{n:confirmedTeams[team].length})}</Text>
-            </View>
-            {confirmedTeams[team].length?confirmedTeams[team].map(player=>{
-              const me=player.username.toLowerCase()===auth.username?.toLowerCase();
-              return <View key={player.id} accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}>
-                <ParticipantAvatar participant={player}/><Text numberOfLines={1} style={[styles.confirmedTeamName,me&&styles.confirmedTeamMe]}>{me?t('Tu'):(player.displayName||player.username)}</Text>
-              </View>;}):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
-          </View>])}
-        </View>
-        {owner&&auth.token?<Button secondary title={t('Partilhar equipas no WhatsApp')} disabled={busy} onPress={()=>{void shareTeams();}}/>:null}
-        {confirmedTeams.unassigned.length>0?<Text style={styles.hint}>{t('{n} jogadores ainda sem equipa atribuída.',{n:confirmedTeams.unassigned.length})}</Text>:null}
-      </View>:null}
+      {teamsPanels}
       {detail&&canViewRoster(detail,auth.username)?<View style={styles.panel}>
         {(()=>{const me=auth.username?.toLowerCase();const mine=me?participants.find(p=>p.username?.toLowerCase()===me&&(p.teamCode==='A'||p.teamCode==='B')):undefined;
           return mine?<Text testID="my-team" accessibilityRole="header" style={styles.myTeam}>{mine.teamCode==='A'?t('Ficaste na Equipa A'):t('Ficaste na Equipa B')}</Text>:null;})()}

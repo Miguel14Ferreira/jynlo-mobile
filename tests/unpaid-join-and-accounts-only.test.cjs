@@ -20,3 +20,10 @@ test('cancelling or «não se realizou» tells the organiser in-app payments go 
  const n=(screen.match(/Quem pagou na app recebe o dinheiro de volta automaticamente/g)||[]).length;
  assert.equal(n,2);
 });
+test('«Fazer equipas» opens a teams-only screen, not the whole game management',()=>{
+ const screen=fs.readFileSync('app/sessions/[id].tsx','utf8');
+ assert.match(screen,/setTeamsOnly\(next==='teams'\);setManage\(true\)/);
+ assert.match(screen,/manage&&teamsOnly&&detail&&!guestInvite\?<>/);
+ assert.match(screen,/const teamsPanels=<>/);
+ assert.equal((screen.match(/\{teamsPanels\}/g)||[]).length,2,'same panels in both places');
+});
