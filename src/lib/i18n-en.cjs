@@ -5833,6 +5833,7 @@ const EN={
   "Onde queres receber?": "Where do you want to receive it?",
   "Transferência (IBAN)": "Bank transfer (IBAN)",
   "Titular da conta": "Account holder",
-  "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Only the Jynlo team sees these details, to make the transfer."
+  "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Only the Jynlo team sees these details, to make the transfer.",
+  "Ver foto": "View photo"
 };
 module.exports={EN};

@@ -1,10 +1,11 @@
-import React from 'react';
+import React,{useState} from 'react';
 import {Image,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {t} from '../lib/i18n';
 import {C} from '../lib/theme';
 import {JynloIcon,type JynloIconName} from './JynloIcon';
 import {Glyph} from './Glyph';
+import PostImageLightbox from './PostImageLightbox';
 
 export type DetailsAction={key:string;label:string;icon:JynloIconName;onPress:()=>void;disabled?:boolean};
 export type DetailsMember={username:string;name?:string|null;photo?:string|null;note?:string|null;onRemove?:()=>void};
@@ -22,6 +23,7 @@ export function ConversationDetails({visible,onClose,title,subtitle,onSubtitlePr
  media?:React.ReactNode;danger:DetailsDanger[];children?:React.ReactNode;
 }){
  const insets=useSafeAreaInsets();
+ const [zoom,setZoom]=useState(false);
  return <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
   <View style={[styles.page,{paddingTop:insets.top}]}>
    <View style={styles.top}>
@@ -32,7 +34,8 @@ export function ConversationDetails({visible,onClose,title,subtitle,onSubtitlePr
    <ScrollView contentContainerStyle={[styles.body,{paddingBottom:insets.bottom+32}]} keyboardShouldPersistTaps="handled">
     <View style={styles.hero}>
      <View style={styles.avatar}>
-      {photo?<Image source={{uri:photo}} style={styles.avatarImg}/>:
+      {photo?<Pressable accessibilityRole="imagebutton" accessibilityLabel={t('Ver foto')} onPress={()=>setZoom(true)}>
+       <Image source={{uri:photo}} style={styles.avatarImg}/></Pressable>:
        group?<Glyph name="people" size={44} color={C.mint}/>:
        <Text maxFontSizeMultiplier={1.3} style={styles.initial}>{(title||'?').trim().charAt(0).toUpperCase()}</Text>}
      </View>
@@ -73,6 +76,7 @@ export function ConversationDetails({visible,onClose,title,subtitle,onSubtitlePr
     </View>:null}
    </ScrollView>
   </View>
+ <PostImageLightbox photos={zoom&&photo?{uris:[photo],index:0}:null} onClose={()=>setZoom(false)}/>
  </Modal>;
 }
 

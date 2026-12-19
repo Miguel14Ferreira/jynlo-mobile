@@ -5923,6 +5923,7 @@ const ES={
   "Onde queres receber?": "¿Dónde quieres recibirlo?",
   "Transferência (IBAN)": "Transferencia (IBAN)",
   "Titular da conta": "Titular de la cuenta",
-  "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Solo el equipo de Jynlo ve estos datos, para hacerte la transferencia."
+  "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Solo el equipo de Jynlo ve estos datos, para hacerte la transferencia.",
+  "Ver foto": "Ver foto"
 };
 module.exports={ES};
