@@ -5906,20 +5906,6 @@ const ES={
   "Reenviar email": "Reenviar email",
   "A Jynlo já está no Instagram": "Jynlo ya está en Instagram",
   "Segue a Jynlo": "Sigue a Jynlo",
-  "Segue a Jynlo no Instagram": "Sigue a Jynlo en Instagram",
-  "1 semana seguida": "1 semana seguida",
-  "{n} semanas seguidas": "{n} semanas seguidas",
-  "Já jogaste esta semana": "Ya has jugado esta semana",
-  "Joga esta semana para manteres a sequência": "Juega esta semana para mantener tu racha",
-  "A jogar todas as semanas": "Jugando cada semana",
-  "Recorde: {n}": "Récord: {n}",
-  "Medalhas": "Medallas",
-  "Primeiro jogo": "Primer partido",
-  "10 jogos": "10 partidos",
-  "Habitual": "Habitual",
-  "4 semanas seguidas": "4 semanas seguidas",
-  "Explorador": "Explorador",
-  "Junta a malta": "Reúne a la gente",
-  "Lembrete para manteres a sequência de semanas a jogar": "Recordatorio para mantener tu racha semanal"
+  "Segue a Jynlo no Instagram": "Sigue a Jynlo en Instagram"
 };
 module.exports={ES};

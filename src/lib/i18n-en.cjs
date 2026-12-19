@@ -5816,20 +5816,6 @@ const EN={
   "Reenviar email": "Resend email",
   "A Jynlo já está no Instagram": "Jynlo is now on Instagram",
   "Segue a Jynlo": "Follow Jynlo",
-  "Segue a Jynlo no Instagram": "Follow Jynlo on Instagram",
-  "1 semana seguida": "1 week in a row",
-  "{n} semanas seguidas": "{n} weeks in a row",
-  "Já jogaste esta semana": "You've played this week",
-  "Joga esta semana para manteres a sequência": "Play this week to keep your streak",
-  "A jogar todas as semanas": "Playing every week",
-  "Recorde: {n}": "Best: {n}",
-  "Medalhas": "Badges",
-  "Primeiro jogo": "First game",
-  "10 jogos": "10 games",
-  "Habitual": "Regular",
-  "4 semanas seguidas": "4 weeks in a row",
-  "Explorador": "Explorer",
-  "Junta a malta": "Brings people together",
-  "Lembrete para manteres a sequência de semanas a jogar": "Reminder to keep your weekly playing streak"
+  "Segue a Jynlo no Instagram": "Follow Jynlo on Instagram"
 };
 module.exports={EN};
