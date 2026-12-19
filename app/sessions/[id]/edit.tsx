@@ -164,7 +164,7 @@ export default function EditSession(){
       autoCapitalize="characters" autoCorrect={false} maxLength={42} editable={!busy} accessibilityLabel={t('IBAN que recebe')}/>
      <Text style={styles.label}>{t('Nome do titular da conta')}</Text>
      <TextInput style={styles.input} value={payIbanHolder} onChangeText={setPayIbanHolder} autoComplete="name" maxLength={70} editable={!busy} accessibilityLabel={t('Nome do titular da conta')}/>
-     <Text style={styles.help}>{t('Só os jogadores inscritos veem o IBAN, depois do jogo.')}</Text>
+     <Text style={styles.help}>{t('Só os jogadores inscritos veem o IBAN a partir do início do jogo.')}</Text>
     </>:null}
     {payMethod==='MBWAY'?<View style={styles.field}>
      <Text style={styles.label}>{t('Número que recebe os pagamentos')}</Text>

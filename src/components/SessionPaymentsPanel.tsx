@@ -125,7 +125,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
      const clean=normaliseIban(iban),holder=ibanHolder.trim();
      void SecureStore.setItemAsync(LAST_IBAN_KEY,clean).catch(()=>{});void SecureStore.setItemAsync(LAST_IBAN_HOLDER_KEY,holder).catch(()=>{});
      void run(()=>setPaymentMethod(sessionId,'TRANSFER',null,token,clean,holder));}}/>
-    <Text style={styles.muted}>{t('Só os jogadores inscritos veem o IBAN, depois do jogo. Pagam-te por transferência, marcam "Já paguei" e confirmas tu quando o dinheiro chegar. Sem comissões.')}</Text>
+    <Text style={styles.muted}>{t('Só os jogadores inscritos veem o IBAN a partir do início do jogo. Pagam-te por transferência, marcam "Já paguei" e confirmas tu quando o dinheiro chegar. Sem comissões.')}</Text>
    </>:null}
    {mbwayDraft?<>
     <Text style={styles.label}>{t('Número MB WAY que recebe os pagamentos')}</Text>
@@ -171,13 +171,13 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     :<Button secondary title={t('Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
   </>:<>
    {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?''+t('Pagamento recebido. Obrigado!'):t('O organizador confirmou o teu pagamento.')}</Text>:<>
-    {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>{t('Pagas {amount} aqui na app depois do jogo (MB WAY ou cartão). O botão para pagar aparece no fim do jogo.',{amount})}</Text>
+    {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>{t('Pagas {amount} aqui na app (MB WAY ou cartão). O botão para pagar aparece quando o jogo começar.',{amount})}</Text>
     :data.method==='ONLINE'?<>
       <Button title={''+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>
      </>
-     :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por MB WAY depois do jogo. O número para pagar aparece no fim do jogo.',{amount})}</Text>
-     :data.method==='TRANSFER'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por transferência depois do jogo. O IBAN aparece no fim do jogo.',{amount})}</Text>
+     :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por MB WAY. O número para pagar aparece quando o jogo começar.',{amount})}</Text>
+     :data.method==='TRANSFER'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por transferência. O IBAN aparece quando o jogo começar.',{amount})}</Text>
      :data.method==='TRANSFER'&&data.iban?<IbanDetails iban={data.iban} holder={data.ibanHolder} amount={amount} reference={'Jynlo jogo '+sessionId}/>
      :data.method==='IN_PERSON'?<Text style={styles.text}>{t('Paga {a} ao organizador no dia do jogo.',{a:amount})}</Text>
      :data.mbwayPhone?<>
