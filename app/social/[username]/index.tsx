@@ -1,3 +1,4 @@
+import {PlayerStreak} from '../../../src/components/PlayerStreak';
 import {tc} from '../../../src/lib/theme-mode';
 import {RELATION_LABEL,relationState} from '../../../src/lib/follow-relation-core.cjs';
 import {ProfileHighlights} from '../../../src/components/ProfileHighlights';
@@ -180,6 +181,7 @@ export default function PublicSocialProfile(){
     </Pressable>:null}
    </View>:null}
    {profile.bio?.trim()?<Text style={styles.bio}>{profile.bio.trim()}</Text>:null}
+   <PlayerStreak activity={activity} own={own}/>
    {sports.length?<View style={styles.tags}>{sports.map(s=><View key={s} style={styles.tag}><SportIcon sport={s} size={14}/><Text style={styles.tagLabel}>{sportName(s)}</Text></View>)}</View>:null}
    {own?<View style={styles.primaryRow}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Editar perfil')} onPress={()=>router.push('/edit-profile')} style={[styles.relationButton,styles.friendBadge]}>

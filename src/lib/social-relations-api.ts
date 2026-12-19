@@ -33,6 +33,7 @@ export type PublicSportsActivity={
  activitiesCompleted:number;peoplePlayedWith:number;sportsPractised:number;
  eventsCreated:number;participantsMobilized:number;communitiesJoined:number;
  achievements:string[];
+ weeklyStreak?:number;bestWeeklyStreak?:number;playedThisWeek?:boolean;
 };
 export async function publicSportsActivity(username:string,token:string|null):Promise<PublicSportsActivity>{
  const user=usernamePath(username);
