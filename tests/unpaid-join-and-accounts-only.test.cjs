@@ -32,3 +32,9 @@ test('confirmed teams list players without an account too',()=>{
  assert.match(screen,/const guestsIn=\(team:'A'\|'B'\)=>confirmedGuests\.filter\(g=>g\.teamCode===team\)/);
  assert.match(screen,/confirmedTeams\[team\]\.length\+guestsIn\(team\)\.length/);
 });
+test('tapping a player in «Quem vai» and in the teams opens their profile',()=>{
+ const sum=fs.readFileSync('src/components/SessionSummaryView.tsx','utf8');
+ assert.match(sum,/disabled=\{!p\.username\} onPress=\{\(\)=>p\.username&&router\.push\(\{pathname:'\/social\/\[username\]'/);
+ const teams=fs.readFileSync('app/sessions/[id]/teams.tsx','utf8');
+ assert.match(teams,/pathname:'\/social\/\[username\]'/);
+});

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Image,StyleSheet,Text,View} from 'react-native';
+import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {useLocalSearchParams,useRouter} from 'expo-router';
 import {currentLocale,t} from '../../../src/lib/i18n';
 import {C} from '../../../src/lib/theme';
@@ -30,9 +30,11 @@ export default function SharedTeamsScreen(){
  const team=(label:string,players:Player[],b:boolean)=><View style={[styles.team,b&&styles.teamB]}>
   <View style={styles.teamTop}><Text maxFontSizeMultiplier={1.2} style={[styles.letter,b&&styles.letterB]}>{label}</Text>
    <Text style={styles.count}>{players.length===1?t('1 jogador'):t('{n} jogadores',{n:players.length})}</Text></View>
-  {players.map((p,i)=>{const photo=resolveJynloMedia(p.photoUrl);return <View key={i} style={styles.player} accessibilityLabel={p.name+(p.hasAccount?'':' · '+t('Sem conta'))}>
+  {players.map((p,i)=>{const photo=resolveJynloMedia(p.photoUrl);return <Pressable key={i} style={styles.player} disabled={!p.username}
+   accessibilityRole={p.username?'link':undefined} accessibilityLabel={p.name+(p.hasAccount?'':' · '+t('Sem conta'))}
+   onPress={()=>p.username&&router.push({pathname:'/social/[username]',params:{username:p.username}})}>
    <View style={styles.avatar}>{photo?<Image source={{uri:photo}} style={styles.avatarPhoto}/>:<Text style={styles.avatarLetter}>{p.name.slice(0,1).toUpperCase()||'J'}</Text>}</View>
-   <Text numberOfLines={1} style={styles.name}>{p.name}</Text></View>;})}
+   <Text numberOfLines={1} style={styles.name}>{p.name}</Text></Pressable>;})}
  </View>;
  return <Page>
   {loading?<Loader/>:!page?<>

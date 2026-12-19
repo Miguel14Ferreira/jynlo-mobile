@@ -164,14 +164,18 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
  const status=s.status==='CANCELLED'?t('Jogo cancelado'):s.status==='COMPLETED'?t('Jogo terminado'):started?t('Jogo a decorrer ou terminado'):full?t('Jogo completo'):t('Inscrições abertas');
 
  const playerRow=(p:Player,full=false)=><View key={p.key} style={[styles.player,full&&{width:'100%'}]}>
-  <View style={styles.avatar}>{p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>
-   :<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}</View>
-  <View style={{flex:1}}>
-   <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
-   {p.username&&p.username!==p.name?<Pressable onPress={()=>router.push({pathname:'/social/[username]',params:{username:p.username!}})}>
-    <Text style={styles.handle}>@{p.username}</Text></Pressable>
-    :p.guest?<Text style={styles.handle}>{t('Sem conta')}</Text>:null}
-  </View>
+  {/* Photo and name open the player's profile (players without an account have none). */}
+  <Pressable accessibilityRole={p.username?'link':undefined} accessibilityLabel={p.username?t('Ver perfil de {name}',{name:p.name}):p.name}
+   disabled={!p.username} onPress={()=>p.username&&router.push({pathname:'/social/[username]',params:{username:p.username}})}
+   style={{flex:1,flexDirection:'row',alignItems:'center',gap:8}}>
+   <View style={styles.avatar}>{p.photo?<Image source={{uri:p.photo}} style={styles.avatarPhoto}/>
+    :<Text style={styles.avatarText}>{(p.name||'?').charAt(0).toUpperCase()}</Text>}</View>
+   <View style={{flex:1}}>
+    <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
+    {p.username&&p.username!==p.name?<Text style={styles.handle}>@{p.username}</Text>
+     :p.guest?<Text style={styles.handle}>{t('Sem conta')}</Text>:null}
+   </View>
+  </Pressable>
   {canCall(p)?<Pressable accessibilityRole="button" accessibilityLabel={t('Ligar a {name}',{name:p.name})} hitSlop={6}
     onPress={()=>router.push({pathname:'/messages/call',params:{peer:p.username!,media:'voice'}})} style={styles.callBtn}>
     <Text style={styles.callText}>📞</Text></Pressable>:null}

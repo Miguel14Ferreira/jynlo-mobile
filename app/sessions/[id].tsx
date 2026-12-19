@@ -656,9 +656,10 @@ export default function SessionScreen(){
             </View>
             {confirmedTeams[team].length?confirmedTeams[team].map(player=>{
               const me=player.username.toLowerCase()===auth.username?.toLowerCase();
-              return <View key={player.id} accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}>
+              return <Pressable key={player.id} accessibilityRole="link" accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}
+                onPress={()=>router.push({pathname:'/social/[username]',params:{username:player.username}})}>
                 <ParticipantAvatar participant={player}/><Text numberOfLines={1} style={[styles.confirmedTeamName,me&&styles.confirmedTeamMe]}>{me?t('Tu'):(player.displayName||player.username)}</Text>
-              </View>;}):null}
+              </Pressable>;}):null}
             {/* Players without an account are in the teams too («Sem conta»), same as the summary. */}
             {guestsIn(team).map(g=><View key={'guest-'+g.id} accessibilityLabel={g.name+' · '+t('Sem conta')} style={styles.confirmedTeamPlayer}>
               <View style={styles.avatar}><Text style={styles.avatarLetter}>{g.name.slice(0,1).toUpperCase()||'J'}</Text></View>

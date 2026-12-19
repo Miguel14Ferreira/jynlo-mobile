@@ -5886,6 +5886,7 @@ const ES={
   "Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.": "Quien pagó en la app recibe su dinero de vuelta automáticamente. La comisión de Stripe no se reembolsa.",
   "Mais opções do jogo": "Más opciones del partido",
   "Equipas indisponíveis": "Equipos no disponibles",
-  "O link já não é válido ou as equipas ainda não foram confirmadas.": "El enlace ya no es válido o los equipos aún no se han confirmado."
+  "O link já não é válido ou as equipas ainda não foram confirmadas.": "El enlace ya no es válido o los equipos aún no se han confirmado.",
+  "Ver perfil de {name}": "Ver perfil de {name}"
 };
 module.exports={ES};
