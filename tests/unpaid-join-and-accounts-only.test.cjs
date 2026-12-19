@@ -27,3 +27,8 @@ test('«Fazer equipas» opens a teams-only screen, not the whole game management
  assert.match(screen,/const teamsPanels=<>/);
  assert.equal((screen.match(/\{teamsPanels\}/g)||[]).length,2,'same panels in both places');
 });
+test('confirmed teams list players without an account too',()=>{
+ const screen=fs.readFileSync('app/sessions/[id].tsx','utf8');
+ assert.match(screen,/const guestsIn=\(team:'A'\|'B'\)=>confirmedGuests\.filter\(g=>g\.teamCode===team\)/);
+ assert.match(screen,/confirmedTeams\[team\]\.length\+guestsIn\(team\)\.length/);
+});

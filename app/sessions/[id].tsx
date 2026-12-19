@@ -336,6 +336,7 @@ export default function SessionScreen(){
   const s=detail||preview,spots=Math.max(0,(s?.maxParticipants??0)-(s?.participantCount??0));
   const minimum=minimumPlayersProgress(detail);
   const confirmedTeams=confirmedSessionTeams(participants);
+  const guestsIn=(team:'A'|'B')=>confirmedGuests.filter(g=>g.teamCode===team);
   const hasConfirmedTeams=confirmedTeams.A.length+confirmedTeams.B.length>0;
   const sessionPhoto=resolveJynloMedia(s?.gamePhoto);
   const action=registrationAction(detail,auth.username);
@@ -651,13 +652,19 @@ export default function SessionScreen(){
           <View key={team} style={[styles.confirmedTeamCard,team==='B'&&styles.confirmedTeamCardB]}>
             <View style={styles.teamTop}>
               <Text maxFontSizeMultiplier={1.2} style={[styles.teamLetter,team==='B'&&styles.teamLetterB]}>{team}</Text>
-              <Text style={styles.teamCount}>{confirmedTeams[team].length===1?t('1 jogador'):t('{n} jogadores',{n:confirmedTeams[team].length})}</Text>
+              <Text style={styles.teamCount}>{(confirmedTeams[team].length+guestsIn(team).length)===1?t('1 jogador'):t('{n} jogadores',{n:confirmedTeams[team].length+guestsIn(team).length})}</Text>
             </View>
             {confirmedTeams[team].length?confirmedTeams[team].map(player=>{
               const me=player.username.toLowerCase()===auth.username?.toLowerCase();
               return <View key={player.id} accessibilityLabel={(player.displayName||player.username)+(me?' · '+t('Tu'):'')} style={styles.confirmedTeamPlayer}>
                 <ParticipantAvatar participant={player}/><Text numberOfLines={1} style={[styles.confirmedTeamName,me&&styles.confirmedTeamMe]}>{me?t('Tu'):(player.displayName||player.username)}</Text>
-              </View>;}):<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>}
+              </View>;}):null}
+            {/* Players without an account are in the teams too («Sem conta»), same as the summary. */}
+            {guestsIn(team).map(g=><View key={'guest-'+g.id} accessibilityLabel={g.name+' · '+t('Sem conta')} style={styles.confirmedTeamPlayer}>
+              <View style={styles.avatar}><Text style={styles.avatarLetter}>{g.name.slice(0,1).toUpperCase()||'J'}</Text></View>
+              <Text numberOfLines={1} style={styles.confirmedTeamName}>{g.name}</Text>
+            </View>)}
+            {!confirmedTeams[team].length&&!guestsIn(team).length?<Text style={styles.hint}>{t('Sem jogadores atribuídos.')}</Text>:null}
           </View>])}
         </View>
         {owner&&auth.token?<Button secondary title={t('Partilhar equipas no WhatsApp')} disabled={busy} onPress={()=>{void shareTeams();}}/>:null}
