@@ -22,6 +22,8 @@ import {request,ApiError,DEMO_MODE,cancelSession,markSessionNotPlayed,inviteToSe
 import {useAuth} from '../../src/lib/auth';
 import {C} from '../../src/lib/theme';
 import {confirmedSessionJoin} from '../../src/lib/session-join-receipt.cjs';
+import {UnpaidJoinGuard} from '../../src/components/UnpaidJoinGuard';
+import {AccountsOnlyToggle} from '../../src/components/AccountsOnlyToggle';
 import {cancellationNotice} from '../../src/lib/session-cancellation-notice.cjs';
 import {formatDate,money} from '../../src/lib/format.cjs';
 import {SportIcon} from '../../src/components/SportIcon';
@@ -725,6 +727,7 @@ export default function SessionScreen(){
             style={styles.input} placeholder={t('Palavra-passe do jogo')} placeholderTextColor={C.muted}/>
           :<Pressable accessibilityRole="button" onPress={()=>setLegacyPasswordOpen(true)}><Text style={styles.hint}>{t('Recebeste uma palavra-passe? Usa-a aqui.')}</Text></Pressable>}
         </>:null}
+        <UnpaidJoinGuard sessionId={id} active={action.kind==='JOIN'||action.kind==='WAITLIST'}/>
         {!detail.privateGame||(legacyPasswordOpen&&!invitedJoin)?<Button title={busy?t('A processar…'):action.label} disabled={busy||loading||(detail.privateGame&&!password.trim())} onPress={join}/>:null}
         {action.kind==='WAITLIST'?<Text style={styles.hint}>{t('Não há vagas neste momento. O servidor confirma se é possível entrar em espera.')}</Text>:null}
         {detail.registrationOpeningMode==='MANUAL'?<Text style={styles.hint}>{t('A abertura manual das inscrições é controlada pelo organizador.')}</Text>:null}
@@ -762,6 +765,7 @@ export default function SessionScreen(){
       </View>:null}
       {auth.token&&owner&&detail&&(detail.status==='OPEN'||detail.status==='FULL')&&Date.parse(detail.gameDate||'')>Date.now()?<View style={styles.panel}>
         <Eyebrow>{t('FERRAMENTAS DO ORGANIZADOR')}</Eyebrow>
+        <AccountsOnlyToggle sessionId={id}/>
         <View style={styles.autoFill}>
          <View style={{flex:1,gap:2}}>
           <Text style={styles.autoFillTitle}>{t('Procurar substitutos automaticamente')}</Text>

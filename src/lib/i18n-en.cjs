@@ -5784,6 +5784,14 @@ const EN={
   "O teu IBAN": "Your IBAN",
   "Verificar no banco": "Check at the bank",
   "Nada": "Nothing",
-  "Receber no dia": "Collect on the day"
+  "Receber no dia": "Collect on the day",
+  "Tens 1 jogo por pagar ({sport}, {amount})": "You have 1 game to pay ({sport}, {amount})",
+  "Paga-o primeiro para te inscreveres nos jogos deste grupo. Depois de pagar voltas aqui.": "Pay it first to sign up for this group's games. After paying you come back here.",
+  "Foi pago na app noutro grupo. Não te impede de entrar aqui, mas não te esqueças.": "It's paid in the app in another group. It doesn't stop you joining here, but don't forget.",
+  "Pagar {amount}": "Pay {amount}",
+  "Não foi possível abrir o pagamento. Tenta de novo.": "Couldn't open the payment. Try again.",
+  "Só jogadores com conta": "Players with an account only",
+  "Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.": "People without a Jynlo account can't confirm through the invite link. Useful to know who owes games and to remind everyone.",
+  "Não foi possível guardar. Tenta de novo.": "Couldn't save. Try again."
 };
 module.exports={EN};

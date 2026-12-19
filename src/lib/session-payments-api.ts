@@ -82,3 +82,14 @@ export interface DuePayment{sessionId:number;sport:string|null;gameDate:string;a
  mbwayPhone?:string|null}
 export const duePayments=(token:string|null):Promise<DuePayment[]>=>
  DEMO_MODE||!token?Promise.resolve([]):request<DuePayment[]>('/api/payments/due',{token});
+
+/** Before signing up: games paid in the app still owed. blocking = same organiser or community (the server refuses the sign-up). */
+export interface UnpaidCheck{blocking:DuePayment[];others:DuePayment[]}
+export const unpaidCheck=(id:number,token:string|null):Promise<UnpaidCheck>=>
+ DEMO_MODE||!token?Promise.resolve({blocking:[],others:[]}):request<UnpaidCheck>(base(id)+'/unpaid-check',{token});
+
+/** «Só jogadores com conta»: guests without an account cannot confirm through the invitation link. */
+export const sessionAccountsOnly=(id:number,token:string|null):Promise<{accountsOnly:boolean}>=>
+ DEMO_MODE||!token?Promise.resolve({accountsOnly:false}):request<{accountsOnly:boolean}>(`/api/sessions/${id}/accounts-only`,{token});
+export const setSessionAccountsOnly=(id:number,accountsOnly:boolean,token:string|null)=>
+ request<{accountsOnly:boolean}>(`/api/sessions/${id}/accounts-only`,{token:requireToken(token),method:'PUT',body:{accountsOnly}});

@@ -5874,6 +5874,14 @@ const ES={
   "O teu IBAN": "Tu IBAN",
   "Verificar no banco": "Comprobar en el banco",
   "Nada": "Nada",
-  "Receber no dia": "Cobrar el mismo día"
+  "Receber no dia": "Cobrar el mismo día",
+  "Tens 1 jogo por pagar ({sport}, {amount})": "Tienes 1 partido por pagar ({sport}, {amount})",
+  "Paga-o primeiro para te inscreveres nos jogos deste grupo. Depois de pagar voltas aqui.": "Págalo primero para apuntarte a los partidos de este grupo. Después de pagar vuelves aquí.",
+  "Foi pago na app noutro grupo. Não te impede de entrar aqui, mas não te esqueças.": "Se paga en la app en otro grupo. No te impide apuntarte aquí, pero no lo olvides.",
+  "Pagar {amount}": "Pagar {amount}",
+  "Não foi possível abrir o pagamento. Tenta de novo.": "No se pudo abrir el pago. Inténtalo de nuevo.",
+  "Só jogadores com conta": "Solo jugadores con cuenta",
+  "Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.": "Quien no tiene cuenta Jynlo no puede confirmar con el enlace de invitación. Útil para saber quién debe partidos y avisar a todos.",
+  "Não foi possível guardar. Tenta de novo.": "No se pudo guardar. Inténtalo de nuevo."
 };
 module.exports={ES};

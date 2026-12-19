@@ -1,3 +1,4 @@
+import {AccountsOnlySwitch} from '../../src/components/AccountsOnlyToggle';
 import {tc} from '../../src/lib/theme-mode';
 import {PaymentMethodGuide} from '../../src/components/PaymentMethodGuide';
 import {offerPushAfter} from '../../src/lib/push-context-ask';
@@ -13,7 +14,7 @@ import {DEMO_MODE,STORE_SHOTS,request,sessionDetail,inviteFromPreviousSession} f
 import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-core.cjs';
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
-import {setPaymentMethod} from '../../src/lib/session-payments-api';
+import {setPaymentMethod,setSessionAccountsOnly} from '../../src/lib/session-payments-api';
 import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} from '../../src/lib/iban';
 import {OnlinePaymentNote,useOnlinePayments} from '../../src/components/OnlinePaymentChoice';
 import * as SecureStore from 'expo-secure-store';
@@ -402,6 +403,7 @@ export default function CreateSessionScreen(){
  const setPlayers=(n:number)=>setForm(prev=>({...prev,maxParticipants:String(n),
   minParticipants:prev.minParticipants===prev.maxParticipants?String(n):String(Math.min(Number(prev.minParticipants)||2,n))}));
  // "Como se paga?" is asked when the game has a price, so players see the MB WAY number straight away.
+ const [accountsOnly,setAccountsOnly]=useState(false);
  const [payMethod,setPayMethod]=useState<'MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER'|null>(null),[payPhone,setPayPhone]=useState('');
  const [payIban,setPayIban]=useState(''),[payIbanHolder,setPayIbanHolder]=useState('');
  React.useEffect(()=>{void SecureStore.getItemAsync(LAST_IBAN_KEY).then(v=>{if(v)setPayIban(p=>p||groupIban(v));}).catch(()=>{});
@@ -668,6 +670,8 @@ export default function CreateSessionScreen(){
      confirmedCreation.current={id:result.id,identity};
      setCreatedId(result.id);
      void offerPushAfter('create',actorUsername,actorToken);
+     // Never blocks the game: it can still be changed on the game's page.
+     if(accountsOnly&&actorToken)void setSessionAccountsOnly(result.id,true,actorToken).catch(()=>{});
      if(paid&&payMethod&&actorToken){
       // A failure here never blocks the game: the organizer can still set it in "Registar pagamentos".
       try{await setPaymentMethod(result.id,payMethod,payMethod==='MBWAY'?mbwayDigits:null,actorToken,
@@ -1138,6 +1142,7 @@ export default function CreateSessionScreen(){
    {sharedIds.length>0?<Text style={styles.note}>{t('«Só por convite» não está disponível porque partilhas o jogo com várias comunidades: os membros delas têm de o ver. Para ser só por convite, escolhe uma comunidade só.')}</Text>
     :!form.privateGame?<Text style={styles.note}>{hasCommunity?t('Todos os membros da comunidade veem o jogo e podem inscrever-se.'):t('Qualquer pessoa na Jynlo encontra o jogo no Explorar.')}</Text>:null}
    {form.privateGame?<Text style={styles.note}>{t('Não aparece no Explorar. Depois de criares o jogo, partilha o link de convite (quem o tiver entra, com ou sem conta) ou convida pessoas diretamente.')}</Text>:null}
+   <AccountsOnlySwitch value={accountsOnly} onChange={setAccountsOnly} disabled={busy}/>
    <Text style={styles.note}>{t('Os jogadores externos já confirmados contam para a ocupação do jogo.')}</Text>
   </View>:null}
   {step===3?<View style={styles.panel}>
