@@ -7,6 +7,7 @@ import {useAuth} from '../src/lib/auth';
 import {useOnlinePaymentsState} from '../src/components/OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../src/lib/session-payments-api';
 import {C} from '../src/lib/theme';
+import {FreeGamePayout} from '../src/components/FreeGamePayout';
 
 /** "Pagamentos na app": whether the organiser can receive payments in the app, and where to manage them (Stripe). */
 export default function OnlinePaymentsScreen(){
@@ -26,6 +27,7 @@ export default function OnlinePaymentsScreen(){
    <Text style={styles.ok}>{t('Ativos. Os jogadores dos teus jogos podem pagar na app (MB WAY ou cartão) e o dinheiro vai direto para a tua conta Stripe.')}</Text>
    <Text style={styles.hint}>{t('Na Stripe vês os pagamentos recebidos, as transferências para o teu banco e podes mudar o IBAN.')}</Text>
    <Button title={t('Gerir na Stripe')+' ↗'} secondary onPress={()=>{void Linking.openURL('https://dashboard.stripe.com');}}/>
+   <FreeGamePayout token={auth.token}/>
   </>:<>
    <Text style={styles.hint}>{status.connected?t('Começaste a ativar mas falta terminar o registo na Stripe.'):t('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.')}</Text>
    <Text style={styles.hint}>{t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.')}</Text>

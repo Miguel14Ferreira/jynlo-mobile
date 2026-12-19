@@ -11,7 +11,7 @@ import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} fr
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,notReceivedPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
+import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,notReceivedPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,freeGameProgress,type FreeGameProgress,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -21,6 +21,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  const [data,setData]=useState<SessionPayments|null>(null);
  /** The organiser's list is long: closed until opened. Players always see how to pay. */
  const [expanded,setExpanded]=useState(false);
+ const [freeGame,setFreeGame]=useState<FreeGameProgress|null>(null),[paidByJynlo,setPaidByJynlo]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[phone,setPhone]=useState(''),[mbwayDraft,setMbwayDraft]=useState(false);
  const [online,setOnline]=useState<OnlinePaymentStatus|null>(null),[onlineDraft,setOnlineDraft]=useState(false);
  const [transferDraft,setTransferDraft]=useState(false),[iban,setIban]=useState(''),[ibanHolder,setIbanHolder]=useState('');
@@ -50,6 +51,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
  },[sessionId,token]);
  function apply(result:SessionPayments){
   setData(result);
+  if(!result.organiser&&result.method==='ONLINE'&&!result.me?.confirmedAt)freeGameProgress(token).then(setFreeGame).catch(()=>{ /* normal pay button */ });
   if(result.organiser){
    if(result.mbwayPhone)setPhone(phoneLabel(result.mbwayPhone));
    setMbwayDraft(result.method==='MBWAY');
@@ -72,6 +74,12 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
   setBusy(true);setError('');
   try{
    const link=await action();
+   if(link?.url?.includes('pagamento=jynlo')){
+    // Paid by Jynlo: nothing to open, the place is already marked paid.
+    setPaidByJynlo(true);
+    const fresh=await sessionPayments(sessionId,token);apply(fresh);
+    return;
+   }
    if(link?.url?.startsWith('https://')){awaitingReturn.current=true;await Linking.openURL(link.url);}
   }catch(e){setError(e instanceof Error&&e.message?e.message:t('Não foi possível abrir o pagamento. Tenta outra vez.'));}
   finally{setBusy(false);}
@@ -172,11 +180,17 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     ?<Text style={styles.muted}>{t('Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
     :<Button secondary title={t('Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
   </>:<>
-   {data.me?.confirmedAt?<Text style={styles.ok}>{data.method==='ONLINE'?''+t('Pagamento recebido. Obrigado!'):t('O organizador confirmou o teu pagamento.')}</Text>:<>
+   {data.me?.confirmedAt?<Text style={styles.ok}>{paidByJynlo?t('Este jogo foi por conta da Jynlo. Bom jogo!'):data.method==='ONLINE'?''+t('Pagamento recebido. Obrigado!'):t('O organizador confirmou o teu pagamento.')}</Text>:<>
     {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>{t('Pagas {amount} aqui na app (MB WAY ou cartão). O botão para pagar aparece quando o jogo começar.',{amount})}</Text>
+    :data.method==='ONLINE'&&freeGame?.enabled&&freeGame.available&&Math.round((data.priceAmount??0)*100)<=freeGame.maxCents?<>
+      <Text style={styles.ok}>🎁 {t('Este jogo é por conta da Jynlo: completaste {n} jogos pagos na app.',{n:freeGame.every})}</Text>
+      <Button title={t('Jogar por conta da Jynlo')} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
+     </>
     :data.method==='ONLINE'?<>
       <Button title={''+t('Pagar {a} na app',{a:amount})+' ↗'} disabled={busy} onPress={()=>void openStripe(()=>startOnlinePayment(sessionId,token))}/>
       <Text style={styles.muted}>{t('MB WAY ou cartão. Fica marcado como pago automaticamente.')}</Text>
+      {freeGame?.enabled&&freeGame.towardsNext>0&&!freeGame.available?<Text style={styles.muted}>{t('{n} de {total} jogos pagos na app para o próximo jogo por conta da Jynlo.',{n:freeGame.towardsNext,total:freeGame.every})}</Text>
+       :freeGame?.blockedReason&&freeGame.towardsNext>=freeGame.every?<Text style={styles.muted}>{t(freeGame.blockedReason)}</Text>:null}
      </>
      :data.method==='MBWAY'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por MB WAY. O número para pagar aparece quando o jogo começar.',{amount})}</Text>
      :data.method==='TRANSFER'&&payNotYet(data.payOpensAt)?<Text style={styles.text}>{t('Pagas {amount} por transferência. O IBAN aparece quando o jogo começar.',{amount})}</Text>

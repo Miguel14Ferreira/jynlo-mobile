@@ -48,6 +48,15 @@ export const remindUnpaid=async(id:number,token:string|null)=>
 
 /** In-app payments: MB WAY or card through the organiser's own Stripe account, marked paid on their own. */
 export interface OnlinePaymentStatus{available:boolean;connected:boolean;chargesEnabled:boolean}
+export type FreeGameProgress={enabled:boolean;counted:number;every:number;towardsNext:number;available:boolean;maxCents:number;blockedReason:string|null};
+/** «Jogo por conta da Jynlo»: progress towards the next free game. */
+export const freeGameProgress=async(token:string|null)=>request<FreeGameProgress>('/api/payments/free-game',{token:requireToken(token)});
+export type PayoutDetails={method:'MBWAY'|'TRANSFER';mbwayPhone:string|null;iban:string|null;ibanHolder:string|null};
+export type MyPayout={details:PayoutDetails|null;owedCents:number};
+/** Organiser: where Jynlo transfers the free games it paid for players. */
+export const myPayout=async(token:string|null)=>request<MyPayout>('/api/payments/payout-details',{token:requireToken(token)});
+export const saveMyPayout=async(body:{method:'MBWAY'|'TRANSFER';mbwayPhone?:string;iban?:string;ibanHolder?:string},token:string|null)=>
+ request<MyPayout>('/api/payments/payout-details',{method:'PUT',body,token:requireToken(token)});
 export const onlinePaymentStatus=async(token:string|null)=>request<OnlinePaymentStatus>('/api/payments/online/status',{token:requireToken(token)});
 export const onlinePaymentOnboarding=async(id:number,token:string|null)=>
  request<{url:string}>('/api/payments/online/onboarding',{token:requireToken(token),method:'POST',body:{returnPath:`/menu/events/${id}`}});

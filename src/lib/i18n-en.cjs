@@ -5816,6 +5816,23 @@ const EN={
   "Reenviar email": "Resend email",
   "A Jynlo já está no Instagram": "Jynlo is now on Instagram",
   "Segue a Jynlo": "Follow Jynlo",
-  "Segue a Jynlo no Instagram": "Follow Jynlo on Instagram"
+  "Segue a Jynlo no Instagram": "Follow Jynlo on Instagram",
+  "Este jogo foi por conta da Jynlo. Bom jogo!": "This game was on Jynlo. Enjoy!",
+  "Este jogo é por conta da Jynlo: completaste {n} jogos pagos na app.": "This game is on Jynlo: you've played {n} games paid in the app.",
+  "Jogar por conta da Jynlo": "Play on Jynlo",
+  "{n} de {total} jogos pagos na app para o próximo jogo por conta da Jynlo.": "{n} of {total} games paid in the app towards your next game on Jynlo.",
+  "Indisponível para esta conta.": "Not available for this account.",
+  "Disponível quando a tua conta tiver 30 dias.": "Available once your account is 30 days old.",
+  "Já usaste um jogo por conta da Jynlo este mês. Fica para o próximo.": "You've already had a game on Jynlo this month. It's saved for next month.",
+  "Os jogos por conta da Jynlo deste mês esgotaram. Fica para o próximo.": "This month's games on Jynlo have run out. It's saved for next month.",
+  "Jogos por conta da Jynlo": "Games on Jynlo",
+  "A cada 10 jogos pagos na app, um jogador joga um jogo de graça: a Jynlo paga-te esse lugar no fim do mês.": "Every 10 games paid in the app, a player plays one free: Jynlo pays you for that place at the end of the month.",
+  "A Jynlo vai transferir-te {amount} no fim do mês.": "Jynlo will transfer you {amount} at the end of the month.",
+  "Recebes em": "You receive at",
+  "Alterar": "Change",
+  "Onde queres receber?": "Where do you want to receive it?",
+  "Transferência (IBAN)": "Bank transfer (IBAN)",
+  "Titular da conta": "Account holder",
+  "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Only the Jynlo team sees these details, to make the transfer."
 };
 module.exports={EN};
