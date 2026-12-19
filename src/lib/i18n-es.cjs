@@ -5882,6 +5882,7 @@ const ES={
   "Não foi possível abrir o pagamento. Tenta de novo.": "No se pudo abrir el pago. Inténtalo de nuevo.",
   "Só jogadores com conta": "Solo jugadores con cuenta",
   "Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.": "Quien no tiene cuenta Jynlo no puede confirmar con el enlace de invitación. Útil para saber quién debe partidos y avisar a todos.",
-  "Não foi possível guardar. Tenta de novo.": "No se pudo guardar. Inténtalo de nuevo."
+  "Não foi possível guardar. Tenta de novo.": "No se pudo guardar. Inténtalo de nuevo.",
+  "Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.": "Quien pagó en la app recibe su dinero de vuelta automáticamente. La comisión de Stripe no se reembolsa."
 };
 module.exports={ES};

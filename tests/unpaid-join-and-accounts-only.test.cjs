@@ -15,3 +15,8 @@ test('owing an in-app payment shows a pay button before signing up; organisers c
  assert.match(create,/if\(accountsOnly&&actorToken\)void setSessionAccountsOnly\(result\.id,true,actorToken\)/);
  assert.match(toggle,/catch\{setValue\(before\);setFailed\(true\);\}/,'a failed save reverts');
 });
+test('cancelling or «não se realizou» tells the organiser in-app payments go back automatically',()=>{
+ const screen=fs.readFileSync('app/sessions/[id].tsx','utf8');
+ const n=(screen.match(/Quem pagou na app recebe o dinheiro de volta automaticamente/g)||[]).length;
+ assert.equal(n,2);
+});

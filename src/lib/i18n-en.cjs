@@ -5792,6 +5792,7 @@ const EN={
   "Não foi possível abrir o pagamento. Tenta de novo.": "Couldn't open the payment. Try again.",
   "Só jogadores com conta": "Players with an account only",
   "Quem não tem conta Jynlo não pode confirmar pela ligação de convite. Útil para saber quem deve jogos e lembrar toda a gente.": "People without a Jynlo account can't confirm through the invite link. Useful to know who owes games and to remind everyone.",
-  "Não foi possível guardar. Tenta de novo.": "Couldn't save. Try again."
+  "Não foi possível guardar. Tenta de novo.": "Couldn't save. Try again.",
+  "Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.": "Whoever paid in the app gets their money back automatically. The Stripe fee is not refunded."
 };
 module.exports={EN};

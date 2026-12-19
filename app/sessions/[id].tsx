@@ -394,7 +394,7 @@ export default function SessionScreen(){
   const notPlayed=()=>{
     if(!auth.token||!detail||!owner)return;
     const promptVersion=detailRequestGeneration.current,promptEpoch=actionEpoch.current,actorToken=auth.token;
-    Alert.alert(t('O jogo não se realizou'),t('O jogo deixa de aparecer nas listas. Ninguém é avisado. Confirmas?'),[
+    Alert.alert(t('O jogo não se realizou'),t('O jogo deixa de aparecer nas listas. Ninguém é avisado. Confirmas?')+(Number(detail.priceAmount)>0?'\n\n'+t('Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.'):''),[
       {text:t('Manter'),style:'cancel'},
       {text:t('Não se realizou'),style:'destructive',onPress:()=>{
         if(promptVersion!==detailRequestGeneration.current||promptEpoch!==actionEpoch.current)return;
@@ -406,7 +406,7 @@ export default function SessionScreen(){
     if(!auth.token||!detail||!owner)return;
     const promptVersion=detailRequestGeneration.current,promptEpoch=actionEpoch.current;
     const actorToken=auth.token,actorUsername=auth.username;
-    Alert.alert(t('Cancelar jogo'),t('Esta ação cancela o jogo para todos os jogadores. Confirmas?'),[
+    Alert.alert(t('Cancelar jogo'),t('Esta ação cancela o jogo para todos os jogadores. Confirmas?')+(Number(detail.priceAmount)>0?'\n\n'+t('Quem pagou na app recebe o dinheiro de volta automaticamente. A comissão da Stripe não é reembolsada.'):''),[
       {text:t('Manter sessão'),style:'cancel'},
       {text:t('Cancelar jogo'),style:'destructive',onPress:()=>{
         if(promptVersion!==detailRequestGeneration.current||promptEpoch!==actionEpoch.current)return;
