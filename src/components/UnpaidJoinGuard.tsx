@@ -3,7 +3,7 @@ import {Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {currentLocale,t} from '../lib/i18n';
 import {useAuth} from '../lib/auth';
 import {C} from '../lib/theme';
-import {startOnlinePayment,unpaidCheck,type UnpaidCheck} from '../lib/session-payments-api';
+import {startOnlinePayment,unpaidCheck,unpaidCheckToCreate,type UnpaidCheck} from '../lib/session-payments-api';
 
 const euros=(n:number)=>{try{return new Intl.NumberFormat(currentLocale(),{style:'currency',currency:'EUR'}).format(Number(n)||0);}catch{return (Number(n)||0).toFixed(2)+' €';}};
 
@@ -12,17 +12,17 @@ const euros=(n:number)=>{try{return new Intl.NumberFormat(currentLocale(),{style
  * community → pay first (the server refuses the sign-up too); owed elsewhere → a reminder.
  * Pay right here. Same as the web.
  */
-export function UnpaidJoinGuard({sessionId,active}:{sessionId:number;active:boolean}){
+export function UnpaidJoinGuard({sessionId,active,creating=false}:{sessionId?:number;active:boolean;creating?:boolean}){
  const auth=useAuth();
  const [check,setCheck]=useState<UnpaidCheck|null>(null);
  const [busy,setBusy]=useState(false);
  const [failed,setFailed]=useState(false);
  useEffect(()=>{
-  if(!active||!sessionId)return;
+  if(!active||(!creating&&!sessionId))return;
   let alive=true;
-  unpaidCheck(sessionId,auth.token).then(c=>{if(alive)setCheck(c);}).catch(()=>{});
+  (creating?unpaidCheckToCreate(auth.token):unpaidCheck(sessionId!,auth.token)).then(c=>{if(alive)setCheck(c);}).catch(()=>{});
   return()=>{alive=false;};
- },[active,sessionId,auth.token]);
+ },[active,creating,sessionId,auth.token]);
  const blocked=!!check?.blocking?.length;
  const d=check?.blocking?.[0]??check?.others?.[0];
  if(!active||!d)return null;
@@ -35,9 +35,9 @@ export function UnpaidJoinGuard({sessionId,active}:{sessionId:number;active:bool
  };
  return <View style={[styles.box,blocked&&styles.block]} accessibilityRole="summary">
   <Text style={styles.title}>💳 {t('Tens 1 jogo por pagar ({sport}, {amount})',{sport:d.sport||t('jogo'),amount:euros(d.amount)})}</Text>
-  <Text style={styles.text}>{blocked
-   ?t('Paga-o primeiro para te inscreveres nos jogos deste grupo. Depois de pagar voltas aqui.')
-   :t('Foi pago na app noutro grupo. Não te impede de entrar aqui, mas não te esqueças.')}</Text>
+  <Text style={styles.text}>{creating
+   ?t('Paga-o primeiro para criares jogos. O resto da app funciona normalmente.')
+   :t('Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.')}</Text>
   <Pressable accessibilityRole="button" disabled={busy} onPress={pay} style={styles.btn}>
    <Text style={styles.btnText}>{busy?t('A processar…'):t('Pagar {amount}',{amount:euros(d.amount)})}</Text>
   </Pressable>

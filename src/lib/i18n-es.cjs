@@ -5887,6 +5887,8 @@ const ES={
   "Mais opções do jogo": "Más opciones del partido",
   "Equipas indisponíveis": "Equipos no disponibles",
   "O link já não é válido ou as equipas ainda não foram confirmadas.": "El enlace ya no es válido o los equipos aún no se han confirmado.",
-  "Ver perfil de {name}": "Ver perfil de {name}"
+  "Ver perfil de {name}": "Ver perfil de {name}",
+  "Paga-o primeiro para criares jogos. O resto da app funciona normalmente.": "Págalo primero para crear partidos. El resto de la app funciona con normalidad.",
+  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Págalo primero para apuntarte a otros partidos. Después de pagar vuelves aquí."
 };
 module.exports={ES};

@@ -38,3 +38,8 @@ test('tapping a player in «Quem vai» and in the teams opens their profile',()=
  const teams=fs.readFileSync('app/sessions/[id]/teams.tsx','utf8');
  assert.match(teams,/pathname:'\/social\/\[username\]'/);
 });
+test('owing an in-app payment is shown on the create screen too',()=>{
+ const create=fs.readFileSync('app/sessions/create.tsx','utf8');
+ assert.match(create,/<UnpaidJoinGuard creating active=\{!!auth\.token\}\/>/);
+ assert.match(fs.readFileSync('src/lib/session-payments-api.ts','utf8'),/'\/api\/payments\/unpaid-check'/);
+});

@@ -1,4 +1,5 @@
 import {AccountsOnlySwitch} from '../../src/components/AccountsOnlyToggle';
+import {UnpaidJoinGuard} from '../../src/components/UnpaidJoinGuard';
 import {tc} from '../../src/lib/theme-mode';
 import {PaymentMethodGuide} from '../../src/components/PaymentMethodGuide';
 import {offerPushAfter} from '../../src/lib/push-context-ask';
@@ -716,6 +717,7 @@ export default function CreateSessionScreen(){
     autoCapitalize={key==='password'?'none':'sentences'}
     editable={!busy} accessibilityLabel={label}/></View>;
  return <Page>
+  <UnpaidJoinGuard creating active={!!auth.token}/>
   <Modal visible={showSeasonHelp} transparent animationType="fade" onRequestClose={()=>setShowSeasonHelp(false)}>
    <View style={styles.helpOverlay}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Fechar explicação do jogo de época')} onPress={()=>setShowSeasonHelp(false)} style={styles.helpBackdrop}/>

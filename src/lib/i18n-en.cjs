@@ -5797,6 +5797,8 @@ const EN={
   "Mais opções do jogo": "More game options",
   "Equipas indisponíveis": "Teams unavailable",
   "O link já não é válido ou as equipas ainda não foram confirmadas.": "The link is no longer valid or the teams haven't been confirmed yet.",
-  "Ver perfil de {name}": "See {name}'s profile"
+  "Ver perfil de {name}": "See {name}'s profile",
+  "Paga-o primeiro para criares jogos. O resto da app funciona normalmente.": "Pay it first to create games. The rest of the app works as usual.",
+  "Paga-o primeiro para te inscreveres noutros jogos. Depois de pagar voltas aqui.": "Pay it first to sign up for other games. After paying you come back here."
 };
 module.exports={EN};

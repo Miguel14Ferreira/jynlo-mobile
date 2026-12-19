@@ -88,6 +88,10 @@ export interface UnpaidCheck{blocking:DuePayment[];others:DuePayment[]}
 export const unpaidCheck=(id:number,token:string|null):Promise<UnpaidCheck>=>
  DEMO_MODE||!token?Promise.resolve({blocking:[],others:[]}):request<UnpaidCheck>(base(id)+'/unpaid-check',{token});
 
+/** Before creating a game: games paid in the app still owed (creating waits until they are paid). */
+export const unpaidCheckToCreate=(token:string|null):Promise<UnpaidCheck>=>
+ DEMO_MODE||!token?Promise.resolve({blocking:[],others:[]}):request<UnpaidCheck>('/api/payments/unpaid-check',{token});
+
 /** «Só jogadores com conta»: guests without an account cannot confirm through the invitation link. */
 export const sessionAccountsOnly=(id:number,token:string|null):Promise<{accountsOnly:boolean}>=>
  DEMO_MODE||!token?Promise.resolve({accountsOnly:false}):request<{accountsOnly:boolean}>(`/api/sessions/${id}/accounts-only`,{token});
