@@ -19,6 +19,7 @@ import ProfilePrivacySettings from '../../src/components/ProfilePrivacySettings'
 import {MenuGroup,MenuItem} from '../../src/components/MenuList';
 import {ThemePicker} from '../../src/components/ThemePicker';
 import {JynloIcon} from '../../src/components/JynloIcon';
+import {openJynloInstagram} from '../../src/components/InstagramBanner';
 import {followStatus,publicSportsActivity,publicCompletedParticipations,type PublicCompletedParticipation,type PublicSportsActivity,type FollowStatus} from '../../src/lib/social-relations-api';
 import {joinedSportsTeams,type SportsTeam} from '../../src/lib/sports-teams-api';
 import {myCommunities} from '../../src/lib/community-api';
@@ -254,6 +255,9 @@ export default function ProfileScreen(){
     <MenuItem icon="document-text-outline" title={t('Política de Privacidade')} onPress={()=>router.push({pathname:'/legal',params:{document:'privacy'}})}/>
     <MenuItem icon="document-outline" title={t('Termos de Utilização')} onPress={()=>router.push({pathname:'/legal',params:{document:'terms'}})}/>
     <MenuItem icon="help-circle-outline" title={t('Como pedir a eliminação da conta')} onPress={()=>router.push({pathname:'/legal',params:{document:'delete'}})}/>
+    </MenuGroup>
+    <MenuGroup title={t('Segue a Jynlo')}>
+    <MenuItem icon="logo-instagram" title={t('Segue a Jynlo no Instagram')} onPress={()=>{void openJynloInstagram();}} last/>
     </MenuGroup>
     {!auth.username?<Message>{t('Inicia sessão para participares nas atividades desportivas.')}</Message>:null}
     {DEMO_MODE?<Message>{t('Modo de demonstração: as contas Tiago e André são fictícias. Não há ligação à produção.')}</Message>:null}

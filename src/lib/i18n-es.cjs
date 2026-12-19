@@ -5903,6 +5903,9 @@ const ES={
   "Confirma o teu email": "Confirma tu email",
   "Enviámos um link para {email}. Precisas dele para criar jogos e receber pagamentos; o resto já funciona.": "Te enviamos un enlace a {email}. Lo necesitas para crear partidos y recibir pagos; lo demás ya funciona.",
   "Enviado. Vê o teu email.": "Enviado. Revisa tu email.",
-  "Reenviar email": "Reenviar email"
+  "Reenviar email": "Reenviar email",
+  "A Jynlo já está no Instagram": "Jynlo ya está en Instagram",
+  "Segue a Jynlo": "Sigue a Jynlo",
+  "Segue a Jynlo no Instagram": "Sigue a Jynlo en Instagram"
 };
 module.exports={ES};

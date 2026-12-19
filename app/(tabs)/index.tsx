@@ -41,6 +41,7 @@ import {HomeUpNext} from '../../src/features/home-up-next';
 import {PushOffBanner} from '../../src/components/PushOffBanner';
 import {DuePaymentsCard} from '../../src/components/DuePaymentsCard';
 import {EmailConfirmBanner} from '../../src/components/EmailConfirmBanner';
+import {InstagramBanner} from '../../src/components/InstagramBanner';
 import {CompanyPostsCard} from '../../src/components/CompanyPostsCard';
 import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
@@ -1641,6 +1642,7 @@ export default function JynloFeedHome(){
     <PushOffBanner/>
     <CallRingBanner/>
     <EmailConfirmBanner/>
+    <InstagramBanner/>
     <DuePaymentsCard/>
     <CompanyPostsCard/>
     <View style={styles.storiesCard}>
