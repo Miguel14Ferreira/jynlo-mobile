@@ -7,6 +7,7 @@ import {useAuth} from '../src/lib/auth';
 import {myNotificationPreferences,saveNotificationPreferences} from '../src/lib/notifications-api';
 import {PREFERENCE_GROUPS,samePreferences,toggleType,type NotificationPreferences} from '../src/lib/notification-preferences-core.cjs';
 import {C} from '../src/lib/theme';
+import {openPhoneNotificationSettings} from '../src/lib/mobile-push';
 
 /** "Gerir notificações": the same account preferences as the web; they also govern push. */
 export default function NotificationSettingsScreen(){
@@ -42,6 +43,7 @@ export default function NotificationSettingsScreen(){
  const set=(patch:Partial<NotificationPreferences>)=>{setNotice('');setDraft(current=>current?{...current,...patch}:current);};
  return <Page><DemoBanner/>
   <Text style={styles.sub}>{t('Escolhe o que queres receber na aplicação (incluindo avisos no telemóvel) e por email.')}</Text>
+  <Button secondary title={t('Som, pop-up e ecrã bloqueado')} onPress={()=>{void openPhoneNotificationSettings();}}/>
   {!auth.token?<Button title={t('Iniciar sessão')} onPress={()=>router.push('/login')}/>:null}
   {loading?<Loader/>:null}
   {error?<Message tone="error">{error}</Message>:null}

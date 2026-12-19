@@ -3,6 +3,7 @@ import {Platform} from 'react-native';
 // expo-crypto is only needed if push opt-in creates a new installation ID.
 import {callRingerAvailable} from '../../modules/jynlo-call-ringer';
 import {currentLanguage} from './i18n-core.cjs';
+import {t} from './i18n';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import {DEMO_MODE} from './api';
@@ -71,10 +72,7 @@ export async function enableMobilePush(username:string,token:string):Promise<voi
  const Notifications=await import('expo-notifications');
  ensureActive();
  if(Platform.OS==='android'){
-  await Notifications.setNotificationChannelAsync('jynlo-messages',{
-   name:'Mensagens Jynlo',
-   importance:Notifications.AndroidImportance.HIGH
-  });
+  await ensureNotificationChannels();
  }
  const current=await Notifications.getPermissionsAsync();
  const permission=current.granted?current:await Notifications.requestPermissionsAsync();
@@ -96,6 +94,7 @@ export async function enableMobilePush(username:string,token:string):Promise<voi
   platform:Platform.OS as 'android'|'ios',
   language:currentLanguage(),
   callRinger:callRingerAvailable,
+  channels:Platform.OS==='android',
   // No VoIP background mode on iOS for now: calls ring through the normal push.
   voipToken:null
  });
@@ -246,8 +245,52 @@ export async function clearNativePushPresentation():Promise<void>{
  * With the app open, show the alert and play the message sound, like Instagram.
  * The server already stays silent for the chat the person has open.
  */
+/** One Android channel per kind, so people choose sound and pop-ups per kind in the phone settings (like Instagram). */
+export const NOTIFICATION_CHANNELS:ReadonlyArray<{id:string;name:string;high:boolean}>=[
+ {id:'jynlo-games',name:'Jogos e convites',high:true},
+ {id:'jynlo-messages',name:'Mensagens e menções',high:true},
+ {id:'jynlo-calls',name:'Chamadas',high:true},
+ {id:'jynlo-payments',name:'Pagamentos',high:true},
+ {id:'jynlo-community',name:'Comunidades, equipas e torneios',high:true},
+ {id:'jynlo-social',name:'Gostos, comentários e seguidores',high:false},
+ {id:'jynlo-other',name:'Outros avisos',high:false},
+];
+
+/** Creates the channels as soon as the app opens, so they all show in the phone settings. */
+export async function ensureNotificationChannels():Promise<void>{
+ if(DEMO_MODE||Platform.OS!=='android')return;
+ try{
+  const Notifications=await import('expo-notifications');
+  for(const c of NOTIFICATION_CHANNELS){
+   await Notifications.setNotificationChannelAsync(c.id,{
+    name:t(c.name),
+    importance:c.high?Notifications.AndroidImportance.HIGH:Notifications.AndroidImportance.DEFAULT,
+    sound:'default',
+    showBadge:true,
+    lockscreenVisibility:Notifications.AndroidNotificationVisibility.PRIVATE,
+    vibrationPattern:c.id==='jynlo-calls'?[0,800,400,800]:[0,250],
+   });
+  }
+ }catch{/* push is optional on this build */}
+}
+
+/** Opens this app's notification page in the phone settings (sound, pop-up, lock screen). */
+export async function openPhoneNotificationSettings():Promise<void>{
+ try{
+  if(Platform.OS==='android'){
+   const IntentLauncher=await import('expo-intent-launcher');
+   await IntentLauncher.startActivityAsync('android.settings.APP_NOTIFICATION_SETTINGS',{
+    extra:{'android.provider.extra.APP_PACKAGE':'com.jynlo.app'}});
+   return;
+  }
+ }catch{/* fall back to the app settings below */}
+ const {Linking}=await import('react-native');
+ await Linking.openSettings().catch(()=>{});
+}
+
 export async function configureForegroundNotifications():Promise<void>{
  if(DEMO_MODE)return;
+ void ensureNotificationChannels();
  try{
   const Notifications=await import('expo-notifications');
   Notifications.setNotificationHandler({handleNotification:async()=>({

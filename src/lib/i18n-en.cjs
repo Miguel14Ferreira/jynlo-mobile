@@ -5834,6 +5834,13 @@ const EN={
   "Transferência (IBAN)": "Bank transfer (IBAN)",
   "Titular da conta": "Account holder",
   "Só a equipa da Jynlo vê estes dados, para te fazer a transferência.": "Only the Jynlo team sees these details, to make the transfer.",
-  "Ver foto": "View photo"
+  "Ver foto": "View photo",
+  "Jogos e convites": "Games and invitations",
+  "Mensagens e menções": "Messages and mentions",
+  "Chamadas": "Calls",
+  "Comunidades, equipas e torneios": "Communities, teams and tournaments",
+  "Gostos, comentários e seguidores": "Likes, comments and followers",
+  "Outros avisos": "Other alerts",
+  "Som, pop-up e ecrã bloqueado": "Sound, pop-ups and lock screen"
 };
 module.exports={EN};

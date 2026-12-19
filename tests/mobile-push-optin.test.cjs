@@ -12,7 +12,9 @@ test('Expo token permission request is explicitly user initiated and scoped to c
  assert.match(service,/Notifications\.getPermissionsAsync\(\)/);
  assert.match(service,/Notifications\.requestPermissionsAsync\(\)/);
  assert.match(service,/Notifications\.getExpoPushTokenAsync\(\{projectId:easProjectId\}\)/);
- assert.match(service,/Notifications\.setNotificationChannelAsync\('jynlo-messages'/);
+ assert.match(service,/Notifications\.setNotificationChannelAsync\(c\.id/);
+ assert.match(service,/id:'jynlo-messages'/);
+ assert.match(service,/await ensureNotificationChannels\(\)/);
  assert.match(service,/registerPushDevice\(token,/);
  assert.match(service,/Crypto\.randomUUID\(\)/);
  assert.match(service,/SecureStore\.setItemAsync\(REGISTERED_ACCOUNT_KEY/);

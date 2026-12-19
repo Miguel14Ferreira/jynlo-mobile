@@ -9,6 +9,8 @@ export type MobileDeviceRegistration={
  callRinger?:boolean;
  /** iPhone PushKit token: rings the native call screen. */
  voipToken?:string|null;
+ /** This build creates one Android channel per kind (jynlo-games, jynlo-calls…). */
+ channels?:boolean;
 };
 export async function registerPushDevice(token:string,device:MobileDeviceRegistration):Promise<void>{
  if(DEMO_MODE||!token)throw Error('Inicia sessão para ativar notificações.');
