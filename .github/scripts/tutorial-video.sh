@@ -25,13 +25,17 @@ tap_re() {
 import re,sys
 x=open('/tmp/ui.xml',encoding='utf-8').read()
 pat=re.compile(sys.argv[1],re.I)
+hits=[]
 for n in re.findall(r'<node[^>]*>',x):
     t=re.search(r' text="([^"]*)"',n); d=re.search(r'content-desc="([^"]*)"',n)
     vals=[v.group(1) for v in (t,d) if v]
     if any(pat.fullmatch(v) for v in vals):
         b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
-        if b and int(b[4])>int(b[2]):
-            print('%d %d'%((int(b[1])+int(b[3]))//2,(int(b[2])+int(b[4]))//2)); break
+        if b and int(b[4])>int(b[2]): hits.append((n,b))
+# A text field wins over its label with the same words.
+hits.sort(key=lambda h:0 if 'EditText' in h[0] else 1)
+if hits:
+    b=hits[0][1]; print('%d %d'%((int(b[1])+int(b[3]))//2,(int(b[2])+int(b[4]))//2))
 PY
 )
     if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap '$1' at $xy"; return 0; fi
@@ -96,7 +100,7 @@ scroll_tap 'Continuar'; sleep 4
 scroll_top
 shot 03-step2 2
 tap_re 'Amanhã'; sleep 2
-scroll_tap 'Hora local'; sleep 1; type_text '2100'; hide_kb; sleep 1
+scroll_tap 'Hora local'; sleep 1; adb shell input keyevent 123; type_text '2100'; hide_kb; sleep 1
 shot 04-step2-filled 2
 scroll_to 'Pavilhão do Colégio Pio'; sleep 1
 shot 05-step2-place 2
