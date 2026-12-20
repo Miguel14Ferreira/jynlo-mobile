@@ -96,7 +96,7 @@ scroll_tap 'Continuar'; sleep 4
 scroll_top
 shot 03-step2 2
 tap_re 'Amanhã'; sleep 2
-tap_re '21:00'; sleep 2
+scroll_tap 'Hora local'; sleep 1; type_text '2100'; hide_kb; sleep 1
 shot 04-step2-filled 2
 scroll_to 'Pavilhão do Colégio Pio'; sleep 1
 shot 05-step2-place 2
@@ -123,7 +123,7 @@ rec_stop part1
 clear_dialog; open_link 'jynlo://sessions/900077'; sleep 8
 rec_start part2
 shot 20-before 3
-scroll_to 'aparece quando o jogo começar'; sleep 1
+scroll_to 'aparece quando o jogo começar'; adb shell input swipe 540 1300 540 800 900; sleep 2
 shot 21-before-pay 4
 rec_stop part2
 
@@ -131,7 +131,7 @@ rec_stop part2
 clear_dialog; open_link 'jynlo://sessions/900078'; sleep 8
 rec_start part3
 shot 30-during 3
-scroll_to 'na app ↗'; sleep 1
+scroll_to 'na app ↗'; adb shell input swipe 540 1300 540 750 900; sleep 2
 shot 31-during-pay 3
 tap_re 'Pagar .* na app ↗'; sleep 4
 shot 32-paid 4
