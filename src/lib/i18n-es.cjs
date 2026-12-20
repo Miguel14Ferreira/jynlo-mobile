@@ -5931,6 +5931,12 @@ const ES={
   "Comunidades, equipas e torneios": "Comunidades, equipos y torneos",
   "Gostos, comentários e seguidores": "Me gusta, comentarios y seguidores",
   "Outros avisos": "Otros avisos",
-  "Som, pop-up e ecrã bloqueado": "Sonido, ventanas emergentes y pantalla de bloqueo"
+  "Som, pop-up e ecrã bloqueado": "Sonido, ventanas emergentes y pantalla de bloqueo",
+  "Novo seguidor": "Nuevo seguidor",
+  "Novo pedido para seguir": "Nueva solicitud para seguirte",
+  "@{username} começou a seguir-te.": "@{username} ha empezado a seguirte.",
+  "Não foi possível responder ao pedido. Tenta novamente.": "No se ha podido responder a la solicitud. Inténtalo de nuevo.",
+  "Não foi possível seguir de volta. Tenta novamente.": "No se ha podido seguir de vuelta. Inténtalo de nuevo.",
+  "Seguir de volta": "Seguir también"
 };
 module.exports={ES};

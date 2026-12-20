@@ -18,8 +18,10 @@ function notificationDestination(item){
   if(validId(item.storyId))return {kind:'social-story',id:String(item.storyId)};
   return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:null;
  }
- // Someone asked to follow a private profile: decide in «Convites e pedidos».
- if(type==='SOCIAL_FOLLOW_REQUEST')return {kind:'invites'};
+ // Someone asked to follow a private profile: tapping shows who it is (accept/decline sit on the notice);
+ // very old notices without a username still go to «Convites e pedidos».
+ if(type==='SOCIAL_FOLLOW_REQUEST')
+  return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:{kind:'invites'};
  if(type==='SOCIAL_NEW_FOLLOWER'){
   return validPeer(item.relatedUsername)?{kind:'social-profile',peer:item.relatedUsername}:null;
  }

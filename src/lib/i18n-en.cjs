@@ -5841,6 +5841,12 @@ const EN={
   "Comunidades, equipas e torneios": "Communities, teams and tournaments",
   "Gostos, comentários e seguidores": "Likes, comments and followers",
   "Outros avisos": "Other alerts",
-  "Som, pop-up e ecrã bloqueado": "Sound, pop-ups and lock screen"
+  "Som, pop-up e ecrã bloqueado": "Sound, pop-ups and lock screen",
+  "Novo seguidor": "New follower",
+  "Novo pedido para seguir": "New follow request",
+  "@{username} começou a seguir-te.": "@{username} started following you.",
+  "Não foi possível responder ao pedido. Tenta novamente.": "Couldn't answer the request. Please try again.",
+  "Não foi possível seguir de volta. Tenta novamente.": "Couldn't follow back. Please try again.",
+  "Seguir de volta": "Follow back"
 };
 module.exports={EN};

@@ -16,6 +16,8 @@ import {C} from '../src/lib/theme';
 import {confirmedSessionJoin} from '../src/lib/session-join-receipt.cjs';
 import type {JynloNotification,PendingSessionInvite,CommunityInvite} from '../src/lib/types';
 import {notificationDestination} from '../src/lib/notification-route.cjs';
+import {decideFollowRequestFrom} from '../src/lib/profile-privacy-api';
+import {changeFollow,followStatus} from '../src/lib/social-relations-api';
 import {androidPushConfigured,disableMobilePush,enableMobilePush,pushRegistrationStatus} from '../src/lib/mobile-push';
 import {pushDeliveryReady} from '../src/lib/push-device-api';
 import {onUserEvents} from '../src/lib/user-realtime';
@@ -387,6 +389,34 @@ export default function NotificationsScreen(){
  function openRow(row:NotificationRow<JynloNotification>){
   if(open(row.lead)&&row.items.length>1)void markRowRead({...row,items:row.items.filter(n=>n.id!==row.lead.id)});
  }
+  // Follow requests are answered on the notice; accepted, it becomes "começou a seguir-te" (like the server).
+  const [followBusy,setFollowBusy]=useState<number|null>(null);
+  const [followBack,setFollowBack]=useState<Record<string,boolean>>({});
+  const decideFollow=async(item:JynloNotification,accept:boolean)=>{
+   const peer=item.relatedUsername?.trim();
+   if(!auth.token||!peer||followBusy!==null)return;
+   setFollowBusy(item.id);
+   try{
+    await decideFollowRequestFrom(auth.token,peer,accept);
+    if(!accept){setItems(old=>old.filter(n=>n.id!==item.id));return;}
+    setItems(old=>old.map(n=>n.id===item.id?{...n,read:true,type:'SOCIAL_NEW_FOLLOWER',subject:'Novo seguidor',
+     message:t('@{username} começou a seguir-te.',{username:peer})}:n));
+    try{const status=await followStatus(peer,auth.token);
+     if(!status.followedByMe&&!status.requestPending)setFollowBack(old=>({...old,[peer.toLowerCase()]:true}));}catch{}
+   }catch(error){
+    // Already answered elsewhere: show what is true now instead of an error.
+    if((error as {status?:number})?.status===404){void load();return;}
+    Alert.alert(t('Não foi possível responder ao pedido. Tenta novamente.'));
+   }finally{setFollowBusy(null);}
+  };
+  const followBackNow=async(item:JynloNotification)=>{
+   const peer=item.relatedUsername?.trim();
+   if(!auth.token||!peer||followBusy!==null)return;
+   setFollowBusy(item.id);
+   try{await changeFollow(peer,true,auth.token);setFollowBack(old=>({...old,[peer.toLowerCase()]:false}));}
+   catch{Alert.alert(t('Não foi possível seguir de volta. Tenta novamente.'));}
+   finally{setFollowBusy(null);}
+  };
  const menuItems:[string,()=>void,boolean?][]=[
   ...(unreadCount>0?[[notificationBusy?t('A atualizar…'):t('Marcar todas como lidas'),()=>{void markAllRead();}] as [string,()=>void]]:[]),
   [t('Definições de notificações'),()=>router.push('/notification-settings')],
@@ -452,6 +482,16 @@ export default function NotificationsScreen(){
         <Text style={styles.time}>{shortTime(n.createdAt,t,currentLocale())}</Text>
        </View>
        <Text style={[styles.preview,unread&&styles.previewUnread]} numberOfLines={2}>{isServerNotificationText(n.message)?t(n.message):n.message}</Text>
+       {n.type==='SOCIAL_FOLLOW_REQUEST'&&n.relatedUsername?<View style={styles.followActions}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Aceitar')} disabled={followBusy!==null} onPress={()=>{void decideFollow(n,true);}} style={[styles.pill,styles.pillOn]}>
+         <Text style={styles.pillOnText}>{followBusy===n.id?'…':t('Aceitar')}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Recusar')} disabled={followBusy!==null} onPress={()=>{void decideFollow(n,false);}} style={styles.pill}>
+         <Text style={styles.pillText}>{t('Recusar')}</Text></Pressable>
+       </View>:null}
+       {n.type==='SOCIAL_NEW_FOLLOWER'&&n.relatedUsername&&followBack[n.relatedUsername.toLowerCase()]?<View style={styles.followActions}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Seguir de volta')} disabled={followBusy!==null} onPress={()=>{void followBackNow(n);}} style={[styles.pill,styles.pillOn]}>
+         <Text style={styles.pillOnText}>{followBusy===n.id?'…':t('Seguir de volta')}</Text></Pressable>
+       </View>:null}
       </View>
       {unread?<View style={styles.dot} accessibilityElementsHidden/>:null}
      </Pressable>
@@ -527,6 +567,7 @@ const styles=StyleSheet.create({
  invites:{gap:8},
  inviteRow:{flexDirection:'row',alignItems:'center',gap:12,padding:10,borderRadius:14,backgroundColor:C.surface},
  inviteCta:{color:C.mint,fontWeight:'800',fontSize:13},
+ followActions:{flexDirection:'row',gap:8,marginTop:8},
  pill:{minHeight:36,paddingHorizontal:10,borderRadius:18,borderWidth:1,borderColor:C.border,justifyContent:'center'},
  pillOn:{backgroundColor:C.mint,borderColor:C.mint},pillText:{color:C.white,fontWeight:'700',fontSize:12},pillOnText:{color:C.background,fontWeight:'800',fontSize:12},
  more:{color:C.mint,fontWeight:'700',fontSize:13,paddingVertical:6},

@@ -30,6 +30,11 @@ export async function decideFollowRequest(token:string,id:number,accept:boolean)
  if(!token||DEMO_MODE||!Number.isSafeInteger(id)||id<=0)throw new Error('Pedido de seguimento inválido.');
  await request<void>(`/api/profile/privacy/me/requests/${id}/${accept?'accept':'reject'}`,{token,method:'POST',body:{}});
 }
+/** Accept or decline from the notification, which knows who asked but not the request id. */
+export async function decideFollowRequestFrom(token:string,username:string,accept:boolean):Promise<void>{
+ if(!token||DEMO_MODE||!username)throw new Error('Pedido de seguimento inválido.');
+ await request<void>(`/api/profile/privacy/me/requests/from/${encodeURIComponent(username)}/${accept?'accept':'reject'}`,{token,method:'POST',body:{}});
+}
 export async function profilePrivacyStatus(token:string,username:string):Promise<ProfilePrivacyStatus>{
  if(DEMO_MODE)return {privateProfile:false,canViewContent:true,privateModeAvailable:true};
  if(!token)throw new Error('Inicia sessão para consultar a privacidade.');

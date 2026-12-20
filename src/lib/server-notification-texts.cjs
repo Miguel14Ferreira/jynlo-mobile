@@ -6,6 +6,8 @@ const SERVER_NOTIFICATION_TEXTS=Object.freeze([
  'A tua palavra-passe foi alterada. Se não foste tu, redefine-a imediatamente.',
  'Alteração de email',
  'O endereço de email associado à tua conta foi alterado. Se não foste tu, redefine imediatamente a tua palavra-passe.',
+ 'Novo seguidor',
+ 'Novo pedido para seguir',
 ]);
 function isServerNotificationText(value){return typeof value==='string'&&SERVER_NOTIFICATION_TEXTS.includes(value);}
 module.exports={SERVER_NOTIFICATION_TEXTS,isServerNotificationText};
