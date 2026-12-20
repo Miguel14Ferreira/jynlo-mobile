@@ -67,7 +67,8 @@ texts() { dump; echo "----- screen: $1"; grep -o -E '(text|content-desc)="[^"]+"
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; texts "$1"; }
 open_link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" -p com.jynlo.app >/dev/null; }
 type_text() { adb shell input text "$1"; sleep 1; }
-hide_kb() { adb shell input keyevent 111; sleep 1; }   # ESC closes the keyboard without going back
+# Closes the keyboard only if it is open (BACK would otherwise leave the screen).
+hide_kb() { sleep 1; if adb shell dumpsys input_method | grep -q -E 'mInputShown=true|isInputViewShown=true'; then adb shell input keyevent 4; sleep 1.5; fi; }
 rec_start() { adb shell "screenrecord --size 720x1280 --bit-rate 5000000 --time-limit 175 /sdcard/$1.mp4" & REC_PID=$!; sleep 2; }
 rec_stop() { sleep 2; adb shell pkill -INT screenrecord || true; wait $REC_PID 2>/dev/null || true; sleep 3; adb pull "/sdcard/$1.mp4" "$OUT/$1.mp4" || true; }
 
