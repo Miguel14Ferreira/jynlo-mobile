@@ -113,6 +113,9 @@ adb shell input keyevent 123; adb shell input keyevent 67 67 67 67; type_text '3
 scroll_tap 'Na app \(MB WAY ou cartão\)'; sleep 2
 adb shell input swipe 540 1300 540 900 800; sleep 2
 shot 07-step3-online 3
+rec_stop part1
+# screenrecord stops at 3 minutes: the rest of the creation is a second clip.
+rec_start part1b
 scroll_tap 'Continuar'; sleep 4
 clear_dialog; scroll_top
 shot 08-step4 3
@@ -122,7 +125,7 @@ tap_btn 'Criar jogo'; sleep 7
 shot 10-game 3
 adb shell input swipe 540 1350 540 750 900; sleep 2
 shot 11-game-scroll 3
-rec_stop part1
+rec_stop part1b
 
 # ---------- Part 2: player with an account, before the game ----------
 clear_dialog; open_link 'jynlo://sessions/900077'; sleep 8
@@ -161,7 +164,7 @@ echo '=====END LOGCAT====='
 
 # Small copies to print in the log (artifact downloads are not reachable from every review environment).
 for f in "$OUT"/*.png; do ffmpeg -loglevel error -y -i "$f" -vf scale=360:-2 -q:v 5 "${f%.png}.jpg"; done
-for p in part1 part2 part3 part4; do
+for p in part1 part1b part2 part3 part4; do
   [ -s "$OUT/$p.mp4" ] && ffmpeg -loglevel error -y -i "$OUT/$p.mp4" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -an "$OUT/$p-small.mp4"
 done
 ls -la "$OUT"
