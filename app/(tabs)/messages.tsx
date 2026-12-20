@@ -21,7 +21,7 @@ import {myCommunityInvites} from '../../src/lib/community-api';
 import {C,MobileTheme} from '../../src/lib/theme';
 import type {CommunityInvite,JynloInboxSummary} from '../../src/lib/types';
 import {applyConversationPrefs,prefKey,pinnedCount,MAX_PINNED,type ConversationPref} from '../../src/lib/conversation-prefs-core.cjs';
-import {listConversationPrefs,updateConversationPref,markConversationRead} from '../../src/lib/conversation-prefs-api';
+import {listConversationPrefs,updateConversationPref,markConversationsRead} from '../../src/lib/conversation-prefs-api';
 import {filterInbox,unreadInboxCount,formatInboxTime,formatUnreadBadge} from '../../src/lib/inbox-filter.cjs';
 export default function MessagesScreen(){
  const auth=useAuth(),router=useRouter();
@@ -243,7 +243,7 @@ export default function MessagesScreen(){
    anyUnread?{text:t('Marcar como lida'),onPress:()=>{
      if(!auth.token)return;const token=auth.token,rows=selectedRows;
      setPrefBusy(true);
-     void Promise.allSettled(rows.map(r=>markConversationRead(r.kind,r.id,r.latestMessageId,token))).then(()=>{
+     void markConversationsRead(rows,token).catch(()=>undefined).then(()=>{
       setPrefBusy(false);clearSelection();void load(true,generation.current);
      });
     }}:{text:t('Marcar como não lida'),onPress:()=>{void applyToSelected(r=>({kind:r.kind,id:r.id,markedUnread:true}),t('Não foi possível marcar.'));}},

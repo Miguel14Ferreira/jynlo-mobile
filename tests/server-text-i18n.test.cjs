@@ -17,3 +17,11 @@ test('the notifications screen uses the translation and the web keeps the same t
  assert.match(p,/const subject=serverText\(n,'subject'\)\|\|'Jynlo';/);
  assert.match(p,/return localizeServerText\(text,lang\)\?\?genericNotificationText\(n\.type,part,lang\)\?\?text;/);
 });
+
+test('«Marcar como lida» on several conversations sends one request, not one per conversation at once',()=>{
+ const m=fs.readFileSync(path.join(__dirname,'../app/(tabs)/messages.tsx'),'utf8');
+ assert.match(m,/void markConversationsRead\(rows,token\)/);
+ assert.doesNotMatch(m,/Promise\.allSettled\(rows\.map\(r=>markConversationRead/);
+ const api=fs.readFileSync(path.join(__dirname,'../src/lib/conversation-prefs-api.ts'),'utf8');
+ assert.match(api,/'\/api\/messages\/inbox\/read-all'/);
+});
