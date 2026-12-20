@@ -1,4 +1,5 @@
-import {DEMO_MODE,request} from './api';
+import {DEMO_MODE,TUTORIAL,request} from './api';
+import {TUTORIAL_GAME_ID,demoCreatorOf} from './demo';
 
 export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER';
 export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean;
@@ -28,12 +29,28 @@ function requireToken(token:string|null):string{
 const demoPayments=(id:number):SessionPayments=>({priceAmount:3,organiser:false,method:'MBWAY',mbwayPhone:null,
  me:{claimedAt:null,confirmedAt:null},confirmedCount:0,playerCount:9,players:[],lastReminderAt:null,
  payOpensAt:new Date(Date.now()+3*86400000).toISOString(),payee:{username:'Marco',fullName:'Marco',profilePicUrl:null}});
-export const sessionPayments=async(id:number,token:string|null):Promise<SessionPayments>=>DEMO_MODE?demoPayments(base(id)?id:id):
+/** Tutorial video build only: fictitious payments kept in memory. Nothing is sent anywhere. */
+const tutorialMethods=new Map<number,{method:PaymentMethod|null;phone:string|null}>();
+const tutorialClaims=new Set<number>();
+const FICTITIOUS_MBWAY='900000000';
+export function tutorialPayments(id:number):SessionPayments{
+ const past=new Date(Date.now()-3600000).toISOString();
+ if(demoCreatorOf(id)){
+  const m=tutorialMethods.get(id);
+  return {priceAmount:3,organiser:true,method:m?.method??null,mbwayPhone:m?.phone??null,me:null,confirmedCount:0,playerCount:1,
+   players:[],lastReminderAt:null,payOpensAt:past,payee:{username:demoCreatorOf(id),fullName:demoCreatorOf(id),profilePicUrl:null}};
+ }
+ const claimed=tutorialClaims.has(id)?past:null;
+ return {priceAmount:3,organiser:false,method:'MBWAY',mbwayPhone:FICTITIOUS_MBWAY,me:{claimedAt:claimed,confirmedAt:null},
+  confirmedCount:6,playerCount:10,players:[],lastReminderAt:null,payOpensAt:past,
+  payee:{username:id===TUTORIAL_GAME_ID?'Rui':'Marco',fullName:id===TUTORIAL_GAME_ID?'Rui':'Marco',profilePicUrl:null}};
+}
+export const sessionPayments=async(id:number,token:string|null):Promise<SessionPayments>=>DEMO_MODE&&TUTORIAL?tutorialPayments(base(id)?id:id):DEMO_MODE?demoPayments(base(id)?id:id):
  request<SessionPayments>(base(id),{token:requireToken(token)});
 export const setPaymentMethod=async(id:number,method:PaymentMethod|null,phone:string|null,token:string|null,
- iban:string|null=null,ibanHolder:string|null=null)=>
+ iban:string|null=null,ibanHolder:string|null=null)=>DEMO_MODE&&TUTORIAL?(tutorialMethods.set(base(id)?id:id,{method,phone}),tutorialPayments(id)):
  request<SessionPayments>(base(id)+'/method',{token:requireToken(token),method:'PUT',body:{method,phone,iban,ibanHolder}});
-export const claimPayment=async(id:number,paid:boolean,token:string|null)=>
+export const claimPayment=async(id:number,paid:boolean,token:string|null)=>DEMO_MODE&&TUTORIAL?((paid?tutorialClaims.add(id):tutorialClaims.delete(id)),tutorialPayments(base(id)?id:id)):
  request<SessionPayments>(base(id)+'/me',{token:requireToken(token),method:'PUT',body:{paid}});
 export const confirmPayment=async(id:number,username:string,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/'+encodeURIComponent(username),{token:requireToken(token),method:'PUT',body:{paid}});

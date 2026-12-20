@@ -11,7 +11,7 @@ import {Alert,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View}
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {Badge,Button,DemoBanner,Message,Page} from '../../src/components/UI';
 import SessionDraftLocationMap from '../../src/components/SessionDraftLocationMap';
-import {DEMO_MODE,STORE_SHOTS,request,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
+import {DEMO_MODE,STORE_SHOTS,TUTORIAL,request,sessionDetail,inviteFromPreviousSession} from '../../src/lib/api';
 import {repeatFormPatch,repeatInviteMessage} from '../../src/lib/session-repeat-core.cjs';
 import {useAuth} from '../../src/lib/auth';
 import {createSessionWithPayload} from '../../src/lib/session-create-api';
@@ -627,7 +627,7 @@ export default function CreateSessionScreen(){
   confirm(true);
  }
  function confirm(quick=false){
-  if((step!==3&&!quick)||locked.current||busy||DEMO_MODE||!auth.token||!auth.username||confirmedCreation.current)return;
+  if((step!==3&&!quick)||locked.current||busy||(DEMO_MODE&&!TUTORIAL)||!auth.token||!auth.username||confirmedCreation.current)return;
   let payload:ReturnType<typeof createSessionPayload>;
   try{
    if(hasExistingPlayers&&Number(form.externalConfirmedParticipants)<1)
@@ -1195,7 +1195,7 @@ export default function CreateSessionScreen(){
    <Button secondary title={presetBusy?t('A guardar…'):t('Guardar novo perfil')} disabled={busy||presetBusy||!presetName.trim()} onPress={()=>{void savePreset(false);}}/>
   </View>:null}
   {/* Quick path: once the day and place are set, create straight away; the rest keeps its usual values. */}
-  {step===1&&auth.token&&!DEMO_MODE?<View style={styles.quickCreate} testID="quick-create">
+  {step===1&&auth.token&&(!DEMO_MODE||TUTORIAL)?<View style={styles.quickCreate} testID="quick-create">
    <Button title={busy?t('A criar…'):t('Criar jogo já')} disabled={busy||!auth.username||!form.sport} onPress={quickCreate}/>
    <Text style={styles.note}>{t('Com o resto como está agora ({players} jogadores, {price}). Para mudar inscrições, pagamento ou convidados, usa «Mais opções».',
     {players:form.maxParticipants||'—',price:paid?(form.price+' €'):t('grátis')})}</Text>
@@ -1203,8 +1203,8 @@ export default function CreateSessionScreen(){
   <View style={styles.actions}>
    {step>0?<Pressable accessibilityRole="button" accessibilityLabel={t('Anterior')} disabled={busy} hitSlop={6} onPress={()=>{setStep(current=>Math.max(0,current-1));setError('');}} style={styles.backBtn}>
     <Text style={styles.backText}>‹ {t('Anterior')}</Text></Pressable>:null}
-   <View style={{flex:1}}>{step<3?<Button secondary={step===1&&!!auth.token&&!DEMO_MODE} title={step===1&&auth.token&&!DEMO_MODE?t('Mais opções'):t('Continuar')} disabled={busy} onPress={nextStep}/>:
-    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||DEMO_MODE||!form.sport} onPress={()=>confirm()}/>}</View>
+   <View style={{flex:1}}>{step<3?<Button secondary={step===1&&!!auth.token&&(!DEMO_MODE||TUTORIAL)} title={step===1&&auth.token&&(!DEMO_MODE||TUTORIAL)?t('Mais opções'):t('Continuar')} disabled={busy} onPress={nextStep}/>:
+    <Button title={busy?t('A criar…'):t('Confirmar e criar jogo')} disabled={busy||!auth.token||!auth.username||(DEMO_MODE&&!TUTORIAL)||!form.sport} onPress={()=>confirm()}/>}</View>
   </View>
  </Page>;
 }

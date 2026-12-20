@@ -1,4 +1,4 @@
-import {API_BASE,ApiError,DEMO_MODE,request} from './api';
+import {API_BASE,ApiError,DEMO_MODE,TUTORIAL,request} from './api';
 import type {
   CommunityCreationQuota,CommunityCreateRequest,CommunityGroup,CommunityInvite,
   CommunityJoinRequest,CommunitySearchResponse,CommunitySummary,SessionSummary
@@ -6,7 +6,7 @@ import type {
 import {makeStore,normalizeCommunityInput,safeId} from './community-core.cjs';
 import {demoSessions} from './demo';
 
-const demo=makeStore();
+const demo=makeStore({tutorial:TUTORIAL});
 const root='/api/communities';
 const uid=(id:number)=>safeId(id);
 function auth(token:string|null|undefined,username?:string|null){
@@ -114,7 +114,7 @@ export async function myCommunityOpenSessions(token:string,username:string):Prom
   return request<SessionSummary[]>(`${root}/mine/open-sessions`,{token});
 }
 export async function communitySessions(id:number,token:string,username:string):Promise<SessionSummary[]>{
-  auth(token,username);if(DEMO_MODE)return uid(id)===930001?demoSessions({sport:'Futebol'},username).slice(0,1):[];
+  auth(token,username);if(DEMO_MODE)return uid(id)===930001?demoSessions({sport:'Futebol'},username).slice(0,1):TUTORIAL&&uid(id)===77?demoSessions({sport:'Futsal'},username):[];
   return request<SessionSummary[]>(`${root}/${uid(id)}/sessions`,{token});
 }
 

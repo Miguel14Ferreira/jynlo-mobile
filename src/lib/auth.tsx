@@ -1,7 +1,7 @@
 import React, {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {AppState} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import {DEMO_MODE,STORE_SHOTS,confirmMfa,resendMfa as apiResendMfa,signIn as apiSignIn,logoutServer} from './api';
+import {DEMO_MODE,STORE_SHOTS,TUTORIAL,confirmMfa,resendMfa as apiResendMfa,signIn as apiSignIn,logoutServer} from './api';
 import {assertCanStartLogin} from './account-session.cjs';
 import {googleLoginWithIdToken,googleRegisterWithIdToken} from './google-auth-api';
 import {appleLoginWithIdToken,appleRegisterWithIdToken} from './apple-auth';
@@ -35,7 +35,7 @@ const USER_KEY='jynlo.mobile.username';
 export function AuthProvider({children}:{children:React.ReactNode}){
   const [ready,setReady]=useState(false);
   // Store-screenshot builds start already signed in as the fictitious demo player.
-  const [username,setUsername]=useState<string|null>(STORE_SHOTS?'Tiago':null);
+  const [username,setUsername]=useState<string|null>(TUTORIAL?'Miguel':STORE_SHOTS?'Tiago':null);
   const [token,setToken]=useState<string|null>(STORE_SHOTS?'LOCAL_DEMO_NOT_A_REAL_TOKEN':null);
   const [challengeId,setChallengeId]=useState<string|null>(null);
   const [challengeExpiresAt,setChallengeExpiresAt]=useState<string|null>(null);

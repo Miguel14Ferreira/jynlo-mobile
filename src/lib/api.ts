@@ -12,6 +12,8 @@ const rawApiUrl = (process.env.EXPO_PUBLIC_JYNLO_API_URL || '').trim();
 export const DEMO_MODE = !rawApiUrl;
 /** Demo build used only to capture store screenshots: same fictitious data, without the demo banner. */
 export const STORE_SHOTS = DEMO_MODE && process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS === '1';
+/** Demo build for the «how to create a game» tutorial video: fictitious community and local-only game creation. */
+export const TUTORIAL = STORE_SHOTS && process.env.EXPO_PUBLIC_JYNLO_TUTORIAL === '1';
 export const API_BASE: string = rawApiUrl ? validateApiOrigin(rawApiUrl,{allowLocalhost:__DEV__}) : '';
 
 export class ApiError extends Error {

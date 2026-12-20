@@ -6,7 +6,7 @@ export function normalizeCommunityInput(input:CommunityCreateInput):NormalizedCo
 export function communitySports(community:{sport?:string|null;sports?:string[]}|null|undefined):string[];
 export function communityAllowsSport(community:{sport?:string|null;sports?:string[]}|null|undefined,sport:string|null|undefined):boolean;
 export function describeCommunitySports(community:{sport?:string|null;sports?:string[]}|null|undefined,limit?:number):string;
-export function makeStore():{
+export function makeStore(options?:{tutorial?:boolean}):{
   get(id:number,user?:string|null):any;
   mine(user:string):any[];
   search(name?:string,sport?:string,page?:number):any;

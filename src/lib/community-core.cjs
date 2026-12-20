@@ -50,7 +50,7 @@ function describeCommunitySports(c,limit=2){
   const count=Number.isSafeInteger(limit)?Math.max(1,Math.min(limit,5)):2;
   return values.slice(0,count).map(v=>sportName(v)).join(' · ')+(values.length>count?' · +'+(values.length-count):'');
 }
-function makeStore(){
+function makeStore(options){
   let nextCommunity=931000, nextInvite=980000, nextRequest=990000;
   const demoMembers=(names,owner)=>names.map((username,i)=>({
     profileId:i+1, username, fullName:username, profilePicUrl:null,
@@ -80,6 +80,16 @@ function makeStore(){
       individualTournamentsEnabled:true,teamTournamentsEnabled:sport==='Atletismo',
       ownerUsername:'Organizador',memberCount:members.length,createdAt:new Date().toISOString(),
       members:demoMembers(members,'Organizador')});
+  }
+  if(options&&options.tutorial){
+    // Tutorial video only: a fictitious copy of a real-looking community, with invented first names.
+    const names=['Miguel','Rui','Bruno','Diogo','Hugo','Nuno','Filipe','Ricardo','Marco','Pedro'];
+    groups.unshift({id:77,name:'Colegio Pio',description:tr('Futsal à semana com o grupo do costume.'),
+      sport:'Futsal',sports:['Futsal'],photoUrl:null,visibility:'PRIVATE',rankingsEnabled:false,
+      individualTournamentsEnabled:false,teamTournamentsEnabled:false,
+      habitualCity:'Lisboa',habitualAddress:'Pavilhão do Colégio Pio',habitualLatitude:38.7565,habitualLongitude:-9.1806,
+      ownerUsername:'Miguel',memberCount:names.length,createdAt:new Date().toISOString(),
+      members:demoMembers(names,'Miguel')});
   }
   const invites=[], requests=[];
   const inviteCandidates=['Tiago','André'];
