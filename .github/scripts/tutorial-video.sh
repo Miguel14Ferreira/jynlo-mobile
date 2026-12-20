@@ -81,6 +81,9 @@ PY
 )
   if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap button '$1' at $xy"; else echo "::warning::No dialog button '$1'"; fi
 }
+scroll_top() { for i in 1 2 3 4 5; do adb shell input swipe 540 500 540 1500 250; done; sleep 1.5; }
+# Closes any error dialog left open so the next part starts clean.
+clear_dialog() { dump; if grep -q 'android:id/button1' /tmp/ui.xml; then echo '::warning::Dialog open:'; grep -o 'text="[^"]*"' /tmp/ui.xml | head -5; tap_btn 'OK|Ok'; sleep 2; fi; }
 scroll_to() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q -E "$1" /tmp/ui.xml && return 0; adb shell input swipe 540 1350 540 800 900; sleep 1.5; done; echo "::warning::Not seen: $1"; }
 
 # ---------- Part 1: the organiser creates the game in the community ----------
@@ -90,6 +93,7 @@ shot 01-community 3
 scroll_tap 'Criar jogo nesta comunidade'; sleep 5
 shot 02-step1 2
 scroll_tap 'Continuar'; sleep 4
+scroll_top
 shot 03-step2 2
 tap_re 'Amanhã'; sleep 2
 tap_re '21:00'; sleep 2
@@ -97,6 +101,7 @@ shot 04-step2-filled 2
 scroll_to 'Pavilhão do Colégio Pio'; sleep 1
 shot 05-step2-place 2
 scroll_tap 'Mais opções'; sleep 4
+clear_dialog; scroll_top
 shot 06-step3 2
 scroll_tap 'Preço por participante \(€\)'; sleep 1
 adb shell input keyevent 123; adb shell input keyevent 67 67 67 67; type_text '3'; hide_kb
@@ -104,6 +109,7 @@ scroll_tap 'Na app \(MB WAY ou cartão\)'; sleep 2
 adb shell input swipe 540 1300 540 900 800; sleep 2
 shot 07-step3-online 3
 scroll_tap 'Continuar'; sleep 4
+clear_dialog; scroll_top
 shot 08-step4 3
 scroll_tap 'Confirmar e criar jogo'; sleep 3
 shot 09-confirm 3
@@ -114,7 +120,7 @@ shot 11-game-scroll 3
 rec_stop part1
 
 # ---------- Part 2: player with an account, before the game ----------
-open_link 'jynlo://sessions/900077'; sleep 8
+clear_dialog; open_link 'jynlo://sessions/900077'; sleep 8
 rec_start part2
 shot 20-before 3
 scroll_to 'aparece quando o jogo começar'; sleep 1
@@ -122,7 +128,7 @@ shot 21-before-pay 4
 rec_stop part2
 
 # ---------- Part 3: during the game the pay button appears ----------
-open_link 'jynlo://sessions/900078'; sleep 8
+clear_dialog; open_link 'jynlo://sessions/900078'; sleep 8
 rec_start part3
 shot 30-during 3
 scroll_to 'na app ↗'; sleep 1
@@ -132,7 +138,7 @@ shot 32-paid 4
 rec_stop part3
 
 # ---------- Part 4: after the game, the organiser sees who paid ----------
-open_link 'jynlo://sessions/900079'; sleep 8
+clear_dialog; open_link 'jynlo://sessions/900079'; sleep 8
 rec_start part4
 shot 40-after 3
 scroll_tap 'Ver pagamentos|Registar pagamentos \(opcional\)'; sleep 3
