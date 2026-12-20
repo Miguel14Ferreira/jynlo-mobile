@@ -180,9 +180,11 @@ scroll_tap 'Pré-visualizar equipas'; sleep 4
 shot 52-teams-preview 3
 adb shell input swipe 540 1300 540 800 900; sleep 3
 shot 53-teams-preview2 3
-scroll_tap 'Confirmar distribuição de equipas'; sleep 5
+scroll_tap 'Confirmar distribuição de equipas'; sleep 3
+shot 53b-teams-dialog 2
+tap_btn 'Confirmar equipas'; sleep 5
 scroll_top; sleep 1
-scroll_to 'EQUIPAS CONFIRMADAS'; adb shell input swipe 540 1200 540 900 700; sleep 2
+scroll_to 'EQUIPAS CONFIRMADAS|Partilhar equipas'; adb shell input swipe 540 1200 540 900 700; sleep 2
 shot 54-teams-confirmed 4
 rec_stop part5
 fi
