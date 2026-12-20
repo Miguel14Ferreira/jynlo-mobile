@@ -1,7 +1,7 @@
 import {confirmedSessionJoin} from './session-join-receipt.cjs';
 import {sessionShareUrl} from './share-links.cjs';
 import {noteServerReached} from './network-status';
-import { demoCancel, demoDetail, demoInvitePlayer, demoInvites, demoJoin, demoLeave, demoParticipants, demoPreview, demoRespondInvite, demoSessions } from './demo';
+import { demoCancel, demoConfirmTeams, demoTeamSuggestion, demoDetail, demoInvitePlayer, demoInvites, demoJoin, demoLeave, demoParticipants, demoPreview, demoRespondInvite, demoSessions } from './demo';
 import {readSuccessfulResponse,InvalidSuccessfulResponseError,readErrorMessage} from './response-body.cjs';
 import {validateApiOrigin} from './api-origin.cjs';
 import type { JoinSessionResponse, LoginResponse, PublicSessionPreview, SessionDetail, SessionFilters, SessionParticipant, SessionSummary, PendingSessionInvite, SessionTeamSuggestion } from './types';
@@ -225,6 +225,7 @@ export async function sessionTeamOptions(id:number,token:string):Promise<Session
 
 /** Only organizers are authorized by the backend. GET is a preview; POST persists team assignment. */
 export async function suggestSessionTeams(id:number,token:string,source:'AUTO'|'FORM'|'EXCEL_POINTS'|'RANDOM'|'TOP_BOTTOM'):Promise<SessionTeamSuggestion>{
+ if(TUTORIAL&&Number.isSafeInteger(id))return demoTeamSuggestion(id,source);
  if(!Number.isSafeInteger(id)||id<=0||!token||DEMO_MODE)throw Error('Inicia sessão para consultar equipas.');
  return request<SessionTeamSuggestion>(`/api/sessions/${id}/teams/suggestion?source=${source}`,{token});
 }
@@ -234,6 +235,7 @@ export async function shareSessionTeams(id:number,token:string):Promise<{session
  return request<{sessionId:number;token:string;path:string}>(`/api/sessions/${id}/teams/share`,{token,method:'POST',body:{}});
 }
 export async function confirmSessionTeams(id:number,token:string,source:'AUTO'|'FORM'|'EXCEL_POINTS'|'RANDOM'|'TOP_BOTTOM',preview?:SessionTeamSuggestion):Promise<SessionTeamSuggestion>{
+ if(TUTORIAL&&Number.isSafeInteger(id))return demoConfirmTeams(id,source);
  if(!Number.isSafeInteger(id)||id<=0||!token||DEMO_MODE)throw Error('Inicia sessão para confirmar equipas.');
  return request<SessionTeamSuggestion>(`/api/sessions/${id}/teams/confirm?source=${source}`,{
   token,method:'POST',...(source==='RANDOM'?{body:{teamA:preview?.teamA.map(p=>p.username)??[],teamB:preview?.teamB.map(p=>p.username)??[]}}:{})

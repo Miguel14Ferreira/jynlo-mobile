@@ -1,5 +1,5 @@
 import {DEMO_MODE,TUTORIAL,request} from './api';
-import {TUTORIAL_DONE_ID,TUTORIAL_GAME_ID,demoCreatorOf} from './demo';
+import {TUTORIAL_DONE_ID,TUTORIAL_GAME_ID,TUTORIAL_TEAMS_ID,demoCreatorOf} from './demo';
 
 export type PaymentMethod='MBWAY'|'IN_PERSON'|'ONLINE'|'TRANSFER';
 export interface SessionPaymentPlayer{username:string;profilePicUrl:string|null;claimedAt:string|null;confirmedAt:string|null;displayName?:string|null;guest?:boolean;
@@ -35,7 +35,7 @@ const tutorialPaid=new Set<number>();
 let tutorialReminder:string|null=null;
 export function tutorialPayments(id:number):SessionPayments{
  const now=Date.now(),iso=(ms:number)=>new Date(ms).toISOString();
- const creator=demoCreatorOf(id);
+ const creator=demoCreatorOf(id)??(id===TUTORIAL_TEAMS_ID?'Miguel':null);
  if(creator){
   const m=tutorialMethods.get(id);
   return {priceAmount:3,organiser:true,method:m?.method??'ONLINE',mbwayPhone:m?.phone??null,me:null,confirmedCount:0,playerCount:1,

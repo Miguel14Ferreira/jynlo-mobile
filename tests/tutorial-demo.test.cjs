@@ -30,3 +30,11 @@ test('tutorial flag needs the isolated demo build and never a real API',()=>{
  // Tutorial payments are automatic (in the app) and never open Stripe.
  assert.match(pay,/tutorialPaid\.add\(base\(id\)\?id:id\),\{url:''\}/);
 });
+
+test('tutorial teams use the community results, only in the tutorial build',()=>{
+ const demo=read('src/lib/demo.ts');
+ assert.match(demo,/export function demoTeamSuggestion\(id:number,source:string\):SessionTeamSuggestion\{\n  if\(!TUTORIAL_DEMO\)throw/);
+ const api=read('src/lib/api.ts');
+ assert.match(api,/if\(TUTORIAL&&Number\.isSafeInteger\(id\)\)return demoTeamSuggestion\(id,source\);/);
+ assert.match(api,/if\(TUTORIAL&&Number\.isSafeInteger\(id\)\)return demoConfirmTeams\(id,source\);/);
+});

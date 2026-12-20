@@ -7,6 +7,10 @@ on:
         description: "Reuse the tutorial APK from an earlier run of this workflow (run id); empty = build"
         required: false
         default: ""
+      parts:
+        description: "Parts to record (1-5)"
+        required: false
+        default: "1 2 3 4 5"
 permissions:
   contents: read
   actions: read
@@ -103,6 +107,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           TUTORIAL_APK: ${{ runner.temp }}/apk/app-release.apk
+          TUTORIAL_PARTS: ${{ inputs.parts }}
         with:
           api-level: 34
           arch: x86_64

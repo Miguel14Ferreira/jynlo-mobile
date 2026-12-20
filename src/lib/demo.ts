@@ -1,4 +1,4 @@
-import type { SessionSummary, SessionDetail, SessionParticipant, PublicSessionPreview, SessionFilters, PendingSessionInvite, JoinSessionResponse } from './types';
+import type { SessionSummary, SessionDetail, SessionParticipant, SessionTeamPlayer, SessionTeamSuggestion, PublicSessionPreview, SessionFilters, PendingSessionInvite, JoinSessionResponse } from './types';
 
 const future = (days: number, hour: number) => {
   const d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, 0, 0, 0); return d.toISOString();
@@ -23,12 +23,14 @@ const TUTORIAL_DEMO = process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS === '1' && proce
 export const TUTORIAL_GAME_ID = 900077;
 export const TUTORIAL_LIVE_ID = 900078;
 export const TUTORIAL_DONE_ID = 900079;
+export const TUTORIAL_TEAMS_ID = 900080;
 const TUTORIAL_PLAYERS = ['Rui','Bruno','Diogo','Hugo','Nuno','Filipe','Ricardo','Marco','Pedro'];
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60000).toISOString();
-if (TUTORIAL_DEMO) for (const [id, gameDate] of [[TUTORIAL_GAME_ID, future(1, 21)], [TUTORIAL_LIVE_ID, minutesAgo(15)], [TUTORIAL_DONE_ID, minutesAgo(26 * 60)]] as const)
+if (TUTORIAL_DEMO) for (const [id, gameDate] of [[TUTORIAL_GAME_ID, future(1, 21)], [TUTORIAL_LIVE_ID, minutesAgo(15)], [TUTORIAL_DONE_ID, minutesAgo(26 * 60)], [TUTORIAL_TEAMS_ID, future(1, 21)]] as const)
   SEED.push({ id, sport: 'Futsal', city: 'Lisboa', gameDate, distanceKm: 1.2, participantCount: 10, maxParticipants: 10,
     priceAmount: 3, privateGame: true, status: 'OPEN' });
-const tutorialGame = (id: number) => id === TUTORIAL_GAME_ID || id === TUTORIAL_LIVE_ID || id === TUTORIAL_DONE_ID;
+const tutorialGame = (id: number) => id === TUTORIAL_GAME_ID || id === TUTORIAL_LIVE_ID || id === TUTORIAL_DONE_ID || id === TUTORIAL_TEAMS_ID;
+const tutorialOrganised = (id: number) => id === TUTORIAL_DONE_ID || id === TUTORIAL_TEAMS_ID;
 const created = new Map<number, {creator:string;address:string}>();
 let nextCreatedId = 900100;
 const joined = new Map<number, Set<string>>();
@@ -41,7 +43,7 @@ const cancelled = new Set<number>();
 let nextInviteId = 990001;
 function demoNames(id: number): string[] {
   // Fictitious first names: demo builds never show or contact real people.
-  const base = created.has(id) ? [] : id === TUTORIAL_DONE_ID ? ['Miguel', ...TUTORIAL_PLAYERS] : tutorialGame(id) ? TUTORIAL_PLAYERS : id === 900005 ? ['Tiago'] : [
+  const base = created.has(id) ? [] : tutorialOrganised(id) ? ['Miguel', ...TUTORIAL_PLAYERS] : tutorialGame(id) ? TUTORIAL_PLAYERS : id === 900005 ? ['Tiago'] : [
     'Marco','Rui','Bruno','Diogo','Hugo',
     ...(id === 900002 ? ['Nuno','Filipe','Ricardo'] : []),
     ...(id === 900003 ? ['Nuno','Filipe'] : [])
@@ -69,8 +71,8 @@ export const demoPreview = (id:number): PublicSessionPreview => {
     priceAmount:s.priceAmount,status:s.status,gamePhoto:null,venueName:null,address:null};
 };
 export const demoDetail = (id:number,username:string):SessionDetail => {
-  const s=current(id,username);return {...s, creatorUsername:created.get(id)?.creator??(id===TUTORIAL_DONE_ID?'Miguel':tutorialGame(id)?'Rui':id===900005?'Tiago':'Marco'),
-    ...(created.has(id)||tutorialGame(id)?{paymentMethod:'ONLINE' as const}:{}),
+  const s=current(id,username);return {...s, creatorUsername:created.get(id)?.creator??(tutorialOrganised(id)?'Miguel':tutorialGame(id)?'Rui':id===900005?'Tiago':'Marco'),
+    ...(created.has(id)||tutorialGame(id)?{paymentMethod:'ONLINE' as const,teamBalanceSupported:true}:{}),
     joined:Boolean(s.joinedByViewer),waitlisted:Boolean(s.waitlistedByViewer),
     waitlistPosition:username&&waitlisted.get(id)?.includes(username)?waitlisted.get(id)!.indexOf(username)+1:null,
     address:created.get(id)?.address??(tutorialGame(id)?'Pavilhão do Colégio Pio, Lisboa':'Pavilhão do Bairro, Lisboa'),
@@ -78,8 +80,28 @@ export const demoDetail = (id:number,username:string):SessionDetail => {
     canSeeExactAddress:Boolean(s.joinedByViewer),gamePhoto:null,minParticipants:6};
 };
 export const demoParticipants = (id:number):SessionParticipant[] => demoNames(id).map((name,index)=>({
-  id:index+1,username:name,joinedAt:new Date().toISOString(),attendanceStatus:'PENDING'}
+  id:index+1,username:name,joinedAt:new Date().toISOString(),attendanceStatus:'PENDING',
+  ...(confirmedTeams.has(id)?{teamCode:confirmedTeams.get(id)!.teamA.some(p=>p.username===name)?'A' as const:'B' as const}:{})}
 ));
+/** Tutorial build: teams balanced from fictitious community results (wins, goals). */
+const confirmedTeams=new Map<number,SessionTeamSuggestion>();
+const TUTORIAL_FORM:Record<string,[number,number,number]>={Miguel:[14,9,11],Rui:[15,10,7],Bruno:[13,6,9],Diogo:[12,7,4],Hugo:[10,4,6],
+  Nuno:[14,8,12],Filipe:[11,5,3],Ricardo:[9,4,5],Marco:[15,11,14],Pedro:[12,6,8]};
+export function demoTeamSuggestion(id:number,source:string):SessionTeamSuggestion{
+  if(!TUTORIAL_DEMO)throw new Error('Inicia sessão para consultar equipas.');
+  const player=(username:string)=>{const [games,wins,goals]=TUTORIAL_FORM[username]??[0,0,0];
+    return {username,strengthScore:source==='RANDOM'?0:Math.round((wins/Math.max(games,1)*60+goals/Math.max(games,1)*40)*10)/10,
+      statsAvailable:source!=='RANDOM'&&games>0,games,wins,goals,assists:0};};
+  const all=demoNames(id).map(player).sort((a,b)=>b.strengthScore-a.strengthScore);
+  // Snake draft (A B B A A B B A …) keeps both sides close.
+  const teamA:SessionTeamPlayer[]=[],teamB:SessionTeamPlayer[]=[];
+  all.forEach((p,i)=>([0,3].includes(i%4)?teamA:teamB).push(p));
+  const sum=(t:SessionTeamPlayer[])=>Math.round(t.reduce((n,p)=>n+p.strengthScore,0)*10)/10;
+  return {teamA,teamB,teamAScore:sum(teamA),teamBScore:sum(teamB),playersWithStats:all.filter(p=>p.statsAvailable).length,totalPlayers:all.length};
+}
+export function demoConfirmTeams(id:number,source:string):SessionTeamSuggestion{
+  const s=demoTeamSuggestion(id,source);confirmedTeams.set(id,s);return s;
+}
 export const demoJoin = (id:number,username:string):JoinSessionResponse => {
   const s=current(id,username);
   if(s.joinedByViewer)return {state:'PARTICIPANT',waitlistPosition:null};

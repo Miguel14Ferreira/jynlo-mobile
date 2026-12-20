@@ -91,7 +91,10 @@ scroll_top() { for i in 1 2 3 4 5; do adb shell input swipe 540 500 540 1500 250
 clear_dialog() { dump; if grep -q 'android:id/button1' /tmp/ui.xml; then echo '::warning::Dialog open:'; grep -o 'text="[^"]*"' /tmp/ui.xml | head -5; tap_btn 'OK|Ok'; sleep 2; fi; }
 scroll_to() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q -E "$1" /tmp/ui.xml && return 0; adb shell input swipe 540 1350 540 800 900; sleep 1.5; done; echo "::warning::Not seen: $1"; }
 
+PARTS="${TUTORIAL_PARTS:-1 2 3 4 5}"
+want() { case " $PARTS " in *" $1 "*) return 0;; *) return 1;; esac; }
 # ---------- Part 1: the organiser creates the game in the community ----------
+if want 1; then
 open_link 'jynlo://communities/77'; sleep 8
 rec_start part1
 shot 01-community 3
@@ -126,16 +129,20 @@ shot 10-game 3
 adb shell input swipe 540 1350 540 750 900; sleep 2
 shot 11-game-scroll 3
 rec_stop part1b
+fi
 
 # ---------- Part 2: player with an account, before the game ----------
+if want 2; then
 clear_dialog; open_link 'jynlo://sessions/900077'; sleep 8
 rec_start part2
 shot 20-before 3
 scroll_to 'aparece quando o jogo começar'; adb shell input swipe 540 1300 540 800 900; sleep 2
 shot 21-before-pay 4
 rec_stop part2
+fi
 
 # ---------- Part 3: during the game the pay button appears ----------
+if want 3; then
 clear_dialog; open_link 'jynlo://sessions/900078'; sleep 8
 rec_start part3
 shot 30-during 3
@@ -144,8 +151,10 @@ shot 31-during-pay 3
 tap_re 'Pagar .* na app ↗'; sleep 4
 shot 32-paid 4
 rec_stop part3
+fi
 
 # ---------- Part 4: after the game, the organiser sees who paid ----------
+if want 4; then
 clear_dialog; open_link 'jynlo://sessions/900079'; sleep 8
 rec_start part4
 shot 40-after 3
@@ -157,6 +166,26 @@ shot 42-after-list2 3
 scroll_tap 'Lembrar quem falta \(1\)'; sleep 3
 shot 43-reminded 4
 rec_stop part4
+fi
+
+# ---------- Part 5: before the game, the organiser makes balanced teams ----------
+if want 5; then
+clear_dialog; open_link 'jynlo://sessions/900080'; sleep 8
+rec_start part5
+shot 50-teams-game 3
+scroll_tap 'Fazer equipas'; sleep 4
+shot 51-teams-editor 3
+scroll_tap 'Equilibrar equipas'; sleep 2
+scroll_tap 'Pré-visualizar equipas'; sleep 4
+shot 52-teams-preview 3
+adb shell input swipe 540 1300 540 800 900; sleep 3
+shot 53-teams-preview2 3
+scroll_tap 'Confirmar distribuição de equipas'; sleep 5
+scroll_top; sleep 1
+scroll_to 'EQUIPAS CONFIRMADAS'; adb shell input swipe 540 1200 540 900 700; sleep 2
+shot 54-teams-confirmed 4
+rec_stop part5
+fi
 
 echo '=====LOGCAT====='
 adb logcat -d | grep -E 'FATAL|AndroidRuntime|ReactNativeJS' | tail -60 || true
@@ -164,7 +193,7 @@ echo '=====END LOGCAT====='
 
 # Small copies to print in the log (artifact downloads are not reachable from every review environment).
 for f in "$OUT"/*.png; do ffmpeg -loglevel error -y -i "$f" -vf scale=360:-2 -q:v 5 "${f%.png}.jpg"; done
-for p in part1 part1b part2 part3 part4; do
+for p in part1 part1b part2 part3 part4 part5; do
   [ -s "$OUT/$p.mp4" ] && ffmpeg -loglevel error -y -i "$OUT/$p.mp4" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -an "$OUT/$p-small.mp4"
 done
 ls -la "$OUT"
