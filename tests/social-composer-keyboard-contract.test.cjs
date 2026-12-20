@@ -16,11 +16,13 @@ test('separate post and Story editors scroll their focused fields above keyboard
  assert.match(source,/<ScrollView ref=\{storyComposerScrollRef\}/);
  assert.match(source,/keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"/);
 });
-test('lower post and Story text fields explicitly scroll into view on focus',()=>{
- for(const name of ['composerText','composerLocation']){
+test('lower post and Story text fields explicitly scroll into view on focus (the place is searched full screen)',()=>{
+ assert.match(source,/setLocationPicker\('post'\)/);
+ assert.match(source,/setLocationPicker\('story'\)/);
+ for(const name of ['composerText']){
    assert.match(source,new RegExp('<TextInput onFocus=\\{event=>scrollComposerInput\\(\\\'post\\\',event\\.target\\)\\}[^>]*value=\\{'+name+'\\}'));
  }
- for(const name of ['storyCaption','storyLocation','storyTags','storyFriendSearch']){
+ for(const name of ['storyCaption','storyTags','storyFriendSearch']){
    assert.match(source,new RegExp('<TextInput onFocus=\\{event=>scrollComposerInput\\(\\\'story\\\',event\\.target\\)\\}[^>]*value=\\{'+name+'\\}'));
  }
 });

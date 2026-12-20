@@ -54,6 +54,8 @@ import {C,MobileTheme} from '../../src/lib/theme';
 import PostEditSheet from '../../src/components/PostEditSheet';
 import {JynloIcon} from '../../src/components/JynloIcon';
 import StoryTextPlacement from '../../src/components/StoryTextPlacement';
+import LocationPickerModal from '../../src/components/LocationPickerModal';
+import {openPlace} from '../../src/lib/open-place';
 import StoryDetailsView from '../../src/components/StoryDetailsView';
 import {storyMetadataReservedHeight} from '../../src/lib/story-sticker-bounds.cjs';
 import PostAlbumCarousel from '../../src/components/PostAlbumCarousel';
@@ -365,6 +367,7 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
           onOpenGame={sessionId=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/sessions/[id]',params:{id:String(sessionId)}});}}}
           onOpenProfile={profile=>{if(!submittingStory.current){pauseProgress();onClose();router.push({pathname:'/social/[username]',params:{username:profile}});}}}/>
         <StoryDetailsView locationLabel={story.locationLabel} taggedUsernames={story.taggedUsernames} showTime={story.showTime===true} createdAt={story.createdAt}
+         onOpenLocation={label=>{pauseProgress();openPlace(label,()=>setPaused(false));}}
          onOpenProfile={profile=>{
           if(!submittingStory.current){
            pauseProgress();onClose();
@@ -396,7 +399,7 @@ function StoryViewer({group,groups,onClose,onDeleted,onUpdated,token,username}:{
         {story.video?<Pressable accessibilityRole="button" accessibilityLabel={storyMuted?t('Ativar som do vídeo'):t('Silenciar vídeo')} onPress={()=>setStoryMuted(v=>!v)} style={styles.storyEngagementAction}>
           <JynloIcon name={storyMuted?'volume-off':'volume'} color={WHITE} size={21}/>
         </Pressable>:null}
-        <Pressable accessibilityRole="button" accessibilityLabel={story.likedByMe?t('Retirar gosto da Story'):t('Gostar da Story')} disabled={storyBusy} onPress={()=>void toggleLike()} style={styles.storyEngagementAction}>
+        <Pressable accessibilityRole="button" accessibilityLabel={story.likedByMe?t('Retirar gosto da Story'):t('Gostar da Story')} disabled={storyBusy} onPress={()=>void toggleLike()} style={[styles.storyEngagementAction,styles.storyActionWithIcon]}>
           <JynloIcon name="like" size={20} color={story.likedByMe?tc('#FF778C'):WHITE} active={story.likedByMe}/><Text style={styles.storyEngagementText}>{story.likeCount||0}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Partilhar Story')} disabled={storyBusy} onPress={()=>void shareStory()} style={[styles.storyEngagementAction,styles.storyActionWithIcon]}><JynloIcon name="share" color={WHITE} size={21}/></Pressable>
@@ -522,6 +525,8 @@ export default function JynloFeedHome(){
   const [loading,setLoading]=useState(false),[error,setError]=useState('');
   const [storyViewer,setStoryViewer]=useState<StoriesGroup|null>(null);
   const [storySheet,setStorySheet]=useState<'text'|'stickers'|'more'|null>(null);
+  /** Place search opens full screen (field at the top, suggestions below), never hidden by the keyboard. */
+  const [locationPicker,setLocationPicker]=useState<'post'|'story'|null>(null);
   const [storyComposer,setStoryComposer]=useState(false),[storyCaption,setStoryCaption]=useState('');
   useEffect(()=>{if(!storyComposer)setStorySheet(null);},[storyComposer]);
   const [storyLocation,setStoryLocation]=useState(''),[storyTags,setStoryTags]=useState('');
@@ -1577,7 +1582,8 @@ export default function JynloFeedHome(){
         
         {auth.token?<Pressable onPress={()=>openPostMenu(item)} accessibilityRole="button" accessibilityLabel={t('Opções desta publicação')} disabled={busyPost!==null} hitSlop={8} style={{paddingHorizontal:8,minHeight:40,justifyContent:'center'}}><JynloIcon name="more" color={MUTED} size={24}/></Pressable>:null}</View>
       {item.type!=='POST'&&item.content?<Text style={styles.postBody}>{item.content}</Text>:null}
-      {item.type==='POST'&&item.location?.trim()?<View style={{flexDirection:'row',alignItems:'center',gap:5}}><JynloIcon name="location" color={MUTED} size={15}/><Text style={styles.postMeta}>{item.location.trim()}</Text></View>:null}
+      {item.type==='POST'&&item.location?.trim()?<Pressable accessibilityRole="button" accessibilityLabel={t('Ver local {v}',{v:item.location.trim()})} hitSlop={6}
+        onPress={()=>openPlace(item.location!.trim())} style={{flexDirection:'row',alignItems:'center',gap:5,alignSelf:'flex-start'}}><JynloIcon name="location" color={MUTED} size={15}/><Text style={styles.postMeta}>{item.location.trim()}</Text></Pressable>:null}
       {album.length?<View style={{marginHorizontal:screenWidth<360?-12:-16}}><PostAlbumCarousel items={album} onExpand={setExpandedPostImage}
         onDoubleTap={item.type==='POST'&&auth.token?()=>{if(!item.likedByMe)void toggleLike(item);}:undefined}
         renderVideo={uri=><MediaVideo uri={uri}/>}/></View>:null}
@@ -1918,18 +1924,12 @@ export default function JynloFeedHome(){
           </View>:null}
 
           {postDestination?<Text style={styles.storiesIntro}>{postDestination.kind==='community'?t('Vai aparecer no feed da comunidade {v}, só para os membros.',{v:postDestination.name}):t('Vai aparecer no feed da equipa {v}, só para os membros.',{v:postDestination.name})}</Text>:<>
-          <TextInput onFocus={event=>scrollComposerInput('post',event.target)} style={styles.storyCaptionInput} value={composerLocation} onChangeText={value=>{composerLocationRef.current=value;setComposerLocation(value);setVerifiedPostPlace('');setPostPlaceOptions([]);}} placeholder={t('Adicionar localização (opcional)')} accessibilityLabel={t('Localização da publicação')} placeholderTextColor={MUTED} maxLength={160}/>
-          {postPlaceLoading?<Text style={styles.storiesIntro}>{t('A procurar localizações…')}</Text>:null}
-          {postPlaceOptions.map(place=><Pressable key={place.id} accessibilityRole="button"
-            accessibilityLabel={t('Escolher localização {v}',{v:socialPlaceLabel(place)})} disabled={publishing}
-            onPress={()=>{const label=socialPlaceLabel(place);composerLocationRef.current=label;
-              setComposerLocation(label);setVerifiedPostPlace(label);setPostPlaceOptions([]);}}
-            style={styles.storyFriendOption}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Localização da publicação')} disabled={publishing}
+            onPress={()=>{Keyboard.dismiss();setLocationPicker('post');}} style={styles.storyFriendOption}>
             <JynloIcon name="location" size={18} color={TEAL}/>
-            <View style={{flex:1}}><Text style={styles.storyFriendName}>{place.label}</Text>
-              <Text style={styles.storiesIntro}>{place.subtitle}</Text></View>
-          </Pressable>)}
-          {composerLocation.trim()&&!verifiedPostPlace&&!postPlaceLoading&&postPlaceOptions.length===0?
+            <Text style={[styles.storyFriendName,{flex:1}]} numberOfLines={1}>{composerLocation.trim()||t('Adicionar localização (opcional)')}</Text>
+          </Pressable>
+          {composerLocation.trim()&&!verifiedPostPlace&&!postPlaceLoading?
             <Text style={styles.storiesIntro}>{t('Seleciona uma localização real nas sugestões para publicar.')}</Text>:null}
           </>}
 
@@ -1938,6 +1938,13 @@ export default function JynloFeedHome(){
         {publishing?<Text accessibilityLiveRegion="polite" style={styles.publishProgressHint}>{t('A enviar para a Jynlo. Mantém este ecrã aberto; a publicação só será confirmada quando o servidor responder.')}</Text>:null}
         </KeyboardFrame>
       </SafeAreaView>
+      <LocationPickerModal visible={locationPicker==='post'} value={composerLocation} loading={postPlaceLoading}
+        options={postPlaceOptions} verified={Boolean(verifiedPostPlace)&&verifiedPostPlace===composerLocation.trim()}
+        onChangeText={value=>{composerLocationRef.current=value;setComposerLocation(value);setVerifiedPostPlace('');setPostPlaceOptions([]);}}
+        onPick={place=>{const label=socialPlaceLabel(place);composerLocationRef.current=label;
+          setComposerLocation(label);setVerifiedPostPlace(label);setPostPlaceOptions([]);setLocationPicker(null);}}
+        onClear={()=>{composerLocationRef.current='';setComposerLocation('');setVerifiedPostPlace('');setPostPlaceOptions([]);}}
+        onClose={()=>setLocationPicker(null)}/>
     </Modal>
 
     <Modal visible={identityMatches&&storyComposer} animationType="slide" onRequestClose={closeStoryComposer}>
@@ -2097,20 +2104,12 @@ export default function JynloFeedHome(){
             accessibilityLabel={t('Descrição acessível da Story')} placeholderTextColor={MUTED}
             style={styles.storyCaptionInput}/>
           <Text style={styles.countText}>{storyAltText.length}/350</Text>
-          <TextInput onFocus={event=>scrollComposerInput('story',event.target)} value={storyLocation} onChangeText={value=>{storyLocationRef.current=value;setStoryLocation(value);setVerifiedStoryPlace('');setStoryPlaceOptions([]);}}
-            placeholder={t('Adicionar localização (opcional)')} accessibilityLabel={t('Localização da Story')}
-            maxLength={160} placeholderTextColor={MUTED} style={styles.storyCaptionInput}/>
-          {storyPlaceLoading?<Text style={styles.storiesIntro}>{t('A procurar localizações…')}</Text>:null}
-          {storyPlaceOptions.map(place=><Pressable key={place.id} accessibilityRole="button"
-            accessibilityLabel={t('Escolher localização da Story {v}',{v:socialPlaceLabel(place)})} disabled={storyPublishing}
-            onPress={()=>{const label=socialPlaceLabel(place);storyLocationRef.current=label;
-              setStoryLocation(label);setVerifiedStoryPlace(label);setStoryPlaceOptions([]);}}
-            style={styles.storyFriendOption}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Localização da Story')} disabled={storyPublishing}
+            onPress={()=>{Keyboard.dismiss();setLocationPicker('story');}} style={styles.storyFriendOption}>
             <JynloIcon name="location" size={18} color={TEAL}/>
-            <View style={{flex:1}}><Text style={styles.storyFriendName}>{place.label}</Text>
-              <Text style={styles.storiesIntro}>{place.subtitle}</Text></View>
-          </Pressable>)}
-          {storyLocation.trim()&&!verifiedStoryPlace&&!storyPlaceLoading&&storyPlaceOptions.length===0?
+            <Text style={[styles.storyFriendName,{flex:1}]} numberOfLines={1}>{storyLocation.trim()||t('Adicionar localização (opcional)')}</Text>
+          </Pressable>
+          {storyLocation.trim()&&!verifiedStoryPlace&&!storyPlaceLoading?
             <Text style={styles.storiesIntro}>{t('Seleciona uma localização real nas sugestões para publicar a Story.')}</Text>:null}
           <TextInput onFocus={event=>scrollComposerInput('story',event.target)} value={storyTags} onChangeText={value=>{storyTagsRef.current=value;setStoryTags(value);}}
             placeholder={t('Identificar contactos: @ana, @joao')} accessibilityLabel={t('Identificar contactos na Story')}
@@ -2164,6 +2163,13 @@ export default function JynloFeedHome(){
         {storyPublishing?<Text accessibilityLiveRegion="polite" style={styles.publishProgressHint}>{t('A enviar para a Jynlo. Não feches este ecrã até receberes a confirmação.')}</Text>:null}
         </KeyboardFrame>
       </SafeAreaView>
+      <LocationPickerModal visible={locationPicker==='story'} value={storyLocation} loading={storyPlaceLoading}
+        options={storyPlaceOptions} verified={Boolean(verifiedStoryPlace)&&verifiedStoryPlace===storyLocation.trim()}
+        onChangeText={value=>{storyLocationRef.current=value;setStoryLocation(value);setVerifiedStoryPlace('');setStoryPlaceOptions([]);}}
+        onPick={place=>{const label=socialPlaceLabel(place);storyLocationRef.current=label;
+          setStoryLocation(label);setVerifiedStoryPlace(label);setStoryPlaceOptions([]);setLocationPicker(null);}}
+        onClear={()=>{storyLocationRef.current='';setStoryLocation('');setVerifiedStoryPlace('');setStoryPlaceOptions([]);}}
+        onClose={()=>setLocationPicker(null)}/>
     </Modal>
   </SafeAreaView>;
 }

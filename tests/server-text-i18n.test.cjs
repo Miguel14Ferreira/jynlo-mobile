@@ -25,3 +25,16 @@ test('«Marcar como lida» on several conversations sends one request, not one p
  const api=fs.readFileSync(path.join(__dirname,'../src/lib/conversation-prefs-api.ts'),'utf8');
  assert.match(api,/'\/api\/messages\/inbox\/read-all'/);
 });
+
+test('Stories: the place opens the map, the place search is full screen and the like button is one row',()=>{
+ const home=fs.readFileSync(path.join(__dirname,'../app/(tabs)/index.tsx'),'utf8');
+ assert.match(home,/onOpenLocation=\{label=>\{pauseProgress\(\);openPlace\(label,\(\)=>setPaused\(false\)\);\}\}/);
+ assert.match(home,/onPress=\{\(\)=>void toggleLike\(\)\} style=\{\[styles\.storyEngagementAction,styles\.storyActionWithIcon\]\}/);
+ assert.match(home,/<LocationPickerModal visible=\{locationPicker==='story'\}/);
+ assert.match(home,/<LocationPickerModal visible=\{locationPicker==='post'\}/);
+ assert.doesNotMatch(home,/accessibilityLabel=\{t\('Localização da Story'\)\}\n\s*maxLength=\{160\}/);
+ const picker=fs.readFileSync(path.join(__dirname,'../src/components/LocationPickerModal.tsx'),'utf8');
+ assert.match(picker,/<TextInput autoFocus/);
+ assert.match(picker,/keyboardShouldPersistTaps="handled"/);
+ const {placeMapsUrl}=(()=>{const src=fs.readFileSync(path.join(__dirname,'../src/lib/open-place.ts'),'utf8');assert.match(src,/google\.com\/maps\/search\/\?api=1&query=/);return {placeMapsUrl:null};})();
+});

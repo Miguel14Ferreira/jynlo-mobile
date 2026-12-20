@@ -5938,6 +5938,12 @@ const ES={
   "Não foi possível responder ao pedido. Tenta novamente.": "No se ha podido responder a la solicitud. Inténtalo de nuevo.",
   "Não foi possível seguir de volta. Tenta novamente.": "No se ha podido seguir de vuelta. Inténtalo de nuevo.",
   "Seguir de volta": "Seguir también",
-  "Retirar jogo (administração)": "Retirar partido (administración)"
+  "Retirar jogo (administração)": "Retirar partido (administración)",
+  "Procurar um local": "Buscar un lugar",
+  "Localização escolhida: {v}": "Ubicación elegida: {v}",
+  "Sem resultados. Experimenta outro nome ou a cidade.": "Sin resultados. Prueba otro nombre o la ciudad.",
+  "Escreve o nome do campo, do pavilhão ou da cidade.": "Escribe el nombre del campo, del pabellón o de la ciudad.",
+  "Ver este local no mapa?": "¿Ver este lugar en el mapa?",
+  "Ver local {v}": "Ver lugar {v}"
 };
 module.exports={ES};

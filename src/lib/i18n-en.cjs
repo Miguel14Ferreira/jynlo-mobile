@@ -5848,6 +5848,12 @@ const EN={
   "Não foi possível responder ao pedido. Tenta novamente.": "Couldn't answer the request. Please try again.",
   "Não foi possível seguir de volta. Tenta novamente.": "Couldn't follow back. Please try again.",
   "Seguir de volta": "Follow back",
-  "Retirar jogo (administração)": "Withdraw game (admin)"
+  "Retirar jogo (administração)": "Withdraw game (admin)",
+  "Procurar um local": "Search for a place",
+  "Localização escolhida: {v}": "Location chosen: {v}",
+  "Sem resultados. Experimenta outro nome ou a cidade.": "No results. Try another name or the city.",
+  "Escreve o nome do campo, do pavilhão ou da cidade.": "Type the name of the pitch, the sports hall or the city.",
+  "Ver este local no mapa?": "See this place on the map?",
+  "Ver local {v}": "See place {v}"
 };
 module.exports={EN};
