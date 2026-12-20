@@ -2,7 +2,8 @@ import {EmptyState} from '../src/components/EmptyState';
 import {tc} from '../src/lib/theme-mode';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {isServerNotificationText} from '../src/lib/server-notification-texts.cjs';
-import {currentLocale,t} from '../src/lib/i18n';
+import {currentLanguage,currentLocale,t} from '../src/lib/i18n';
+import {genericNotificationText,localizeServerText} from '../src/lib/server-text-i18n.cjs';
 import {Alert,Animated,AppState,Modal,PanResponder,Pressable,StyleSheet,Text,View} from 'react-native';
 import type * as NotificationTypes from 'expo-notifications';
 import {getNativeNotifications} from '../src/lib/optional-notifications.cjs';
@@ -24,6 +25,18 @@ import {onUserEvents} from '../src/lib/user-realtime';
 import {sportName} from '../src/lib/sport-names.cjs';
 import {JynloIcon,type JynloIconName} from '../src/components/JynloIcon';
 import {buildSections,notificationKind,shortTime,type NotificationKind,type NotificationRow} from '../src/lib/notification-center.cjs';
+
+/**
+ * The server stores notices in Portuguese. In English or Spanish: our translation when we know the text (names
+ * kept), otherwise the plain text the phone shows for that kind of notice. Chat previews stay as people wrote them.
+ */
+function serverText(n:JynloNotification,part:'subject'|'message'):string{
+ const text=(part==='subject'?n.subject:n.message)||'';
+ if(isServerNotificationText(text))return t(text);
+ const lang=currentLanguage();
+ if(lang==='pt')return text;
+ return localizeServerText(text,lang)??genericNotificationText(n.type,part,lang)??text;
+}
 
 export default function NotificationsScreen(){
  const auth=useAuth(),router=useRouter(),isFocused=useIsFocused();
@@ -467,7 +480,7 @@ export default function NotificationsScreen(){
    <Text style={styles.section}>{section.id==='today'?t('HOJE'):section.id==='yesterday'?t('ONTEM'):t('ANTERIORES')}</Text>
    {section.rows.map(row=>{
     const n=row.lead,kind=notificationKind(n.type),tone=TONES[kind],unread=isUnread(row);
-    const subject=isServerNotificationText(n.subject)?t(n.subject):(n.subject||'Jynlo');
+    const subject=serverText(n,'subject')||'Jynlo';
     const title=row.items.length>1&&kind==='chat'?t('{n} mensagens · {who}',{n:row.items.length,who:subject})
      :row.items.length>1?t('{who} e mais {n}',{who:subject,n:row.items.length-1}):subject;
     return <SwipeToDelete key={row.key} open={swiped===row.key} onOpen={()=>setSwiped(row.key)} onClose={()=>setSwiped(s=>s===row.key?null:s)}
@@ -481,7 +494,7 @@ export default function NotificationsScreen(){
         <Text style={[styles.rowTitle,!unread&&styles.rowTitleRead]} numberOfLines={1}>{title}</Text>
         <Text style={styles.time}>{shortTime(n.createdAt,t,currentLocale())}</Text>
        </View>
-       <Text style={[styles.preview,unread&&styles.previewUnread]} numberOfLines={2}>{isServerNotificationText(n.message)?t(n.message):n.message}</Text>
+       <Text style={[styles.preview,unread&&styles.previewUnread]} numberOfLines={2}>{serverText(n,'message')}</Text>
        {n.type==='SOCIAL_FOLLOW_REQUEST'&&n.relatedUsername?<View style={styles.followActions}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Aceitar')} disabled={followBusy!==null} onPress={()=>{void decideFollow(n,true);}} style={[styles.pill,styles.pillOn]}>
          <Text style={styles.pillOnText}>{followBusy===n.id?'…':t('Aceitar')}</Text></Pressable>

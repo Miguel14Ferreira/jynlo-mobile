@@ -16,6 +16,7 @@ let spanish:Readonly<Record<string,string>>|null=null;
 function spanishDictionary(){if(!spanish)spanish=(require('./i18n-es.cjs') as {ES:Readonly<Record<string,string>>}).ES;return spanish;}
 export const t:T=(text,params)=>current==='es'?translate(spanishDictionary(),current,text,params,EN):translate(EN,current,text,params);
 export function currentLocale():string{return localeTag(current);}
+export function currentLanguage():AppLanguage{return current;}
 
 function deviceLocale():string{
  try{return Intl.DateTimeFormat().resolvedOptions().locale||'pt-PT';}catch{return 'pt-PT';}
