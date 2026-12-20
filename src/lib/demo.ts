@@ -19,23 +19,29 @@ const SEED: SessionSummary[] = [
 ];
 /** Tutorial video build: a fictitious «Colegio Pio» futsal game and games created only in memory. */
 const TUTORIAL_DEMO = process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS === '1' && process.env.EXPO_PUBLIC_JYNLO_TUTORIAL === '1';
+/** Before (tomorrow), during (started 15 minutes ago) and after (played yesterday, organised by the viewer). */
 export const TUTORIAL_GAME_ID = 900077;
+export const TUTORIAL_LIVE_ID = 900078;
+export const TUTORIAL_DONE_ID = 900079;
 const TUTORIAL_PLAYERS = ['Rui','Bruno','Diogo','Hugo','Nuno','Filipe','Ricardo','Marco','Pedro'];
-if (TUTORIAL_DEMO) SEED.push({ id: TUTORIAL_GAME_ID, sport: 'Futsal', city: 'Lisboa', gameDate: future(1, 21),
-  distanceKm: 1.2, participantCount: 10, maxParticipants: 10, priceAmount: 3, privateGame: true, status: 'OPEN' });
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60000).toISOString();
+if (TUTORIAL_DEMO) for (const [id, gameDate] of [[TUTORIAL_GAME_ID, future(1, 21)], [TUTORIAL_LIVE_ID, minutesAgo(15)], [TUTORIAL_DONE_ID, minutesAgo(26 * 60)]] as const)
+  SEED.push({ id, sport: 'Futsal', city: 'Lisboa', gameDate, distanceKm: 1.2, participantCount: 10, maxParticipants: 10,
+    priceAmount: 3, privateGame: true, status: 'OPEN' });
+const tutorialGame = (id: number) => id === TUTORIAL_GAME_ID || id === TUTORIAL_LIVE_ID || id === TUTORIAL_DONE_ID;
 const created = new Map<number, {creator:string;address:string}>();
 let nextCreatedId = 900100;
 const joined = new Map<number, Set<string>>();
 // Store screenshots: the demo player is already in the first game, as a real player would be.
 if (process.env.EXPO_PUBLIC_JYNLO_STORE_SHOTS === '1') joined.set(900001, new Set(['Tiago','Pedro','André','João']));
-if (TUTORIAL_DEMO) joined.set(TUTORIAL_GAME_ID, new Set(['Miguel']));
+if (TUTORIAL_DEMO) { joined.set(TUTORIAL_GAME_ID, new Set(['Miguel'])); joined.set(TUTORIAL_LIVE_ID, new Set(['Miguel'])); }
 const waitlisted = new Map<number, string[]>();
 const invites: (PendingSessionInvite & {username:string})[] = [];
 const cancelled = new Set<number>();
 let nextInviteId = 990001;
 function demoNames(id: number): string[] {
   // Fictitious first names: demo builds never show or contact real people.
-  const base = created.has(id) ? [] : id === TUTORIAL_GAME_ID ? TUTORIAL_PLAYERS : id === 900005 ? ['Tiago'] : [
+  const base = created.has(id) ? [] : id === TUTORIAL_DONE_ID ? ['Miguel', ...TUTORIAL_PLAYERS] : tutorialGame(id) ? TUTORIAL_PLAYERS : id === 900005 ? ['Tiago'] : [
     'Marco','Rui','Bruno','Diogo','Hugo',
     ...(id === 900002 ? ['Nuno','Filipe','Ricardo'] : []),
     ...(id === 900003 ? ['Nuno','Filipe'] : [])
@@ -63,10 +69,11 @@ export const demoPreview = (id:number): PublicSessionPreview => {
     priceAmount:s.priceAmount,status:s.status,gamePhoto:null,venueName:null,address:null};
 };
 export const demoDetail = (id:number,username:string):SessionDetail => {
-  const s=current(id,username);return {...s, creatorUsername:created.get(id)?.creator??(id===TUTORIAL_GAME_ID?'Rui':id===900005?'Tiago':'Marco'),
+  const s=current(id,username);return {...s, creatorUsername:created.get(id)?.creator??(id===TUTORIAL_DONE_ID?'Miguel':tutorialGame(id)?'Rui':id===900005?'Tiago':'Marco'),
+    ...(created.has(id)||tutorialGame(id)?{paymentMethod:'ONLINE' as const}:{}),
     joined:Boolean(s.joinedByViewer),waitlisted:Boolean(s.waitlistedByViewer),
     waitlistPosition:username&&waitlisted.get(id)?.includes(username)?waitlisted.get(id)!.indexOf(username)+1:null,
-    address:created.get(id)?.address??(id===TUTORIAL_GAME_ID?'Pavilhão do Colégio Pio, Lisboa':'Pavilhão do Bairro, Lisboa'),
+    address:created.get(id)?.address??(tutorialGame(id)?'Pavilhão do Colégio Pio, Lisboa':'Pavilhão do Bairro, Lisboa'),
     meetingPointInstructions:'Entrada principal, 10 minutos antes',
     canSeeExactAddress:Boolean(s.joinedByViewer),gamePhoto:null,minParticipants:6};
 };

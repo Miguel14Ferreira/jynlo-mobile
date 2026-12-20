@@ -81,6 +81,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
     return;
    }
    if(link?.url?.startsWith('https://')){awaitingReturn.current=true;await Linking.openURL(link.url);}
+   else{const fresh=await sessionPayments(sessionId,token);apply(fresh);}
   }catch(e){setError(e instanceof Error&&e.message?e.message:t('Não foi possível abrir o pagamento. Tenta outra vez.'));}
   finally{setBusy(false);}
  }

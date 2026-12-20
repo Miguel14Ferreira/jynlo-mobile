@@ -25,7 +25,8 @@ test('tutorial flag needs the isolated demo build and never a real API',()=>{
  const demo=read('src/lib/demo.ts');
  assert.match(demo,/if\(!TUTORIAL_DEMO\)throw new Error/);
  const pay=read('src/lib/session-payments-api.ts');
- for(const fn of ['sessionPayments','setPaymentMethod','claimPayment'])
+ for(const fn of ['sessionPayments','setPaymentMethod','claimPayment','startOnlinePayment','onlinePaymentStatus','freeGameProgress','remindUnpaid'])
   assert.match(pay,new RegExp('export const '+fn+'=[^\\n]*\\n?[^\\n]*DEMO_MODE&&TUTORIAL'),fn);
- assert.match(pay,/FICTITIOUS_MBWAY='900000000'/);
+ // Tutorial payments are automatic (in the app) and never open Stripe.
+ assert.match(pay,/tutorialPaid\.add\(base\(id\)\?id:id\),\{url:''\}/);
 });

@@ -67,49 +67,82 @@ hide_kb() { adb shell input keyevent 111; sleep 1; }   # ESC closes the keyboard
 rec_start() { adb shell "screenrecord --size 720x1280 --bit-rate 5000000 --time-limit 175 /sdcard/$1.mp4" & REC_PID=$!; sleep 2; }
 rec_stop() { sleep 2; adb shell pkill -INT screenrecord || true; wait $REC_PID 2>/dev/null || true; sleep 3; adb pull "/sdcard/$1.mp4" "$OUT/$1.mp4" || true; }
 
-# ---------- Part 1: create the game in the community ----------
+# Taps an Android dialog button (never the screen title with the same words).
+tap_btn() {
+  dump
+  xy=$(python3 - "$1" <<'PY'
+import re,sys
+x=open('/tmp/ui.xml',encoding='utf-8').read();pat=re.compile(sys.argv[1],re.I)
+for n in re.findall(r'<node[^>]*>',x):
+    t=re.search(r' text="([^"]*)"',n)
+    if 'android.widget.Button' in n and t and pat.fullmatch(t.group(1)):
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n);print('%d %d'%((int(b[1])+int(b[3]))//2,(int(b[2])+int(b[4]))//2));break
+PY
+)
+  if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap button '$1' at $xy"; else echo "::warning::No dialog button '$1'"; fi
+}
+scroll_to() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q -E "$1" /tmp/ui.xml && return 0; adb shell input swipe 540 1350 540 800 900; sleep 1.5; done; echo "::warning::Not seen: $1"; }
+
+# ---------- Part 1: the organiser creates the game in the community ----------
 open_link 'jynlo://communities/77'; sleep 8
 rec_start part1
-shot 01-community 2
-scroll_tap 'Criar jogo nesta comunidade' ; sleep 6
-shot 02-step1 1
-tap_re 'Continuar'; sleep 4
-shot 03-step2 1
+shot 01-community 3
+scroll_tap 'Criar jogo nesta comunidade'; sleep 5
+shot 02-step1 2
+scroll_tap 'Continuar'; sleep 4
+shot 03-step2 2
 tap_re 'Amanhã'; sleep 2
 tap_re '21:00'; sleep 2
-shot 04-step2-filled 1
-adb shell input swipe 540 1350 540 650 800; sleep 2
-shot 05-step2-place 1
-tap_re 'Mais opções'; sleep 4
-shot 06-step3 1
-tap_re 'Preço por participante \(€\)'; sleep 1
-adb shell input keyevent 67; type_text '3'; hide_kb
-tap_re 'MB WAY \(fora da app\)'; sleep 2
-tap_re 'Número MB WAY'; sleep 1
-type_text '900000000'; hide_kb
-shot 07-step3-price 1
+shot 04-step2-filled 2
+scroll_to 'Pavilhão do Colégio Pio'; sleep 1
+shot 05-step2-place 2
+scroll_tap 'Mais opções'; sleep 4
+shot 06-step3 2
+scroll_tap 'Preço por participante \(€\)'; sleep 1
+adb shell input keyevent 123; adb shell input keyevent 67 67 67 67; type_text '3'; hide_kb
+scroll_tap 'Na app \(MB WAY ou cartão\)'; sleep 2
+adb shell input swipe 540 1300 540 900 800; sleep 2
+shot 07-step3-online 3
 scroll_tap 'Continuar'; sleep 4
-shot 08-step4 1
+shot 08-step4 3
 scroll_tap 'Confirmar e criar jogo'; sleep 3
-shot 09-confirm 1
-tap_re 'Criar jogo'; sleep 7
-shot 10-game 1
-adb shell input swipe 540 1350 540 650 800; sleep 2
-shot 11-game-scroll 1
-scroll_tap 'Registar pagamentos \(opcional\)|Ver pagamentos'; sleep 3
-adb shell input swipe 540 1350 540 750 800; sleep 2
-shot 12-game-payments 2
+shot 09-confirm 3
+tap_btn 'Criar jogo'; sleep 7
+shot 10-game 3
+adb shell input swipe 540 1350 540 750 900; sleep 2
+shot 11-game-scroll 3
 rec_stop part1
 
-# ---------- Part 2: how a player pays ----------
+# ---------- Part 2: player with an account, before the game ----------
 open_link 'jynlo://sessions/900077'; sleep 8
 rec_start part2
-shot 20-player-game 2
-for i in 1 2 3 4 5 6; do dump; grep -q 'Já paguei' /tmp/ui.xml && break; adb shell input swipe 540 1350 540 800 900; sleep 2; done
-shot 21-player-payments 3
-tap_re 'Já paguei'; sleep 4
-shot 22-player-claimed 3
+shot 20-before 3
+scroll_to 'aparece quando o jogo começar'; sleep 1
+shot 21-before-pay 4
 rec_stop part2
+
+# ---------- Part 3: during the game the pay button appears ----------
+open_link 'jynlo://sessions/900078'; sleep 8
+rec_start part3
+shot 30-during 3
+scroll_to 'na app ↗'; sleep 1
+shot 31-during-pay 3
+tap_re 'Pagar .* na app ↗'; sleep 4
+shot 32-paid 4
+rec_stop part3
+
+# ---------- Part 4: after the game, the organiser sees who paid ----------
+open_link 'jynlo://sessions/900079'; sleep 8
+rec_start part4
+shot 40-after 3
+scroll_tap 'Ver pagamentos|Registar pagamentos \(opcional\)'; sleep 3
+scroll_tap 'Mostrar ▾'; sleep 2
+shot 41-after-list 3
+adb shell input swipe 540 1350 540 750 900; sleep 2
+shot 42-after-list2 3
+scroll_tap 'Lembrar quem falta \(1\)'; sleep 3
+shot 43-reminded 4
+rec_stop part4
 
 echo '=====LOGCAT====='
 adb logcat -d | grep -E 'FATAL|AndroidRuntime|ReactNativeJS' | tail -60 || true
@@ -117,7 +150,7 @@ echo '=====END LOGCAT====='
 
 # Small copies to print in the log (artifact downloads are not reachable from every review environment).
 for f in "$OUT"/*.png; do ffmpeg -loglevel error -y -i "$f" -vf scale=360:-2 -q:v 5 "${f%.png}.jpg"; done
-for p in part1 part2; do
+for p in part1 part2 part3 part4; do
   [ -s "$OUT/$p.mp4" ] && ffmpeg -loglevel error -y -i "$OUT/$p.mp4" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -an "$OUT/$p-small.mp4"
 done
 ls -la "$OUT"
