@@ -52,3 +52,10 @@ test('follow requests are answered on the notice: accept turns it into a new fol
  const api=read('src/lib/profile-privacy-api.ts');
  assert.match(api,/\/api\/profile\/privacy\/me\/requests\/from\/\$\{encodeURIComponent\(username\)\}\/\$\{accept\?'accept':'reject'\}/);
 });
+
+test('administrators can withdraw a game straight from the game summary (no hidden «Gerir» page needed)',()=>{
+ const v=read('src/components/SessionSummaryView.tsx');
+ assert.match(v,/\{onAdminWithdraw&&!owner&&\(s\.status==='OPEN'\|\|s\.status==='FULL'\)\?<Pressable/);
+ assert.match(v,/t\('Retirar jogo \(administração\)'\)/);
+ assert.match(read('app/sessions/[id].tsx'),/onAdminWithdraw=\{isAdmin&&!owner\?withdraw:undefined\}/);
+});

@@ -46,6 +46,8 @@ type Props={
  onShareTeams?:()=>void;
  /** Organiser: remove a player ('m<participantId>' or 'g<guestId>'); the screen asks first. */
  onRemovePlayer?:(key:string,name:string)=>void;
+ /** Administrators: withdraw a game that should not be public (test games, abuse); the screen asks why. */
+ onAdminWithdraw?:()=>void;
  /** Organiser: cancel the game (the screen asks for confirmation). */
  onCancel?:()=>void;
 };
@@ -61,7 +63,7 @@ function payBoxNeeded(pay:{method?:string|null;mbwayPhone?:string|null;organiser
 }
 
 /** The game at a glance. Everything that changes it lives behind "Gerir jogo". */
-export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel,joinFooter,joinBusy}:Props){
+export default function SessionSummaryView({detail:s,participants,guests,waitlist,owner,token,onManage,onShare,onShareTeams,onRemovePlayer,onCancel,onAdminWithdraw,joinFooter,joinBusy}:Props){
  const router=useRouter();
  const me=useAuth().username;
  /** Game-day call through Jynlo (no phone numbers): organiser → any player with an account, player → organiser;
@@ -289,6 +291,10 @@ export default function SessionSummaryView({detail:s,participants,guests,waitlis
    <Button title={full?t('Entrar na lista de espera'):t('Participar')} disabled={!!joinBusy} onPress={()=>onManage('join')}/>
    {joinFooter}
   </View>:<Button secondary title={t('Ver todos os detalhes')} onPress={()=>onManage()}/>}
+
+  {onAdminWithdraw&&!owner&&(s.status==='OPEN'||s.status==='FULL')?<Pressable accessibilityRole="button"
+    accessibilityLabel={t('Retirar jogo (administração)')} onPress={onAdminWithdraw} style={styles.cancelLink}>
+    <Text style={styles.cancelText}>{t('Retirar jogo (administração)')}</Text></Pressable>:null}
 
   {s.joined&&!owner&&s.priceAmount>0&&token?<SessionPaymentsPanel sessionId={s.id} token={token}/>:null}
 

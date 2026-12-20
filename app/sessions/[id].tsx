@@ -695,7 +695,8 @@ export default function SessionScreen(){
       joinBusy={busy}
       joinFooter={invitedJoin?<Pressable accessibilityRole="button" disabled={busy} onPress={switchInvitedPerson} hitSlop={8}>
         <Text style={styles.switchLink}>{auth.username?t('Não és @{u}? Inscrever outra pessoa',{u:auth.username}):t('Não és tu? Inscrever outra pessoa')}</Text>
-      </Pressable>:undefined} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}/>:null}
+      </Pressable>:undefined} onShare={share} onShareTeams={owner?()=>void shareTeams():undefined} onRemovePlayer={owner?removePlayer:undefined} onCancel={owner?cancel:undefined}
+      onAdminWithdraw={isAdmin&&!owner?withdraw:undefined}/>:null}
     {/* After the game: someone who came by invitation may ask to join the community (never automatic). */}
     {detail&&!loading&&!manage&&!guestInvite&&detail.joined&&!owner&&auth.token&&auth.username&&detail.status!=='CANCELLED'&&
       typeof detail.gameDate==='string'&&Date.parse(detail.gameDate)<=Date.now()?

@@ -5937,6 +5937,7 @@ const ES={
   "@{username} começou a seguir-te.": "@{username} ha empezado a seguirte.",
   "Não foi possível responder ao pedido. Tenta novamente.": "No se ha podido responder a la solicitud. Inténtalo de nuevo.",
   "Não foi possível seguir de volta. Tenta novamente.": "No se ha podido seguir de vuelta. Inténtalo de nuevo.",
-  "Seguir de volta": "Seguir también"
+  "Seguir de volta": "Seguir también",
+  "Retirar jogo (administração)": "Retirar partido (administración)"
 };
 module.exports={ES};

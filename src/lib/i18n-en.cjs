@@ -5847,6 +5847,7 @@ const EN={
   "@{username} começou a seguir-te.": "@{username} started following you.",
   "Não foi possível responder ao pedido. Tenta novamente.": "Couldn't answer the request. Please try again.",
   "Não foi possível seguir de volta. Tenta novamente.": "Couldn't follow back. Please try again.",
-  "Seguir de volta": "Follow back"
+  "Seguir de volta": "Follow back",
+  "Retirar jogo (administração)": "Withdraw game (admin)"
 };
 module.exports={EN};
