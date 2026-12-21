@@ -36,6 +36,13 @@ test('pede notificações no momento certo: entrar, criar jogo, aceitar convite'
  assert.match(read('app/sessions/[id].tsx'),/offerPushAfter\('join'/);
  assert.match(read('app/sessions/create.tsx'),/offerPushAfter\('create'/);
  assert.match(read('src/components/InvitesForYouCard.tsx'),/offerPushAfter\('invite'/);
+ // Chats too (calls only ring with notifications on), and after a refusal the phone settings once a week.
+ assert.match(read('app/messages/[peer].tsx'),/offerPushAfter\('chat'/);
+ const ask=read('src/lib/push-context-ask.ts');
+ assert.match(ask,/how==='settings'\s*\?\{text:t\('Abrir definições'\),onPress:\(\)=>\{void openPhoneNotificationSettings\(\)/);
+ const push=read('src/lib/mobile-push.ts');
+ assert.match(push,/const BLOCKED_ASK_MS=7\*24\*60\*60\*1000;/);
+ assert.match(push,/if\(state!=='ask'&&state!=='blocked'\)return null;/);
  const intro=read('app/notifications-intro.tsx');
  assert.match(intro,/Linking\.openSettings\(\)/);
  assert.match(intro,/markPushIntroShown/);

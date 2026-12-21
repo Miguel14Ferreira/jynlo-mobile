@@ -313,14 +313,22 @@ export async function pushIntroNeeded(username:string):Promise<boolean>{
 export async function markPushIntroShown(username:string):Promise<void>{
  try{await SecureStore.setItemAsync(INTRO_KEY+accountKey(username),String(Date.now()));}catch{ /* shows again next time */ }
 }
-/** After joining or creating a game, or accepting an invite: may we ask now? Records the ask when yes. */
-export async function claimPushContextAsk(username:string):Promise<boolean>{
- if(!username||await pushPermissionState()!=='ask')return false;
+/** Turned off in the phone settings: remind at most once a week (the system can no longer ask). */
+const BLOCKED_ASK_MS=7*24*60*60*1000;
+/**
+ * After joining or creating a game, accepting an invite or opening a chat: may we ask now?
+ * 'ask' = the system prompt can still be shown; 'settings' = only the phone settings can turn them on.
+ * Records the ask when it returns one of them.
+ */
+export async function claimPushContextAsk(username:string):Promise<'ask'|'settings'|null>{
+ if(!username)return null;
+ const state=await pushPermissionState();
+ if(state!=='ask'&&state!=='blocked')return null;
  try{
   const key=CONTEXT_ASK_KEY+accountKey(username);
   const last=Number(await SecureStore.getItemAsync(key)||0);
-  if(Date.now()-last<CONTEXT_ASK_MS)return false;
+  if(Date.now()-last<(state==='blocked'?BLOCKED_ASK_MS:CONTEXT_ASK_MS))return null;
   await SecureStore.setItemAsync(key,String(Date.now()));
-  return true;
- }catch{return false;}
+  return state==='blocked'?'settings':'ask';
+ }catch{return null;}
 }

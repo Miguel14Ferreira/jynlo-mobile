@@ -60,11 +60,14 @@ import {myStoryReplies,resolveJynloMedia,type PrivateStoryReply} from '../../src
 import {publicSportsProfile} from '../../src/lib/social-relations-api';
 import {storyReplyKind} from '../../src/lib/story-reply-display.cjs';
 import {chatLook} from '../../src/lib/chat-look';
+import {offerPushAfter} from '../../src/lib/push-context-ask';
 
 export default function DirectConversation(){
  const params=useLocalSearchParams<{peer:string}>();
  const peer=typeof params.peer==='string'?params.peer:'';
  const auth=useAuth(),router=useRouter();
+ // Calls and messages reach this person only with phone notifications on: ask here (throttled).
+ useEffect(()=>{if(peer&&!DEMO_MODE)void offerPushAfter('chat',auth.username,auth.token);},[peer]);
  // A chat opened by an accepted message request is not a friendship: offer "Adicionar amigo".
  const [notFriend,setNotFriend]=useState(false),[friendAsked,setFriendAsked]=useState(false),[friendBusy,setFriendBusy]=useState(false);
  useEffect(()=>{
