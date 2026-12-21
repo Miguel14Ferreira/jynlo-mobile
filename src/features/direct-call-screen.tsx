@@ -84,7 +84,7 @@ function RoundAction({icon,label,onPress,active=true,danger=false,disabled=false
  </Pressable>;
 }
 /** WhatsApp-style call: the other person edge to edge, you in a corner, round buttons over the video. */
-function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,self,token,peerName,peerPhoto,connected,connectedAt,callId,members}:{media:DirectCallMedia;cameraStartsOff?:boolean;onHangup:()=>void;onMinimize:()=>void;peer:string;self:string;token:string;peerName:string;peerPhoto:string|null;connected:boolean;connectedAt:number|null;callId:string;members:{username:string;identity:string}[]}){
+function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,self,token,peerName,peerPhoto,connected,connectedAt,callId,members,peerUnreachable=false}:{media:DirectCallMedia;cameraStartsOff?:boolean;peerUnreachable?:boolean;onHangup:()=>void;onMinimize:()=>void;peer:string;self:string;token:string;peerName:string;peerPhoto:string|null;connected:boolean;connectedAt:number|null;callId:string;members:{username:string;identity:string}[]}){
  const room=useRoomContext();
  const tracks=useTracks([Track.Source.Camera]);
  const remotes=useRemoteParticipants();
@@ -227,6 +227,7 @@ function MediaControls({media,cameraStartsOff=false,onHangup,onMinimize,peer,sel
      <PeerAvatar name={peerName} photo={peerPhoto} size={media==='video'&&connected?120:132} ring={!connected}/>
      <Text maxFontSizeMultiplier={1.3} style={styles.callName}>{peerName}</Text>
      <Text maxFontSizeMultiplier={1.3} style={styles.callStatus}>{media==='video'&&connected?t('Câmara desligada'):media==='voice'&&connected?t('Chamada de voz · {a}',{a:status}):status}</Text>
+     {!connected&&peerUnreachable?<Text accessibilityRole="alert" maxFontSizeMultiplier={1.3} style={styles.callUnreachable}>{t('{name} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.',{name:peerName})}</Text>:null}
     </View>}
   </Pressable>
   {media==='video'&&connected&&pip&&!showChat&&!adding?<Animated.View {...responder.panHandlers} accessibilityRole="button"
@@ -521,6 +522,7 @@ export default function DirectCallScreen(){
    onError={e=>{setError(t('Falha ao ligar ao LiveKit: {v}',{v:e.message}));void hangup();}}>
     <MediaControls media={session.media} cameraStartsOff={!cameraOnJoin} peer={peer} self={auth.username||''} token={auth.token}
      peerName={peerInfo.name} peerPhoto={peerInfo.photo} connected={connectedToPeer} connectedAt={connectedAt} callId={session.callId} members={members}
+     peerUnreachable={session.peerReachable===false}
      onHangup={()=>{void hangup();}} onMinimize={minimize}/>
    </LiveKitRoom>:<CallingFrame name={peerInfo.name} photo={peerInfo.photo} status={t('A preparar o áudio da chamada…')} error={error}
     actions={<RoundButton icon="hangup" label={t('Terminar chamada')} danger onPress={()=>{void hangup();}}/>}/>}
@@ -585,6 +587,7 @@ const styles=StyleSheet.create({
  peerAvatarText:{color:tc('#9FF5DC'),fontWeight:'900'},
  callName:{color:C.white,fontSize:24,fontWeight:'900',textAlign:'center'},
  callStatus:{color:tc('#CFE7EA'),fontSize:15,fontWeight:'700',textAlign:'center'},
+ callUnreachable:{color:tc('#FFE2A8'),fontSize:14,fontWeight:'600',textAlign:'center',marginTop:14,marginHorizontal:28,lineHeight:20},
  pip:{position:'absolute',borderRadius:14,overflow:'hidden',borderWidth:2,borderColor:C.white,backgroundColor:tc('#021017')},
  callTop:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingBottom:16,backgroundColor:tc('rgba(0,0,0,0.38)')},
  topIcon:{width:44,height:44,alignItems:'center',justifyContent:'center'},

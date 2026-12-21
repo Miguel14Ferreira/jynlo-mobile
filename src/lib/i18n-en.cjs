@@ -196,6 +196,7 @@ const EN={
 "Não foi possível convidar: {a}":"Could not invite: {a}",
 "Não foi possível trocar de câmara.":"Could not switch camera.",
 "A chamar…":"Calling…",
+"{name} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.":"{name} may not get this call: they don't have Jynlo notifications on their phone or the app open. Send them a message.",
 "Esconder os botões da chamada":"Hide call controls",
 "Mostrar os botões da chamada":"Show call controls",
 "Chamada de voz · {a}":"Voice call · {a}",

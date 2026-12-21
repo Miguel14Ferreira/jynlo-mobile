@@ -116,6 +116,7 @@ const ES={
  "A chamada foi terminada.":"La llamada ha terminado.",
  "A chamada terminou, expirou ou deixou de estar acessível.":"La llamada ha terminado, ha caducado o ya no está accesible.",
  "A chamar…":"Llamando…",
+ "{name} pode não receber esta chamada: não tem as notificações da Jynlo ativas no telemóvel nem a app aberta. Manda-lhe uma mensagem.":"Es posible que {name} no reciba esta llamada: no tiene activadas las notificaciones de Jynlo en el móvil ni la app abierta. Envíale un mensaje.",
  "A classificação Geral junta todas as modalidades de uma época partilhada: conta vitórias e jogos, sem somar pontos de modalidades diferentes.":"La clasificación General junta todos los deportes de una temporada compartida: cuenta victorias y partidos, sin sumar puntos de deportes distintos.",
  "A classificação e o vencedor serão fixados pelo servidor. A operação é definitiva.":"El servidor fijará la clasificación y el ganador. La operación es definitiva.",
  "A classificação fica guardada no histórico e deixa de contar novos jogos.":"La clasificación queda guardada en el historial y deja de contar partidos nuevos.",

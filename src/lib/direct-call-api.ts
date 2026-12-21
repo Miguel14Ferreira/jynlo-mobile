@@ -19,6 +19,8 @@ export interface DirectCallSession {
  serverUrl:string;
  token:string;
  expiresAt:string;
+ /** Only on a new call: false when the server saw no phone alerts and nothing open for the callee. */
+ peerReachable?:boolean|null;
 }
 export interface DirectCallMembers {
  participants:{username:string;identity:string}[];
