@@ -1654,13 +1654,6 @@ export default function JynloFeedHome(){
     </View>
     <InvitesForYouCard/>
     <HomeUpNext/>
-    {auth.token?<Pressable accessibilityRole="button"
-      accessibilityLabel={t('Criar publicação no Feed')} onPress={()=>openPostComposer()}
-      style={styles.feedComposerPrompt}>
-      <CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={36}/>
-      <View style={styles.feedComposerPill}><Text style={styles.feedComposerTitle} numberOfLines={1}>{t('Em que estás a pensar?')}</Text></View>
-      <JynloIcon name="post" color={TEAL} size={24}/>
-    </Pressable>:null}
     {!auth.token?<View style={styles.visitorCard}><Text style={styles.visitorDescription}>{t('Entra para partilhares momentos e acompanhares os teus contactos.')}</Text><Pressable onPress={()=>router.push('/login')} style={styles.visitorPrimary}><Text style={styles.visitorPrimaryText}>{t('Iniciar sessão')}</Text></Pressable></View>:null}
     <AttendanceDigest/>
     <PeopleToMeetRail/>

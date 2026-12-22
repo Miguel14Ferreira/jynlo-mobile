@@ -12,6 +12,7 @@ import {MobileTheme} from '../lib/theme';
 import {JynloIcon} from '../components/JynloIcon';
 import {SportIcon} from '../components/SportIcon';
 import {HomeLeagueCard} from '../components/HomeLeagueCard';
+import {MvpVoteCard} from '../components/MvpVoteCard';
 import NeedPlayersRail from '../components/NeedPlayersRail';
 import CommunityGamesRail from '../components/CommunityGamesRail';
 import {HeroSkeleton} from '../components/Skeleton';
@@ -82,6 +83,7 @@ export function HomeUpNext(){
    <JynloIcon name="chevron-right" size={18} color={colors.accent}/>
   </Pressable>}
   <HomeLeagueCard communities={communities} token={auth.token} username={auth.username}/>
+  <MvpVoteCard token={auth.token}/>
   <CommunityGamesRail token={auth.token} username={auth.username} communities={communities}/>
   <NeedPlayersRail token={auth.token} username={auth.username}/>
  </View>;

@@ -28,7 +28,8 @@ test('mobile home actions resolve to screens already registered in Expo Router',
 test('home shows the Stories rail first, then the next game and league, then the feed',()=>{
  assert.match(home,/import \{HomeUpNext\} from '\.\.\/\.\.\/src\/features\/home-up-next'/);
  assert.ok(home.indexOf('styles.storiesCard')>=0&&home.indexOf('styles.storiesCard')<home.indexOf('<HomeUpNext/>'));
- assert.match(home,/accessibilityLabel="Criar publicação no Feed" onPress=\{\(\)=>openPostComposer\(\)\}/);
+ // Publishing is in the ＋ menu («Publicação»), not a «Em que estás a pensar?» box on Início.
+ assert.doesNotMatch(home,/Em que estás a pensar\?/);
 });
 test('quick actions are accessible without blocking or replacing the existing Stories, feed or post interactions',()=>{
  assert.match(home,/visibleStoryGroups\.length\|\|visibleLives\.length\|\|auth\.token\?<ScrollView horizontal/);

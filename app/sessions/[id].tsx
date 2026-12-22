@@ -40,6 +40,7 @@ import SessionMemoriesPanel from '../../src/components/SessionMemoriesPanel';
 import SessionLocationPanel from '../../src/components/SessionLocationPanel';
 import SessionZoneMiniMap from '../../src/components/SessionZoneMiniMap';
 import SessionPaymentsPanel from '../../src/components/SessionPaymentsPanel';
+import {MvpVoteCard} from '../../src/components/MvpVoteCard';
 import SessionSummaryView from '../../src/components/SessionSummaryView';
 import PreviousUnpaidWarning from '../../src/components/PreviousUnpaidWarning';
 import {confirmedSessionTeams,sessionParticipationLabel} from '../../src/lib/session-teams-presentation.cjs';
@@ -788,6 +789,7 @@ export default function SessionScreen(){
       </View>:null}
 
       {detail?.joined&&!owner&&!['CANCELLED','COMPLETED'].includes(s.status||'')&&Date.parse(s.gameDate||'')>Date.now()?<Message>{t('✓ Estás inscrito.')}</Message>:null}
+      {auth.token&&detail&&(owner||detail.joined)&&Number.isSafeInteger(id)&&id>0?<MvpVoteCard token={auth.token} sessionId={id}/>:null}
       {auth.token&&detail&&(owner||detail.joined)&&Number(s.priceAmount)>0&&Number.isSafeInteger(id)&&id>0
        ?<View ref={paymentsRef} collapsable={false}><SessionPaymentsPanel sessionId={id} token={auth.token}/></View>:null}
       {detail?.waitlisted?<Message>{detail.waitlistPosition?t('Estás na lista de espera · posição {n}.',{n:detail.waitlistPosition}):t('Estás na lista de espera.')}</Message>:null}
