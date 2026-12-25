@@ -14,6 +14,16 @@ function nativeRouteForWebLink(path){
   // Keep the path canonical without trusting arbitrary hosts or route names.
   if(url.pathname.length>1&&url.pathname.endsWith('/'))
    url.pathname=url.pathname.replace(/\/+$/,'');
+  // Short share links (jynlosports.com/s/…): the same pages as the long links below.
+  const short=url.pathname.match(/^\/s\/(sessions|posts|communities|profiles)\/([^/]+)$/);
+  if(short){
+   if(short[1]==='profiles'){
+    let name='';try{name=decodeURIComponent(short[2]).trim();}catch{return path;}
+    return name&&name.length<=128&&!/[/?#]/.test(name)?'/social/'+encodeURIComponent(name):path;
+   }
+   if(!/^[1-9]\d*$/.test(short[2])||!Number.isSafeInteger(Number(short[2])))return path;
+   url.pathname=(short[1]==='communities'?'/menu/communities/':'/'+short[1]+'/')+short[2];
+  }
   const token=(v)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'')?v:null;
   if(url.pathname==='/'){
    const confirmation=token(url.searchParams.get('confirmRegistration'));

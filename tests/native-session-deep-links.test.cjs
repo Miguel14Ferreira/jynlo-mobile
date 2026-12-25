@@ -55,3 +55,18 @@ test('shared teams links (/equipas/:id?t=) open the teams screen in the app',()=
  const fs=require('node:fs');
  assert.match(fs.readFileSync('app/sessions/[id]/teams.tsx','utf8'),/\/api\/public\/sessions\/\$\{id\}\/teams\?t=/);
 });
+
+test('links curtos de partilha (jynlosports.com/s/…) abrem o mesmo ecrã na app',()=>{
+ const {nativeRouteForWebLink:n}=require('../src/lib/native-app-links.cjs');
+ const guest='a'.repeat(43);
+ assert.equal(n('https://jynlosports.com/s/sessions/42?guest='+guest),'/sessions/42?guest='+guest);
+ assert.equal(n('https://jynlosports.com/s/posts/7'),n('https://jynlosports.com/posts/7'));
+ assert.equal(n('https://jynlosports.com/s/communities/3'),'/communities/3');
+ assert.equal(n('https://jynlosports.com/s/profiles/Blas%20Manuel'),'/social/Blas%20Manuel');
+ // Nada de outros domínios nem caminhos inventados.
+ assert.equal(n('https://evil.example/s/posts/7'),'https://evil.example/s/posts/7');
+ assert.equal(n('https://jynlosports.com/s/sessions/0'),'https://jynlosports.com/s/sessions/0');
+ assert.equal(n('https://jynlosports.com/s/profiles/a%2Fb'),'https://jynlosports.com/s/profiles/a%2Fb');
+ const app=require('../app.json');
+ assert.ok(app.expo.android.intentFilters.some(f=>f.autoVerify&&f.data.some(d=>d.host==='jynlosports.com'&&d.pathPrefix==='/s/')));
+});
