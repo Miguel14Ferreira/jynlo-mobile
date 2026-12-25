@@ -8,6 +8,7 @@ import {useOnlinePaymentsState} from '../src/components/OnlinePaymentChoice';
 import {onlinePaymentOnboardingTo} from '../src/lib/session-payments-api';
 import {C} from '../src/lib/theme';
 import {FreeGamePayout} from '../src/components/FreeGamePayout';
+import {StripeOnboardingTips} from '../src/components/StripeOnboardingTips';
 
 /** "Pagamentos na app": whether the organiser can receive payments in the app, and where to manage them (Stripe). */
 export default function OnlinePaymentsScreen(){
@@ -31,6 +32,7 @@ export default function OnlinePaymentsScreen(){
   </>:<>
    <Text style={styles.hint}>{status.connected?t('Começaste a ativar mas falta terminar o registo na Stripe.'):t('Ainda não ativaste. Para receberes pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro.')}</Text>
    <Text style={styles.hint}>{t('A Stripe cobra 1,5% + 0,25 € por cada pagamento. A Jynlo não cobra nada.')}</Text>
+   <StripeOnboardingTips/>
    <Button title={busy?t('A abrir…'):(status.connected?t('Terminar registo na Stripe'):t('Ativar pagamentos na app'))+' ↗'} disabled={busy} onPress={()=>{void activate();}}/>
   </>}
   {error?<Message tone="error">{error}</Message>:null}

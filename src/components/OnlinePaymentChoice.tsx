@@ -2,6 +2,7 @@ import {tc} from '../lib/theme-mode';
 import React,{useEffect,useState} from 'react';
 import {AppState,Linking,StyleSheet,Text,View} from 'react-native';
 import {Button} from './UI';
+import {StripeOnboardingTips} from './StripeOnboardingTips';
 import {C} from '../lib/theme';
 import {t} from '../lib/i18n';
 import {onlinePaymentOnboardingTo,onlinePaymentStatus,type OnlinePaymentStatus} from '../lib/session-payments-api';
@@ -55,6 +56,7 @@ export function OnlinePaymentNote({status,token,returnPath,price}:{status:Online
     {/* No Stripe account yet: say so first, with the button, before the explanation and the fees. */}
     {status?.chargesEnabled?null:<>
       <Text style={styles.warn}>{t('Para usares pagamentos na app precisas de uma conta Stripe (gratuita), para onde vai o dinheiro. Cria-a aqui em poucos minutos; até lá, escolhe MB WAY (fora da app) ou em mão.')}</Text>
+      <StripeOnboardingTips/>
       <Button title={busy?t('A abrir…'):t('Ativar pagamentos na app')+' ↗'} disabled={busy} onPress={()=>{void activate();}}/>
       <Text style={styles.text}>{t('Abre o formulário do Stripe. Só tens de o fazer uma vez; quando acabares, volta à Jynlo.')}</Text>
     </>}
