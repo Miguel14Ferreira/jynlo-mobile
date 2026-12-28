@@ -9,8 +9,8 @@ test('profiles can be shared, own or someone else\'s, with a link that has a pre
  const screen=read('app/social/[username]/index.tsx');
  assert.equal((screen.match(/testID="share-profile"/g)||[]).length,2);
  assert.match(screen,/Share\.share\(\{message:profileShareUrl\(name\)\}\)/);
- assert.equal(profileShareUrl('TMF14'),'https://api.jynlosports.com/api/share/profiles/TMF14');
- assert.equal(profileShareUrl('Blas Manuel'),'https://api.jynlosports.com/api/share/profiles/Blas%20Manuel');
+ assert.equal(profileShareUrl('TMF14'),'https://jynlosports.com/s/profiles/TMF14');
+ assert.equal(profileShareUrl('Blas Manuel'),'https://jynlosports.com/s/profiles/Blas%20Manuel');
 });
 
 test('older usernames with a space (e.g. "Blas Manuel") open, instead of "Utilizador inválido"',()=>{
@@ -64,5 +64,5 @@ test('usernames with accents and spaces (e.g. "Vasco Coração") can be followed
  const re=new RegExp(api.match(/if\(!\/(\^\[a-zA-Z0-9_\.@\\u00C0.+?\$)\/\.test\(cleaned\)\)/)[1]);
  for(const ok of ['Vasco Coração','Blas Manuel','joão.silva','TMF14'])assert.equal(re.test(ok),true,ok);
  for(const bad of [' x','x ','a/b','a?b','a#b'])assert.equal(re.test(bad),false,bad);
- assert.equal(profileShareUrl('Vasco Coração'),'https://api.jynlosports.com/api/share/profiles/Vasco%20Cora%C3%A7%C3%A3o');
+ assert.equal(profileShareUrl('Vasco Coração'),'https://jynlosports.com/s/profiles/Vasco%20Cora%C3%A7%C3%A3o');
 });
