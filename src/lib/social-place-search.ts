@@ -1,21 +1,10 @@
-import {request} from './api';
-
 export type SocialPlace={id:string;label:string;subtitle:string};
 
-/** Uses the same Google Places proxy as Jynlo Web; a public worldwide geocoder
- * remains available when Google has not been configured or is unavailable. */
-export async function searchSocialPlaces(text:string,token:string|null):Promise<SocialPlace[]>{
+/** Free sources only (GeoNames via Open-Meteo + OpenStreetMap/Photon). Google Places is
+ * switched off on the server since the Google Cloud trial ended. */
+export async function searchSocialPlaces(text:string,_token:string|null):Promise<SocialPlace[]>{
  const query=text.trim().slice(0,100);
  if(query.length<2)return [];
- if(query.length>=3&&token){
-  try{
-   const reply=await request<{places?:SocialPlace[]}>(
-    '/api/places/suggestions?q='+encodeURIComponent(query),{token});
-   const items=(reply?.places||[]).filter(item=>typeof item.id==='string'&&
-    typeof item.label==='string'&&item.label.trim()&&typeof item.subtitle==='string');
-   if(items.length)return items.slice(0,10);
-  }catch{/* Try the independent geographic index. */}
- }
  const [cities,places]=await Promise.all([
   (async():Promise<SocialPlace[]>=>{
    try{

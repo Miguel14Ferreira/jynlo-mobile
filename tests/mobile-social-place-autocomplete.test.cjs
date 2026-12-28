@@ -21,8 +21,8 @@ test('stale geographic lookups cannot overwrite another input or editor',()=>{
  assert.match(source,/if\(active\)setStoryPlaceOptions\(places\)/);
  assert.match(source,/return\(\)=>\{active=false;clearTimeout\(timer\);\}/);
 });
-test('worldwide fallback does not require a Google API key on the device',()=>{
- assert.match(search,/\/api\/places\/suggestions/);
+test('place search uses only free sources and never asks for Google suggestions',()=>{
+ assert.doesNotMatch(search,/\/api\/places\//);
  assert.match(search,/geocoding-api\.open-meteo\.com/);
  assert.match(search,/photon\.komoot\.io/);
  assert.match(search,/seen\.has\(label\)/);
