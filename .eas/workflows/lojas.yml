@@ -1,13 +1,14 @@
 # Corre nos servidores da Expo (EAS Workflows), não gasta minutos do GitHub Actions.
-# Dispara quando o master recebe um push: master = o que vai para as lojas.
+# Só manual: antes disparava a cada push no master e gastava 2 builds da Expo
+# (Android + iOS) de cada vez. As versões saem pelos workflows do GitHub:
+# Android compilado no GitHub (grátis) e iOS pelo ios-testflight-build.yml.
 # Android: AAB enviado para o teste interno da Play Store como RASCUNHO
 #          (só chega aos testers quando o publicares na Play Console).
 # iOS: build enviada para o TestFlight.
 name: Lojas (Play Store interno + TestFlight)
 
 on:
-  push:
-    branches: ['master']
+  workflow_dispatch: {}
 
 jobs:
   build_android:
