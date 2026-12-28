@@ -2601,6 +2601,8 @@ const ES={
  "Legenda da Story":"Texto de la Story",
  "Legenda dos anexos":"Texto de los adjuntos",
  "Legenda para as fotografias ou vídeos (opcional)":"Texto para las fotos o vídeos (opcional)",
+ "Lembrar automaticamente quem falta pagar":"Recordar automáticamente a quien no ha pagado",
+ "No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.":"Al día siguiente y 3 días después del partido, a las 19h. Después recibes un resumen.",
  "Lembrar quem falta ({a})":"Recordar a quien falta ({a})",
  "Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.":"Recordatorio enviado. Puedes volver a recordarlo dentro de 12 horas.",
  "Lembretes antes dos jogos":"Recordatorios antes de los partidos",

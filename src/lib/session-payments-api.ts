@@ -13,6 +13,8 @@ export interface SessionPayments{
  iban?:string|null;ibanHolder?:string|null;
  me:{claimedAt:string|null;confirmedAt:string|null}|null;confirmedCount:number;playerCount:number;
  players:SessionPaymentPlayer[];lastReminderAt:string|null;payOpensAt?:string|null;
+ /** Organiser: automatic reminders the day after and 3 days after the game are off for this game. */
+ autoRemindersOff?:boolean|null;
  /** The organiser who receives the money (older servers omit it). */
  payee?:{username:string|null;fullName:string|null;profilePicUrl:string|null}|null;
 }
@@ -70,6 +72,9 @@ export const notReceivedPayment=async(id:number,username:string,token:string|nul
 /** Marks every unpaid player (or only the usernames given, e.g. to undo) in one request. */
 export const confirmManyPayments=async(id:number,usernames:string[]|null,paid:boolean,token:string|null)=>
  request<SessionPayments>(base(id)+'/players/batch',{token:requireToken(token),method:'POST',body:{usernames,paid}});
+/** Organiser: turns the automatic follow-ups (day after and 3 days after, 19h) on or off for this game. */
+export const setAutoReminders=async(id:number,off:boolean,token:string|null)=>DEMO_MODE&&TUTORIAL?{...tutorialPayments(id),autoRemindersOff:off}:
+ request<SessionPayments>(base(id)+'/auto-reminders',{token:requireToken(token),method:'PUT',body:{off}});
 export const remindUnpaid=async(id:number,token:string|null)=>DEMO_MODE&&TUTORIAL?(tutorialReminder=new Date().toISOString(),tutorialPayments(base(id)?id:id)):
  request<SessionPayments>(base(id)+'/remind',{token:requireToken(token),method:'POST',body:{}});
 

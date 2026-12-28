@@ -24,3 +24,11 @@ test('organiser sees unpaid previous game next to "Abrir inscrições"',()=>{
  assert.ok(warning>0&&open>warning,'warning comes right before the button');
  assert.match(read('src/lib/session-payments-api.ts'),/\/previous-unpaid/);
 });
+test('organiser can switch off the automatic payment follow-ups per game',()=>{
+ const panel=read('src/components/SessionPaymentsPanel.tsx');
+ assert.match(panel,/Lembrar automaticamente quem falta pagar/);
+ assert.match(panel,/value=\{!data\.autoRemindersOff\}/);
+ assert.match(panel,/setAutoReminders\(sessionId,!on,token\)/);
+ const api=read('src/lib/session-payments-api.ts');
+ assert.match(api,/base\(id\)\+'\/auto-reminders',\{token:requireToken\(token\),method:'PUT',body:\{off\}\}/);
+});

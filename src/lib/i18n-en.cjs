@@ -4994,6 +4994,8 @@ const EN={
   "MB WAY ao organizador": "MB WAY to the organiser",
   "MB WAY": "MB WAY",
   "Privada": "Private",
+  "Lembrar automaticamente quem falta pagar": "Automatically remind who hasn’t paid",
+  "No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.": "The day after and 3 days after the game, at 7pm. Then you get a summary.",
   "Lembrar quem falta ({a})": "Remind who's missing ({a})",
   "Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.": "Reminder sent. You can remind again in 12 hours.",
   "Silenciar": "Mute",

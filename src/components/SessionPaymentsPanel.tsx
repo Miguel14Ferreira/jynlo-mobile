@@ -2,7 +2,7 @@ import {tc} from '../lib/theme-mode';
 import {PaymentMethodGuide} from './PaymentMethodGuide';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
-import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {copyNumberAndOpenMbway} from '../lib/mbway';
 import * as SecureStore from 'expo-secure-store';
@@ -11,7 +11,7 @@ import {groupIban,LAST_IBAN_HOLDER_KEY,LAST_IBAN_KEY,normaliseIban,validIban} fr
 import {Button,Message} from './UI';
 import {C} from '../lib/theme';
 import {money} from '../lib/format.cjs';
-import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,notReceivedPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,sessionPayments,setPaymentMethod,startOnlinePayment,freeGameProgress,type FreeGameProgress,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
+import {refundOnlinePayment,claimPayment,confirmManyPayments,confirmPayment,notReceivedPayment,onlinePaymentOnboarding,onlinePaymentStatus,phoneLabel,reminderBlocked,remindUnpaid,setAutoReminders,sessionPayments,setPaymentMethod,startOnlinePayment,freeGameProgress,type FreeGameProgress,type OnlinePaymentStatus,type SessionPayments,payNotYet} from '../lib/session-payments-api';
 
 /**
  * "Quem já pagou?" for a paid session. Players pay the organiser directly
@@ -180,6 +180,14 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
    {data.method&&pending>0?(reminderBlocked(data.lastReminderAt)
     ?<Text style={styles.muted}>{t('Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
     :<Button secondary title={t('Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
+   {data.method?<View style={styles.autoRow}>
+    <View style={{flex:1,gap:2}}>
+     <Text style={styles.label}>{t('Lembrar automaticamente quem falta pagar')}</Text>
+     <Text style={styles.muted}>{t('No dia seguinte e 3 dias depois do jogo, às 19h. Depois recebes um resumo.')}</Text>
+    </View>
+    <Switch value={!data.autoRemindersOff} disabled={busy} accessibilityLabel={t('Lembrar automaticamente quem falta pagar')}
+     trackColor={{true:C.mint,false:undefined}} onValueChange={on=>void run(()=>setAutoReminders(sessionId,!on,token))}/>
+   </View>:null}
   </>:<>
    {data.me?.confirmedAt?<Text style={styles.ok}>{paidByJynlo?t('Este jogo foi por conta da Jynlo. Bom jogo!'):data.method==='ONLINE'?''+t('Pagamento recebido. Obrigado!'):t('O organizador confirmou o teu pagamento.')}</Text>:<>
     {data.method==='ONLINE'&&payNotYet(data.payOpensAt)?<Text style={styles.muted}>{t('Pagas {amount} aqui na app (MB WAY ou cartão). O botão para pagar aparece quando o jogo começar.',{amount})}</Text>
@@ -226,6 +234,7 @@ function Choice({label,selected,disabled,onPress}:{label:string;selected:boolean
 }
 
 const styles=StyleSheet.create({
+ autoRow:{flexDirection:'row',alignItems:'center',gap:12,paddingTop:4},
  undoRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'},
  panel:{gap:10,padding:16,borderRadius:18,backgroundColor:C.surface},
  head:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
