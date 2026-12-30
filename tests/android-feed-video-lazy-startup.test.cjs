@@ -16,10 +16,10 @@ test('feed startup does not eagerly initialize the Expo native video player',()=
 test('on-demand video playback advances Stories exactly once, never crops ordinary posts',()=>{
  const video=read('src/components/FeedVideo.tsx');
  assert.match(video,/import \{VideoView,useVideoPlayer\} from 'expo-video'/);
- assert.match(video,/p\.loop=false/);
+ assert.match(video,/p\.loop=insta;/);
  assert.match(video,/if\(story\)\{p\.muted=muted;p\.play\(\);\}/);
  assert.match(video,/ended\.current=true/);
- assert.match(video,/contentFit="contain" nativeControls=\{!story\}/);
+ assert.match(video,/contentFit="contain" nativeControls=\{!story&&!insta\}/);
  assert.match(video,/postVideo:\{width:'100%',height:300,borderRadius:12,backgroundColor:/);
  assert.match(video,/storyVideo:\{width:'100%',height:'100%'\}/);
  assert.match(video,/useEffect\(\(\)=>\{ended\.current=false;readyOnce\.current=false;setVideoFailed\(false\);\},\[uri,token\]\)/);

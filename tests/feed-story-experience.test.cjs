@@ -40,7 +40,7 @@ test('native video pauses while story viewer is held',()=>{
 
 test('story videos advance once at native playback completion, without looping',()=>{
  const source=untranslate(fs.readFileSync(path.join(__dirname,'../src/components/FeedVideo.tsx'),'utf8'));
- assert.match(source,/p\.loop=false/);
+ assert.match(source,/p\.loop=insta;/);
  assert.match(source,/player\.addListener\('playToEnd'/);
  assert.match(source,/if\(ended\.current\)return/);
  assert.match(source,/subscription\.remove\(\)/);

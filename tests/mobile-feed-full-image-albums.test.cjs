@@ -30,7 +30,8 @@ test('Feed opens the selected photo in a full-screen album and closes it safely'
 
 test('Feed item keys remain stable when new posts arrive',()=>{
  const feed=read('app/(tabs)/index.tsx');
- assert.match(feed,/keyExtractor=\{\(item,index\)=>feedEntryKey\(item\)/);
+ assert.match(feed,/const feedListKey=\(item:[^\n]*?,index:number\)=>feedEntryKey\(item\)/);
+ assert.match(feed,/keyExtractor=\{feedListKey\}/);
  assert.equal(feed.includes('item.postId||item.sessionId||index'),false);
 });
 

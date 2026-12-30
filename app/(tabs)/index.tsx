@@ -1,3 +1,4 @@
+import {FeedFocusContext,FeedItemKey,pickActiveKey} from '../../src/lib/feed-video-focus';
 import {tc} from '../../src/lib/theme-mode';
 import {SportIcon} from '../../src/components/SportIcon';
 import {tapFeedback} from '../../src/lib/haptics';
@@ -79,6 +80,8 @@ const timeAgo=(date:string)=>{const x=Date.parse(date);if(!Number.isFinite(x))re
 const mediaSource=(url:string|null|undefined)=>(url?.startsWith('file:')||url?.startsWith('content:'))?url:resolveJynloMedia(url);
 
 const FeedVideo=lazy(()=>import('../../src/components/FeedVideo'));
+const FEED_VIDEO_VIEWABILITY={itemVisiblePercentThreshold:60,minimumViewTime:150};
+const feedListKey=(item:Parameters<typeof feedEntryKey>[0],index:number)=>feedEntryKey(item)||`${item.type}-${item.authorUsername}-${item.createdAt}-${index}`;
 const StoryCameraCapture=lazy(()=>import('../../src/components/StoryCameraCapture'));
 function MediaVideo({uri,story=false,paused=false,muted=false,onEnd,onReady,onPlaybackError}:{uri:string;story?:boolean;paused?:boolean;muted?:boolean;onEnd?:()=>void;onReady?:()=>void;onPlaybackError?:()=>void}){
  return <Suspense fallback={<View style={story?styles.storyVideo:styles.postVideo}/>}>
@@ -568,6 +571,9 @@ export default function JynloFeedHome(){
   const [postPlaceOptions,setPostPlaceOptions]=useState<SocialPlace[]>([]),[verifiedPostPlace,setVerifiedPostPlace]=useState(''),[postPlaceLoading,setPostPlaceLoading]=useState(false);
   const composerTextRef=useRef(''),composerLocationRef=useRef('');
   const composerMediaRef=useRef<MobileMedia[]>([]);
+  // Only the post most visible on screen plays its video (Instagram-style).
+  const [activeVideoPost,setActiveVideoPost]=useState<string|null>(null);
+  const onViewableFeed=useRef(({viewableItems}:{viewableItems:{key?:string|null;isViewable?:boolean}[]})=>setActiveVideoPost(pickActiveKey(viewableItems))).current;
   const postComposerScrollRef=useRef<ScrollViewInstance|null>(null);
   const storyComposerScrollRef=useRef<ScrollViewInstance|null>(null);
   const composerOpenRef=useRef(false);
@@ -1670,9 +1676,12 @@ export default function JynloFeedHome(){
   if(!auth.ready)return <SafeAreaView style={{flex:1,backgroundColor:INDIGO,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={TEAL}/></SafeAreaView>;
   if(!auth.token&&!auth.browsingAsGuest)return <Redirect href="/welcome"/>;
   return <SafeAreaView style={{flex:1,backgroundColor:INDIGO}} edges={['top','left','right']}>
-    <FlatList data={normalPosts} keyExtractor={(item,index)=>feedEntryKey(item)||`${item.type}-${item.authorUsername}-${item.createdAt}-${index}`} renderItem={({item})=><View style={styles.feedCardWrap}>{PostCard({item})}</View>} ListHeaderComponent={Header()}
+    <FeedFocusContext.Provider value={activeVideoPost}>
+    <FlatList data={normalPosts} keyExtractor={feedListKey} renderItem={({item,index})=><FeedItemKey id={feedListKey(item,index)}><View style={styles.feedCardWrap}>{PostCard({item})}</View></FeedItemKey>} ListHeaderComponent={Header()}
       refreshControl={<RefreshControl refreshing={loading&&visiblePosts.length>0} onRefresh={()=>void load()} tintColor={TEAL}/>}
+      viewabilityConfig={FEED_VIDEO_VIEWABILITY} onViewableItemsChanged={onViewableFeed}
       showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"/>
+    </FeedFocusContext.Provider>
     {identityMatches&&destinationNotice?<View style={styles.publishToast} accessibilityLiveRegion="polite">
       <JynloIcon name="check" size={20} color={TEAL}/>
       <Text style={styles.publishToastText} numberOfLines={2}>{destinationNotice.kind==='community'?t('Publicado na comunidade {v}.',{v:destinationNotice.name}):t('Publicado na equipa {v}.',{v:destinationNotice.name})}</Text>

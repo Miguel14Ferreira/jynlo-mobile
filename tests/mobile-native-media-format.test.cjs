@@ -49,5 +49,5 @@ test('Story camera and picker share safe MIME checks, and post videos are uncrop
  assert.match(camera,/const mime=pickerMediaMime\(asset\)/);
  assert.match(camera,/if\(!mime\)\{setError\('Formato não suportado/);
  assert.match(player,/contentFit=("contain"|\{story\?'cover':'contain'\})/);
- assert.match(player,/nativeControls=\{!story\}/);
+ assert.match(player,/nativeControls=\{!story&&!insta\}/);
 });

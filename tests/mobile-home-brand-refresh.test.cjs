@@ -35,6 +35,6 @@ test('quick actions are accessible without blocking or replacing the existing St
  assert.match(home,/visibleStoryGroups\.length\|\|visibleLives\.length\|\|auth\.token\?<ScrollView horizontal/);
  assert.match(home,/accessibilityLabel="Criar a minha story" onPress=\{\(\)=>requireLogin\(\)&&openStoryComposer\(\)\}/);
  assert.match(home,/ListHeaderComponent=\{Header\(\)\}/);
- assert.match(home,/renderItem=\{\(\{item\}\)=><View style=\{styles\.feedCardWrap\}>/);
+ assert.match(home,/renderItem=\{\(\{item,index\}\)=><FeedItemKey id=\{feedListKey\(item,index\)\}><View style=\{styles\.feedCardWrap\}>/);
  assert.match(home,/style=\{styles\.postActions\}/);
 });
