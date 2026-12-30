@@ -6,7 +6,7 @@ import {useRouter} from 'expo-router';
 import {Button,Eyebrow,Loader,Message,Page} from '../src/components/UI';
 import {useAuth} from '../src/lib/auth';
 import {getFirstSteps,saveFirstSteps,skipFirstSteps,sportsCatalog} from '../src/lib/first-steps-api';
-import {MAX_SPORTS,sportChoices,toggleSport} from '../src/lib/first-steps-core.cjs';
+import {sportChoices,toggleSport} from '../src/lib/first-steps-core.cjs';
 import {C,MobileTheme} from '../src/lib/theme';
 import {sportName} from '../src/lib/sport-names.cjs';
 import {myCommunities,searchCommunities,setCommunityFollow} from '../src/lib/community-api';
@@ -88,7 +88,7 @@ export default function FirstStepsScreen(){
  </Page>;
  return <Page>
   <Text maxFontSizeMultiplier={1.3} style={styles.title}>{t('O que gostas de jogar?')}</Text>
-  <Text style={styles.text}>{t('Escolhe até {max} modalidades e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.',{max:MAX_SPORTS})}</Text>
+  <Text style={styles.text}>{t('Escolhe as modalidades que jogas e a tua cidade. Abrimos Explorar já com os teus jogos, e quem procura parceiros na tua modalidade passa a encontrar-te. Podes mudar tudo no perfil.')}</Text>
   {error?<Message tone="error">{error}</Message>:null}
   <TextInput value={filter} onChangeText={setFilter} placeholder={t('Procurar outra modalidade…')} placeholderTextColor={C.muted}
    style={styles.input} accessibilityLabel={t('Procurar modalidade')} maxLength={40}/>
@@ -98,7 +98,7 @@ export default function FirstStepsScreen(){
     <Text style={[styles.chipText,on&&styles.chipTextOn]}>{on?'✓ ':''}{sportName(sport)}</Text></Pressable>;})}
    {!choices.length?<Text style={styles.text}>{t('Nenhuma modalidade encontrada.')}</Text>:null}
   </View>
-  <Text style={styles.count}>{t('{count}/{max} escolhidas',{count:selected.length,max:MAX_SPORTS})}</Text>
+  <Text style={styles.count}>{t('{count} escolhidas',{count:selected.length})}</Text>
   <Text style={styles.label}>{t('Cidade')}</Text>
   <TextInput value={city} onChangeText={setCity} placeholder={t('Ex.: Porto')} placeholderTextColor={C.muted} style={styles.input}
    accessibilityLabel={t('Cidade')} maxLength={120} autoCapitalize="words"/>

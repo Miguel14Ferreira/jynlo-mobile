@@ -2,7 +2,6 @@
 // First steps after signing up: pick sports and city.
 
 const POPULAR=['Futebol','Padel','Ténis','Corrida','Basquetebol','Voleibol','Futsal','Ciclismo','Ginásio','Natação','Caminhada','Andebol'];
-const MAX_SPORTS=10;
 const fold=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 
 /** Popular sports first (only those in the catalog), then the rest, filtered by the typed text. */
@@ -19,7 +18,6 @@ function sportChoices(catalog,filter,selected){
 function toggleSport(selected,sport){
  const list=Array.isArray(selected)?selected:[];
  if(list.includes(sport))return list.filter(s=>s!==sport);
- if(list.length>=MAX_SPORTS)return list;
  return [...list,sport];
 }
 
@@ -50,4 +48,4 @@ function suggestedCommunities(lists,memberIds,limit){
  return out;
 }
 
-module.exports={POPULAR,MAX_SPORTS,sportChoices,toggleSport,shouldOffer,skipFileName,suggestedCommunities};
+module.exports={POPULAR,sportChoices,toggleSport,shouldOffer,skipFileName,suggestedCommunities};
