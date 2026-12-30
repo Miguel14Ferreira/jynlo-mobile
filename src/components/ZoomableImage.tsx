@@ -1,7 +1,7 @@
 import React,{useMemo,useRef} from 'react';
 import {Animated,PanResponder,StyleSheet,View} from 'react-native';
 import {t} from '../lib/i18n';
-import type {GestureResponderEvent,ImageSourcePropType,LayoutChangeEvent,StyleProp,ViewStyle} from 'react-native';
+import type {GestureResponderEvent,HostInstance,ImageSourcePropType,LayoutChangeEvent,StyleProp,ViewStyle} from 'react-native';
 
 export const MIN_SCALE=1;
 export const MAX_SCALE=4;
@@ -19,6 +19,23 @@ export function pinchDistance(touches:readonly Touch[]):number{
 
 export function clampScale(value:number):number{
  return Math.max(MIN_SCALE,Math.min(MAX_SCALE,value));
+}
+
+/** Middle point between the first two fingers (page coordinates). */
+export function pinchCenter(touches:readonly Touch[]):{x:number;y:number}{
+ const a=touches[0];
+ if(!a)return {x:0,y:0};
+ const b=touches[1]??a;
+ return {x:(a.pageX+b.pageX)/2,y:(a.pageY+b.pageY)/2};
+}
+
+/**
+ * Offset that keeps the part of the photo under the fingers under them while zooming,
+ * so you zoom into a corner or a side instead of always the middle. `focusStart`/`focusNow`
+ * are measured from the photo's centre; moving the fingers during the pinch also pans.
+ */
+export function focalOffset(focusStart:number,focusNow:number,startOffset:number,startScale:number,nextScale:number):number{
+ return focusNow-(focusStart-startOffset)*nextScale/startScale;
 }
 
 /** How far the photo may move at this zoom before its edge leaves the screen side. */
@@ -41,7 +58,18 @@ export function ZoomableImage({source,style,accessibilityLabel,onZoomChange}:Pro
  const scale=useRef(new Animated.Value(1)).current;
  const tx=useRef(new Animated.Value(0)).current;
  const ty=useRef(new Animated.Value(0)).current;
- const state=useRef({scale:1,x:0,y:0,startScale:1,startX:0,startY:0,startDistance:0,lastTap:0,width:0,height:0,moved:false});
+ const state=useRef({scale:1,x:0,y:0,startScale:1,startX:0,startY:0,startDistance:0,lastTap:0,width:0,height:0,moved:false,
+  pageX:0,pageY:0,focusX:0,focusY:0});
+ const frame=useRef<HostInstance|null>(null);
+ /** Where the photo sits on screen, to turn finger positions into points on the photo. */
+ const measure=()=>frame.current?.measure?.((_x:number,_y:number,_w:number,_h:number,pageX:number,pageY:number)=>{
+  if(Number.isFinite(pageX)&&Number.isFinite(pageY)){state.current.pageX=pageX;state.current.pageY=pageY;}
+ });
+ /** A finger position measured from the photo's centre. */
+ const fromCentre=(p:{x:number;y:number})=>{
+  const s=state.current;
+  return {x:p.x-s.pageX-s.width/2,y:p.y-s.pageY-s.height/2};
+ };
 
  const apply=(nextScale:number,nextX:number,nextY:number,animated=false)=>{
   const s=state.current;
@@ -66,29 +94,45 @@ export function ZoomableImage({source,style,accessibilityLabel,onZoomChange}:Pro
   onPanResponderTerminationRequest:e=>state.current.scale<=1&&e.nativeEvent.touches.length<2,
   onPanResponderGrant:(e:GestureResponderEvent)=>{
    const s=state.current;
+   measure();
    s.startScale=s.scale;s.startX=s.x;s.startY=s.y;s.moved=false;
    s.startDistance=pinchDistance(e.nativeEvent.touches);
+   const f=fromCentre(pinchCenter(e.nativeEvent.touches));s.focusX=f.x;s.focusY=f.y;
   },
   onPanResponderMove:(e,g)=>{
    const s=state.current,touches=e.nativeEvent.touches;
    if(touches.length>=2){
     const distance=pinchDistance(touches);
     // A second finger can land mid-gesture: start the pinch from there.
-    if(!s.startDistance){s.startDistance=distance;s.startScale=s.scale;s.startX=s.x;s.startY=s.y;return;}
+    if(!s.startDistance){
+     s.startDistance=distance;s.startScale=s.scale;s.startX=s.x;s.startY=s.y;
+     const f=fromCentre(pinchCenter(touches));s.focusX=f.x;s.focusY=f.y;
+     return;
+    }
     s.moved=true;
-    apply(s.startScale*distance/s.startDistance,s.startX,s.startY);
+    const next=clampScale(s.startScale*distance/s.startDistance);
+    const now=fromCentre(pinchCenter(touches));
+    apply(next,focalOffset(s.focusX,now.x,s.startX,s.startScale,next),focalOffset(s.focusY,now.y,s.startY,s.startScale,next));
    }else if(s.scale>1){
     if(Math.abs(g.dx)+Math.abs(g.dy)>4)s.moved=true;
     apply(s.scale,s.startX+g.dx,s.startY+g.dy);
    }
   },
-  onPanResponderRelease:(_e,g)=>{
+  onPanResponderRelease:(e,g)=>{
    const s=state.current;
    s.startDistance=0;
    const tap=!s.moved&&Math.abs(g.dx)<6&&Math.abs(g.dy)<6;
    if(tap){
     const now=Date.now();
-    if(now-s.lastTap<DOUBLE_TAP_MS){s.lastTap=0;apply(s.scale>1?1:2.5,0,0,true);return;}
+    if(now-s.lastTap<DOUBLE_TAP_MS){
+     s.lastTap=0;
+     if(s.scale>1){apply(1,0,0,true);return;}
+     // Double tap zooms into the spot that was tapped, not the middle.
+     const tapPoint=e.nativeEvent.changedTouches?.[0]??e.nativeEvent;
+     const f=fromCentre({x:tapPoint.pageX,y:tapPoint.pageY});
+     apply(2.5,focalOffset(f.x,f.x,s.x,s.scale,2.5),focalOffset(f.y,f.y,s.y,s.scale,2.5),true);
+     return;
+    }
     s.lastTap=now;
    }
    if(s.scale<=1.02)apply(1,0,0,true);
@@ -98,9 +142,10 @@ export function ZoomableImage({source,style,accessibilityLabel,onZoomChange}:Pro
  const onLayout=(event:LayoutChangeEvent)=>{
   state.current.width=event.nativeEvent.layout.width;
   state.current.height=event.nativeEvent.layout.height;
+  measure();
  };
 
- return <View style={[styles.frame,style]} onLayout={onLayout} {...responder.panHandlers}
+ return <View ref={frame} collapsable={false} style={[styles.frame,style]} onLayout={onLayout} {...responder.panHandlers}
   accessibilityRole="image" accessibilityLabel={accessibilityLabel}
   accessibilityHint={t('Afasta dois dedos para ampliar; toca duas vezes para ampliar ou voltar')}>
   <Animated.Image source={source} resizeMode="contain"
