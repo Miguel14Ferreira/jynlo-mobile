@@ -4,8 +4,8 @@ import {ChatLocationCard} from './ChatLocationCard';
 import {Glyph} from './Glyph';
 import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
-import {ChatSticker} from '../components/ChatSticker';
-import {readSticker} from '../lib/chat-stickers.cjs';
+import {ChatSticker,ChatStickerPicker} from '../components/ChatSticker';
+import {encodeSticker,readSticker} from '../lib/chat-stickers.cjs';
 import {ensureChatCameraPermission} from '../lib/chat-camera-permission';
 import {chatLook} from '../lib/chat-look';
 import {useChatTyping} from '../lib/chat-typing';
@@ -115,6 +115,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
  const [loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState('');
  const [callUpOpen,setCallUpOpen]=useState(false);
  const [pollOpen,setPollOpen]=useState(false);
+ const [stickersOpen,setStickersOpen]=useState(false);
  const historyError=useRef<string|null>(null);
  const [photo,setPhoto]=useState<ImagePicker.ImagePickerAsset|null>(null);
  const [extraPhotos,setExtraPhotos]=useState<ImagePicker.ImagePickerAsset[]>([]);
@@ -638,6 +639,8 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
      style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={22} color={C.mint}/><Text style={styles.attachLabel}>{t('Convocatória')}</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')}
      style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setPollOpen(true);}}><Glyph name="stats-chart-outline" size={20} color={tc('#D4F6F2')}/><Text style={styles.attachLabel}>{t('Sondagem')}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
+     style={styles.attachItem} disabled={sending} onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="happy-outline" size={20} color={tc('#D4F6F2')}/><Text style={styles.attachLabel}>{t('Stickers')}</Text></Pressable>
    </View>:null;
  const footer=<View style={styles.footer}>
    {uncertainSend?.identity===(id+'|'+auth.token)&&uncertainSend.body===draft.trim()&&uncertainSend.replyId===(reply?.id??null)?<Text accessibilityRole="alert" style={{color:C.muted,fontSize:12}}>{t('Envio sem confirmação. Confirma no histórico antes de repetir esta mensagem.')}</Text>:null}
@@ -667,6 +670,7 @@ export default function CommunityChatPanel({embedded=false}:{embedded?:boolean})
    {attachMenu}
    <CallUpPicker visible={callUpOpen} token={auth.token} username={auth.username} onClose={()=>setCallUpOpen(false)} onPick={sessionId=>void sendCallUp(sessionId)}/>
    <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>void sendPoll(text)}/>
+   <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={sid=>{setStickersOpen(false);const text=encodeSticker(sid);if(text)void sendStructured(text,t('Não foi possível enviar o sticker.'));}}/>
    <ChatMentionSuggestions draft={draft} token={auth.token} onChange={setDraft} disabled={sending||uploading||accessRevoked}/>
    {typing.label?<TypingBubble label={typing.label} showName/>:null}
    {auth.token&&!accessRevoked?<View style={styles.composer}>

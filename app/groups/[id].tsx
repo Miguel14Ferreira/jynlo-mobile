@@ -5,8 +5,8 @@ import {ChatLocationCard} from '../../src/components/ChatLocationCard';
 import {Glyph} from '../../src/components/Glyph';
 import {launchJynloCamera} from '../../src/components/JynloCamera';
 import {TypingBubble} from '../../src/components/TypingBubble';
-import {ChatSticker} from '../../src/components/ChatSticker';
-import {readSticker} from '../../src/lib/chat-stickers.cjs';
+import {ChatSticker,ChatStickerPicker} from '../../src/components/ChatSticker';
+import {encodeSticker,readSticker} from '../../src/lib/chat-stickers.cjs';
 import {CallButtons} from '../../src/components/CallButtons';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ChatDayDivider,chatBubbleTime} from '../../src/components/ChatDayDivider';
@@ -72,6 +72,7 @@ export default function GroupChatScreen(){
  const [error,setError]=useState(''),[actionError,setActionError]=useState(''),[gone,setGone]=useState(false);
  const [draft,setDraft]=useState(''),[sending,setSending]=useState(false);
  const [emojisOpen,setEmojisOpen]=useState(false);
+ const [stickersOpen,setStickersOpen]=useState(false);
  const typing=useChatTyping('private',Number.isSafeInteger(groupId)&&groupId>0?groupId:null,auth.token,auth.username);
  useEffect(()=>{typing.onInput(draft);},[draft]);
  const [panel,setPanel]=useState<null|'rename'|'add'|'photo'>(null);
@@ -345,6 +346,9 @@ export default function GroupChatScreen(){
      onPress={()=>{setAttachOpen(false);setEmojisOpen(true);}} style={styles.tool}><Text style={{fontSize:21}}>🙂</Text></Pressable>
     <EmojiCatalog visible={emojisOpen} onClose={()=>setEmojisOpen(false)}
      onPick={emoji=>{setEmojisOpen(false);setDraft(current=>(current+emoji).length>MAX_MESSAGE?current:current+emoji);}}/>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')} disabled={sending}
+     onPress={()=>{setAttachOpen(false);setStickersOpen(true);}} style={styles.tool}><Glyph name="happy-outline" size={21} color={tc('#D4F6F2')}/></Pressable>
+    <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={id=>{setStickersOpen(false);const text=encodeSticker(id);if(text)void sendPoll(text);}}/>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>{void sendPoll(text);}}/>
    </View>
    {typing.label?<TypingBubble label={typing.label} showName/>:null}

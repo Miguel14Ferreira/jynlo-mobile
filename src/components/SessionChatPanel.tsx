@@ -3,8 +3,8 @@ import {showMessageActions} from '../lib/message-actions';
 import {ChatLocationCard} from './ChatLocationCard';
 import {launchJynloCamera} from './JynloCamera';
 import {TypingBubble} from './TypingBubble';
-import {ChatSticker} from '../components/ChatSticker';
-import {readSticker} from '../lib/chat-stickers.cjs';
+import {ChatSticker,ChatStickerPicker} from '../components/ChatSticker';
+import {encodeSticker,readSticker} from '../lib/chat-stickers.cjs';
 import {ensureChatCameraPermission} from '../lib/chat-camera-permission';
 import {useChatTyping} from '../lib/chat-typing';
 import {useChatViewing} from '../lib/chat-viewing';
@@ -124,6 +124,7 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
  const [photoReady,setPhotoReady]=useState(false),[uploading,setUploading]=useState(false);
  const [attachmentsOpen,setAttachmentsOpen]=useState(false);
  const [pollOpen,setPollOpen]=useState(false);
+ const [stickersOpen,setStickersOpen]=useState(false);
  const [muted,setMuted]=useState(false),[muteKnown,setMuteKnown]=useState(false),[muteBusy,setMuteBusy]=useState(false);
  const [muteError,setMuteError]=useState(''),[locationBusy,setLocationBusy]=useState(false);
  const muteWrites=useRef(new Set<string>());
@@ -604,6 +605,9 @@ export default function SessionChatPanel({embedded=false,organizer=false}:{embed
       style={styles.iconAction} onPress={prepareLocation}><JynloIcon name="location" size={22} color={C.mint}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={t('Criar sondagem')} disabled={sending}
       style={styles.iconAction} onPress={()=>setPollOpen(true)}><Glyph name="stats-chart-outline" size={21} color={C.mint}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')} disabled={sending}
+      style={styles.iconAction} onPress={()=>setStickersOpen(true)}><Glyph name="happy-outline" size={21} color={C.mint}/></Pressable>
+    <ChatStickerPicker visible={stickersOpen} onClose={()=>setStickersOpen(false)} onPick={sid=>{setStickersOpen(false);const text=encodeSticker(sid);if(text)void sendPoll(text);}}/>
     <PollComposer visible={pollOpen} onClose={()=>setPollOpen(false)} onSend={text=>void sendPoll(text)}/>
    </View>:null}
   {false&&auth.token&&!closed?<Pressable accessibilityRole="button" accessibilityState={{expanded:attachmentsOpen}}

@@ -18,6 +18,13 @@ const CHAT_STICKERS=Object.freeze([
  {id:'revanche',emoji:'🔁',label:'REVANCHE?',from:'#7ee08a',to:'#2f9e44'},
  {id:'ace',emoji:'🎾',label:'ACE!',from:'#d4f25c',to:'#8db600'},
  {id:'cesto',emoji:'🏀',label:'CESTO!',from:'#ff9f43',to:'#d35400'},
+ {id:'paguei',emoji:'💸',label:'PAGUEI!',from:'#34d399',to:'#047857'},
+ {id:'dentro',emoji:'✅',label:'ESTOU DENTRO!',from:'#22d3ee',to:'#0e7490'},
+ {id:'nao-posso',emoji:'😩',label:'NÃO POSSO',from:'#a3a3c2',to:'#4b4b6b'},
+ {id:'smash',emoji:'🏓',label:'SMASH!',from:'#f472b6',to:'#be185d'},
+ {id:'ponto',emoji:'🏐',label:'PONTO!',from:'#60a5fa',to:'#1d4ed8'},
+ {id:'bora-correr',emoji:'👟',label:'BORA CORRER!',from:'#fb923c',to:'#c2410c'},
+ {id:'valeu',emoji:'🙏',label:'VALEU!',from:'#c4b5fd',to:'#6d28d9'},
 ]);
 function encodeSticker(id){return CHAT_STICKERS.some(item=>item.id===id)?STICKER_MARKER+id:null;}
 function readSticker(text){

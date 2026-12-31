@@ -2613,6 +2613,7 @@ const ES={
  "A Jynlo está no Instagram":"Jynlo está en Instagram",
  "Novidades, dicas e os melhores jogos da comunidade.":"Novedades, consejos y los mejores partidos de la comunidad.",
  "Seguir @jynlosports":"Seguir a @jynlosports",
+ "Stickers":"Stickers",
  "Lembrar quem falta ({a})":"Recordar a quien falta ({a})",
  "Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.":"Recordatorio enviado. Puedes volver a recordarlo dentro de 12 horas.",
  "Lembretes antes dos jogos":"Recordatorios antes de los partidos",

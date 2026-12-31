@@ -827,7 +827,7 @@ export default function DirectConversation(){
      onPress={()=>{setAttachmentsOpen(false);setCallUpOpen(true);}}><JynloIcon name="session" size={23} color={C.mint}/></Pressable>:null}
   {auth.token&&!blocked&&blockStatusKnown?<Pressable accessibilityRole="button" accessibilityLabel={t('Enviar um sticker')}
      style={styles.iconAction} disabled={sending||photoBusy}
-     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="pricetag-outline" size={21} color={tc('#D4F6F2')}/></Pressable>:null}
+     onPress={()=>{setAttachmentsOpen(false);setStickersOpen(true);}}><Glyph name="happy-outline" size={21} color={tc('#D4F6F2')}/></Pressable>:null}
   {auth.token&&!blocked&&blockStatusKnown?<Pressable testID="composer-emoji" accessibilityRole="button" accessibilityLabel={t('Emojis')}
      style={styles.iconAction} disabled={sending||photoBusy}
      onPress={()=>{setAttachmentsOpen(false);setEmojisOpen(true);}}><Text style={{fontSize:21}}>🙂</Text></Pressable>:null}

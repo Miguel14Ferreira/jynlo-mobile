@@ -5006,6 +5006,7 @@ const EN={
   "A Jynlo está no Instagram": "Jynlo is on Instagram",
   "Novidades, dicas e os melhores jogos da comunidade.": "News, tips and the community's best games.",
   "Seguir @jynlosports": "Follow @jynlosports",
+  "Stickers": "Stickers",
   "Lembrar quem falta ({a})": "Remind who's missing ({a})",
   "Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.": "Reminder sent. You can remind again in 12 hours.",
   "Silenciar": "Mute",
