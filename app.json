@@ -40,7 +40,7 @@
         "foregroundImage": "./assets/jynlo-icon.png",
         "backgroundColor": "#07171D"
       },
-      "versionCode": 150,
+      "versionCode": 151,
       "intentFilters": [
         {
           "action": "VIEW",
