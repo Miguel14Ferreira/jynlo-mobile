@@ -42,6 +42,7 @@ on:
         options:
           - internal
           - alpha
+          - production
       confirm:
         description: 'Upload/promote: ENVIAR_JYNLO_TESTE_INTERNO (internal) ou ENVIAR_JYNLO_TESTE_FECHADO (alpha)'
         required: false
@@ -68,7 +69,7 @@ concurrency:
 jobs:
   upload:
     name: Validar OIDC e opcionalmente enviar o AAB
-    if: ${{ github.ref == 'refs/heads/develop' && (inputs.action == 'verify-auth' || inputs.action == 'verify-artifact' || ((inputs.action == 'upload' || inputs.action == 'promote') && ((inputs.track == 'internal' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_INTERNO') || (inputs.track == 'alpha' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_FECHADO')))) }}
+    if: ${{ github.ref == 'refs/heads/develop' && (inputs.action == 'verify-auth' || inputs.action == 'verify-artifact' || ((inputs.action == 'upload' || inputs.action == 'promote') && ((inputs.track == 'internal' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_INTERNO') || (inputs.track == 'alpha' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_FECHADO') || (inputs.action == 'promote' && inputs.track == 'production' && inputs.confirm == 'ENVIAR_JYNLO_PRODUCAO')))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

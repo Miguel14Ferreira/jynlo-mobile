@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Validate the existing Jynlo AAB and optionally upload it to the INTERNAL Google Play track,
-or hand an already uploaded versionCode to the CLOSED testing track (alpha). Never production."""
+or hand an already uploaded versionCode to the CLOSED testing track (alpha).
+Production only by promoting a versionCode already tested on alpha, never with a new AAB."""
 import argparse,hashlib,json,sys,zipfile
 from pathlib import Path
 
 PKG="com.jynlo.app"
 TRACK="internal"
 TRACKS={"internal":"Teste Interno","alpha":"Teste Fechado"}
+# Store release: only an already uploaded (and tested) versionCode, sent to Google for review.
+PRODUCTION_TRACK="production"
 
 def validate(base,version,code,commit):
     aab=base/"android/app/build/outputs/bundle/release/app-release.aab"
@@ -38,7 +41,8 @@ def validate_plain(aab):
     with aab.open("rb") as handle: return hashlib.file_digest(handle,"sha256").hexdigest()
 
 def send(aab,status,version,code,notes,track=TRACK,promote=False):
-    if track not in TRACKS: raise ValueError("faixa não permitida: "+track)
+    if track==PRODUCTION_TRACK and not promote: raise ValueError("produção só por promote de um versionCode já testado")
+    if track not in TRACKS and track!=PRODUCTION_TRACK: raise ValueError("faixa não permitida: "+track)
     import google.auth
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -56,7 +60,8 @@ def send(aab,status,version,code,notes,track=TRACK,promote=False):
             media_body=MediaFileUpload(str(aab),mimetype="application/octet-stream",resumable=True)).execute()
         if int(uploaded.get("versionCode",-1))!=code: raise RuntimeError("versionCode inesperado")
     # promote: the versionCode is already on Google Play (sent to internal testing); only the track changes.
-    body={"track":track,"releases":[{"name":"Jynlo Beta "+version+" - "+TRACKS[track],
+    name="Jynlo "+version if track==PRODUCTION_TRACK else "Jynlo Beta "+version+" - "+TRACKS[track]
+    body={"track":track,"releases":[{"name":name,
         "versionCodes":[str(code)],"status":status,
         "releaseNotes":[{"language":"pt-PT","text":notes}]}]}
     google.edits().tracks().update(packageName=PKG,editId=edit_id,track=track,body=body).execute()
@@ -73,7 +78,7 @@ def main():
     parser.add_argument("--version-code",type=int,required=True)
     parser.add_argument("--commit",default="")
     parser.add_argument("--notes",default="Melhorias e correções para os testadores.")
-    parser.add_argument("--track",choices=sorted(TRACKS),default=TRACK)
+    parser.add_argument("--track",choices=sorted(TRACKS)+[PRODUCTION_TRACK],default=TRACK)
     parser.add_argument("--promote",action="store_true",help="Passa um versionCode já enviado para --track, sem novo AAB")
     args=parser.parse_args()
     if args.promote:

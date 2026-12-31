@@ -34,19 +34,20 @@ test('Autenticação usa OIDC sem chaves privadas e publicação fica limitada �
  assert.match(py,/edits\(\)\.commit/);
  assert.match(py,/file_digest/);
  assert.doesNotMatch(py,/from_service_account_info|SERVICE_ACCOUNT_JSON/);
- assert.doesNotMatch(yaml,/JYNLO_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON|track: production/);
- assert.doesNotMatch(py,/TRACK="production"/);
+ assert.doesNotMatch(yaml,/JYNLO_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON/);
+ assert.doesNotMatch(py,/^TRACK="production"/m);
 });
 test('O script de publicação é Python válido',()=>{
  const py=path.join(__dirname,'../scripts/play_upload_internal.py');
  cp.execFileSync('python3',['-c','import ast,sys;ast.parse(open(sys.argv[1],encoding="utf-8").read())',py],{stdio:'pipe'});
 });
-test('Teste fechado (alpha) exige confirmação própria e nunca produção; promote reaproveita o versionCode',()=>{
+test('Teste fechado (alpha) exige confirmação própria; produção só por promote com confirmação própria',()=>{
  const yaml=read('.github/workflows/upload-play-internal.yml');
  const py=read('scripts/play_upload_internal.py');
  assert.match(yaml,/inputs.track == 'alpha' && inputs.confirm == 'ENVIAR_JYNLO_TESTE_FECHADO'/);
  assert.match(yaml,/- promote/);
  assert.match(py,/TRACKS=\{"internal":"Teste Interno","alpha":"Teste Fechado"\}/);
  assert.match(py,/if not promote:/);
- assert.doesNotMatch(py,/"production"/);
+ assert.match(py,/if track==PRODUCTION_TRACK and not promote: raise ValueError/);
+ assert.match(yaml,/inputs.action == 'promote' && inputs.track == 'production' && inputs.confirm == 'ENVIAR_JYNLO_PRODUCAO'/);
 });
