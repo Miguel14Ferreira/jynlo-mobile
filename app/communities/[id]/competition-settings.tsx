@@ -109,9 +109,17 @@ export default function CompetitionSettingsScreen(){
   catch(e){setError(e instanceof Error?e.message:t('Não foi possível guardar.'));}
   finally{setBusy(false);}
  }
- async function readPhoto(source:'camera'|'library'){
+ async function readPhoto(source:'camera'|'library'|'pdf'){
   if(busy)return;
   setError('');setNotice('');setPlan(null);setColumns(null);setImageTable(null);
+  if(source==='pdf'){
+   // A PDF of the standings (e.g. exported from the league's site), read the same way as a photo.
+   const doc=await DocumentPicker.getDocumentAsync({type:['application/pdf'],copyToCacheDirectory:true,multiple:false});
+   if(doc.canceled||!doc.assets?.[0])return;
+   const pdf=doc.assets[0];
+   await readTable({uri:pdf.uri,fileName:pdf.name,mimeType:pdf.mimeType||'application/pdf',fileSize:pdf.size});
+   return;
+  }
   const ImagePicker=await import('expo-image-picker');
   if(source==='camera'){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setError(t('É necessária permissão para utilizar a câmara.'));return;}}
   const picked=source==='camera'
@@ -119,8 +127,11 @@ export default function CompetitionSettingsScreen(){
    :await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:.85,exif:false,base64:false,allowsMultipleSelection:false});
   if(picked.canceled||!picked.assets?.[0])return;
   const image=picked.assets[0];
+  await readTable({uri:image.uri,fileName:image.fileName,mimeType:image.mimeType,fileSize:image.fileSize});
+ }
+ async function readTable(image:{uri:string;fileName?:string|null;mimeType?:string|null;fileSize?:number|null}){
   await run(async()=>{
-   const table=await extractRankingImage(id,auth.token,{uri:image.uri,fileName:image.fileName,mimeType:image.mimeType,fileSize:image.fileSize});
+   const table=await extractRankingImage(id,auth.token,image);
    if(!table?.columns?.length||!table.rows?.length)throw Error(table?.note||t('Não encontrei uma tabela de classificação nesta imagem.'));
    setImageTable({...table,columns:[...table.columns],rows:table.rows.map(r=>[...r])});
   },t('Revê a tabela: as células a amarelo são as que a IA leu com dúvidas.'),false);
@@ -279,12 +290,13 @@ export default function CompetitionSettingsScreen(){
      placeholder={t('Ano (só se as datas não tiverem ano)')} placeholderTextColor={C.muted} accessibilityLabel={t('Ano')}/>
     {!plan&&!columns&&!imageTable?<Button secondary title={busy?t('A ler o ficheiro…'):t('Escolher ficheiro')} disabled={busy||seasonId==null} onPress={()=>void chooseFile()}/>:null}
     {imageAvailable&&!plan&&!columns&&!imageTable?<View style={styles.rule}>
-     <Text style={styles.ruleTitle}>{t('Ler de uma fotografia (IA)')}</Text>
-     <Text style={styles.hint}>{t('Tira uma foto ou escolhe um print da tabela. A IA lê-a, tu corriges o que for preciso e só depois importas. A imagem não fica guardada.')}</Text>
+     <Text style={styles.ruleTitle}>{t('Importar classificação com IA')}</Text>
+     <Text style={styles.hint}>{t('Tira uma foto, escolhe um print ou um PDF da tabela. A IA lê-a, tu corriges o que for preciso e só depois importas. O ficheiro não fica guardado.')}</Text>
      <View style={styles.row}>
       <View style={{flex:1}}><Button title={busy?t('A ler a imagem…'):t('Tirar foto')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('camera')}/></View>
       <View style={{flex:1}}><Button secondary title={t('Escolher da galeria')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('library')}/></View>
      </View>
+     <Button secondary title={t('Escolher um PDF')} disabled={busy||seasonId==null} onPress={()=>void readPhoto('pdf')}/>
     </View>:null}
     {imageTable?<View style={styles.rule}>
      <Text style={styles.ruleTitle}>{t('Confirma a tabela lida ({n} linhas)',{n:imageTable.rows.length})}</Text>

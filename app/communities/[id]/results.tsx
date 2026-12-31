@@ -1,6 +1,7 @@
 import {tc} from '../../../src/lib/theme-mode';
+import {rankingImageAvailable} from '../../../src/lib/competition-settings-api';
 import {HistoricalArchives} from '../../../src/components/HistoricalArchives';
-import React,{useCallback,useMemo,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {t} from '../../../src/lib/i18n';
 import {Alert,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {resolveJynloMedia} from '../../../src/lib/social-feed-api';
@@ -32,6 +33,8 @@ export default function CommunityResultsScreen(){
  const [manage,setManage]=useState(false),[sports,setSports]=useState<string[]>([]);
  const [formOpen,setFormOpen]=useState(false),[seasonName,setSeasonName]=useState(''),[seasonSport,setSeasonSport]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[manageError,setManageError]=useState(''),[notice,setNotice]=useState('');
+ const [aiImport,setAiImport]=useState(false);
+ useEffect(()=>{let alive=true;if(!manage||!auth.token){setAiImport(false);return;}void rankingImageAvailable(auth.token).then(v=>{if(alive)setAiImport(v);});return()=>{alive=false;};},[manage,auth.token]);
  const [tabKey,setTabKey]=useState<string|null>(null);
  // Like the website: open on the current season's table, not on "Todas" (which has no table).
  const seasonPicked=useRef(false);
@@ -171,6 +174,7 @@ export default function CommunityResultsScreen(){
    {manage&&!formOpen?<View style={styles.actions}>
     <Button secondary title={t('Nova época')} disabled={busy} onPress={openSeasonForm}/>
     {selectedSeason?.active?<Button secondary title={t('Encerrar época')} disabled={busy} onPress={confirmCloseSeason}/>:null}
+    {aiImport?<Button title={t('Importar classificação com IA')} onPress={()=>router.push({pathname:'/communities/[id]/competition-settings',params:{id:String(id)}})}/>:null}
     <Button secondary title={t('Definições da competição')} onPress={()=>router.push({pathname:'/communities/[id]/competition-settings',params:{id:String(id)}})}/>
     {sports.length>1?<Button secondary disabled={busy} title={overallEnabled?t('Desligar classificação Geral'):t('Ligar classificação Geral')} onPress={()=>{void toggleOverall();}}/>:null}
    </View>:null}

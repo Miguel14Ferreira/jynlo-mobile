@@ -445,8 +445,8 @@ export default function CommunityDetailScreen(){
         {isMember(community)&&community.rankingsEnabled&&auth.token?<PublicShareCard target={{kind:'RANKING',communityId:id}}
           name={community.name} token={auth.token} canManage={owner}/>:null}
         {owner?<View style={styles.startCard}>
-          <Text style={styles.startTitle}>{t('Já tens o histórico num Excel?')}</Text>
-          <Text style={styles.muted}>{t('Importa o ficheiro (Excel, CSV ou TSV). Revês tudo antes de confirmar e cada jogador fica com a sua classificação e estatísticas.')}</Text>
+          <Text style={styles.startTitle}>{t('Já tens a classificação noutro sítio?')}</Text>
+          <Text style={styles.muted}>{t('Importa um Excel, CSV ou TSV, ou deixa a IA ler uma foto, print ou PDF da tabela. Revês tudo antes de confirmar e cada jogador fica com a sua classificação e estatísticas.')}</Text>
           <Button title={t('Importar histórico')} onPress={()=>router.push({pathname:'/communities/[id]/competition-settings',params:{id:String(id)}})}/>
         </View>:null}
         {owner?<Button secondary title={t('Criar torneio nesta comunidade')} onPress={()=>router.push({pathname:'/tournaments/create',params:{communityId:String(id)}})}/>:null}

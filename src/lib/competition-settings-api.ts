@@ -84,7 +84,7 @@ export async function rankingImageAvailable(token:string|null):Promise<boolean>{
 }
 export async function extractRankingImage(id:number,token:string|null,image:{uri:string;fileName?:string|null;mimeType?:string|null;fileSize?:number|null}):Promise<RankingImageTable>{
  const auth=need(token);
- if(typeof image.fileSize==='number'&&image.fileSize>8*1024*1024)throw Error('A imagem tem de ter no máximo 8 MB');
+ if(typeof image.fileSize==='number'&&image.fileSize>8*1024*1024)throw Error('O ficheiro tem de ter no máximo 8 MB');
  const file=new File(image.uri);
  if(!file.exists)throw Error('A fotografia já não está disponível.');
  const form=new FormData();
