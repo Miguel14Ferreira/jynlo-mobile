@@ -9,7 +9,7 @@ test('profile gallery renders complete images, labels videos and preserves album
  // Instagram-like square thumbnails; the full image is shown in the post detail.
  assert.match(s,/resizeMode="cover"/);
  assert.match(s,/aspectRatio:1/);
- assert.match(s,/name="video"[\s\S]*?>Vídeo<\/Text>/);
+ assert.match(s,/<VideoCover uri=\{preview\} token=\{token\}\/>/);
  assert.match(s,/album.length>1\?<View style=\{styles.albumMark\}>/);
  assert.match(s,/router.push\(\{pathname:'\/posts\/\[postId\]'/);
  assert.match(s,/const visibleItems=sameProfile\?items:\[\]/);

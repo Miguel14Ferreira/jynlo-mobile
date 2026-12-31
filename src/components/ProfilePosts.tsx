@@ -10,6 +10,7 @@ import {Button,Loader,Message} from './UI';
 import {postMediaItems} from '../lib/post-album.cjs';
 import {JynloIcon} from './JynloIcon';
 import ProtectedProfileImage from './ProtectedProfileImage';
+import VideoCover from './VideoCover';
 
 /** Public profile gallery. Posts remain until the author removes them; Stories are separate. */
 export default function ProfilePosts({username,token}:{username:string;token:string|null}){
@@ -56,7 +57,7 @@ export default function ProfilePosts({username,token}:{username:string;token:str
     {(()=>{const album=postMediaItems(item),first=album[0],preview=first?resolveJynloMedia(first.url):null;
       return <View style={{flex:1}}>
        {preview&&first?.type==='image'?<ProtectedProfileImage src={first.url} token={token} style={styles.image} resizeMode="cover"/>:
-        first?.type==='video'?<View style={styles.placeholder}><View style={{flexDirection:"row",alignItems:"center",gap:5}}><JynloIcon name="video" size={23} color={T.accent}/><Text style={styles.metaText}>{t('Vídeo')}</Text></View><Text style={styles.content} numberOfLines={2}>{item.content}</Text></View>:
+        preview&&first?.type==='video'?<VideoCover uri={preview} token={token}/>:
         <View style={styles.placeholder}><Text style={styles.content} numberOfLines={4}>{item.content}</Text></View>}
        {album.length>1?<View style={styles.albumMark}><View style={{flexDirection:"row",alignItems:"center",gap:4}}><JynloIcon name="gallery" size={15} color={tc('#fff')}/><Text style={styles.albumMarkText}>{album.length}</Text></View></View>:null}
       </View>;

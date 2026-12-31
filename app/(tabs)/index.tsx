@@ -42,7 +42,7 @@ import {HomeUpNext} from '../../src/features/home-up-next';
 import {PushOffBanner} from '../../src/components/PushOffBanner';
 import {DuePaymentsCard} from '../../src/components/DuePaymentsCard';
 import {EmailConfirmBanner} from '../../src/components/EmailConfirmBanner';
-import {InstagramBanner} from '../../src/components/InstagramBanner';
+import {InstagramBanner,InstagramFeedCard} from '../../src/components/InstagramBanner';
 import {CompanyPostsCard} from '../../src/components/CompanyPostsCard';
 import {CallRingBanner} from '../../src/components/CallRingBanner';
 import {albumError,appendAlbumSelection,moveAlbumItem,postMediaItems,MAX_ALBUM_ITEMS} from '../../src/lib/post-album.cjs';
@@ -1677,7 +1677,7 @@ export default function JynloFeedHome(){
   if(!auth.token&&!auth.browsingAsGuest)return <Redirect href="/welcome"/>;
   return <SafeAreaView style={{flex:1,backgroundColor:INDIGO}} edges={['top','left','right']}>
     <FeedFocusContext.Provider value={activeVideoPost}>
-    <FlatList data={normalPosts} keyExtractor={feedListKey} renderItem={({item,index})=><FeedItemKey id={feedListKey(item,index)}><View style={styles.feedCardWrap}>{PostCard({item})}</View></FeedItemKey>} ListHeaderComponent={Header()}
+    <FlatList data={normalPosts} keyExtractor={feedListKey} renderItem={({item,index})=><FeedItemKey id={feedListKey(item,index)}><View style={styles.feedCardWrap}>{PostCard({item})}</View>{index===4?<InstagramFeedCard/>:null}</FeedItemKey>} ListHeaderComponent={Header()}
       refreshControl={<RefreshControl refreshing={loading&&visiblePosts.length>0} onRefresh={()=>void load()} tintColor={TEAL}/>}
       viewabilityConfig={FEED_VIDEO_VIEWABILITY} onViewableItemsChanged={onViewableFeed}
       showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"/>

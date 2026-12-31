@@ -9,7 +9,8 @@ const read=p=>untranslate(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 test('profile gallery uses unified vector icons for locations and engagement',()=>{
  const s=read('src/components/ProfilePosts.tsx');
  // Square 3-column grid: likes, comments and place are shown when the post opens.
- for(const name of ['gallery','video'])assert.ok(s.includes('name="'+name+'"'),name);
+ assert.ok(s.includes('name="gallery"'),'gallery');
+ assert.ok(read('src/components/VideoCover.tsx').includes('name="play"'),'play');
  assert.doesNotMatch(s,/⌖|♡|▤/);
 });
 test('Story location stickers keep the label with a vector pin',()=>{
