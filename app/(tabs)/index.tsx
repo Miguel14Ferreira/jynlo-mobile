@@ -1,4 +1,5 @@
 import {FeedFocusContext,FeedItemKey,pickActiveKey} from '../../src/lib/feed-video-focus';
+import {MyLeagueCard} from '../../src/components/MyLeagueCard';
 import {tc} from '../../src/lib/theme-mode';
 import {SportIcon} from '../../src/components/SportIcon';
 import {tapFeedback} from '../../src/lib/haptics';
@@ -1651,6 +1652,7 @@ export default function JynloFeedHome(){
     <EmailConfirmBanner/>
     <InstagramBanner/>
     <DuePaymentsCard/>
+    <MyLeagueCard/>
     <CompanyPostsCard/>
     <View style={styles.storiesCard}>
       {visibleStoryGroups.length||visibleLives.length||auth.token?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRail}>{auth.token?<Pressable accessibilityRole="button" accessibilityLabel={t('Criar a minha story')} onPress={openStoryComposer} style={styles.storyItem}><View style={styles.storyCreateRing}><CircleAvatar name={auth.username||'Jynlo'} image={myProfilePhoto} size={57}/><View style={styles.storyCreateBadge}><Text style={styles.storyCreatePlus}>＋</Text></View></View><Text style={styles.storyItemName} numberOfLines={1}>{t('A tua')}</Text></Pressable>:null}{visibleLives.map(live=><Pressable key={'live-'+live.id} onPress={()=>router.push({pathname:'/live/[id]',params:{id:String(live.id)}})} style={styles.storyItem} accessibilityRole="button" accessibilityLabel={t('Ver o direto de {name}',{name:live.username})}>
