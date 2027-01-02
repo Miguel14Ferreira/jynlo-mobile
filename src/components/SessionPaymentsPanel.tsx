@@ -1,5 +1,6 @@
 import {tc} from '../lib/theme-mode';
 import {PaymentMethodGuide} from './PaymentMethodGuide';
+import {StripeNudge} from './StripeNudge';
 import React,{useEffect,useRef,useState} from 'react';
 import {t} from '../lib/i18n';
 import {Alert,AppState,Linking,Platform,Pressable,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
@@ -180,6 +181,7 @@ export default function SessionPaymentsPanel({sessionId,token}:{sessionId:number
    {data.method&&pending>0?(reminderBlocked(data.lastReminderAt)
     ?<Text style={styles.muted}>{t('Lembrete enviado. Podes voltar a lembrar daqui a 12 horas.')}</Text>
     :<Button secondary title={t('Lembrar quem falta ({a})',{a:pending})} disabled={busy} onPress={()=>void run(()=>remindUnpaid(sessionId,token))}/>):null}
+   <StripeNudge organiser available={!!online?.available} chargesEnabled={!!online?.chargesEnabled} method={data.method??null} pending={pending} payOpen={!payNotYet(data.payOpensAt)}/>
    {data.method?<View style={styles.autoRow}>
     <View style={{flex:1,gap:2}}>
      <Text style={styles.label}>{t('Lembrar automaticamente quem falta pagar')}</Text>
