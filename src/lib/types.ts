@@ -230,6 +230,9 @@ export interface FeedItem {
   likeCount:number;likedByMe:boolean;commentCount:number;hideLikers?:boolean;
   /** Optional label supplied by the author, not the device GPS. */
   location?:string|null;
+  /** «Participou num jogo» with a recorded result (public games only): the author's side first. */
+  resultScoreFor?:number|null;resultScoreAgainst?:number|null;
+  resultOutcome?:'WIN'|'DRAW'|'LOSS'|null;resultMvp?:boolean;
 }
 /** Reduced mobile view; all fields are server sourced, never infer GPS/address. */
 export interface VenueSummary {dataCredit?:string|null;adultsOnly?:boolean;informationSource?:string|null;

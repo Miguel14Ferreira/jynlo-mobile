@@ -36,7 +36,7 @@ import {publishPostTo} from '../../src/lib/social-feed-api';
 import {feedEntryKey,hideEntry,showEntry} from '../../src/lib/feed-visibility.cjs';
 import {removedFeedKey,reconcileRemovedFeedKeys} from '../../src/lib/confirmed-feed-removals.cjs';
 import {rememberPostLike,reconcilePostLikes,rememberCommentFloor,reconcileCommentCounts,rememberPostEdit,reconcilePostEdits} from '../../src/lib/feed-interaction-reconciliation.cjs';
-import {attendanceDigest,isDigestAttendance,attendanceTitle} from '../../src/lib/attendance-digest.cjs';
+import {attendanceDigest,isDigestAttendance,attendanceTitle,attendanceResult} from '../../src/lib/attendance-digest.cjs';
 import {readHiddenFeedEntries,writeHiddenFeedEntries} from '../../src/lib/feed-visibility-store';
 import {groupStories,validateMedia} from '../../src/lib/social-feed-core.cjs';
 import {HomeUpNext} from '../../src/features/home-up-next';
@@ -1528,6 +1528,7 @@ export default function JynloFeedHome(){
           <View style={styles.attendanceDetails}>
             <Text style={styles.attendanceTitle}>{attendanceTitle(group)}</Text>
             {place?<Text style={styles.attendanceMeta}>{place}</Text>:null}
+            {attendanceResult(group)?<Text style={styles.attendanceResult}>{'🏆 '+attendanceResult(group)}</Text>:null}
             <View style={styles.attendanceActions}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Ver jogo ${group.sessionId}`}
                 style={styles.attendanceButton} onPress={()=>router.push({pathname:'/sessions/[id]',params:{id:String(group.sessionId)}})}>
@@ -2220,6 +2221,7 @@ const styles=StyleSheet.create({
   attendanceDetails:{flex:1,minWidth:0,gap:4},
   attendanceTitle:{color:WHITE,fontSize:12,fontWeight:'800',lineHeight:17},
   attendanceMeta:{color:tc('#C0D7DE'),fontSize:13,lineHeight:19},
+  attendanceResult:{color:tc('#7cf6df'),fontSize:13,lineHeight:19,fontWeight:'800'},
   attendanceActions:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,marginTop:4},
   attendanceButton:{minHeight:44,justifyContent:'center',paddingHorizontal:9,paddingVertical:8},
   attendanceActionText:{color:TEAL,fontWeight:'800',fontSize:12},

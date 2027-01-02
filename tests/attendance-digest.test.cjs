@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {attendanceDigest,isDigestAttendance,attendanceTitle}=require('../src/lib/attendance-digest.cjs');
+const {attendanceDigest,isDigestAttendance,attendanceTitle,attendanceResult}=require('../src/lib/attendance-digest.cjs');
 const {feedEntryKey,hideEntry}=require('../src/lib/feed-visibility.cjs');
 
 const activity=(id,username,name='Miguel')=>({
@@ -33,4 +33,13 @@ test('hiding one attendance digest hides every participant entry of its session 
  const hidden=hideEntry([],feedEntryKey(a));
  assert.ok(hidden.includes(feedEntryKey(b)));
  assert.ok(!hidden.includes(feedEntryKey(c)));
+});
+
+test('resultado registado aparece na linha do jogo (só quando existe)',()=>{
+ const base={type:'SESSION_ATTENDED',sessionId:9,authorUsername:'miguel',authorDisplayName:'Miguel',sport:'Futebol'};
+ assert.equal(attendanceResult({item:{...base,resultOutcome:'WIN',resultScoreFor:5,resultScoreAgainst:3,resultMvp:true},ownActivity:null}),'Miguel ganhou 5–3 · ⭐ MVP');
+ assert.equal(attendanceResult({item:{...base,resultOutcome:'DRAW'},ownActivity:null}),'Miguel empatou');
+ assert.equal(attendanceResult({item:{...base,resultOutcome:'LOSS',resultScoreFor:1,resultScoreAgainst:4},ownActivity:null}),'Miguel perdeu 1–4');
+ assert.equal(attendanceResult({item:base,ownActivity:null}),'');
+ assert.equal(attendanceResult({item:{...base,authorDisplayName:'Ana',resultOutcome:'LOSS'},ownActivity:{...base,resultOutcome:'WIN'}}),'Miguel ganhou');
 });
